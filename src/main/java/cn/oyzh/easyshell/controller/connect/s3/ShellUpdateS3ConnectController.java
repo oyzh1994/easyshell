@@ -205,7 +205,7 @@ public class ShellUpdateS3ConnectController extends StageController {
         }
         // 名称未填，则直接以host为名称
         if (StringUtil.isBlank(this.name.getTextTrim())) {
-            this.name.setText(host.replace(":", "_"));
+            this.name.text(host.replace(":", "_"));
         }
         try {
             String type = this.type.getType();
@@ -257,7 +257,7 @@ public class ShellUpdateS3ConnectController extends StageController {
                 try {
                     String region = ShellS3Util.parseRegion(t1);
                     if (region != null) {
-                        this.region.setText(region);
+                        this.region.text(region);
                     }
                 } catch (Exception ex) {
                     ex.printStackTrace();
@@ -270,16 +270,16 @@ public class ShellUpdateS3ConnectController extends StageController {
     public void onWindowShown(WindowEvent event) {
         super.onWindowShown(event);
         this.shellConnect = this.getProp("shellConnect");
-        this.name.setText(this.shellConnect.getName());
-        this.host.setText(this.shellConnect.getHost());
-        this.remark.setText(this.shellConnect.getRemark());
+        this.name.text(this.shellConnect.getName());
+        this.host.text(this.shellConnect.getHost());
+        this.remark.text(this.shellConnect.getRemark());
         this.osType.selectType(this.shellConnect.getOsType());
-        this.charset.setValue(this.shellConnect.getCharset());
+        this.charset.value(this.shellConnect.getCharset());
         this.region.select(this.shellConnect.getRegion());
         this.connectTimeOut.setValue(this.shellConnect.getConnectTimeOut());
         // 认证处理
-        this.userName.setText(this.shellConnect.getUser());
-        this.password.setText(this.shellConnect.getPassword());
+        this.userName.text(this.shellConnect.getUser());
+        this.password.text(this.shellConnect.getPassword());
         // s3独有
         this.type.selectType(this.shellConnect.getS3Type());
 //        this.appId.setText(this.shellConnect.getS3AppId());

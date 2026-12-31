@@ -261,15 +261,15 @@ public class ShellAddMqttConnectController extends StageController {
         ShellMqttProtocolVersion version = this.selectedVersion();
         boolean v3 = version.isV3();
         boolean v5 = !v3;
-        this.sessionExpiryLabel.setVisible(v5);
-        this.sessionExpiryLabel.setManaged(v5);
-        this.sessionExpiryRow.setVisible(v5);
-        this.sessionExpiryRow.setManaged(v5);
-        this.willDelayLabel.setVisible(v5);
-        this.willDelayLabel.setManaged(v5);
-        this.willDelayRow.setVisible(v5);
-        this.willDelayRow.setManaged(v5);
-        this.cleanStart.setText(v3 ? ShellI18nHelper.mqttCleanSession() : ShellI18nHelper.mqttCleanStart());
+        this.sessionExpiryLabel.visible(v5);
+        this.sessionExpiryLabel.managed(v5);
+        this.sessionExpiryRow.visible(v5);
+        this.sessionExpiryRow.managed(v5);
+        this.willDelayLabel.visible(v5);
+        this.willDelayLabel.managed(v5);
+        this.willDelayRow.visible(v5);
+        this.willDelayRow.managed(v5);
+        this.cleanStart.text(v3 ? ShellI18nHelper.mqttCleanSession() : ShellI18nHelper.mqttCleanStart());
         if (this.osType != null) {
             this.osType.selectType(version.getConnectType());
         }
@@ -396,7 +396,7 @@ public class ShellAddMqttConnectController extends StageController {
             return;
         }
         if (StringUtil.isBlank(this.name.getTextTrim())) {
-            this.name.setText(host.replace(":", "_"));
+            this.name.text(host.replace(":", "_"));
         }
         try {
             ShellConnect shellConnect = new ShellConnect();
@@ -435,11 +435,11 @@ public class ShellAddMqttConnectController extends StageController {
      */
     private void flushWillFields() {
         boolean enabled = this.willEnabled.isSelected();
-        this.willTopic.setDisable(!enabled);
-        this.willPayload.setDisable(!enabled);
-        this.willQos.setDisable(!enabled);
-        this.willRetain.setDisable(!enabled);
-        this.willDelay.setDisable(!enabled);
+        this.willTopic.disable(!enabled);
+        this.willPayload.disable(!enabled);
+        this.willQos.disable(!enabled);
+        this.willRetain.disable(!enabled);
+        this.willDelay.disable(!enabled);
     }
 
     @Override
@@ -448,7 +448,7 @@ public class ShellAddMqttConnectController extends StageController {
         this.hostIp.addTextChangeListener((observableValue, s, t1) -> {
             if (t1 != null && t1.contains(":")) {
                 try {
-                    this.hostIp.setText(t1.split(":")[0]);
+                    this.hostIp.text(t1.split(":")[0]);
                     this.hostPort.setValue(Integer.parseInt(t1.split(":")[1]));
                 } catch (Exception ex) {
                     ex.printStackTrace();

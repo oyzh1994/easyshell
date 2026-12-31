@@ -54,8 +54,8 @@ public class ShellDriverActionTableColumn extends FXTableColumn<ShellDriverItem,
      * 构造ShellDriverActionTableColumn实例
      */
     public ShellDriverActionTableColumn() {
-        this.setCellValueFactory(data -> new ReadOnlyObjectWrapper<>(data.getValue()));
-        this.setCellFactory(column -> new ActionCell());
+        this.cellValueFactory(data -> new ReadOnlyObjectWrapper<>(data.getValue()));
+        this.cellFactory(column -> new ActionCell());
     }
 
     private static final class ActionCell extends FXTableCell<ShellDriverItem, ShellDriverItem> {
@@ -70,28 +70,28 @@ public class ShellDriverActionTableColumn extends FXTableColumn<ShellDriverItem,
          * 构造ActionCell实例
          */
         private ActionCell() {
-            this.content.setSpacing(8);
+            this.content.spacing(8);
             this.content.setAlignment(Pos.CENTER_LEFT);
             this.content.getStyleClass().add("driver-installed-actions");
             this.content.setMinWidth(Region.USE_PREF_SIZE);
-            this.installButton.setGraphic(new InstallSVGGlyph());
+            this.installButton.graphic(new InstallSVGGlyph());
             this.installButton.getStyleClass().addAll("driver-button", "driver-button-compact");
             this.installButton.setMinWidth(Region.USE_PREF_SIZE);
             this.installButton.setMaxWidth(Region.USE_PREF_SIZE);
-            this.installButton.setOnAction(event -> {
+            this.installButton.onAction(event -> {
                 ShellDriverItem item = this.getTableItem();
                 if (installAction != null && item != null) {
                     installAction.accept(item);
                 }
             });
-            this.listButton.setText(ShellI18nHelper.driverVersionList());
+            this.listButton.text(ShellI18nHelper.driverVersionList());
             // 这里是「已安装版本列表」，用列表图标；盾牌是验证，语义对不上
-            this.listButton.setGraphic(new ListSVGGlyph());
+            this.listButton.graphic(new ListSVGGlyph());
             this.listButton.getStyleClass().addAll(
                     "driver-button", "driver-button-quiet", "driver-button-compact");
             this.listButton.setMinWidth(Region.USE_PREF_SIZE);
             this.listButton.setMaxWidth(Region.USE_PREF_SIZE);
-            this.listButton.setOnAction(event -> {
+            this.listButton.onAction(event -> {
                 ShellDriverItem item = this.getTableItem();
                 if (listAction != null && item != null) {
                     listAction.accept(item);
@@ -105,20 +105,20 @@ public class ShellDriverActionTableColumn extends FXTableColumn<ShellDriverItem,
         @Override
         protected void updateItem(ShellDriverItem item, boolean empty) {
             super.updateItem(item, empty);
-            super.setText(null);
+            super.text(null);
             if (empty || item == null) {
-                super.setGraphic(null);
+                super.graphic(null);
                 return;
             }
-            this.installButton.setText(item.getActionText());
+            this.installButton.text(item.getActionText());
             // 装哪个版本写在提示里，省得还要去「要求版本」列对照
-            this.installButton.setTipText(item.getActionText() + " " + item.getRequiredText());
+            this.installButton.tipText(item.getActionText() + " " + item.getRequiredText());
             // 装过与否都允许再点：想重装、想换版本由用户自己把控；
             // 只有不能再从仓库下载的驱动（本地导入的自定义驱动）才没有安装入口
-            this.installButton.setDisable(!item.isInstallable());
+            this.installButton.disable(!item.isInstallable());
             // 没装过也能打开列表，看到空列表同样是有效信息
-            this.listButton.setDisable(false);
-            super.setGraphic(this.content);
+            this.listButton.disable(false);
+            super.graphic(this.content);
             this.initLineHeight();
         }
     }

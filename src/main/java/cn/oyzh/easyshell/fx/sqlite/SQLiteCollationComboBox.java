@@ -18,7 +18,7 @@ public class SQLiteCollationComboBox extends FXComboBox<String> {
 
     @Override
     public void initNode() {
-        this.setConverter(new StringConverter<>() {
+        this.converter(new StringConverter<>() {
             @Override
             public String toString(String value) {
                 return StringUtil.isBlank(value)

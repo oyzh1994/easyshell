@@ -13,7 +13,7 @@ public class ShellBackgroundFillModeComboBox extends FXComboBox<ShellBackgroundF
 
     @Override
     public void initNode() {
-        this.setConverter(new SimpleStringConverter<>() {
+        this.converter(new SimpleStringConverter<>() {
             @Override
             public String toString(ShellBackgroundFillMode mode) {
                 return mode == null ? "" : mode.displayName();

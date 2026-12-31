@@ -91,7 +91,7 @@ public class ShellRedisKeyRowTableView<R extends ShellRedisKeyRow> extends FXTab
     protected void initEvenListener() {
         super.initEvenListener();
         // 右键菜单事件
-        this.setOnContextMenuRequested(e -> {
+        this.onContextMenuRequested(e -> {
             List<? extends MenuItem> items = this.getMenuItems();
             if (CollectionUtil.isNotEmpty(items)) {
                 this.showContextMenu(items, e.getScreenX(), e.getScreenY());
@@ -109,11 +109,11 @@ public class ShellRedisKeyRowTableView<R extends ShellRedisKeyRow> extends FXTab
         menuItems.add(add);
 
         FXMenuItem copy = MenuItemHelper.copy(this.copyAction);
-        copy.setDisable(rows.isEmpty());
+        copy.disable(rows.isEmpty());
         menuItems.add(copy);
 
         FXMenuItem delete = MenuItemHelper.delete(this.deleteAction);
-        delete.setDisable(rows.isEmpty());
+        delete.disable(rows.isEmpty());
         menuItems.add(delete);
 
         return menuItems;

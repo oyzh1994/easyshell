@@ -22,18 +22,18 @@ public class ShellHttpResponseHeadersTableView extends FXTableView<ShellHttpKeyV
         TableViewUtil.copyCellDataOnDoubleClicked(this);
 
         FXTableColumn<ShellHttpKeyValue, String> name = new FXTableColumn<>();
-        name.setText(I18nHelper.key());
+        name.text(I18nHelper.key());
         name.setPrefWidth(240);
-        name.setSortable(false);
-        name.setCellValueFactory(cell -> cell.getValue().keyProperty());
-        name.setCellFactory(TextFieldTableCell.forTableColumn());
+        name.sortable(false);
+        name.cellValueFactory(cell -> cell.getValue().keyProperty());
+        name.cellFactory(TextFieldTableCell.forTableColumn());
 
         FXTableColumn<ShellHttpKeyValue, String> value = new FXTableColumn<>();
-        value.setText(I18nHelper.value());
+        value.text(I18nHelper.value());
         value.setPrefWidth(600);
-        value.setSortable(false);
-        value.setCellValueFactory(cell -> cell.getValue().valueProperty());
-        value.setCellFactory(TextFieldTableCell.forTableColumn());
+        value.sortable(false);
+        value.cellValueFactory(cell -> cell.getValue().valueProperty());
+        value.cellFactory(TextFieldTableCell.forTableColumn());
 
         this.getColumns().setAll(java.util.List.of(name, value));
         this.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);

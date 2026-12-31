@@ -270,7 +270,7 @@ public class ShellUpdateZKConnectController extends StageController {
         }
         // 名称未填，则直接以host为名称
         if (StringUtil.isBlank(this.name.getTextTrim())) {
-            this.name.setText(host.replace(":", "_"));
+            this.name.text(host.replace(":", "_"));
         }
         try {
             String name = this.name.getTextTrim();
@@ -319,7 +319,7 @@ public class ShellUpdateZKConnectController extends StageController {
             // 内容包含“:”，则直接切割字符为ip端口
             if (t1 != null && t1.contains(":")) {
                 try {
-                    this.hostIp.setText(t1.split(":")[0]);
+                    this.hostIp.text(t1.split(":")[0]);
                     this.hostPort.setValue(Integer.parseInt(t1.split(":")[1]));
                 } catch (Exception ex) {
                     ex.printStackTrace();
@@ -332,12 +332,12 @@ public class ShellUpdateZKConnectController extends StageController {
     public void onWindowShown(WindowEvent event) {
         super.onWindowShown(event);
         this.shellConnect = this.getProp("shellConnect");
-        this.name.setText(this.shellConnect.getName());
-        this.hostIp.setText(this.shellConnect.hostIp());
-        this.remark.setText(this.shellConnect.getRemark());
+        this.name.text(this.shellConnect.getName());
+        this.hostIp.text(this.shellConnect.hostIp());
+        this.remark.text(this.shellConnect.getRemark());
         this.osType.select(this.shellConnect.getOsType());
         this.hostPort.setValue(this.shellConnect.hostPort());
-        this.readonlyMode.setSelected(this.shellConnect.isReadonly());
+        this.readonlyMode.selected(this.shellConnect.isReadonly());
         this.executeTimOut.setValue(this.shellConnect.getExecuteTimeOut());
         this.connectTimeOut.setValue(this.shellConnect.getConnectTimeOut());
         // 代理配置
@@ -358,8 +358,8 @@ public class ShellUpdateZKConnectController extends StageController {
                 password = saslConfig.getPassword();
             }
         }
-        this.authUser.setText(user == null ? "" : user);
-        this.authPassword.setText(password == null ? "" : password);
+        this.authUser.text(user == null ? "" : user);
+        this.authPassword.text(password == null ? "" : password);
         this.stage.switchOnTab();
         this.stage.hideOnEscape();
     }

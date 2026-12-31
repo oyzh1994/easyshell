@@ -105,25 +105,25 @@ public class ShellDBTriggerInfoController extends StageController {
             this.stage.close();
             return;
         }
-        this.name.setText(data.getName());
+        this.name.text(data.getName());
         if (data.hasTableName()) {
             this.tableNameBox.display();
-            this.tableName.setText(data.getTableName());
+            this.tableName.text(data.getTableName());
         }
         if (data.hasPolicy()) {
             this.policyBox.display();
-            this.policy.setText(data.getPolicy());
+            this.policy.text(data.getPolicy());
         }
         if (data.hasDefinition()) {
             this.definitionBox.display();
             this.definition.setDialect(data.getDialect());
-            this.definition.setText(data.getDefinition());
+            this.definition.text(data.getDefinition());
         }
         boolean hasDDL = data.hasCreateDefinition();
-        this.ddlTab.setDisable(!hasDDL);
+        this.ddlTab.disable(!hasDDL);
         if (hasDDL) {
             this.createDefinition.setDialect(data.getDialect());
-            this.createDefinition.setText(data.getCreateDefinition());
+            this.createDefinition.text(data.getCreateDefinition());
         }
     }
 

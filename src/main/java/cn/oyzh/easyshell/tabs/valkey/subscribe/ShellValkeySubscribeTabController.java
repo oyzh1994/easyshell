@@ -97,7 +97,7 @@ public class ShellValkeySubscribeTabController extends RichTabController {
             if (StringUtils.isEmpty(channel)) {
                 MessageBox.warn(I18nHelper.pleaseInputContent(), this.getWindow());
                 this.channel.requestFocus();
-                this.subscribe.setSelected(false);
+                this.subscribe.selected(false);
                 return;
             }
             this.channel.disable();

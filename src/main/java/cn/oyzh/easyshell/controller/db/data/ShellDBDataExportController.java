@@ -691,7 +691,7 @@ public class ShellDBDataExportController extends AbstractShellDBDataController {
     @FXML
     private void selectAllFiled() {
         for (FXCheckBox item : this.tableColumns.getItems()) {
-            item.setSelected(true);
+            item.selected(true);
         }
     }
 
@@ -701,7 +701,7 @@ public class ShellDBDataExportController extends AbstractShellDBDataController {
     @FXML
     private void unselectAllField() {
         for (FXCheckBox item : this.tableColumns.getItems()) {
-            item.setSelected(false);
+            item.selected(false);
         }
     }
 }

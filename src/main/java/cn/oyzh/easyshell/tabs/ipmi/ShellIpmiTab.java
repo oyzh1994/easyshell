@@ -44,8 +44,8 @@ public class ShellIpmiTab extends ShellTermTab implements ModuleManaged, LLMTabC
         SVGGlyph graphic = (SVGGlyph) this.getGraphic();
         if (graphic == null) {
             graphic = ShellOsTypeComboBox.getGlyph(this.shellConnect().getOsType());
-            graphic.setCursor(Cursor.DEFAULT);
-            this.setGraphic(graphic);
+            graphic.cursor(Cursor.DEFAULT);
+            this.graphic(graphic);
         }
     }
 

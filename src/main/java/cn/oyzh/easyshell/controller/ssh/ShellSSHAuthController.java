@@ -206,7 +206,7 @@ public class ShellSSHAuthController extends StageController {
     public void onWindowShown(WindowEvent event) {
         super.onWindowShown(event);
         this.connect = this.getProp("connect");
-        this.userName.setText(this.connect.getUser());
+        this.userName.text(this.connect.getUser());
         // 默认清除
         this.removeProp("connect");
         this.appendTitle("[" + this.connect.getHost() + "]");

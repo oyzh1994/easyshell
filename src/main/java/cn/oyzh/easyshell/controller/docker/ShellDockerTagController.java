@@ -98,8 +98,8 @@ public class ShellDockerTagController extends StageController {
         super.onWindowShown(event);
         this.exec = this.getProp("exec");
         this.image = this.getProp("image");
-        this.name.setText(this.image.getImageName());
-        this.imageName.setText(this.image.getImageName());
+        this.name.text(this.image.getImageName());
+        this.imageName.text(this.image.getImageName());
         this.stage.switchOnTab();
         this.stage.hideOnEscape();
     }

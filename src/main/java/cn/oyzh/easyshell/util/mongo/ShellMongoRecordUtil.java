@@ -71,21 +71,21 @@ public class ShellMongoRecordUtil {
         } else if (column.supportCode()) {
             ShellMongoCodeTextFiled textField = new ShellMongoCodeTextFiled();
             textField.setValue(object);
-            textField.setBackground(ControlUtil.background(Color.valueOf("#D4E0D0")));
+            textField.background(ControlUtil.background(Color.valueOf("#D4E0D0")));
             node = textField;
         } else if (column.supportObjectId()) {
             FXTextField textField = new FXTextField();
-            textField.setBackground(ControlUtil.background(Color.valueOf("#FEE9E4")));
+            textField.background(ControlUtil.background(Color.valueOf("#FEE9E4")));
             textField.setValue(object);
             node = textField;
         } else if ("decimal".equalsIgnoreCase(column.getType())) {
             FXTextField textField = new FXTextField();
-            textField.setBackground(ControlUtil.background(Color.valueOf("#CDECFA")));
+            textField.background(ControlUtil.background(Color.valueOf("#CDECFA")));
             textField.setValue(object);
             node = textField;
         } else if ("regex".equalsIgnoreCase(column.getType())) {
             FXTextField textField = new FXTextField();
-            textField.setBackground(ControlUtil.background(Color.valueOf("#E8E0F0")));
+            textField.background(ControlUtil.background(Color.valueOf("#E8E0F0")));
             textField.setValue(ShellMongoDataUtil.toRegexText(object));
             node = textField;
         } else {

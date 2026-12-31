@@ -87,8 +87,8 @@ public class ShellZKQueryDataTabController extends RichTabController {
         this.format.selectObj(formatType);
         // 绑定监听器
         this.data.addTextChangeListener((observable, oldValue, newValue) -> this.save.enable());
-        this.data.undoableProperty().addListener((observable, oldValue, newValue) -> this.undo.setDisable(!newValue));
-        this.data.redoableProperty().addListener((observable, oldValue, newValue) -> this.redo.setDisable(!newValue));
+        this.data.undoableProperty().addListener((observable, oldValue, newValue) -> this.undo.disable(!newValue));
+        this.data.redoableProperty().addListener((observable, oldValue, newValue) -> this.redo.disable(!newValue));
         this.data.highlightProperty().bind(this.filter.textProperty());
         this.data.highlightRegexProperty().bind(this.filter.regexPropery());
         this.data.highlightMacthCaseProperty().bind(this.filter.matchCasePropery());

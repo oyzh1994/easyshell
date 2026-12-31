@@ -22,7 +22,7 @@ public class LLMProviderComboBox extends FXComboBox<LLMProvider> {
      * 构造LLMProviderComboBox实例
      */
     public LLMProviderComboBox() {
-        this.setCellFactory(list -> new LLMProviderCell());
+        this.cellFactory(list -> new LLMProviderCell());
         this.setButtonCell(new LLMProviderCell());
         this.reloadProviders();
     }
@@ -65,7 +65,7 @@ public class LLMProviderComboBox extends FXComboBox<LLMProvider> {
             target = providers.getFirst();
         }
         if (target == null) {
-            this.setValue(null);
+            this.value(null);
         } else {
             this.getSelectionModel().select(target);
         }

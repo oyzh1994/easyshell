@@ -45,8 +45,8 @@ public final class ShellTermWidgetUtil {
         replacement.setId(current.getId());
         replacement.setFlexWidth(current.getFlexWidth());
         replacement.setFlexHeight(current.getFlexHeight());
-        replacement.setManaged(current.isManaged());
-        replacement.setVisible(current.isVisible());
+        replacement.managed(current.isManaged());
+        replacement.visible(current.isVisible());
         pane.getChildren().set(index, replacement);
         pane.applyCss();
         pane.layout();

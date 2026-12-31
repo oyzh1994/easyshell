@@ -23,8 +23,8 @@ public class LLMProviderActiveTableColumn extends FXTableColumn<LLMProvider, LLM
      * 构造LLMProviderActiveTableColumn实例
      */
     public LLMProviderActiveTableColumn() {
-        this.setCellValueFactory(data -> new ReadOnlyObjectWrapper<>(data.getValue()));
-        this.setCellFactory(this.cellFactory());
+        this.cellValueFactory(data -> new ReadOnlyObjectWrapper<>(data.getValue()));
+        this.cellFactory(this.cellFactory());
     }
 
     @Override
@@ -44,7 +44,7 @@ public class LLMProviderActiveTableColumn extends FXTableColumn<LLMProvider, LLM
          * 构造ActiveCell实例
          */
         private ActiveCell() {
-            this.toggleSwitch.setText(null);
+            this.toggleSwitch.text(null);
             this.toggleSwitch.selectedChanged((observable, oldValue, newValue) -> {
                 if (this.updating || this.provider == null) {
                     return;
@@ -54,7 +54,7 @@ public class LLMProviderActiveTableColumn extends FXTableColumn<LLMProvider, LLM
                         : LLMProviderStore.INSTANCE.deactivate(this.provider);
                 if (!success) {
                     this.updating = true;
-                    this.toggleSwitch.setSelected(oldValue);
+                    this.toggleSwitch.selected(oldValue);
                     this.updating = false;
                     return;
                 }
@@ -74,17 +74,17 @@ public class LLMProviderActiveTableColumn extends FXTableColumn<LLMProvider, LLM
         @Override
         protected void updateItem(LLMProvider item, boolean empty) {
             super.updateItem(item, empty);
-            super.setText(null);
+            super.text(null);
             if (empty || item == null) {
                 this.provider = null;
-                super.setGraphic(null);
+                super.graphic(null);
                 return;
             }
             this.provider = item;
             this.updating = true;
-            this.toggleSwitch.setSelected(item.isActive());
+            this.toggleSwitch.selected(item.isActive());
             this.updating = false;
-            super.setGraphic(this.toggleSwitch);
+            super.graphic(this.toggleSwitch);
         }
     }
 }

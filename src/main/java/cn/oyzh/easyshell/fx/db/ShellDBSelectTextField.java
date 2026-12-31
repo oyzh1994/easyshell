@@ -101,7 +101,7 @@ public class ShellDBSelectTextField extends SelectTextFiled<String> {
 
     @Override
     public void initNode() {
-        this.setTipText(I18nHelper.pleaseInputContent());
+        this.tipText(I18nHelper.pleaseInputContent());
         this.setItemList(new ArrayList<>());
         this.skin().setConverter(new SimpleStringConverter<String>() {
             @Override

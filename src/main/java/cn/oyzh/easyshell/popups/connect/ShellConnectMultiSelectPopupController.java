@@ -104,7 +104,7 @@ public class ShellConnectMultiSelectPopupController extends PopupController {
         }
         this.updating = true;
         try {
-            this.selectAllCheck.setSelected(all);
+            this.selectAllCheck.selected(all);
         } finally {
             this.updating = false;
         }
@@ -178,7 +178,7 @@ public class ShellConnectMultiSelectPopupController extends PopupController {
             }
         }
         if (this.selectAllCheck != null) {
-            this.selectAllCheck.setSelected(!this.listView.getItems().isEmpty());
+            this.selectAllCheck.selected(!this.listView.getItems().isEmpty());
             this.selectAllCheck.selectedProperty().addListener((observable, oldValue, newValue) -> {
                 if (this.updating) {
                     return;
@@ -186,7 +186,7 @@ public class ShellConnectMultiSelectPopupController extends PopupController {
                 this.updating = true;
                 try {
                     for (FXCheckBox checkBox : this.listView.getItems()) {
-                        checkBox.setSelected(Boolean.TRUE.equals(newValue));
+                        checkBox.selected(Boolean.TRUE.equals(newValue));
                     }
                 } finally {
                     this.updating = false;
@@ -201,7 +201,7 @@ public class ShellConnectMultiSelectPopupController extends PopupController {
         super.onPopupInitialize(window);
         // 列表项与全选行保持相同的行高、左缩进与垂直居中
         this.listView.setFixedCellSize(25);
-        this.listView.setCellFactory(new Callback<>() {
+        this.listView.cellFactory(new Callback<>() {
             @Override
             public ListCell<FXCheckBox> call(ListView<FXCheckBox> param) {
                 ListCell<FXCheckBox> cell = new ListCell<>() {

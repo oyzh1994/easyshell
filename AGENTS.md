@@ -4,7 +4,7 @@
 > 细节见历史开发日志 `.workbuddy/memory/YYYY-MM-DD.md`、`skills/database-integration-testing/SKILL.md`、`docs/access/`、`agents/jdbc-generic-protocol*.md`；IPMI 全部细节见 `2026-12-17/18` 日志与 `docker/ipmi/`。
 
 ## 用户制定规矩（审查项目时最高优先级）
-> 1-6、11-14 为 2026-12-22 用户当面明确留下；7-10 为从历史日志中检索补录的同类强调；15 为 2026-12-23 用户明确留下。后续代码审查/评审/修改时优先以这几条为准，高于其他习惯或历史写法。
+> 1-6、11-14 为 2026-12-22 用户当面明确留下；7-10 为从历史日志中检索补录的同类强调；15 为 2026-12-23 用户明确留下；16 为 2027-01-01 用户明确留下。后续代码审查/评审/修改时优先以这几条为准，高于其他习惯或历史写法。
 1. JavaFX 组件优先以 `fx-plus` 项目的 `FX` 开头组件为准（如 `FXHBox`、`FXTextField` 等），而非原生 JavaFX 控件。
 2. 不使用 `var` 关键字声明变量，一律写显式类型（维护困难）。
 3. 不使用全限定符引入类和方法，一律用 `import`（维护困难）。
@@ -20,6 +20,7 @@
 13. 方法之间以及类成员之间必须保留且只保留单个空行，不多也不少：不得连续出现两个及以上空行，也不得省略空行；类成员含字段、构造方法、方法、初始化块和嵌套类型（涉及修改的代码按此格式把关）。
 14. 代码文件头注释的 `@since` 日期统一为该文件首次提交的日期（可用 `git log --diff-filter=A --format=%as -- <file>` 查），`@author` 统一为 `oyzh`；外部引入的库除外，内部库均以 `cn.oyzh` 开头。
 15. `ShellConnect` 除非用户明确说明，不得额外增加字段，协议特有配置统一使用 `extras` 扩展字段（`putExtra`/`getExtra`），并由协议选项类封装存取（如 `ShellWslOptions`、`ShellIpmiOptions`）。
+16. 在 Java 代码中（不含 FXML）操作 FX 组件属性时，优先使用 UI 线程安全的同参方法，不要直接调用原生 `setXxx`：如 `setText` 用 `text(String)`、`setSelected` 用 `selected(boolean)`、`setValue` 用 `value(T)`、`setProgress` 用 `progress(double)`、`setDisable` 用 `disable(boolean)`、`setVisible` 用 `visible(boolean)`、`setManaged` 用 `managed(boolean)`、`setPromptText` 用 `promptText(String)`、`setEditable` 用 `editable(boolean)`、`setBackground` 用 `background(Background)`、`setTextFill` 用 `textFill(Paint)`、`setGraphic` 用 `graphic(Node)`、`setTipText` 用 `tipText(String)`、`setTipKeyCombination` 用 `tipKeyCombination(...)`、`setCursor` 用 `cursor(Cursor)`、`setSpacing` 用 `spacing(double)`、`setPadding` 用 `padding(Insets)`、`setClosable` 用 `closable(boolean)`、`setAccelerator` 用 `accelerator(...)`、`setConverter` 用 `converter(...)`、`setCellValueFactory` 用 `cellValueFactory(...)`、`setCellFactory` 用 `cellFactory(...)` 等；若 `fx-plus` 组件缺少对应同参安全方法，先补齐到对应组件或适配器（通常通过 `FXUtil.runWait` 封装），再在业务代码调用。组件实现内部的 `super.setXxx`、确无封装能力或非 FX 组件属性除外。
 
 ## 硬性规则
 - **发布前必跑性能评估**：每个版本发布前都要跑基准测试（启动 PWS/类数量/内存），内存回归是硬性门禁。1.2.7 曾因"驱动类被提前加载"多加载 1600 个类、多占 16MB，已修（延迟初始化驱动）；1.2.8 又暴露自动升级检查多加载 ~17MB（见 2026-12-23 日志）。排查内存必须先做开关对照实验，禁止静态推测归因。macOS 基线见 `agents/performance-baseline-macos.md`（脚本 `tools/perf-baseline-macos.sh`，基于 libproc + 外部 jcmd，2026-12-23 新包+调参后稳定 Footprint 233.22MB / 峰值 301.55MB / 6563 类 / Metaspace 32.69MB，阈值 >250MB 需排查）。
@@ -59,6 +60,7 @@
   - 数据匹配、正则、LLM 语言名/提示词、系统输出识别词、异常错误码识别词、布尔文本映射、协议名/技术格式占位等数据字面量（详见 `docs/file-watch-i18n-assessment.md`）。
 - **活动代码质量扫描**：
   - 禁止 `var`、全限定符（同名冲突等合法例外除外）、`printStackTrace()`、`System.out`/`System.err` 日志、硬编码界面文案；
+  - Java 代码操作 FX 组件属性须优先使用 `fx-plus` 提供的 UI 线程安全同参方法（`text`/`selected`/`value`/`progress`/`disable(boolean)`/`visible(boolean)`/`managed(boolean)`/`tipText`/`cursor`/`spacing`/`padding`/`graphic` 等），禁止在业务代码直接调用 `setXxx` 承担跨线程 UI 更新；缺少封装时先在 `fx-plus` 补齐（FXML 不适用）；
   - 顶层类 Javadoc 必须含 `@author oyzh` 与首次提交日期 `@since`；`@Override` 方法不写 Javadoc；
   - 方法之间以及类成员之间必须保留且只保留单个空行，不多也不少；文件以 LF 保存；日志统一 `JulLog`，日志/异常文案用英文；旧局部实现整段 `//` 注释并写明取代说明；
   - 改动涉及 i18n 时同步 8 个语言包并运行 `I18nResourceIntegrityTest`；不得在代码中拼接 i18n 文案。

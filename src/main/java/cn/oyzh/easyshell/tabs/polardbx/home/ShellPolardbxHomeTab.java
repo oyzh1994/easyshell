@@ -29,8 +29,8 @@ public class ShellPolardbxHomeTab extends RichTab {
         PolardbxSVGGlyph graphic = (PolardbxSVGGlyph) this.getGraphic();
         if (graphic == null) {
             graphic = new PolardbxSVGGlyph();
-            graphic.setCursor(Cursor.DEFAULT);
-            this.setGraphic(graphic);
+            graphic.cursor(Cursor.DEFAULT);
+            this.graphic(graphic);
         }
     }
 

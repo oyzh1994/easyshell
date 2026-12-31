@@ -18,7 +18,7 @@ public class ShellSerialPortNameTextFiled extends SelectTextFiled<String> {
             this.addItem(port.getSystemPortName());
         }
         if (ArrayUtil.isNotEmpty(ports)) {
-            this.setText(ports[0].getSystemPortName());
+            this.text(ports[0].getSystemPortName());
         }
     }
 }

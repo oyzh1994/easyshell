@@ -64,10 +64,10 @@ public class ShellProxyProviderPane extends FXVBox {
         this.proxyProtocol.setRequire(true);
         this.proxyProtocol.setRealHeight(30);
         this.proxyProtocol.setFlexWidth("100% - 180");
-        this.proxyProtocol.setTipText(I18nResourceBundle.i18nString("base.hostTip"));
+        this.proxyProtocol.tipText(I18nResourceBundle.i18nString("base.hostTip"));
         this.proxyProtocol.setInitIndex(1);
 
-        this.proxyHost.setTipText(I18nResourceBundle.i18nString("base.hostTip"));
+        this.proxyHost.tipText(I18nResourceBundle.i18nString("base.hostTip"));
         this.proxyHost.setRequire(true);
         this.proxyHost.setRealHeight(30);
         this.proxyHost.setFlexWidth("100% - 285");
@@ -86,11 +86,11 @@ public class ShellProxyProviderPane extends FXVBox {
         this.proxyAuthType.setFlexWidth("100% - 180");
         this.proxyAuthType.setInitIndex(0);
 
-        this.proxyUser.setTipText(I18nResourceBundle.i18nString("base.userNameTip"));
+        this.proxyUser.tipText(I18nResourceBundle.i18nString("base.userNameTip"));
         this.proxyUser.setRequire(true);
         this.proxyUser.setRealHeight(30);
         this.proxyUser.setFlexWidth("50% - 90");
-        this.proxyPassword.setTipText(I18nResourceBundle.i18nString("base.passwordTip"));
+        this.proxyPassword.tipText(I18nResourceBundle.i18nString("base.passwordTip"));
         this.proxyPassword.setRequire(true);
         this.proxyPassword.setRealHeight(30);
         this.proxyPassword.setFlexWidth("50% - 95");
@@ -217,7 +217,7 @@ public class ShellProxyProviderPane extends FXVBox {
         if (connect == null) {
             return;
         }
-        this.enableProxy.setSelected(connect.isEnableProxy());
+        this.enableProxy.selected(connect.isEnableProxy());
         ShellProxyConfig config = connect.getProxyConfig();
         if (config != null) {
             this.proxyHost.setValue(config.getHost());

@@ -31,8 +31,8 @@ public class ShellDBSequenceDesignTab extends RichTab {
         SequenceSVGGlyph graphic = (SequenceSVGGlyph) this.getGraphic();
         if (graphic == null) {
             graphic = new SequenceSVGGlyph();
-            graphic.setCursor(Cursor.DEFAULT);
-            this.setGraphic(graphic);
+            graphic.cursor(Cursor.DEFAULT);
+            this.graphic(graphic);
         }
     }
 

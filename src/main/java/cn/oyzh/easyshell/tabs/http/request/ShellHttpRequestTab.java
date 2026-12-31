@@ -23,7 +23,7 @@ public class ShellHttpRequestTab extends RichTab {
      * 构造请求标签页
      */
     public ShellHttpRequestTab() {
-        super.setClosable(true);
+        super.closable(true);
     }
 
     @Override
@@ -49,8 +49,8 @@ public class ShellHttpRequestTab extends RichTab {
         SVGGlyph graphic = (SVGGlyph) this.getGraphic();
         if (graphic == null) {
             graphic = new HttpSVGGlyph();
-            graphic.setCursor(Cursor.DEFAULT);
-            this.setGraphic(graphic);
+            graphic.cursor(Cursor.DEFAULT);
+            this.graphic(graphic);
         }
     }
 

@@ -282,8 +282,8 @@ public class ShellZKDataTransportController extends StageController {
         super.bindListeners();
         this.sourceInfo.selectedItemChanged(newValue -> {
             if (newValue != null) {
-                this.sourceHost.setText(newValue.getHost());
-                this.sourceInfoName.setText(newValue.getName());
+                this.sourceHost.text(newValue.getHost());
+                this.sourceInfoName.text(newValue.getName());
             } else {
                 this.sourceHost.clear();
                 this.sourceInfoName.clear();
@@ -295,8 +295,8 @@ public class ShellZKDataTransportController extends StageController {
         });
         this.targetInfo.selectedItemChanged(newValue -> {
             if (newValue != null) {
-                this.targetHost.setText(newValue.getHost());
-                this.targetInfoName.setText(newValue.getName());
+                this.targetHost.text(newValue.getHost());
+                this.targetInfoName.text(newValue.getName());
             } else {
                 this.targetHost.clear();
                 this.targetInfoName.clear();
@@ -308,14 +308,14 @@ public class ShellZKDataTransportController extends StageController {
         });
         this.sourceCharset.selectedItemChanged((observable, oldValue, newValue) -> {
             if (newValue != null) {
-                this.sourceCharsetName.setText(newValue);
+                this.sourceCharsetName.text(newValue);
             } else {
                 this.sourceCharsetName.clear();
             }
         });
         this.targetCharset.selectedItemChanged((observable, oldValue, newValue) -> {
             if (newValue != null) {
-                this.targetCharsetName.setText(newValue);
+                this.targetCharsetName.text(newValue);
             } else {
                 this.targetCharsetName.clear();
             }

@@ -365,13 +365,13 @@ public class LLMView extends FXSplitPane {
     private FXVBox buildComposer() {
         FXVBox composer = new FXVBox();
         composer.getStyleClass().add("llm-composer");
-        composer.setSpacing(4);
-        composer.setPadding(new Insets(4, 14, 6, 14));
+        composer.spacing(4);
+        composer.padding(new Insets(4, 14, 6, 14));
 
         // 第一行仅保留会话、附件按钮与用量环；附件标签不再占用输入框上方空间
         this.attachmentBar.getStyleClass().add("llm-attachment-bar");
         this.attachmentBar.setAlignment(Pos.CENTER_LEFT);
-        this.attachmentBar.setSpacing(6);
+        this.attachmentBar.spacing(6);
         Region attachmentSpacer = new Region();
         FXHBox.setHgrow(attachmentSpacer, Priority.ALWAYS);
         this.attachmentBar.addChild(
@@ -380,8 +380,8 @@ public class LLMView extends FXSplitPane {
                 attachmentSpacer,
                 this.contextUsageSlot
         );
-        this.attachmentBar.setVisible(true);
-        this.attachmentBar.setManaged(true);
+        this.attachmentBar.visible(true);
+        this.attachmentBar.managed(true);
         composer.getChildren().add(this.attachmentBar);
 
         // 输入编辑器：使用聊天高亮格式，突出网址、文件路径、IP、命令等运维信息
@@ -426,7 +426,7 @@ public class LLMView extends FXSplitPane {
                 return;
             }
             // 输入法组合中的拼音/候选也算已有输入，立即隐藏占位，避免与组合文本重叠
-            this.inputPrompt.setVisible(false);
+            this.inputPrompt.visible(false);
             this.composingIme = true;
             this.imeSettle.playFromStart();
         });
@@ -470,10 +470,10 @@ public class LLMView extends FXSplitPane {
             event.consume();
         });
         // 占位提示，编辑器本身不支持提示文本，这里用浮层实现
-        this.inputPrompt.setText(ShellI18nHelper.shellLlmInputPlaceholder());
+        this.inputPrompt.text(ShellI18nHelper.shellLlmInputPlaceholder());
         this.inputPrompt.getStyleClass().add("llm-input-prompt");
-        this.inputPrompt.setMouseTransparent(true);
-        this.inputPrompt.setWrapText(true);
+        this.inputPrompt.mouseTransparent(true);
+        this.inputPrompt.wrapText(true);
         this.inputPrompt.setMaxWidth(Double.MAX_VALUE);
         this.inputPrompt.setAlignment(Pos.TOP_LEFT);
         StackPane.setAlignment(this.inputPrompt, Pos.TOP_LEFT);
@@ -494,7 +494,7 @@ public class LLMView extends FXSplitPane {
         FXHBox toolbar = new FXHBox();
         toolbar.getStyleClass().add("llm-toolbar");
         toolbar.setAlignment(Pos.CENTER_LEFT);
-        toolbar.setSpacing(8);
+        toolbar.spacing(8);
 
         Region spacer = new Region();
         FXHBox.setHgrow(spacer, Priority.ALWAYS);
@@ -512,8 +512,8 @@ public class LLMView extends FXSplitPane {
         // 用首选宽度预留位置，窄面板时允许被压缩，不参与撑大面板。
         this.taskStatusLabel.setMinWidth(0);
         this.taskStatusLabel.setPrefWidth(120);
-        this.taskStatusLabel.setVisible(false);
-        this.taskStatusLabel.setManaged(false);
+        this.taskStatusLabel.visible(false);
+        this.taskStatusLabel.managed(false);
 
         toolbar.addChild(
                 this.labeledCombo(I18nHelper.model(), this.modelComboBox),
@@ -703,7 +703,7 @@ public class LLMView extends FXSplitPane {
         AnchorPane.setLeftAnchor(this.messageListView, 0.0);
         this.messageArea.getChildren().add(this.messageListView);
         this.getItems().addAll(this.messageArea, composer);
-        this.setDividerPositions(0.7, 0.3);
+        this.dividerPositions(0.7, 0.3);
         composer.setMinHeight(132);
         this.messageListView.setMinHeight(250);
         this.messageArea.setMinHeight(250);
@@ -729,7 +729,7 @@ public class LLMView extends FXSplitPane {
         comboBox.setMaxWidth(SELECTOR_WIDTH);
         FXHBox box = new FXHBox(label, comboBox);
         box.setAlignment(Pos.CENTER_LEFT);
-        box.setSpacing(3);
+        box.spacing(3);
         box.setMinWidth(SELECTOR_LABEL_WIDTH + SELECTOR_WIDTH + 3);
         FXHBox.setHgrow(box, Priority.NEVER);
         return box;
@@ -742,10 +742,10 @@ public class LLMView extends FXSplitPane {
      */
     private FXButton buildAttachButton() {
         FileSVGGlyph glyph = new FileSVGGlyph();
-        this.attachButton.setGraphic(glyph);
+        this.attachButton.graphic(glyph);
         this.attachButton.getStyleClass().add("llm-file-button");
         this.attachButton.setTooltip(new Tooltip(I18nHelper.pleaseSelectFile()));
-        this.attachButton.setOnAction(event -> this.chooseFile());
+        this.attachButton.onAction(event -> this.chooseFile());
         return this.attachButton;
     }
 
@@ -757,12 +757,12 @@ public class LLMView extends FXSplitPane {
     private FXButton buildSendButton() {
         this.sendGlyph.setColor(Color.WHITE);
         this.stopGlyph.setColor(Color.WHITE);
-        this.sendButton.setGraphic(this.sendGlyph);
+        this.sendButton.graphic(this.sendGlyph);
         this.sendButtonTooltip.setText(I18nHelper.send());
         this.sendButton.setTooltip(this.sendButtonTooltip);
         this.sendButton.getStyleClass().add("llm-send-button");
         this.sendButton.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
-        this.sendButton.setOnAction(event -> {
+        this.sendButton.onAction(event -> {
             if (this.busy) {
                 if (this.stopHandler != null) {
                     this.stopHandler.run();
@@ -783,10 +783,10 @@ public class LLMView extends FXSplitPane {
      */
     private FXButton buildSettingsButton() {
         SettingSVGGlyph glyph = new SettingSVGGlyph();
-        this.settingsButton.setGraphic(glyph);
+        this.settingsButton.graphic(glyph);
         this.settingsButton.getStyleClass().add("llm-settings-button");
         this.settingsButton.setTooltip(new Tooltip(I18nHelper.setting()));
-        this.settingsButton.setOnAction(event -> this.showSettingsMenu());
+        this.settingsButton.onAction(event -> this.showSettingsMenu());
         return this.settingsButton;
     }
 
@@ -1606,7 +1606,7 @@ public class LLMView extends FXSplitPane {
         this.updatingModels = true;
         try {
             this.modelComboBox.getItems().setAll(choices);
-            this.modelComboBox.setValue(target);
+            this.modelComboBox.value(target);
         } finally {
             this.updatingModels = false;
         }
@@ -1775,7 +1775,7 @@ public class LLMView extends FXSplitPane {
     private void updateSendState() {
         String text = this.inputArea.getText();
         boolean hasText = StringUtil.isNotBlank(LLMAttachmentToken.strip(text));
-        this.sendButton.setDisable(!this.busy && !hasText && this.selectedFiles.isEmpty());
+        this.sendButton.disable(!this.busy && !hasText && this.selectedFiles.isEmpty());
         // 内容为空时显示占位提示
         this.updateInputPrompt(text);
     }
@@ -1788,7 +1788,7 @@ public class LLMView extends FXSplitPane {
     private void updateInputPrompt(String text) {
         boolean visible = StringUtil.isEmpty(text);
         if (this.inputPrompt.isVisible() != visible) {
-            this.inputPrompt.setVisible(visible);
+            this.inputPrompt.visible(visible);
         }
     }
 
@@ -2082,7 +2082,7 @@ public class LLMView extends FXSplitPane {
                 ? new LLMModelCapability()
                 : choice.capability(this.getSelectedProvider());
         boolean thinking = this.modelCapability.isThinking();
-        this.thinkingLevelComboBox.setDisable(!thinking);
+        this.thinkingLevelComboBox.disable(!thinking);
         this.thinkingLevelComboBox.setTooltip(thinking ? null : new Tooltip(
                 I18nResourceBundle.i18nString(
                         "shell.llm.modelCapability.thinkingDisabled")));
@@ -2125,7 +2125,7 @@ public class LLMView extends FXSplitPane {
      * @param targetBusy 目标Busy
      */
     private void applyBusyState(boolean targetBusy) {
-        this.sendButton.setGraphic(targetBusy ? this.stopGlyph : this.sendGlyph);
+        this.sendButton.graphic(targetBusy ? this.stopGlyph : this.sendGlyph);
         this.sendButtonTooltip.setText(targetBusy ? I18nHelper.stop() : I18nHelper.send());
         this.sendButton.getStyleClass().removeAll("llm-send-button", "llm-stop-button");
         this.sendButton.getStyleClass().add(targetBusy ? "llm-stop-button" : "llm-send-button");
@@ -2164,10 +2164,10 @@ public class LLMView extends FXSplitPane {
      */
     private void updateTaskStatus() {
         if (!this.taskEverStarted) {
-            this.taskStatusLabel.setText("");
+            this.taskStatusLabel.text("");
             this.taskStatusLabel.getStyleClass().removeAll("llm-task-running", "llm-task-finished");
-            this.taskStatusLabel.setVisible(false);
-            this.taskStatusLabel.setManaged(false);
+            this.taskStatusLabel.visible(false);
+            this.taskStatusLabel.managed(false);
             return;
         }
         long duration = this.busy
@@ -2177,9 +2177,9 @@ public class LLMView extends FXSplitPane {
                 this.busy ? "shell.llm.taskRunning" : "shell.llm.taskFinished");
         this.taskStatusLabel.getStyleClass().removeAll("llm-task-running", "llm-task-finished");
         this.taskStatusLabel.getStyleClass().add(this.busy ? "llm-task-running" : "llm-task-finished");
-        this.taskStatusLabel.setText(state + " · " + LLMDurationUtil.format(duration));
-        this.taskStatusLabel.setVisible(true);
-        this.taskStatusLabel.setManaged(true);
+        this.taskStatusLabel.text(state + " · " + LLMDurationUtil.format(duration));
+        this.taskStatusLabel.visible(true);
+        this.taskStatusLabel.managed(true);
     }
 
     /**

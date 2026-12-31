@@ -23,7 +23,7 @@ public class ShellDBFieldTextFiled extends ChooseTextField {
 
     {
         super.setAction(this::initPopup);
-        this.setPromptText(I18nHelper.pleaseSelectField());
+        this.promptText(I18nHelper.pleaseSelectField());
     }
 
     /**
@@ -120,8 +120,8 @@ public class ShellDBFieldTextFiled extends ChooseTextField {
         if (CollectionUtil.isNotEmpty(this.selectedColumns)) {
             text = CollectionUtil.join(this.selectedColumns, ",");
         }
-        this.setText(text);
-        this.setTipText(text);
+        this.text(text);
+        this.tipText(text);
     }
 
     /**

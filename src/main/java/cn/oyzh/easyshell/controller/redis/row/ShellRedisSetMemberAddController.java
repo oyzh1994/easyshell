@@ -107,11 +107,11 @@ public class ShellRedisSetMemberAddController extends StageController {
         try {
             if ("json".equals(this.rowValue.getUserData())) {
                 String jsonStr = JSONUtil.toJson(this.rowValue);
-                this.rowValue.setText(jsonStr);
+                this.rowValue.text(jsonStr);
                 this.rowValue.setUserData("text");
             } else if (text.contains("{") || text.contains("[") || "text".equals(this.rowValue.getUserData())) {
                 String jsonStr = JSONUtil.toPretty(this.rowValue);
-                this.rowValue.setText(jsonStr);
+                this.rowValue.text(jsonStr);
                 this.rowValue.setUserData("json");
             }
         } catch (Exception ignore) {

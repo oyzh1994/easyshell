@@ -221,11 +221,11 @@ public class ShellZKAddNodeController extends StageController {
         try {
             if ("json".equals(this.nodeData.getUserData())) {
                 String jsonStr = JSONUtil.toJson(text);
-                this.nodeData.setText(jsonStr);
+                this.nodeData.text(jsonStr);
                 this.nodeData.setUserData("text");
             } else if (text.contains("{") || text.contains("[") || "text".equals(this.nodeData.getUserData())) {
                 String jsonStr = JSONUtil.toPretty(text);
-                this.nodeData.setText(jsonStr);
+                this.nodeData.text(jsonStr);
                 this.nodeData.setUserData("json");
             }
         } catch (Exception ignore) {
@@ -339,9 +339,9 @@ public class ShellZKAddNodeController extends StageController {
             String password = this.digestPassword.getTextTrim();
             if (StringUtil.isNotBlank(user) && StringUtil.isNotBlank(password)) {
                 String digest = ShellZKAuthUtil.digest(user, password);
-                this.digestText.setText(digest);
+                this.digestText.text(digest);
             } else {
-                this.digestText.setText("");
+                this.digestText.text("");
             }
         };
 

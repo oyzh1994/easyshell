@@ -49,20 +49,20 @@ public class ShellOracleFunctionAdvancedController implements ShellDBRoutineAdva
         String characteristic = routine.getCharacteristic();
         if (StringUtil.isNotBlank(characteristic)) {
             if (characteristic.replace("_", "").contains("PARALLELENABLE")) {
-                this.parallelEnable.setSelected(true);
+                this.parallelEnable.selected(true);
             }
             // AGGREGATE 不是普通函数的合法特征，生成器/保存归一化均剔除，页面不再展示
 //            if (characteristic.contains("AGGREGATE")) {
 //                this.aggregate.setSelected(true);
 //            }
             if (characteristic.contains("PIPELINED")) {
-                this.pipelined.setSelected(true);
+                this.pipelined.selected(true);
             }
             if (characteristic.contains("DETERMINISTIC")) {
-                this.deterministic.setSelected(true);
+                this.deterministic.selected(true);
             }
             if (characteristic.replace("_", "").contains("RESULTCACHE")) {
-                this.resultCache.setSelected(true);
+                this.resultCache.selected(true);
             }
         }
     }

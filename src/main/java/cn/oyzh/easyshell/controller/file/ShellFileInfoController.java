@@ -65,15 +65,15 @@ public class ShellFileInfoController extends StageController {
     public void onWindowShown(WindowEvent event) {
         super.onWindowShown(event);
         ShellFile file = this.getProp("file");
-        this.group.setText(file.getGroup());
-        this.owner.setText(file.getOwner());
-        this.name.setText(file.getFileName());
-        this.permissions.setText(file.getPermissions());
+        this.group.text(file.getGroup());
+        this.owner.text(file.getOwner());
+        this.name.text(file.getFileName());
+        this.permissions.text(file.getPermissions());
         if (file.isDirectory()) {
             // NodeGroupUtil.disappear(this.getStage(), "size");
-            this.size.setText("-");
+            this.size.text("-");
         } else {
-            this.size.setText(NumberUtil.formatSize(file.getFileSize(), 2));
+            this.size.text(NumberUtil.formatSize(file.getFileSize(), 2));
         }
         this.stage.switchOnTab();
         this.stage.hideOnEscape();

@@ -216,7 +216,7 @@ public class ShellAddIrisConnectController extends StageController {
             return;
         }
         if (StringUtil.isBlank(this.name.getTextTrim())) {
-            this.name.setText(host.replace(":", "_"));
+            this.name.text(host.replace(":", "_"));
         }
         try {
             ShellConnect shellConnect = new ShellConnect();
@@ -263,7 +263,7 @@ public class ShellAddIrisConnectController extends StageController {
         this.hostIp.addTextChangeListener((observableValue, s, t1) -> {
             if (t1 != null && t1.contains(":")) {
                 try {
-                    this.hostIp.setText(t1.split(":")[0]);
+                    this.hostIp.text(t1.split(":")[0]);
                     this.hostPort.setValue(Integer.parseInt(t1.split(":")[1]));
                 } catch (Exception ex) {
                     JulLog.error("IRIS operation failed", ex);
@@ -290,6 +290,6 @@ public class ShellAddIrisConnectController extends StageController {
     @Override
     public void onStageInitialize(StageAdapter stage) {
         super.onStageInitialize(stage);
-        this.env.setText(ShellIrisHelper.defaultEnvironment());
+        this.env.text(ShellIrisHelper.defaultEnvironment());
     }
 }

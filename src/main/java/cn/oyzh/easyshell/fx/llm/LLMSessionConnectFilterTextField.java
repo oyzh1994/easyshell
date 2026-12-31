@@ -119,7 +119,7 @@ public class LLMSessionConnectFilterTextField extends SelectTextFiled<ShellConne
             this.selectedOption = item;
             this.notifyFilterChanged();
         });
-        this.setTipText(ShellI18nHelper.shellLlmSessionConnectFilterTip());
+        this.tipText(ShellI18nHelper.shellLlmSessionConnectFilterTip());
         super.initNode();
     }
 

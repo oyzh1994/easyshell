@@ -405,7 +405,7 @@ public class ShellZKDataExportController extends StageController {
             if (this.exportFile.exists()) {
                 FileUtil.del(this.exportFile);
             }
-            this.fileName.setText(this.exportFile.getPath());
+            this.fileName.text(this.exportFile.getPath());
         } else {
             this.fileName.clear();
         }
@@ -419,6 +419,6 @@ public class ShellZKDataExportController extends StageController {
         if (this.exportPath == null) {
             this.exportPath = "/";
         }
-        this.nodePath.setText(this.exportPath);
+        this.nodePath.text(this.exportPath);
     }
 }

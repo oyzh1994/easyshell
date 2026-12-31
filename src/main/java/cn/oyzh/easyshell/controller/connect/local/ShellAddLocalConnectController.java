@@ -201,7 +201,7 @@ public class ShellAddLocalConnectController extends StageController {
     public void onWindowShown(WindowEvent event) {
         super.onWindowShown(event);
         this.group = this.getProp("group");
-        this.name.setText(I18nHelper.localTerminal());
+        this.name.text(I18nHelper.localTerminal());
         if (OSUtil.isWindows()) {
             this.osType.select("Windows");
         } else if (OSUtil.isMacOS()) {

@@ -20,8 +20,8 @@ public class ShellDriverUnifiedStatusTableColumn extends FXTableColumn<ShellDriv
      * 构造ShellDriverUnifiedStatusTableColumn实例
      */
     public ShellDriverUnifiedStatusTableColumn() {
-        this.setCellValueFactory(data -> new ReadOnlyObjectWrapper<>(data.getValue()));
-        this.setCellFactory(column -> new StatusCell());
+        this.cellValueFactory(data -> new ReadOnlyObjectWrapper<>(data.getValue()));
+        this.cellFactory(column -> new StatusCell());
     }
 
     private static final class StatusCell extends FXTableCell<ShellDriverItem, ShellDriverItem> {
@@ -29,14 +29,14 @@ public class ShellDriverUnifiedStatusTableColumn extends FXTableColumn<ShellDriv
         @Override
         protected void updateItem(ShellDriverItem item, boolean empty) {
             super.updateItem(item, empty);
-            super.setText(null);
+            super.text(null);
             this.getStyleClass().removeAll(
                     "driver-state-installed", "driver-state-missing",
                     "driver-state-upgrade", "driver-state-invalid");
             if (empty || item == null) {
                 return;
             }
-            super.setText(item.getStatusText());
+            super.text(item.getStatusText());
             switch (item.getStatus()) {
                 case INSTALLED -> this.getStyleClass().add("driver-state-installed");
                 case MISSING -> this.getStyleClass().add("driver-state-missing");

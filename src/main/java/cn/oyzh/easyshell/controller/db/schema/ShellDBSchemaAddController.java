@@ -123,14 +123,14 @@ public class ShellDBSchemaAddController extends StageController {
 
         // 模式密码
         if (this.client.supportSchemaPassword()) {
-            this.passwordBox.setManaged(true);
-            this.passwordBox.setVisible(true);
+            this.passwordBox.managed(true);
+            this.passwordBox.visible(true);
         }
         // 模式所有者
         if (this.client.supportSchemaOwner()) {
-            this.ownerBox.setManaged(true);
-            this.ownerBox.setVisible(true);
-            this.owner.setText(StringUtil.blankToDefault(this.client.schemaDefaultOwner(), ""));
+            this.ownerBox.managed(true);
+            this.ownerBox.visible(true);
+            this.owner.text(StringUtil.blankToDefault(this.client.schemaDefaultOwner(), ""));
         }
 
         super.onWindowShown(event);

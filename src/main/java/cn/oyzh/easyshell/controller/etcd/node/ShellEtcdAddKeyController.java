@@ -100,7 +100,7 @@ public class ShellEtcdAddKeyController extends StageController {
      */
     private String flushPreview() {
         this.fullKey = ShellEtcdUtil.resolveKey(this.parentPrefix.getText(), this.keyPath.getText());
-        this.keyPathPreview.setText(this.fullKey);
+        this.keyPathPreview.text(this.fullKey);
         return this.fullKey;
     }
 
@@ -193,11 +193,11 @@ public class ShellEtcdAddKeyController extends StageController {
         try {
             if ("json".equals(this.keyData.getUserData())) {
                 String jsonStr = JSONUtil.toJson(text);
-                this.keyData.setText(jsonStr);
+                this.keyData.text(jsonStr);
                 this.keyData.setUserData("text");
             } else if (text.contains("{") || text.contains("[") || "text".equals(this.keyData.getUserData())) {
                 String jsonStr = JSONUtil.toPretty(text);
-                this.keyData.setText(jsonStr);
+                this.keyData.text(jsonStr);
                 this.keyData.setUserData("json");
             }
         } catch (Exception ignore) {
@@ -216,13 +216,13 @@ public class ShellEtcdAddKeyController extends StageController {
         this.client = this.getProp("client");
         String prefix = this.getProp("prefix");
         if (StringUtil.isNotBlank(prefix)) {
-            this.parentPrefixBox.setVisible(true);
-            this.parentPrefixBox.setManaged(true);
-            this.parentPrefix.setText(prefix);
+            this.parentPrefixBox.visible(true);
+            this.parentPrefixBox.managed(true);
+            this.parentPrefix.text(prefix);
         } else {
             // 根上下文没有父目录，整块隐藏，避免仅隐藏文本框后标签残留重叠
-            this.parentPrefixBox.setVisible(false);
-            this.parentPrefixBox.setManaged(false);
+            this.parentPrefixBox.visible(false);
+            this.parentPrefixBox.managed(false);
         }
         this.flushPreview();
         this.keyPath.requestFocus();

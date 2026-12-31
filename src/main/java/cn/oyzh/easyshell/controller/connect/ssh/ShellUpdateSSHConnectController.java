@@ -438,7 +438,7 @@ public class ShellUpdateSSHConnectController extends StageController {
         }
         // 名称未填，则直接以host为名称
         if (StringUtil.isBlank(this.name.getTextTrim())) {
-            this.name.setText(host.replace(":", "_"));
+            this.name.text(host.replace(":", "_"));
         }
         try {
             String name = this.name.getTextTrim();
@@ -519,7 +519,7 @@ public class ShellUpdateSSHConnectController extends StageController {
             // 内容包含“:”，则直接切割字符为ip端口
             if (t1 != null && t1.contains(":")) {
                 try {
-                    this.hostIp.setText(t1.split(":")[0]);
+                    this.hostIp.text(t1.split(":")[0]);
                     this.hostPort.setValue(Integer.parseInt(t1.split(":")[1]));
                 } catch (Exception ex) {
                     ex.printStackTrace();
@@ -565,26 +565,26 @@ public class ShellUpdateSSHConnectController extends StageController {
         super.onWindowShown(event);
         this.shellConnect = this.getProp("shellConnect");
         this.loginScriptPane.setItems(ShellLoginScriptOptions.getScripts(this.shellConnect));
-        this.name.setText(this.shellConnect.getName());
-        this.hostIp.setText(this.shellConnect.hostIp());
-        this.remark.setText(this.shellConnect.getRemark());
+        this.name.text(this.shellConnect.getName());
+        this.hostIp.text(this.shellConnect.hostIp());
+        this.remark.text(this.shellConnect.getRemark());
         this.osType.selectType(this.shellConnect.getOsType());
-        this.env.setText(this.shellConnect.getEnvironment());
+        this.env.text(this.shellConnect.getEnvironment());
         this.hostPort.setValue(this.shellConnect.hostPort());
-        this.charset.setValue(this.shellConnect.getCharset());
+        this.charset.value(this.shellConnect.getCharset());
         this.termType.select(this.shellConnect.getTermType());
         this.connectTimeOut.setValue(this.shellConnect.getConnectTimeOut());
         this.heartbeatInterval.setValue(ShellSSHUtil.getHeartbeatInterval(this.shellConnect));
-        this.enableOscWorkerDir.setSelected(ShellSSHUtil.isEnableOscWorkerDir(this.shellConnect));
+        this.enableOscWorkerDir.selected(ShellSSHUtil.isEnableOscWorkerDir(this.shellConnect));
         // 认证处理
-        this.userName.setText(this.shellConnect.getUser());
-        this.password.setText(this.shellConnect.getPassword());
+        this.userName.text(this.shellConnect.getUser());
+        this.password.text(this.shellConnect.getPassword());
         if (this.shellConnect.isPasswordAuth()) {
             this.authMethod.selectFirst();
         } else if (this.shellConnect.isCertificateAuth()) {
             this.authMethod.select(1);
-            this.certificate.setText(this.shellConnect.getCertificate());
-            this.certificatePwd.setText(this.shellConnect.getCertificatePwd());
+            this.certificate.text(this.shellConnect.getCertificate());
+            this.certificatePwd.text(this.shellConnect.getCertificatePwd());
         } else if (this.shellConnect.isSSHAgentAuth()) {
             this.authMethod.select(2);
         } else if (this.shellConnect.isManagerAuth()) {
@@ -595,13 +595,13 @@ public class ShellUpdateSSHConnectController extends StageController {
         // 退格
         this.backspaceType.selectType(this.shellConnect.getBackspaceType());
         // alt修饰
-        this.altSendsEscape.setSelected(this.shellConnect.isAltSendsEscape());
+        this.altSendsEscape.selected(this.shellConnect.isAltSendsEscape());
         // 客户端转发
-        this.forwardAgent.setSelected(this.shellConnect.isForwardAgent());
+        this.forwardAgent.selected(this.shellConnect.isForwardAgent());
         // 启用ZModem
-        this.enableZModem.setSelected(this.shellConnect.isEnableZModem());
+        this.enableZModem.selected(this.shellConnect.isEnableZModem());
         // 启用压缩
-        this.enableCompress.setSelected(this.shellConnect.isEnableCompress());
+        this.enableCompress.selected(this.shellConnect.isEnableCompress());
 //        // 背景配置
 //        this.backgroundImage.setText(this.shellConnect.getBackgroundImage());
 //        this.enableBackground.setSelected(this.shellConnect.isEnableBackground());
@@ -612,7 +612,7 @@ public class ShellUpdateSSHConnectController extends StageController {
         // 隧道配置
         this.tunnelingTableView.setItem(this.shellConnect.getTunnelingConfigs());
         // x11配置
-        this.x11forwarding.setSelected(this.shellConnect.isX11forwarding());
+        this.x11forwarding.selected(this.shellConnect.isX11forwarding());
         ShellX11Config x11Config = this.shellConnect.getX11Config();
         if (x11Config != null) {
             this.x11Host.setValue(x11Config.getHost());
@@ -633,9 +633,9 @@ public class ShellUpdateSSHConnectController extends StageController {
         this.x11Cookie.disableProperty().bind(this.x11forwarding.selectedProperty().not());
         this.x11CookieBth.disableProperty().bind(this.x11forwarding.selectedProperty().not());
         if (OSUtil.isWindows()) {
-            this.sshAgent.setText(JSchAgentDescriptors.PAGEANT_IDENTITY_AGENT);
+            this.sshAgent.text(JSchAgentDescriptors.PAGEANT_IDENTITY_AGENT);
         } else {
-            this.sshAgent.setText(JSchAgentDescriptors.UNIX_IDENTITY_AGENT);
+            this.sshAgent.text(JSchAgentDescriptors.UNIX_IDENTITY_AGENT);
         }
     }
 
@@ -666,12 +666,12 @@ public class ShellUpdateSSHConnectController extends StageController {
     @FXML
     private void loadX11Cookie() {
         if (ShellX11Manager.isBuilt_in(this.getX11Config())) {
-            this.x11Cookie.setText(ShellX11Manager.getX11Cookie());
+            this.x11Cookie.text(ShellX11Manager.getX11Cookie());
         } else if (OSUtil.isLinux()) {
             String str = RuntimeUtil.execForStr("xauth list");
             if (StringUtil.isNotBlank(str)) {
                 String[] arr = str.split("\n")[0].split("\\s+");
-                this.x11Cookie.setText(ArrayUtil.last(arr));
+                this.x11Cookie.text(ArrayUtil.last(arr));
             } else {
                 this.x11Cookie.clear();
             }

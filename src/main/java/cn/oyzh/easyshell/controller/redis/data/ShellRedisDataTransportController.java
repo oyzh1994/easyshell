@@ -367,8 +367,8 @@ public class ShellRedisDataTransportController extends StageController {
         super.bindListeners();
         this.sourceInfo.selectedItemChanged(newValue -> {
             if (newValue != null) {
-                this.sourceHost.setText(newValue.getHost());
-                this.sourceInfoName.setText(newValue.getName());
+                this.sourceHost.text(newValue.getHost());
+                this.sourceInfoName.text(newValue.getName());
                 this.initSourceDatabase(newValue);
             } else {
                 this.sourceHost.clear();
@@ -378,8 +378,8 @@ public class ShellRedisDataTransportController extends StageController {
         });
         this.targetInfo.selectedItemChanged(newValue -> {
             if (newValue != null) {
-                this.targetHost.setText(newValue.getHost());
-                this.targetInfoName.setText(newValue.getName());
+                this.targetHost.text(newValue.getHost());
+                this.targetInfoName.text(newValue.getName());
                 this.initTargetDatabase(newValue);
             } else {
                 this.targetHost.clear();
@@ -389,14 +389,14 @@ public class ShellRedisDataTransportController extends StageController {
         });
         this.sourceDatabase.selectedItemChanged((observable, oldValue, newValue) -> {
             if (newValue != null) {
-                this.sourceDatabaseName.setText(newValue);
+                this.sourceDatabaseName.text(newValue);
             } else {
                 this.sourceDatabaseName.clear();
             }
         });
         this.targetDatabase.selectedItemChanged((observable, oldValue, newValue) -> {
             if (newValue != null) {
-                this.targetDatabaseName.setText(newValue);
+                this.targetDatabaseName.text(newValue);
             } else {
                 this.targetDatabaseName.clear();
             }

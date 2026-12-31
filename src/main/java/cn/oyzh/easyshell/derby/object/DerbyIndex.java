@@ -147,8 +147,8 @@ public class DerbyIndex extends ShellDBIndexBase implements DBIndex, ObjectCopie
         if (StringUtil.isEmpty(this.getName())) {
             this.setName(DBUtil.genIndexName());
         }
-        field.setPromptText(I18nHelper.pleaseInputName());
-        field.setText(this.getName());
+        field.promptText(I18nHelper.pleaseInputName());
+        field.text(this.getName());
         field.addTextChangeListener((observable, oldValue, newValue) -> {
             this.setName(newValue);
             this.setDefinition(this.buildDefinition(

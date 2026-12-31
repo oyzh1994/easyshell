@@ -133,7 +133,7 @@ public class ShellValkeyKeyMoveController extends StageController {
         super.onWindowShown(event);
         this.treeItem = this.getProp("treeItem");
         this.client = this.treeItem.client();
-        this.key.setText(this.treeItem.key() + "（db" + this.treeItem.dbIndex() + "）");
+        this.key.text(this.treeItem.key() + "（db" + this.treeItem.dbIndex() + "）");
         this.targetDB.setDbCount(this.client.databases());
         this.targetDB.selectFirst();
         this.targetDB.requestFocus();

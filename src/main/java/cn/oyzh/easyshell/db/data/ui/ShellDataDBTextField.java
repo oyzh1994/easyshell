@@ -143,7 +143,7 @@ public class ShellDataDBTextField extends SelectTextFiled<String> {
 
     @Override
     public void initNode() {
-        this.setTipText(I18nHelper.pleaseSelectDatabase());
+        this.tipText(I18nHelper.pleaseSelectDatabase());
         this.setItemList(new ArrayList<>());
         this.skin().setConverter(new SimpleStringConverter<String>() {
             @Override

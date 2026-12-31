@@ -413,16 +413,16 @@ public class ShellDBFunctionDesignTabController extends RichTabController {
         boolean size = this.returnType.supportSize();
         boolean digits = this.returnType.supportDigits();
         boolean value = this.returnType.supportValue();
-        this.returnCharset.setDisable(!charset);
-        this.returnSize.setDisable(!size);
-        this.returnDigits.setDisable(!digits);
-        this.returnValues.setDisable(!value);
-        this.returnCharsetBox.setVisible(charset);
-        this.returnCharsetBox.setManaged(charset);
+        this.returnCharset.disable(!charset);
+        this.returnSize.disable(!size);
+        this.returnDigits.disable(!digits);
+        this.returnValues.disable(!value);
+        this.returnCharsetBox.visible(charset);
+        this.returnCharsetBox.managed(charset);
         if (StringUtil.isBlank(type)) {
-            this.returnSize.setDisable(true);
-            this.returnDigits.setDisable(true);
-            this.returnValues.setDisable(true);
+            this.returnSize.disable(true);
+            this.returnDigits.disable(true);
+            this.returnValues.disable(true);
         }
     }
 

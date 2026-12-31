@@ -151,20 +151,20 @@ public class ShellDBRecordTabController extends RichTabController {
     public void init(ShellRecordTarget target) {
         this.target = target;
         boolean editable = target != null && target.editable();
-        this.editButtons.setVisible(editable);
-        this.editButtons.setManaged(editable);
+        this.editButtons.visible(editable);
+        this.editButtons.managed(editable);
         boolean view = target != null && target.view();
         // 不支持的方言直接隐藏导入/导出入口，避免点击后抛 unsupported data provider（通用 JDBC 已提供适配器）
         boolean importExport = target != null && target.importExport();
-        this.importExportBox.setVisible(importExport);
-        this.importExportBox.setManaged(importExport);
+        this.importExportBox.visible(importExport);
+        this.importExportBox.managed(importExport);
         // 导入仅表支持，视图仅导出
-        this.importBtn.setVisible(!view);
-        this.importBtn.setManaged(!view);
-        this.apply.setVisible(editable);
-        this.apply.setManaged(editable);
-        this.discard.setVisible(editable);
-        this.discard.setManaged(editable);
+        this.importBtn.visible(!view);
+        this.importBtn.managed(!view);
+        this.apply.visible(editable);
+        this.apply.managed(editable);
+        this.discard.visible(editable);
+        this.discard.managed(editable);
         this.reload();
         this.initChangeListener(target);
     }
@@ -238,7 +238,7 @@ public class ShellDBRecordTabController extends RichTabController {
             this.initColumns(this.columns);
             this.initDataList(0);
             // 只读目标（如 SQLite 视图）不能更新/删除记录，缺少主键警告对其无意义，避免误报。
-            this.missPrimaryKey.setVisible(ShellRecordUtil.shouldWarnMissingPrimaryKey(this.target.editable(), this.columns));
+            this.missPrimaryKey.visible(ShellRecordUtil.shouldWarnMissingPrimaryKey(this.target.editable(), this.columns));
             this.filter.setActive(CollectionUtil.isNotEmpty(this.enabledFilters()));
             this.apply.disable();
         } catch (Exception ex) {

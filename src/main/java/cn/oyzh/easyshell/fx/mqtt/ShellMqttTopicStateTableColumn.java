@@ -39,8 +39,8 @@ public class ShellMqttTopicStateTableColumn extends FXTableColumn<ShellMqttTopic
      * 构造主题状态列
      */
     public ShellMqttTopicStateTableColumn() {
-        this.setCellValueFactory(data -> new ReadOnlyObjectWrapper<>(data.getValue()));
-        this.setCellFactory(this.cellFactory());
+        this.cellValueFactory(data -> new ReadOnlyObjectWrapper<>(data.getValue()));
+        this.cellFactory(this.cellFactory());
     }
 
     @Override
@@ -75,14 +75,14 @@ public class ShellMqttTopicStateTableColumn extends FXTableColumn<ShellMqttTopic
             this.setAlignment(Pos.CENTER);
             this.toggleSwitch.setSelectedText(ShellI18nHelper.mqttSubscribed());
             this.toggleSwitch.setUnselectedText(ShellI18nHelper.mqttNotSubscribed());
-            this.toggleSwitch.setText(ShellI18nHelper.mqttNotSubscribed());
+            this.toggleSwitch.text(ShellI18nHelper.mqttNotSubscribed());
             this.toggleSwitch.selectedChanged((observable, oldValue, newValue) -> {
                 if (this.updating || this.topicInfo == null) {
                     return;
                 }
                 if (ShellMqttTopicStateTableColumn.this.subscribeAction == null) {
                     this.updating = true;
-                    this.toggleSwitch.setSelected(oldValue);
+                    this.toggleSwitch.selected(oldValue);
                     this.updating = false;
                     return;
                 }
@@ -93,17 +93,17 @@ public class ShellMqttTopicStateTableColumn extends FXTableColumn<ShellMqttTopic
         @Override
         protected void updateItem(ShellMqttTopicInfo item, boolean empty) {
             super.updateItem(item, empty);
-            super.setText(null);
+            super.text(null);
             if (empty || item == null) {
                 this.topicInfo = null;
-                super.setGraphic(null);
+                super.graphic(null);
                 return;
             }
             this.topicInfo = item;
             this.updating = true;
-            this.toggleSwitch.setSelected(item.isSubscribed());
+            this.toggleSwitch.selected(item.isSubscribed());
             this.updating = false;
-            super.setGraphic(this.toggleSwitch);
+            super.graphic(this.toggleSwitch);
         }
     }
 }

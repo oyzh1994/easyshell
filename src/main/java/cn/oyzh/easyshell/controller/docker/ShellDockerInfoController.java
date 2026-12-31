@@ -50,7 +50,7 @@ public class ShellDockerInfoController extends StageController {
     public void onWindowShown(WindowEvent event) {
         super.onWindowShown(event);
         String inspect = this.getProp("info");
-        this.data.setText(inspect);
+        this.data.text(inspect);
         this.stage.switchOnTab();
         this.stage.hideOnEscape();
     }

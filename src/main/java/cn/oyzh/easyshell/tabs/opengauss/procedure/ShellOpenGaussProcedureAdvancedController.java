@@ -35,7 +35,7 @@ public class ShellOpenGaussProcedureAdvancedController implements ShellDBRoutine
         this.securityType.select(routine.getSecurityType());
         String characteristic = routine.getCharacteristic();
         if (StringUtil.isNotBlank(characteristic) && characteristic.contains("PARALLEL_ENABLE")) {
-            this.parallelEnable.setSelected(true);
+            this.parallelEnable.selected(true);
         }
     }
 

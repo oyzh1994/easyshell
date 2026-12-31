@@ -29,8 +29,8 @@ public class ShellDb2HomeTab extends RichTab {
         DB2SVGGlyph graphic = (DB2SVGGlyph) this.getGraphic();
         if (graphic == null) {
             graphic = new DB2SVGGlyph();
-            graphic.setCursor(Cursor.DEFAULT);
-            this.setGraphic(graphic);
+            graphic.cursor(Cursor.DEFAULT);
+            this.graphic(graphic);
         }
     }
 

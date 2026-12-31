@@ -29,7 +29,7 @@ public class ShellDamengViewAdvancedController implements ShellDBViewAdvanced {
         if (newData || view == null) {
             return;
         }
-        this.readonly.setSelected(!view.isUpdatable());
+        this.readonly.selected(!view.isUpdatable());
     }
 
     @Override

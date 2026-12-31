@@ -95,7 +95,7 @@ public class ShellZKACLControl extends ShellZKACL {
         if (this.authed) {
             FXText text = new FXText();
             text.setFill(Color.FORESTGREEN);
-            text.setText(I18nHelper.authed());
+            text.text(I18nHelper.authed());
             return text;
         }
         return null;

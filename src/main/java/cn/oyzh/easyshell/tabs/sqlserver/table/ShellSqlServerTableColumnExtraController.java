@@ -203,7 +203,7 @@ public class ShellSqlServerTableColumnExtraController extends ShellDBTableColumn
         this.generatedStorage.setItem(List.of("VIRTUAL", "PERSISTED"));
         this.generatedExpression.text(StringUtil.blankToDefault(
                 this.column.getGeneratedExpression(), ""));
-        this.generatedStorage.setValue(StringUtil.blankToDefault(
+        this.generatedStorage.value(StringUtil.blankToDefault(
                 this.column.getGeneratedStorage(), "VIRTUAL"));
         // 值
         if (this.column.supportValue()) {
@@ -225,9 +225,9 @@ public class ShellSqlServerTableColumnExtraController extends ShellDBTableColumn
         if (!generated && this.column.supportAutoIncrement()
                 && (this.column.isCreated() || this.column.isAutoIncrement())) {
             this.autoIncrementBox.display();
-            this.autoIncrement.setSelected(this.column.isAutoIncrement());
+            this.autoIncrement.selected(this.column.isAutoIncrement());
             // SQL Server不支持给既有普通列追加或移除IDENTITY
-            this.autoIncrement.setDisable(!this.column.isCreated());
+            this.autoIncrement.disable(!this.column.isCreated());
         } else {
             this.autoIncrementBox.disappear();
         }
@@ -235,7 +235,7 @@ public class ShellSqlServerTableColumnExtraController extends ShellDBTableColumn
         // 无符号
         if (this.column.supportUnsigned()) {
             this.unsignedBox.display();
-            this.unsigned.setSelected(this.column.isUnsigned());
+            this.unsigned.selected(this.column.isUnsigned());
         } else {
             this.unsignedBox.disappear();
         }
@@ -253,7 +253,7 @@ public class ShellSqlServerTableColumnExtraController extends ShellDBTableColumn
         // 根据时间戳更新
         if (!generated && this.column.supportTimestamp()) {
             this.currentTimestampBox.display();
-            this.currentTimestamp.setSelected(this.column.isUpdateOnCurrentTimestamp());
+            this.currentTimestamp.selected(this.column.isUpdateOnCurrentTimestamp());
         } else {
             this.currentTimestampBox.disappear();
         }
@@ -272,10 +272,10 @@ public class ShellSqlServerTableColumnExtraController extends ShellDBTableColumn
         this.ignoreChanged = true;
         try {
             if (generated) {
-                this.generatedStorage.setValue("VIRTUAL");
+                this.generatedStorage.value("VIRTUAL");
                 this.defaultValue.clear();
-                this.autoIncrement.setSelected(false);
-                this.currentTimestamp.setSelected(false);
+                this.autoIncrement.selected(false);
+                this.currentTimestamp.selected(false);
             } else {
                 this.generatedExpression.clear();
                 this.generatedStorage.clearSelection();

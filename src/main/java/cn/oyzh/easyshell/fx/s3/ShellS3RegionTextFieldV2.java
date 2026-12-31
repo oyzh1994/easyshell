@@ -17,12 +17,12 @@ public class ShellS3RegionTextFieldV2 extends ClearableTextField {
      * @param region 参数
      */
     public void select(String region) {
-        this.setText(region);
+        this.text(region);
     }
 
     @Override
     public void initNode() {
-        this.setTipText(I18nHelper.pleaseSelectRegion());
+        this.tipText(I18nHelper.pleaseSelectRegion());
         super.initNode();
     }
 }

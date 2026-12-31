@@ -40,7 +40,7 @@ public class ShellFileErrorController extends StageController {
     public void onWindowShown(WindowEvent event) {
         super.onWindowShown(event);
         ShellFileTask task = this.getProp("task");
-        this.error.setText(task.getErrorMsg());
+        this.error.text(task.getErrorMsg());
         this.stage.switchOnTab();
         this.stage.hideOnEscape();
     }

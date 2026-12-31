@@ -54,7 +54,7 @@ public class ShellCrateDBTableColumnExtraController extends ShellDBTableColumnEx
         if (this.column == null) {
             this.defaultValue.clear();
             this.generatedExpression.clear();
-            this.autoIncrement.setSelected(false);
+            this.autoIncrement.selected(false);
             this.columnKind.clearSelection();
             this.setBoxVisible(this.autoIncrementBox, false);
             this.setBoxVisible(this.defaultValueBox, false);
@@ -80,10 +80,10 @@ public class ShellCrateDBTableColumnExtraController extends ShellDBTableColumnEx
             }
             boolean supportAutoIncrement = this.column.supportAutoIncrement();
             if (supportAutoIncrement) {
-                this.autoIncrement.setSelected(this.column.isAutoIncrement());
+                this.autoIncrement.selected(this.column.isAutoIncrement());
             } else {
                 this.column.setAutoIncrement(false);
-                this.autoIncrement.setSelected(false);
+                this.autoIncrement.selected(false);
             }
             this.setBoxVisible(this.autoIncrementBox, supportAutoIncrement);
             this.setBoxVisible(this.defaultValueBox, supportDefault);
@@ -105,8 +105,8 @@ public class ShellCrateDBTableColumnExtraController extends ShellDBTableColumnEx
      * 设置控件可见性
      */
     private void setBoxVisible(FXHBox box, boolean visible) {
-        box.setVisible(visible);
-        box.setManaged(visible);
+        box.visible(visible);
+        box.managed(visible);
     }
 
     @Override

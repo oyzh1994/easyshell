@@ -351,7 +351,7 @@ public class ShellZKNodeDataTabController extends SubTabController {
         this.dataUndo.disable();
         this.dataRedo.disable();
         if (this.activeItem() != null) {
-            this.dataSave.setDisable(!this.activeItem().isDataUnsaved());
+            this.dataSave.disable(!this.activeItem().isDataUnsaved());
             this.loadTime.text(ShellI18nHelper.zkLoadTime(this.activeItem().loadTime()));
         }
     }
@@ -371,9 +371,9 @@ public class ShellZKNodeDataTabController extends SubTabController {
     protected void bindListeners() {
         super.bindListeners();
         // undo监听
-        this.nodeData.undoableProperty().addListener((observableValue, aBoolean, t1) -> this.dataUndo.setDisable(!t1));
+        this.nodeData.undoableProperty().addListener((observableValue, aBoolean, t1) -> this.dataUndo.disable(!t1));
         // redo监听
-        this.nodeData.redoableProperty().addListener((observableValue, aBoolean, t1) -> this.dataRedo.setDisable(!t1));
+        this.nodeData.redoableProperty().addListener((observableValue, aBoolean, t1) -> this.dataRedo.disable(!t1));
         // 字符集选择事件
         this.charset.selectedItemChanged((t3, t2, t1) -> {
             this.showData();

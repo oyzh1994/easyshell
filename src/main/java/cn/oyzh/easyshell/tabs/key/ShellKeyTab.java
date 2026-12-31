@@ -33,7 +33,7 @@ public class ShellKeyTab extends RichTab {
         KeySVGGlyph glyph = (KeySVGGlyph) this.getGraphic();
         if (glyph == null) {
             glyph = new KeySVGGlyph();
-            glyph.setCursor(Cursor.DEFAULT);
+            glyph.cursor(Cursor.DEFAULT);
             this.graphic(glyph);
         }
     }

@@ -84,14 +84,14 @@ public class ShellUpdateSqliteConnectController extends StageController {
         this.shellConnect = this.getProp("shellConnect");
         this.driverPane.configure("SQLITE", this.shellConnect);
         this.osType.selectType(ShellPrototype.SQLITE);
-        this.name.setText(this.shellConnect.getName());
-        this.filePath.setText(this.shellConnect.getHost());
+        this.name.text(this.shellConnect.getName());
+        this.filePath.text(this.shellConnect.getHost());
         this.connectTimeOut.setValue(this.shellConnect.getConnectTimeOut());
-        this.readOnly.setSelected(this.shellConnect.isReadonly());
-        this.env.setText(this.shellConnect.getEnvironment());
-        this.createIfMissing.setSelected(ShellSqliteHelper.environmentBoolean(
+        this.readOnly.selected(this.shellConnect.isReadonly());
+        this.env.text(this.shellConnect.getEnvironment());
+        this.createIfMissing.selected(ShellSqliteHelper.environmentBoolean(
                 this.shellConnect.getEnvironment(), "createIfMissing", false));
-        this.remark.setText(this.shellConnect.getRemark());
+        this.remark.text(this.shellConnect.getRemark());
         this.stage.switchOnTab();
         this.stage.hideOnEscape();
     }
@@ -156,7 +156,7 @@ public class ShellUpdateSqliteConnectController extends StageController {
             String nameText = this.name.getTextTrim();
             if (StringUtil.isBlank(nameText)) {
                 nameText = file.getFileName().toString();
-                this.name.setText(nameText);
+                this.name.text(nameText);
             }
             String environmentText = ShellSqliteHelper.setEnvironmentValue(
                     this.env.getText(), "createIfMissing", String.valueOf(this.createIfMissing.isSelected()));

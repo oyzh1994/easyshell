@@ -528,7 +528,7 @@ public class ShellDockerRun {
         @JSONField(serialize = false, deserialize = false)
         public ClearableTextField getOuterVolumeControl() {
             ClearableTextField textField = new ClearableTextField();
-            textField.setTipText(I18nHelper.pleaseInputContent());
+            textField.tipText(I18nHelper.pleaseInputContent());
             textField.addTextChangeListener((obs, o, n) -> this.setOuterVolume(n));
             TableViewUtil.selectRowOnMouseClicked(textField);
             return textField;
@@ -540,7 +540,7 @@ public class ShellDockerRun {
         @JSONField(serialize = false, deserialize = false)
         public ClearableTextField getInnerVolumeControl() {
             ClearableTextField textField = new ClearableTextField();
-            textField.setTipText(I18nHelper.pleaseInputContent());
+            textField.tipText(I18nHelper.pleaseInputContent());
             textField.addTextChangeListener((obs, o, n) -> this.setInnerVolume(n));
             TableViewUtil.selectRowOnMouseClicked(textField);
             return textField;
@@ -604,7 +604,7 @@ public class ShellDockerRun {
         @JSONField(serialize = false, deserialize = false)
         public ClearableTextField getNameControl() {
             ClearableTextField textField = new ClearableTextField();
-            textField.setTipText(I18nHelper.pleaseInputName());
+            textField.tipText(I18nHelper.pleaseInputName());
             textField.addTextChangeListener((obs, o, n) -> this.setName(n));
             TableViewUtil.selectRowOnMouseClicked(textField);
             return textField;
@@ -616,7 +616,7 @@ public class ShellDockerRun {
         @JSONField(serialize = false, deserialize = false)
         public ClearableTextField getValueControl() {
             ClearableTextField textField = new ClearableTextField();
-            textField.setTipText(I18nHelper.pleaseInputContent());
+            textField.tipText(I18nHelper.pleaseInputContent());
             textField.addTextChangeListener((obs, o, n) -> this.setValue(n));
             TableViewUtil.selectRowOnMouseClicked(textField);
             return textField;
@@ -680,7 +680,7 @@ public class ShellDockerRun {
         @JSONField(serialize = false, deserialize = false)
         public ClearableTextField getNameControl() {
             ClearableTextField textField = new ClearableTextField();
-            textField.setTipText(I18nHelper.pleaseInputName());
+            textField.tipText(I18nHelper.pleaseInputName());
             textField.addTextChangeListener((obs, o, n) -> this.setName(n));
             TableViewUtil.selectRowOnMouseClicked(textField);
             return textField;
@@ -692,7 +692,7 @@ public class ShellDockerRun {
         @JSONField(serialize = false, deserialize = false)
         public ClearableTextField getValueControl() {
             ClearableTextField textField = new ClearableTextField();
-            textField.setTipText(I18nHelper.pleaseInputContent());
+            textField.tipText(I18nHelper.pleaseInputContent());
             textField.addTextChangeListener((obs, o, n) -> this.setValue(n));
             TableViewUtil.selectRowOnMouseClicked(textField);
             return textField;

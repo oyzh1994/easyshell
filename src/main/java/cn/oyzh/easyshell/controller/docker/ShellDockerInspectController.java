@@ -71,7 +71,7 @@ public class ShellDockerInspectController extends StageController {
         super.onWindowShown(event);
         String inspect = this.getProp("inspect");
         Boolean image = this.getProp("image");
-        this.data.setText(inspect);
+        this.data.text(inspect);
         this.stage.switchOnTab();
         this.stage.hideOnEscape();
         if (BooleanUtil.isTrue(image)) {

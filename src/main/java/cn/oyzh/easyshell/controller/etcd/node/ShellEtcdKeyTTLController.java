@@ -235,9 +235,9 @@ public class ShellEtcdKeyTTLController extends StageController {
         this.ttl.addTextChangeListener((observable, oldValue, newValue) -> {
             long ttl = this.ttl.getLongValue();
             if (ttl <= -1) {
-                this.expirePreview.setText(I18nHelper.neverExpire());
+                this.expirePreview.text(I18nHelper.neverExpire());
             } else {
-                this.expirePreview.setText(Const.DATE_TIME_FORMAT.format(new Date(this.showTime + ttl * 1000)));
+                this.expirePreview.text(Const.DATE_TIME_FORMAT.format(new Date(this.showTime + ttl * 1000)));
             }
         });
         super.bindListeners();
@@ -256,10 +256,10 @@ public class ShellEtcdKeyTTLController extends StageController {
         this.originalTtl = ttl;
         if (ttl == null || ttl <= -1) {
             this.ttl.setValue(-1);
-            this.expirePreview.setText(I18nHelper.neverExpire());
+            this.expirePreview.text(I18nHelper.neverExpire());
         } else {
             this.ttl.setValue(ttl);
-            this.expirePreview.setText(Const.DATE_TIME_FORMAT.format(new Date(System.currentTimeMillis() + ttl * 1000)));
+            this.expirePreview.text(Const.DATE_TIME_FORMAT.format(new Date(System.currentTimeMillis() + ttl * 1000)));
         }
     }
 

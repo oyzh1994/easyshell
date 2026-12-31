@@ -34,12 +34,12 @@ public class ShellDBCheckControlHelper {
      */
     public static ClearableTextField nameControl(DBCheck check) {
         ClearableTextField textField = new ClearableTextField();
-        textField.setPromptText(I18nHelper.pleaseInputName());
+        textField.promptText(I18nHelper.pleaseInputName());
         if (StringUtil.isEmpty(check.getName())) {
             check.setName(DBUtil.genCheckName());
         }
         textField.addTextChangeListener((observable, oldValue, newValue) -> check.setName(newValue));
-        textField.setText(check.getName());
+        textField.text(check.getName());
         TableViewUtil.rowOnCtrlS(textField);
         TableViewUtil.selectRowOnMouseClicked(textField);
         return textField;
@@ -54,8 +54,8 @@ public class ShellDBCheckControlHelper {
      */
     public static ClearableTextField nameControl(DBCheck check, boolean markChanged) {
         ClearableTextField textField = new ClearableTextField();
-        textField.setText(check.getName());
-        textField.setPromptText(I18nHelper.pleaseInputName());
+        textField.text(check.getName());
+        textField.promptText(I18nHelper.pleaseInputName());
         textField.addTextChangeListener((observable, oldValue, newValue) -> {
             check.setName(newValue);
             if (markChanged) {
@@ -75,9 +75,9 @@ public class ShellDBCheckControlHelper {
      */
     public static ClearableTextField clauseControl(DBCheck check) {
         ClearableTextField textField = new ClearableTextField();
-        textField.setPromptText(I18nHelper.pleaseInputName());
+        textField.promptText(I18nHelper.pleaseInputName());
         textField.addTextChangeListener((observable, oldValue, newValue) -> check.setClause(newValue));
-        textField.setText(check.getClause());
+        textField.text(check.getClause());
         TableViewUtil.rowOnCtrlS(textField);
         TableViewUtil.selectRowOnMouseClicked(textField);
         return textField;
@@ -93,8 +93,8 @@ public class ShellDBCheckControlHelper {
      */
     public static ClearableTextField clauseControl(DBCheck check, String promptText, boolean markChanged) {
         ClearableTextField textField = new ClearableTextField();
-        textField.setText(check.getClause());
-        textField.setPromptText(promptText);
+        textField.text(check.getClause());
+        textField.promptText(promptText);
         textField.addTextChangeListener((observable, oldValue, newValue) -> {
             check.setClause(newValue);
             if (markChanged) {

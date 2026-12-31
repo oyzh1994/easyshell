@@ -125,7 +125,7 @@ public abstract class ShellWslConnectController extends StageController {
      * 填充新增表单默认值。
      */
     protected void initDefaults() {
-        this.name.setText(ShellI18nHelper.wslName());
+        this.name.text(ShellI18nHelper.wslName());
         this.osType.select(ShellPrototype.WSL);
         this.loadDistributions();
     }
@@ -136,16 +136,16 @@ public abstract class ShellWslConnectController extends StageController {
      * @param connect 连接
      */
     protected void fillForm(ShellConnect connect) {
-        this.name.setText(connect.getName());
-        this.remark.setText(connect.getRemark());
+        this.name.text(connect.getName());
+        this.remark.text(connect.getRemark());
         this.osType.selectType(connect.getOsType());
-        this.distribution.setText(connect.getHost());
-        this.user.setText(connect.getUser());
-        this.workingDir.setText(ShellWslOptions.getWorkingDir(connect));
-        this.charset.setValue(connect.getCharset());
+        this.distribution.text(connect.getHost());
+        this.user.text(connect.getUser());
+        this.workingDir.text(ShellWslOptions.getWorkingDir(connect));
+        this.charset.value(connect.getCharset());
         this.termType.select(connect.getTermType());
         this.backspaceType.selectType(connect.getBackspaceType());
-        this.altSendsEscape.setSelected(connect.isAltSendsEscape());
+        this.altSendsEscape.selected(connect.isAltSendsEscape());
         this.loginScriptPane.setItems(ShellLoginScriptOptions.getScripts(connect));
         this.loadDistributions();
     }

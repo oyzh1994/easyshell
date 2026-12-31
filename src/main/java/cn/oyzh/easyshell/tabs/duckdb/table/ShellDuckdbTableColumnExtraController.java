@@ -51,7 +51,7 @@ public class ShellDuckdbTableColumnExtraController extends ShellDBTableColumnExt
     private void doInit() {
         if (this.column == null) {
             this.defaultValue.clear();
-            this.autoIncrement.setSelected(false);
+            this.autoIncrement.selected(false);
             this.setBoxVisible(this.autoIncrementBox, false);
             this.setBoxVisible(this.defaultValueBox, false);
             return;
@@ -67,10 +67,10 @@ public class ShellDuckdbTableColumnExtraController extends ShellDBTableColumnExt
             }
             boolean supportAutoIncrement = this.column.supportAutoIncrement();
             if (supportAutoIncrement) {
-                this.autoIncrement.setSelected(this.column.isAutoIncrement());
+                this.autoIncrement.selected(this.column.isAutoIncrement());
             } else {
                 this.column.setAutoIncrement(false);
-                this.autoIncrement.setSelected(false);
+                this.autoIncrement.selected(false);
             }
             this.setBoxVisible(this.autoIncrementBox, supportAutoIncrement);
             this.setBoxVisible(this.defaultValueBox, supportDefault);
@@ -83,8 +83,8 @@ public class ShellDuckdbTableColumnExtraController extends ShellDBTableColumnExt
      * 设置控件可见性
      */
     private void setBoxVisible(FXHBox box, boolean visible) {
-        box.setVisible(visible);
-        box.setManaged(visible);
+        box.visible(visible);
+        box.managed(visible);
     }
 
     @Override

@@ -45,7 +45,7 @@ public class ShellKeyComboBox extends FXComboBox<ShellKey> {
 
     @Override
     public void initNode() {
-        this.setConverter(new SimpleStringConverter<>() {
+        this.converter(new SimpleStringConverter<>() {
             @Override
             public String toString(ShellKey o) {
                 if (o == null) {

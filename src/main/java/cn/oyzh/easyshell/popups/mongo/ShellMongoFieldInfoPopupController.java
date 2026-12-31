@@ -135,7 +135,7 @@ public class ShellMongoFieldInfoPopupController extends PopupController {
                 first = false;
             }
         } else {
-            this.tagsBox.setVisible(false);
+            this.tagsBox.visible(false);
         }
         // 标签行展示后容器高度需要同步增加，否则五行内容会被压缩
         if (this.baseHeight > 0 && this.tagsBox.getParent() instanceof FXVBox box) {

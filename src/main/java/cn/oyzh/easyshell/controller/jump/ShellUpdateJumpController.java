@@ -267,26 +267,26 @@ public class ShellUpdateJumpController extends StageController {
     public void onWindowShown(WindowEvent event) {
         super.onWindowShown(event);
         this.config = this.getProp("config");
-        this.sshName.setText(this.config.getName());
-        this.sshHost.setText(this.config.getHost());
-        this.sshUser.setText(this.config.getUser());
+        this.sshName.text(this.config.getName());
+        this.sshHost.text(this.config.getHost());
+        this.sshUser.text(this.config.getUser());
         this.sshPort.setValue(this.config.getPort());
-        this.enable.setSelected(this.config.isEnabled());
+        this.enable.selected(this.config.isEnabled());
         this.sshTimeout.setValue(this.config.getTimeoutSecond());
-        this.sshPassword.setText(this.config.getPassword());
+        this.sshPassword.text(this.config.getPassword());
         if (this.config.isPasswordAuth()) {
             this.sshAuthMethod.selectFirst();
         } else if (this.config.isCertificateAuth()) {
             this.sshAuthMethod.select(1);
-            this.sshCertificate.setText(this.config.getCertificatePath());
-            this.sshCertificatePwd.setText(this.config.getCertificatePwd());
+            this.sshCertificate.text(this.config.getCertificatePath());
+            this.sshCertificatePwd.text(this.config.getCertificatePwd());
         } else if (this.config.isSSHAgentAuth()) {
             this.sshAuthMethod.select(2);
         } else if (this.config.isKeyAuth()) {
             this.sshAuthMethod.selectLast();
             this.sshKey.selectById(this.config.getCertificatePath());
         }
-        this.forwardAgent.setSelected(this.config.isForwardAgent());
+        this.forwardAgent.selected(this.config.isForwardAgent());
         this.stage.switchOnTab();
         this.stage.hideOnEscape();
     }
@@ -311,9 +311,9 @@ public class ShellUpdateJumpController extends StageController {
     public void onStageInitialize(StageAdapter stage) {
         super.onStageInitialize(stage);
         if (OSUtil.isWindows()) {
-            this.sshAgent.setText(JSchAgentDescriptors.PAGEANT_IDENTITY_AGENT);
+            this.sshAgent.text(JSchAgentDescriptors.PAGEANT_IDENTITY_AGENT);
         } else {
-            this.sshAgent.setText(JSchAgentDescriptors.UNIX_IDENTITY_AGENT);
+            this.sshAgent.text(JSchAgentDescriptors.UNIX_IDENTITY_AGENT);
         }
     }
 }

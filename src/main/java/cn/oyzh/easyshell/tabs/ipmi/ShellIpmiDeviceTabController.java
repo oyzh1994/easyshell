@@ -952,7 +952,7 @@ public class ShellIpmiDeviceTabController extends SubTabController {
                 if (index < 0 || index >= RAW_TEMPLATE_COMMANDS.length) {
                     return;
                 }
-                this.rawField.setText(RAW_TEMPLATE_COMMANDS[index]);
+                this.rawField.text(RAW_TEMPLATE_COMMANDS[index]);
                 Platform.runLater(() -> this.rawTemplateCombo.getSelectionModel().clearSelection());
             });
         }
@@ -962,7 +962,7 @@ public class ShellIpmiDeviceTabController extends SubTabController {
                 if (index < 0 || index >= this.rawHistory.size()) {
                     return;
                 }
-                this.rawField.setText(new ArrayList<>(this.rawHistory).get(index));
+                this.rawField.text(new ArrayList<>(this.rawHistory).get(index));
                 Platform.runLater(() -> this.rawHistoryCombo.getSelectionModel().clearSelection());
             });
         }
@@ -1215,7 +1215,7 @@ public class ShellIpmiDeviceTabController extends SubTabController {
                     (IpmiSelRow row) -> row.getEntry() == null ? 0 : row.getEntry().id()).reversed());
             this.fruTable.setItem(new ArrayList<>(this.fruRows));
             if (this.fruSummary != null) {
-                this.fruSummary.setText(ShellI18nHelper.ipmiFruSummary(this.fruRows.size()));
+                this.fruSummary.text(ShellI18nHelper.ipmiFruSummary(this.fruRows.size()));
             }
             this.applySensorFilter();
             this.applySelFilter();
@@ -1251,20 +1251,20 @@ public class ShellIpmiDeviceTabController extends SubTabController {
      */
     private void renderDevice(DeviceId device) {
         if (device == null) {
-            this.deviceIdValue.setText("-");
-            this.firmwareValue.setText("-");
-            this.auxFirmwareValue.setText("-");
-            this.ipmiVersionValue.setText("-");
-            this.manufacturerValue.setText("-");
-            this.productValue.setText("-");
+            this.deviceIdValue.text("-");
+            this.firmwareValue.text("-");
+            this.auxFirmwareValue.text("-");
+            this.ipmiVersionValue.text("-");
+            this.manufacturerValue.text("-");
+            this.productValue.text("-");
             return;
         }
-        this.deviceIdValue.setText(String.format("0x%02X", device.id()));
-        this.firmwareValue.setText(value(device.firmwareRevision()));
-        this.auxFirmwareValue.setText(hexBytes(device.auxiliaryFirmwareRevision()));
-        this.ipmiVersionValue.setText(value(device.ipmiVersion()));
-        this.manufacturerValue.setText(String.format("0x%04X", device.manufacturerId()));
-        this.productValue.setText(String.format("0x%04X", device.productId()));
+        this.deviceIdValue.text(String.format("0x%02X", device.id()));
+        this.firmwareValue.text(value(device.firmwareRevision()));
+        this.auxFirmwareValue.text(hexBytes(device.auxiliaryFirmwareRevision()));
+        this.ipmiVersionValue.text(value(device.ipmiVersion()));
+        this.manufacturerValue.text(String.format("0x%04X", device.manufacturerId()));
+        this.productValue.text(String.format("0x%04X", device.productId()));
     }
 
     /**
@@ -1276,42 +1276,42 @@ public class ShellIpmiDeviceTabController extends SubTabController {
         if (chassis == null) {
             this.setBadge(this.powerStateBadge, "-", null);
             this.setBadge(this.faultsBadge, "-", null);
-            this.restorePolicyValue.setText("-");
-            this.lastPowerEventValue.setText("-");
-            this.faultsValue.setText("-");
-            this.identifyStateValue.setText("-");
-            this.powerOnButton.setDisable(false);
-            this.powerOffButton.setDisable(false);
-            this.softShutdownButton.setDisable(false);
-            this.powerCycleButton.setDisable(false);
-            this.hardResetButton.setDisable(false);
+            this.restorePolicyValue.text("-");
+            this.lastPowerEventValue.text("-");
+            this.faultsValue.text("-");
+            this.identifyStateValue.text("-");
+            this.powerOnButton.disable(false);
+            this.powerOffButton.disable(false);
+            this.softShutdownButton.disable(false);
+            this.powerCycleButton.disable(false);
+            this.hardResetButton.disable(false);
             return;
         }
         boolean powerOn = chassis.powerOn();
         this.setBadge(this.powerStateBadge,
                 powerOn ? ShellI18nHelper.ipmiPoweredOn() : ShellI18nHelper.ipmiPoweredOff(),
                 powerOn ? "ipmi-badge-on" : "ipmi-badge-off");
-        this.powerOnButton.setDisable(powerOn);
-        this.powerOffButton.setDisable(!powerOn);
-        this.softShutdownButton.setDisable(!powerOn);
-        this.powerCycleButton.setDisable(!powerOn);
-        this.hardResetButton.setDisable(!powerOn);
-        this.restorePolicyValue.setText(chassis.powerRestorePolicy() == null
+        this.powerOnButton.disable(powerOn);
+        this.powerOffButton.disable(!powerOn);
+        this.softShutdownButton.disable(!powerOn);
+        this.powerCycleButton.disable(!powerOn);
+        this.hardResetButton.disable(!powerOn);
+        this.restorePolicyValue.text(chassis.powerRestorePolicy() == null
                 ? "-" : chassis.powerRestorePolicy().name());
-        this.identifyStateValue.setText(chassis.identifyState().map(state -> state.name()).orElse("-"));
+        this.identifyStateValue.text(chassis.identifyState().map(state -> state.name()).orElse("-"));
         if (chassis.lastPowerEvents() == null || chassis.lastPowerEvents().isEmpty()) {
-            this.lastPowerEventValue.setText("-");
+            this.lastPowerEventValue.text("-");
         } else {
-            this.lastPowerEventValue.setText(chassis.lastPowerEvents().stream()
+            this.lastPowerEventValue.text(chassis.lastPowerEvents().stream()
                     .map(Enum::name).collect(Collectors.joining(", ")));
         }
         List<String> faults = faults(chassis);
         if (faults.isEmpty()) {
             this.setBadge(this.faultsBadge, ShellI18nHelper.ipmiNoFault(), "ipmi-badge-ok");
-            this.faultsValue.setText(ShellI18nHelper.ipmiNoFault());
+            this.faultsValue.text(ShellI18nHelper.ipmiNoFault());
         } else {
             this.setBadge(this.faultsBadge, ShellI18nHelper.ipmiAbnormal(), "ipmi-badge-error");
-            this.faultsValue.setText(String.join(", ", faults));
+            this.faultsValue.text(String.join(", ", faults));
         }
     }
 
@@ -1359,19 +1359,19 @@ public class ShellIpmiDeviceTabController extends SubTabController {
      */
     private void renderChassisExtras(IpmiPohInfo poh, String restartCause, Instant selTime) {
         if (this.pohValue != null) {
-            this.pohValue.setText(poh == null ? ShellI18nHelper.ipmiUnsupported() : poh.formatText());
+            this.pohValue.text(poh == null ? ShellI18nHelper.ipmiUnsupported() : poh.formatText());
         }
         if (this.restartCauseValue != null) {
-            this.restartCauseValue.setText(restartCause == null ? ShellI18nHelper.ipmiUnsupported() : restartCause);
+            this.restartCauseValue.text(restartCause == null ? ShellI18nHelper.ipmiUnsupported() : restartCause);
         }
         if (this.bmcTimeValue != null) {
-            this.bmcTimeValue.setText(selTime == null ? "-" : TIME_FORMATTER.format(selTime));
+            this.bmcTimeValue.text(selTime == null ? "-" : TIME_FORMATTER.format(selTime));
         }
         if (this.selTimeValue != null) {
-            this.selTimeValue.setText(selTime == null ? "-" : TIME_FORMATTER.format(selTime));
+            this.selTimeValue.text(selTime == null ? "-" : TIME_FORMATTER.format(selTime));
         }
         if (this.localTimeValue != null) {
-            this.localTimeValue.setText(TIME_FORMATTER.format(Instant.now()));
+            this.localTimeValue.text(TIME_FORMATTER.format(Instant.now()));
         }
     }
 
@@ -1382,12 +1382,12 @@ public class ShellIpmiDeviceTabController extends SubTabController {
      */
     private void renderBootSetting(IpmiBootSetting setting) {
         if (this.bootCurrentValue != null) {
-            this.bootCurrentValue.setText(setting == null
+            this.bootCurrentValue.text(setting == null
                     ? ShellI18nHelper.ipmiUnsupported()
                     : bootDeviceLabel(setting.getDevice()));
         }
         if (this.bootDeviceCombo != null) {
-            this.bootDeviceCombo.setDisable(setting == null);
+            this.bootDeviceCombo.disable(setting == null);
             if (setting != null) {
                 int index = 0;
                 for (int i = 0; i < BOOT_DEVICES.length; i++) {
@@ -1400,13 +1400,13 @@ public class ShellIpmiDeviceTabController extends SubTabController {
             }
         }
         if (this.bootOptionCombo != null) {
-            this.bootOptionCombo.setDisable(setting == null);
+            this.bootOptionCombo.disable(setting == null);
             if (setting != null) {
                 this.bootOptionCombo.getSelectionModel().select(setting.isPersistent() ? 1 : 0);
             }
         }
         if (this.bootApplyButton != null) {
-            this.bootApplyButton.setDisable(setting == null);
+            this.bootApplyButton.disable(setting == null);
         }
     }
 
@@ -1421,7 +1421,7 @@ public class ShellIpmiDeviceTabController extends SubTabController {
         if (badge == null) {
             return;
         }
-        badge.setText(text);
+        badge.text(text);
         badge.getStyleClass().removeAll(BADGE_STYLES);
         if (styleClass != null) {
             badge.getStyleClass().add(styleClass);
@@ -1665,7 +1665,7 @@ public class ShellIpmiDeviceTabController extends SubTabController {
                 String text = selfTestText(result);
                 FXUtil.runWait(() -> {
                     if (this.selfTestValue != null) {
-                        this.selfTestValue.setText(text);
+                        this.selfTestValue.text(text);
                     }
                 });
                 if (result == null) {
@@ -1884,7 +1884,7 @@ public class ShellIpmiDeviceTabController extends SubTabController {
     private void renderNetwork(IpmiLanConfig config, List<IpmiUserAccount> accounts) {
         if (config == null) {
             if (this.networkSummary != null) {
-                this.networkSummary.setText(ShellI18nHelper.ipmiNetworkUnsupported());
+                this.networkSummary.text(ShellI18nHelper.ipmiNetworkUnsupported());
             }
             this.setText(this.networkChannelValue, "-");
             this.setText(this.networkMacValue, "-");
@@ -1894,7 +1894,7 @@ public class ShellIpmiDeviceTabController extends SubTabController {
             this.setText(this.networkVlanValue, "-");
         } else {
             if (this.networkSummary != null) {
-                this.networkSummary.setText(config.isChannelInfoAvailable()
+                this.networkSummary.text(config.isChannelInfoAvailable()
                         ? String.format(Locale.ROOT, "Vendor 0x%X", config.getVendorId()) : "");
             }
             this.setText(this.networkChannelValue, config.isChannelInfoAvailable()
@@ -1919,7 +1919,7 @@ public class ShellIpmiDeviceTabController extends SubTabController {
             this.userTable.setItem(new ArrayList<>(this.userRows));
         }
         if (this.userSummary != null) {
-            this.userSummary.setText(accounts == null
+            this.userSummary.text(accounts == null
                     ? "-" : ShellI18nHelper.ipmiUserCount(this.userRows.size()));
         }
     }
@@ -1932,7 +1932,7 @@ public class ShellIpmiDeviceTabController extends SubTabController {
      */
     private void setText(FXLabel label, String text) {
         if (label != null) {
-            label.setText(text);
+            label.text(text);
         }
     }
 
@@ -1949,17 +1949,17 @@ public class ShellIpmiDeviceTabController extends SubTabController {
             return;
         }
         if (capabilities == null) {
-            this.dcmiVersionValue.setText("-");
-            this.dcmiCapabilityValue.setText(ShellI18nHelper.ipmiDcmiUnsupported());
-            this.dcmiCurrentValue.setText("-");
-            this.dcmiAvgValue.setText("-");
-            this.dcmiMinValue.setText("-");
-            this.dcmiMaxValue.setText("-");
-            this.dcmiTempValue.setText("-");
+            this.dcmiVersionValue.text("-");
+            this.dcmiCapabilityValue.text(ShellI18nHelper.ipmiDcmiUnsupported());
+            this.dcmiCurrentValue.text("-");
+            this.dcmiAvgValue.text("-");
+            this.dcmiMinValue.text("-");
+            this.dcmiMaxValue.text("-");
+            this.dcmiTempValue.text("-");
             this.renderDcmiTrend(false);
             return;
         }
-        this.dcmiVersionValue.setText(capabilities.getVersionText());
+        this.dcmiVersionValue.text(capabilities.getVersionText());
         List<String> caps = new ArrayList<>();
         if (capabilities.isPowerManagementSupported()) {
             caps.add(ShellI18nHelper.ipmiDcmiPowerCapability());
@@ -1967,27 +1967,27 @@ public class ShellIpmiDeviceTabController extends SubTabController {
         if (capabilities.isTemperatureSupported()) {
             caps.add(ShellI18nHelper.ipmiDcmiTempCapability());
         }
-        this.dcmiCapabilityValue.setText(caps.isEmpty() ? "-" : String.join(" · ", caps));
+        this.dcmiCapabilityValue.text(caps.isEmpty() ? "-" : String.join(" · ", caps));
         if (power == null) {
-            this.dcmiCurrentValue.setText("-");
-            this.dcmiAvgValue.setText("-");
-            this.dcmiMinValue.setText("-");
-            this.dcmiMaxValue.setText("-");
+            this.dcmiCurrentValue.text("-");
+            this.dcmiAvgValue.text("-");
+            this.dcmiMinValue.text("-");
+            this.dcmiMaxValue.text("-");
         } else {
-            this.dcmiCurrentValue.setText(power.getCurrentPower() + " W");
-            this.dcmiAvgValue.setText(power.getAveragePower() + " W");
-            this.dcmiMinValue.setText(power.getMinimumPower() + " W");
-            this.dcmiMaxValue.setText(power.getMaximumPower() + " W");
+            this.dcmiCurrentValue.text(power.getCurrentPower() + " W");
+            this.dcmiAvgValue.text(power.getAveragePower() + " W");
+            this.dcmiMinValue.text(power.getMinimumPower() + " W");
+            this.dcmiMaxValue.text(power.getMaximumPower() + " W");
         }
         if (!capabilities.isTemperatureSupported() || temperatures == null || temperatures.isEmpty()) {
-            this.dcmiTempValue.setText("-");
+            this.dcmiTempValue.text("-");
         } else {
             List<String> parts = new ArrayList<>();
             for (IpmiDcmiTemperature temperature : temperatures) {
                 parts.add(temperature.getEntityName() + "#" + temperature.getInstance()
                         + ": " + temperature.getTemperature() + "°C");
             }
-            this.dcmiTempValue.setText(String.join(", ", parts));
+            this.dcmiTempValue.text(String.join(", ", parts));
         }
         this.renderDcmiTrend(true);
     }
@@ -2016,11 +2016,11 @@ public class ShellIpmiDeviceTabController extends SubTabController {
         }
         if (this.dcmiTrendSummary != null) {
             if (!supported) {
-                this.dcmiTrendSummary.setText(ShellI18nHelper.ipmiDcmiUnsupported());
+                this.dcmiTrendSummary.text(ShellI18nHelper.ipmiDcmiUnsupported());
             } else if (samples.isEmpty()) {
-                this.dcmiTrendSummary.setText(ShellI18nHelper.ipmiTrendNoData());
+                this.dcmiTrendSummary.text(ShellI18nHelper.ipmiTrendNoData());
             } else {
-                this.dcmiTrendSummary.setText(ShellI18nHelper.ipmiDcmiSampled(
+                this.dcmiTrendSummary.text(ShellI18nHelper.ipmiDcmiSampled(
                         samples.size(), IpmiSensorTrend.MAX_SAMPLES));
             }
         }
@@ -2036,11 +2036,11 @@ public class ShellIpmiDeviceTabController extends SubTabController {
             return;
         }
         if (watchdog == null) {
-            this.watchdogStatusValue.setText(ShellI18nHelper.ipmiWatchdogUnsupported());
+            this.watchdogStatusValue.text(ShellI18nHelper.ipmiWatchdogUnsupported());
             return;
         }
         if (!watchdog.isRunning()) {
-            this.watchdogStatusValue.setText(ShellI18nHelper.ipmiWatchdogNotConfigured());
+            this.watchdogStatusValue.text(ShellI18nHelper.ipmiWatchdogNotConfigured());
             return;
         }
         String status = String.format(Locale.ROOT, "%s · %s · %s · %s %.1fs / %.1fs",
@@ -2050,7 +2050,7 @@ public class ShellIpmiDeviceTabController extends SubTabController {
                 ShellI18nHelper.ipmiWatchdogTimeout(),
                 watchdog.getPresentCountdownSeconds(),
                 watchdog.getInitialCountdownSeconds());
-        this.watchdogStatusValue.setText(status);
+        this.watchdogStatusValue.text(status);
         if (!this.watchdogSynced) {
             this.watchdogSynced = true;
             int useIndex = 0;
@@ -2197,7 +2197,7 @@ public class ShellIpmiDeviceTabController extends SubTabController {
                     this.trendTimeFormat.format(new Date(sample.getTimestamp())), sample.getValue()));
         }
         if (this.trendSummaryLabel != null) {
-            this.trendSummaryLabel.setText(samples.isEmpty()
+            this.trendSummaryLabel.text(samples.isEmpty()
                     ? ShellI18nHelper.ipmiTrendNoData()
                     : ShellI18nHelper.ipmiTrendSummary(samples.size(), IpmiSensorTrend.MAX_SAMPLES));
         }
@@ -2248,7 +2248,7 @@ public class ShellIpmiDeviceTabController extends SubTabController {
         }
         this.sensorTable.setItem(filtered);
         if (this.sensorSummary != null) {
-            this.sensorSummary.setText(ShellI18nHelper.ipmiSensorSummary(this.sensorRows.size(), abnormalCount));
+            this.sensorSummary.text(ShellI18nHelper.ipmiSensorSummary(this.sensorRows.size(), abnormalCount));
         }
     }
 
@@ -2295,7 +2295,7 @@ public class ShellIpmiDeviceTabController extends SubTabController {
         }
         this.selTable.setItem(filtered);
         if (this.selSummary != null) {
-            this.selSummary.setText(ShellI18nHelper.ipmiSelSummary(this.selRows.size(), filtered.size()));
+            this.selSummary.text(ShellI18nHelper.ipmiSelSummary(this.selRows.size(), filtered.size()));
         }
     }
 
@@ -2894,7 +2894,7 @@ public class ShellIpmiDeviceTabController extends SubTabController {
                 RawResponse response = current.raw(netFn, command, data);
                 String formatted = ShellIpmiFormatter.formatRaw(response);
                 FXUtil.runWait(() -> {
-                    this.rawResult.setText(formatted);
+                    this.rawResult.text(formatted);
                     this.addRawHistory(commandText);
                 });
             } catch (Throwable ex) {

@@ -18,8 +18,8 @@ public class ShellDriverSourceTableColumn extends FXTableColumn<ShellDriverItem,
      * 构造ShellDriverSourceTableColumn实例
      */
     public ShellDriverSourceTableColumn() {
-        this.setCellValueFactory(data -> new ReadOnlyObjectWrapper<>(data.getValue().getSourceText()));
-        this.setCellFactory(column -> new FXTableCell<>() {
+        this.cellValueFactory(data -> new ReadOnlyObjectWrapper<>(data.getValue().getSourceText()));
+        this.cellFactory(column -> new FXTableCell<>() {
             @Override
             protected void updateItem(String item, boolean empty) {
                 super.updateItem(item, empty);

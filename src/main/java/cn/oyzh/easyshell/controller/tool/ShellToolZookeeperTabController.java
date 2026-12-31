@@ -75,8 +75,8 @@ public class ShellToolZookeeperTabController extends SubStageController {
         this.user.addTextChangeListener((observableValue, s, t1) -> {
             // 内容包含“:”，则直接切割字符为用户名密码
             if (t1 != null && t1.contains(":")) {
-                this.user.setText(t1.split(":")[0]);
-                this.pwd.setText(t1.split(":")[1]);
+                this.user.text(t1.split(":")[0]);
+                this.pwd.text(t1.split(":")[1]);
             } else {
                 this.digest.clear();
             }

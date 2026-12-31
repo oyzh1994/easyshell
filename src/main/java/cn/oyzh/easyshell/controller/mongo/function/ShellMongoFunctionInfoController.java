@@ -54,10 +54,10 @@ public class ShellMongoFunctionInfoController extends StageController {
     private void initInfo() {
         MongoFunction function = this.treeItem.dbItem()
                 .selectFunction(this.treeItem.functionName());
-        this.name.setText(function.getName());
-        this.database.setText(this.treeItem.dbName());
-        this.definition.setText(function.getCode());
-        this.createDefinition.setText(ShellMongoDataUtil.toReplaceScript(function));
+        this.name.text(function.getName());
+        this.database.text(this.treeItem.dbName());
+        this.definition.text(function.getCode());
+        this.createDefinition.text(ShellMongoDataUtil.toReplaceScript(function));
     }
 
     @Override

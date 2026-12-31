@@ -107,7 +107,7 @@ public class ShellConnectMultiSelectTextField extends ChooseTextField {
      */
     private void initText() {
         if (this.selectedItems.isEmpty()) {
-            this.setText("");
+            this.text("");
             return;
         }
         StringBuilder text = new StringBuilder();
@@ -124,13 +124,13 @@ public class ShellConnectMultiSelectTextField extends ChooseTextField {
             }
             text.append(name == null ? "" : name);
         }
-        this.setText(text.toString());
+        this.text(text.toString());
     }
 
     @Override
     public void initNode() {
         super.setAction(this::initPopup);
-        this.setPromptText(ShellI18nHelper.ipmiBatchSelectConnect());
+        this.promptText(ShellI18nHelper.ipmiBatchSelectConnect());
         super.initNode();
     }
 }

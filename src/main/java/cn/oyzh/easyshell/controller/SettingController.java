@@ -833,7 +833,7 @@ public class SettingController extends StageController {
             //            if (this.setting.getRememberPageSize() != null) {
             //                this.pageSize.setSelected(this.setting.isRememberPageSize());
             //            }
-            this.pageSize.setSelected(this.setting.isRememberPageSize());
+            this.pageSize.selected(this.setting.isRememberPageSize());
             // // 记住页面拉伸处理
             // if (this.setting.getRememberPageResize() != null) {
             //     this.pageResize.setSelected(this.setting.isRememberPageResize());
@@ -842,7 +842,7 @@ public class SettingController extends StageController {
             //            if (this.setting.getRememberPageLocation() != null) {
             //                this.pageLocation.setSelected(this.setting.isRememberPageLocation());
             //            }
-            this.pageLocation.setSelected(this.setting.isRememberPageLocation());
+            this.pageLocation.selected(this.setting.isRememberPageLocation());
             // 主题相关处理
             this.theme.select(this.setting.getTheme());
             this.fgColor.setColor(StringUtil.emptyToDefault(this.setting.getFgColor(), this.theme.getFgColorHex()));
@@ -873,29 +873,29 @@ public class SettingController extends StageController {
             // 终端设置
             this.termType.select(this.setting.getTermType());
             this.termEngine.selectEngine(TtyTerminalEngine.of(this.setting.getTerminalEngine()));
-            this.termBeep.setSelected(this.setting.isTermBeep());
+            this.termBeep.selected(this.setting.isTermBeep());
             this.termFps.selectFps(this.setting.getTermRefreshRate());
             this.termMaxLineCount.setValue(this.setting.getTermMaxLineCount());
             this.windowBackgroundImage.setValue(this.setting.getWindowBackgroundImage());
             this.windowBackgroundOpacity.setValue(this.setting.getWindowBackgroundOpacity());
             this.windowBackgroundFillMode.selectMode(ShellBackgroundFillMode.of(this.setting.getWindowBackgroundFillMode()));
-            this.enableBackgroundImage.setSelected(this.setting.isEnableBackgroundImage());
-            this.windowBackgroundCarousel.setSelected(this.setting.isWindowBackgroundCarousel());
+            this.enableBackgroundImage.selected(this.setting.isEnableBackgroundImage());
+            this.windowBackgroundCarousel.selected(this.setting.isWindowBackgroundCarousel());
             this.windowBackgroundCarouselInterval.setValue(this.setting.getWindowBackgroundCarouselInterval());
             this.updateBackgroundCarouselAvailable();
             //this.termPasteByMiddle.setSelected(this.setting.isTermPasteByMiddle());
-            this.termCopyOnSelected.setSelected(this.setting.isTermCopyOnSelected());
-            this.termParseHyperlink.setSelected(this.setting.isTermParseHyperlink());
-            this.termUseAntialiasing.setSelected(this.setting.isTermUseAntialiasing());
+            this.termCopyOnSelected.selected(this.setting.isTermCopyOnSelected());
+            this.termParseHyperlink.selected(this.setting.isTermParseHyperlink());
+            this.termUseAntialiasing.selected(this.setting.isTermUseAntialiasing());
             this.termCursorStyle.selectCursorStyle(this.setting.getTermCursorStyle());
             this.termCursorBlinks.selectCursorBlinks(this.setting.getTermCursorBlinks());
             //        // 效率模式
             //        this.efficiencyMode.setSelected(this.setting.isEfficiencyMode());
             // 连接后收起左侧
-            this.hiddenLeftAfterConnected.setSelected(this.setting.isHiddenLeftAfterConnected());
+            this.hiddenLeftAfterConnected.selected(this.setting.isHiddenLeftAfterConnected());
             this.homeLayoutFull.setSelected(this.setting.isLayout2());
             this.homeLayoutSplit.setSelected(this.setting.isLayout1());
-            this.showTabIndex.setSelected(this.setting.isShowTabIndex());
+            this.showTabIndex.selected(this.setting.isShowTabIndex());
             // redis
             this.keyLoadLimit.setValue(this.setting.getKeyLoadLimit());
             // zookeeper
@@ -945,7 +945,7 @@ public class SettingController extends StageController {
             } else if (this.setting.isGithubType()) {
                 this.syncType.select(1);
             }
-            this.syncId.setText(this.setting.getSyncId());
+            this.syncId.text(this.setting.getSyncId());
             this.syncKey.setSelected(this.setting.isSyncKey());
             this.syncGroup.setSelected(this.setting.isSyncGroup());
             this.syncSnippet.setSelected(this.setting.isSyncSnippet());
@@ -953,7 +953,7 @@ public class SettingController extends StageController {
             this.syncShortcut.setSelected(this.setting.isSyncShortcut());
 
             // 启用快捷键
-            this.enableShortcutKey.setSelected(this.shortcutSetting.isEnabled());
+            this.enableShortcutKey.selected(this.shortcutSetting.isEnabled());
             this.initShortcutKeyManager();
 
             // 图形模式
@@ -966,12 +966,12 @@ public class SettingController extends StageController {
             this.iconColor.select(this.setting.isColorfulIcon() ? 1 : 0);
 
             // xserver
-            this.x11Auth.setText(this.setting.getX11Auth());
+            this.x11Auth.text(this.setting.getX11Auth());
             this.x11Port.setValue(this.setting.getX11Port());
-            this.x11Glx.setSelected(this.setting.isX11Glx());
-            this.x11Local.setSelected(this.setting.isX11Local());
-            this.x11FocusOnClick.setSelected(this.setting.isX11FocusOnClick());
-            this.x11SingleWindow.setSelected(this.setting.isX11SingleWindow());
+            this.x11Glx.selected(this.setting.isX11Glx());
+            this.x11Local.selected(this.setting.isX11Local());
+            this.x11FocusOnClick.selected(this.setting.isX11FocusOnClick());
+            this.x11SingleWindow.selected(this.setting.isX11SingleWindow());
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());
         }
@@ -1220,7 +1220,7 @@ public class SettingController extends StageController {
             if (t1 == null || this.theme == null) {
                 return;
             }
-            this.accentColorBox.setDisable(this.theme.isSystem());
+            this.accentColorBox.disable(this.theme.isSystem());
             this.fgColor.setValue(t1.getForegroundColor());
             this.bgColor.setValue(t1.getBackgroundColor());
             this.accentColor.setValue(t1.getAccentColor());
@@ -1331,9 +1331,9 @@ public class SettingController extends StageController {
      */
     private void initUpdatePage() {
         Project project = Project.load();
-        this.updateCurrentVersion.setText(ShellI18nHelper.updateCurrentVersion("v" + project.getVersion()));
-        this.updateLatestVersion.setText(ShellI18nHelper.updateLatestVersion(ShellI18nHelper.updateUnchecked()));
-        this.updateOpenButton.setDisable(false);
+        this.updateCurrentVersion.text(ShellI18nHelper.updateCurrentVersion("v" + project.getVersion()));
+        this.updateLatestVersion.text(ShellI18nHelper.updateLatestVersion(ShellI18nHelper.updateUnchecked()));
+        this.updateOpenButton.disable(false);
         this.updateReminder.getItems().setAll(
                 ShellI18nHelper.updateStartup(),
                 ShellI18nHelper.updateIgnoreDay(),
@@ -1385,9 +1385,9 @@ public class SettingController extends StageController {
             return;
         }
         this.updateChecking = true;
-        this.updateCheckButton.setDisable(true);
-        this.updateCheckButton.setText(ShellI18nHelper.updateChecking());
-        this.updateLatestVersion.setText(ShellI18nHelper.updateLatestVersion(ShellI18nHelper.updateChecking()));
+        this.updateCheckButton.disable(true);
+        this.updateCheckButton.text(ShellI18nHelper.updateChecking());
+        this.updateLatestVersion.text(ShellI18nHelper.updateLatestVersion(ShellI18nHelper.updateChecking()));
         ShellVersionChecker.checkAsync(true, result -> FXUtil.runLater(() -> this.applyUpdateResult(result)));
     }
 
@@ -1399,14 +1399,14 @@ public class SettingController extends StageController {
     private void applyUpdateResult(ShellVersionChecker.CheckResult result) {
         this.updateChecking = false;
         this.updateResult = result;
-        this.updateCheckButton.setDisable(false);
-        this.updateCheckButton.setText(ShellI18nHelper.updateCheck());
-        this.updateOpenButton.setDisable(false);
+        this.updateCheckButton.disable(false);
+        this.updateCheckButton.text(ShellI18nHelper.updateCheck());
+        this.updateOpenButton.disable(false);
         if (result == null || !result.success() || result.latestVersion() == null) {
-            this.updateLatestVersion.setText(ShellI18nHelper.updateLatestVersion(ShellI18nHelper.updateFailed()));
+            this.updateLatestVersion.text(ShellI18nHelper.updateLatestVersion(ShellI18nHelper.updateFailed()));
             return;
         }
-        this.updateLatestVersion.setText(ShellI18nHelper.updateLatestVersion("v" + result.latestVersion()));
+        this.updateLatestVersion.text(ShellI18nHelper.updateLatestVersion("v" + result.latestVersion()));
     }
 
     /**
@@ -1959,15 +1959,15 @@ public class SettingController extends StageController {
         if (status == 0) {
             this.x11Btn.text(I18nHelper.start1());
             this.x11Status.text(ShellI18nHelper.x11StatusNotStarted());
-            this.x11Status.setTextFill(ThemeManager.currentForegroundColor());
+            this.x11Status.textFill(ThemeManager.currentForegroundColor());
         } else if (status == 1) {
             this.x11Btn.text(I18nHelper.stop1());
             this.x11Status.text(ShellI18nHelper.x11StatusRunning(clients));
-            this.x11Status.setTextFill(Color.GREEN);
+            this.x11Status.textFill(Color.GREEN);
         } else if (status == 2) {
             this.x11Btn.text(I18nHelper.start1());
             this.x11Status.text(ShellI18nHelper.x11StatusStopped());
-            this.x11Status.setTextFill(Color.RED);
+            this.x11Status.textFill(Color.RED);
         }
     }
 
@@ -1980,7 +1980,7 @@ public class SettingController extends StageController {
             return;
         }
         String hex = XAuthorityCookie.generateHex();
-        this.x11Auth.setText(hex);
+        this.x11Auth.text(hex);
     }
 
     //    @Override

@@ -137,7 +137,7 @@ public class ShellS3AddBucketController extends StageController {
         super.bindListeners();
         this.objectLock.selectedChanged((observable, oldValue, newValue) -> {
             if (newValue) {
-                this.versioning.setSelected(true);
+                this.versioning.selected(true);
                 this.versioning.disable();
             } else {
                 this.versioning.enable();
@@ -145,7 +145,7 @@ public class ShellS3AddBucketController extends StageController {
         });
         this.retention.selectedChanged((observable, oldValue, newValue) -> {
             if (newValue) {
-                this.objectLock.setSelected(true);
+                this.objectLock.selected(true);
                 this.objectLock.disable();
                 NodeGroupUtil.enable(this.stage, "retention");
             } else {
@@ -164,7 +164,7 @@ public class ShellS3AddBucketController extends StageController {
     public void onWindowShown(WindowEvent event) {
         super.onWindowShown(event);
         this.client = this.getProp("client");
-        this.region.setText(this.client.regionId());
+        this.region.text(this.client.regionId());
         this.stage.switchOnTab();
         this.stage.hideOnEscape();
     }

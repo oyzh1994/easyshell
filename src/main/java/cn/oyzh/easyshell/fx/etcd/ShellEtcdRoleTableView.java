@@ -88,7 +88,7 @@ public class ShellEtcdRoleTableView extends FXTableView<ShellEtcdRole> {
     @Override
     public void initNode() {
         super.initNode();
-        this.setOnContextMenuRequested(e -> {
+        this.onContextMenuRequested(e -> {
             List<? extends MenuItem> menuItems = this.getMenuItems();
             if (CollectionUtil.isNotEmpty(menuItems)) {
                 this.showContextMenu(menuItems, e.getScreenX(), e.getScreenY());
@@ -114,7 +114,7 @@ public class ShellEtcdRoleTableView extends FXTableView<ShellEtcdRole> {
                 this.onDelete.accept(data);
             }
         });
-        delete.setDisable(this.readonly || data == null || data.isBuiltin() || this.onDelete == null);
+        delete.disable(this.readonly || data == null || data.isBuiltin() || this.onDelete == null);
         items.add(delete);
         items.add(MenuItemHelper.separator());
         FXMenuItem copy = MenuItemHelper.copy(() -> {
@@ -122,14 +122,14 @@ public class ShellEtcdRoleTableView extends FXTableView<ShellEtcdRole> {
                 ClipboardUtil.setStringAndTip(data.getName());
             }
         });
-        copy.setDisable(data == null);
+        copy.disable(data == null);
         items.add(copy);
         FXMenuItem refresh = MenuItemHelper.refreshData(() -> {
             if (this.onRefresh != null) {
                 this.onRefresh.run();
             }
         });
-        refresh.setDisable(this.onRefresh == null);
+        refresh.disable(this.onRefresh == null);
         items.add(refresh);
         return items;
     }

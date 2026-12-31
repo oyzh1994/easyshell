@@ -16,7 +16,7 @@ public class ShellSerialBaudRateTextFiled extends SelectTextFiled<String> {
         super.addItem("38400");
         super.addItem("57600");
         super.addItem("115200");
-        this.setText("9600");
+        this.text("9600");
     }
 
     /**

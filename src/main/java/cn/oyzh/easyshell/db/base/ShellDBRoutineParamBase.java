@@ -131,9 +131,9 @@ public class ShellDBRoutineParamBase extends DBRoutineParamBase {
     public ClearableTextField getNameControl() {
         ClearableTextField textField = new ClearableTextField();
         textField.setFlexWidth("100% - 10");
-        textField.setPromptText(I18nHelper.pleaseInputContent());
+        textField.promptText(I18nHelper.pleaseInputContent());
         textField.addTextChangeListener((observable, oldValue, newValue) -> this.setName(newValue));
-        textField.setText(this.getName());
+        textField.text(this.getName());
         TableViewUtil.rowOnCtrlS(textField);
         TableViewUtil.selectRowOnMouseClicked(textField);
         return textField;
@@ -274,7 +274,7 @@ public class ShellDBRoutineParamBase extends DBRoutineParamBase {
                 this.getDialect(), this.isFunctionParam(), this.modeInputOnly());
         comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setMode(newValue));
         comboBox.selectFirstIfNull(this.getMode());
-        comboBox.setDisable(inputOnly);
+        comboBox.disable(inputOnly);
         TableViewUtil.selectRowOnMouseClicked(comboBox);
         return comboBox;
     }

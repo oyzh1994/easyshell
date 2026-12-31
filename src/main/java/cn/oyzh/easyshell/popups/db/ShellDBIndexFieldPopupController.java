@@ -121,8 +121,8 @@ public class ShellDBIndexFieldPopupController extends PopupController {
         this.listView.init(dbIndex, columnList);
         // 不支持前缀长度时隐藏对应表头，名称表头占满整行
         if (!this.listView.supportSubPart()) {
-            this.subPartLabel.setVisible(false);
-            this.subPartLabel.setManaged(false);
+            this.subPartLabel.visible(false);
+            this.subPartLabel.managed(false);
             FlexUtil.flexWidth(this.nameLabel, "100%");
         }
     }

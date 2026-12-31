@@ -125,7 +125,7 @@ public class ShellLLMAddMcpServerController extends StageController {
             return;
         }
         this.testing = true;
-        this.testGlyph.setDisable(true);
+        this.testGlyph.disable(true);
         this.testGlyph.startWaiting();
         LLMMcpUiUtil.showStatus(this.testResult,
                 ShellI18nHelper.shellLlmMcpTesting(),
@@ -145,7 +145,7 @@ public class ShellLLMAddMcpServerController extends StageController {
                 FXUtil.runLater(() -> {
                     this.testing = false;
                     this.testGlyph.stopWaiting();
-                    this.testGlyph.setDisable(false);
+                    this.testGlyph.disable(false);
                 });
             }
         });
@@ -209,7 +209,7 @@ public class ShellLLMAddMcpServerController extends StageController {
         super.onWindowShown(event);
         this.transport.getItems().setAll(LLMMcpTransport.values());
         this.transport.getSelectionModel().select(LLMMcpTransport.STDIO);
-        this.timeout.setText("60");
+        this.timeout.text("60");
         this.updateTransportFields();
         LLMMcpUiUtil.clearStatus(this.testResult);
         this.stage.switchOnTab();
@@ -227,10 +227,10 @@ public class ShellLLMAddMcpServerController extends StageController {
      */
     private void updateTransportFields() {
         boolean stdio = this.transport.getSelectedItem() == LLMMcpTransport.STDIO;
-        this.stdioBox.setVisible(stdio);
-        this.stdioBox.setManaged(stdio);
-        this.remoteBox.setVisible(!stdio);
-        this.remoteBox.setManaged(!stdio);
+        this.stdioBox.visible(stdio);
+        this.stdioBox.managed(stdio);
+        this.remoteBox.visible(!stdio);
+        this.remoteBox.managed(!stdio);
     }
 
     @Override

@@ -85,8 +85,8 @@ public class ShellAddSqliteConnectController extends StageController {
         this.group = this.getProp("group");
         this.osType.selectType(ShellPrototype.SQLITE);
         this.connectTimeOut.setValue(5);
-        this.env.setText(ShellSqliteHelper.defaultEnvironment());
-        this.createIfMissing.setSelected(true);
+        this.env.text(ShellSqliteHelper.defaultEnvironment());
+        this.createIfMissing.selected(true);
         this.stage.switchOnTab();
         this.stage.hideOnEscape();
     }
@@ -153,7 +153,7 @@ public class ShellAddSqliteConnectController extends StageController {
             String nameText = this.name.getTextTrim();
             if (StringUtil.isBlank(nameText)) {
                 nameText = file.getFileName().toString();
-                this.name.setText(nameText);
+                this.name.text(nameText);
             }
             String environmentText = ShellSqliteHelper.setEnvironmentValue(
                     this.env.getText(), "createIfMissing", String.valueOf(this.createIfMissing.isSelected()));

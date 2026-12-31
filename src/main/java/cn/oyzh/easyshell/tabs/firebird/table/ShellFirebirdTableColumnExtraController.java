@@ -140,8 +140,8 @@ public class ShellFirebirdTableColumnExtraController extends ShellDBTableColumnE
             this.columnKind.clearSelection();
             this.generatedExpression.clear();
             this.defaultValue.clear();
-            this.autoIncrement.setSelected(false);
-            this.currentTimestamp.setSelected(false);
+            this.autoIncrement.selected(false);
+            this.currentTimestamp.selected(false);
             this.valueBox.disappear();
             this.defaultValueBox.disappear();
             this.autoIncrementBox.disappear();
@@ -172,7 +172,7 @@ public class ShellFirebirdTableColumnExtraController extends ShellDBTableColumnE
         }
         if (!generated && this.column.supportAutoIncrement()) {
             this.autoIncrementBox.display();
-            this.autoIncrement.setSelected(this.column.isAutoIncrement());
+            this.autoIncrement.selected(this.column.isAutoIncrement());
             if (StringUtil.isNotBlank(this.column.getAutoIncrementType())) {
                 this.autoIncrementType.select(this.column.getAutoIncrementType());
             } else {
@@ -183,7 +183,7 @@ public class ShellFirebirdTableColumnExtraController extends ShellDBTableColumnE
         }
         if (this.column.supportUnsigned()) {
             this.unsignedBox.display();
-            this.unsigned.setSelected(this.column.isUnsigned());
+            this.unsigned.selected(this.column.isUnsigned());
         } else {
             this.unsignedBox.disappear();
         }
@@ -197,7 +197,7 @@ public class ShellFirebirdTableColumnExtraController extends ShellDBTableColumnE
         }
         if (!generated && this.column.supportTimestamp()) {
             this.currentTimestampBox.display();
-            this.currentTimestamp.setSelected(this.column.isUpdateOnCurrentTimestamp());
+            this.currentTimestamp.selected(this.column.isUpdateOnCurrentTimestamp());
         } else {
             this.currentTimestampBox.disappear();
         }
@@ -251,8 +251,8 @@ public class ShellFirebirdTableColumnExtraController extends ShellDBTableColumnE
         try {
             if (generated) {
                 this.defaultValue.clear();
-                this.autoIncrement.setSelected(false);
-                this.currentTimestamp.setSelected(false);
+                this.autoIncrement.selected(false);
+                this.currentTimestamp.selected(false);
             } else {
                 this.generatedExpression.clear();
             }

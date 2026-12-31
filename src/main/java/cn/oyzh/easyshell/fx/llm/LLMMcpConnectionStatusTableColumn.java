@@ -23,8 +23,8 @@ public class LLMMcpConnectionStatusTableColumn extends FXTableColumn<LLMMcpServe
      * 构造LLMMcpConnectionStatusTableColumn实例
      */
     public LLMMcpConnectionStatusTableColumn() {
-        this.setCellValueFactory(data -> new ReadOnlyObjectWrapper<>(data.getValue()));
-        this.setCellFactory(this.cellFactory());
+        this.cellValueFactory(data -> new ReadOnlyObjectWrapper<>(data.getValue()));
+        this.cellFactory(this.cellFactory());
     }
 
     @Override
@@ -38,12 +38,12 @@ public class LLMMcpConnectionStatusTableColumn extends FXTableColumn<LLMMcpServe
         protected void updateItem(LLMMcpServer item, boolean empty) {
             super.updateItem(item, empty);
             if (empty || item == null) {
-                super.setText(null);
+                super.text(null);
                 this.setTooltip(null);
                 this.setStyle("");
                 return;
             }
-            super.setText(item.getConnectionStatusText());
+            super.text(item.getConnectionStatusText());
             LLMMcpConnectionState state = item.getConnectionState();
             this.setStyle(switch (state) {
                 case UNKNOWN -> "-fx-text-fill: -color-fg-muted;";

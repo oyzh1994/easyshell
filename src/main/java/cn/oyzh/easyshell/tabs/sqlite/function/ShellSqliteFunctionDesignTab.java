@@ -34,8 +34,8 @@ public class ShellSqliteFunctionDesignTab extends ShellSqliteBaseTab {
         FunctionSVGGlyph graphic = (FunctionSVGGlyph) this.getGraphic();
         if (graphic == null) {
             graphic = new FunctionSVGGlyph();
-            graphic.setCursor(Cursor.DEFAULT);
-            this.setGraphic(graphic);
+            graphic.cursor(Cursor.DEFAULT);
+            this.graphic(graphic);
         }
     }
 

@@ -30,8 +30,8 @@ public class ShellMongoViewDesignTab extends ShellMongoBaseTab {
         ViewSVGGlyph graphic = (ViewSVGGlyph) this.getGraphic();
         if (graphic == null) {
             graphic = new ViewSVGGlyph();
-            graphic.setCursor(Cursor.DEFAULT);
-            this.setGraphic(graphic);
+            graphic.cursor(Cursor.DEFAULT);
+            this.graphic(graphic);
         }
     }
 

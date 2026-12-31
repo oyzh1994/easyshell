@@ -172,7 +172,7 @@ public class ShellDBDatabaseUpdateController extends StageController {
         this.dbItem = (ShellDBTreeItem<?, ?>) item;
         this.client = this.dbItem.client();
 
-        this.name.setText(this.database.getName());
+        this.name.text(this.database.getName());
         // 字符集与排序规则
         if (this.client.supportDatabaseCharset()) {
             this.show(charsetBox);
@@ -193,24 +193,24 @@ public class ShellDBDatabaseUpdateController extends StageController {
             });
         } else if (this.client.supportDatabaseCollation()) {
             this.show(collationTextBox);
-            this.collationText.setText(StringUtil.blankToDefault(this.database.getCollation(), ""));
+            this.collationText.text(StringUtil.blankToDefault(this.database.getCollation(), ""));
         }
         // 所有者
         if (this.client.supportDatabaseOwner()) {
             this.show(ownerBox);
-            this.owner.setText(StringUtil.blankToDefault(this.database.getOwner(), ""));
+            this.owner.text(StringUtil.blankToDefault(this.database.getOwner(), ""));
         }
         // 编码（只读展示）
         if (this.client.supportDatabaseEncoding()) {
             this.show(encodingBox);
-            this.encoding.setText(StringUtil.blankToDefault(this.database.getEncoding(), ""));
+            this.encoding.text(StringUtil.blankToDefault(this.database.getEncoding(), ""));
         }
         // 注释
         if (this.client.supportDatabaseComment()) {
             this.show(commentBox);
-            this.comment.setText(StringUtil.blankToDefault(this.database.getComment(), ""));
+            this.comment.text(StringUtil.blankToDefault(this.database.getComment(), ""));
             if (!this.client.supportDatabaseCommentUpdate()) {
-                this.comment.setDisable(true);
+                this.comment.disable(true);
             }
         }
 
@@ -225,7 +225,7 @@ public class ShellDBDatabaseUpdateController extends StageController {
      * @param box 区块
      */
     private void show(FXVBox box) {
-        box.setManaged(true);
-        box.setVisible(true);
+        box.managed(true);
+        box.visible(true);
     }
 }

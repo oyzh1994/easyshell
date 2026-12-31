@@ -34,7 +34,7 @@ public class ShellSMBUserTextField extends SelectTextFiled<String> {
 
     @Override
     public void initNode() {
-        this.setTipText(I18nHelper.pleaseInputUserName());
+        this.tipText(I18nHelper.pleaseInputUserName());
         this.setItemList(List.of("Guest", "Anonymous"));
         super.initNode();
     }

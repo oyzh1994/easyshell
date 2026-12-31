@@ -80,7 +80,7 @@ public class LLMModelTextField extends SelectTextFiled<String> {
                 : this.models.isEmpty() ? "" : this.models.getFirst();
         if (!Objects.equals(this.getText(), text)) {
             this.skin().setTexting();
-            this.setText(text);
+            this.text(text);
         }
     }
 

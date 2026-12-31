@@ -86,14 +86,14 @@ public class ShellUpdateAccessConnectController extends StageController {
         this.shellConnect = this.getProp("shellConnect");
         this.driverPane.configure("ACCESS", this.shellConnect);
         this.osType.selectType(ShellPrototype.ACCESS);
-        this.name.setText(this.shellConnect.getName());
-        this.filePath.setText(this.shellConnect.getHost());
+        this.name.text(this.shellConnect.getName());
+        this.filePath.text(this.shellConnect.getHost());
         this.connectTimeOut.setValue(this.shellConnect.getConnectTimeOut());
-        this.readOnly.setSelected(this.shellConnect.isReadonly());
-        this.env.setText(this.shellConnect.getEnvironment());
-        this.createIfMissing.setSelected(ShellAccessHelper.environmentBoolean(
+        this.readOnly.selected(this.shellConnect.isReadonly());
+        this.env.text(this.shellConnect.getEnvironment());
+        this.createIfMissing.selected(ShellAccessHelper.environmentBoolean(
                 this.shellConnect.getEnvironment(), ShellAccessHelper.ENV_CREATE_IF_MISSING, true));
-        this.remark.setText(this.shellConnect.getRemark());
+        this.remark.text(this.shellConnect.getRemark());
         this.stage.switchOnTab();
         this.stage.hideOnEscape();
     }
@@ -167,7 +167,7 @@ public class ShellUpdateAccessConnectController extends StageController {
             String nameText = this.name.getTextTrim();
             if (StringUtil.isBlank(nameText)) {
                 nameText = file.getFileName().toString();
-                this.name.setText(nameText);
+                this.name.text(nameText);
             }
             String environmentText = ShellAccessHelper.setEnvironmentValue(
                     this.env.getText(), ShellAccessHelper.ENV_CREATE_IF_MISSING,

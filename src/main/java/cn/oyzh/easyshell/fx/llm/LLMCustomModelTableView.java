@@ -58,7 +58,7 @@ public class LLMCustomModelTableView extends FXTableView<LLMCustomModel> {
     @Override
     protected void initEvenListener() {
         super.initEvenListener();
-        this.setOnContextMenuRequested(event -> {
+        this.onContextMenuRequested(event -> {
             List<? extends MenuItem> items = this.getMenuItems();
             if (CollectionUtil.isNotEmpty(items)) {
                 this.showContextMenu(items, event.getScreenX(), event.getScreenY());

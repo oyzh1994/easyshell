@@ -130,32 +130,32 @@ public class ShellDBIndexInfoController extends StageController {
             this.stage.close();
             return;
         }
-        this.name.setText(data.getName());
+        this.name.text(data.getName());
         if (data.hasTableName()) {
             this.tableNameBox.display();
-            this.tableName.setText(data.getTableName());
+            this.tableName.text(data.getTableName());
         }
         if (data.hasType()) {
             this.typeBox.display();
-            this.type.setText(data.getType());
+            this.type.text(data.getType());
         }
         if (data.hasMethod()) {
             this.methodBox.display();
-            this.method.setText(data.getMethod());
+            this.method.text(data.getMethod());
         }
         if (data.hasColumns()) {
             this.columnsBox.display();
-            this.columns.setText(data.getColumns());
+            this.columns.text(data.getColumns());
         }
         if (data.hasComment()) {
             this.commentBox.display();
-            this.comment.setText(data.getComment());
+            this.comment.text(data.getComment());
         }
         boolean hasDDL = data.hasCreateDefinition();
-        this.ddlTab.setDisable(!hasDDL);
+        this.ddlTab.disable(!hasDDL);
         if (hasDDL) {
             this.createDefinition.setDialect(data.getDialect());
-            this.createDefinition.setText(data.getCreateDefinition());
+            this.createDefinition.text(data.getCreateDefinition());
         }
     }
 

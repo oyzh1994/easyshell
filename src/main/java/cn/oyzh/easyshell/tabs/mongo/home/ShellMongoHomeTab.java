@@ -32,8 +32,8 @@ public class ShellMongoHomeTab extends RichTab {
         SVGGlyph graphic = (SVGGlyph) this.getGraphic();
         if (graphic == null) {
             graphic = new HomeSVGGlyph();
-            graphic.setCursor(Cursor.DEFAULT);
-            this.setGraphic(graphic);
+            graphic.cursor(Cursor.DEFAULT);
+            this.graphic(graphic);
         }
     }
 
@@ -44,7 +44,7 @@ public class ShellMongoHomeTab extends RichTab {
 
     @Override
     public void initNode() {
-        this.setClosable(false);
+        this.closable(false);
         super.initNode();
     }
 }

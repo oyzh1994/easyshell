@@ -33,7 +33,7 @@ public class LLMProviderTemplateTextField extends SelectTextFiled<LLMProviderTem
 
     @Override
     public void initNode() {
-        this.setTipText(I18nResourceBundle.i18nStringWithDefault("shell.llm.templateSelect", "Select template"));
+        this.tipText(I18nResourceBundle.i18nStringWithDefault("shell.llm.templateSelect", "Select template"));
         this.skin().setConverter(new SimpleStringConverter<>() {
             @Override
             public String toString(LLMProviderTemplate template) {

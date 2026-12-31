@@ -226,8 +226,8 @@ public class ShellMongoCollectionDesignTabController extends RichTabController {
         this.unsaved = true;
         this.loadedOptions = null;
         this.newCollectionName = null;
-        this.capped.setSelected(false);
-        this.capped.setDisable(false);
+        this.capped.selected(false);
+        this.capped.disable(false);
         this.sizeInBytes.setValue(null);
         this.maxDocuments.setValue(null);
         this.validationLevel.select("strict");
@@ -254,8 +254,8 @@ public class ShellMongoCollectionDesignTabController extends RichTabController {
         if (StringUtil.isBlank(options.getValidationAction())) {
             options.setValidationAction("error");
         }
-        this.capped.setSelected(options.isCapped());
-        this.capped.setDisable(true);
+        this.capped.selected(options.isCapped());
+        this.capped.disable(true);
         this.sizeInBytes.setValue(options.getSizeInBytes());
         this.maxDocuments.setValue(options.getMaxDocuments());
         this.validationLevel.select(options.getValidationLevel());
@@ -280,8 +280,8 @@ public class ShellMongoCollectionDesignTabController extends RichTabController {
      */
     private void updateCappedControls() {
         boolean editable = this.newData && this.capped.isSelected();
-        this.sizeInBytes.setDisable(!editable);
-        this.maxDocuments.setDisable(!editable);
+        this.sizeInBytes.disable(!editable);
+        this.maxDocuments.disable(!editable);
     }
 
     /**

@@ -291,14 +291,14 @@ public class ShellMqttServerTabController extends ParentTabController {
      */
     private void refreshBroker(ShellMqttBrokerInfo info) {
         boolean empty = info == null || info.getUpdatedAt() <= 0;
-        this.emptyLabel.setVisible(empty);
-        this.emptyLabel.setManaged(empty);
-        this.emptyLabel.setText(empty ? ShellI18nHelper.mqttBrokerEmpty() : "");
+        this.emptyLabel.visible(empty);
+        this.emptyLabel.managed(empty);
+        this.emptyLabel.text(empty ? ShellI18nHelper.mqttBrokerEmpty() : "");
         if (empty) {
-            this.updatedLabel.setText("");
+            this.updatedLabel.text("");
         } else {
             String time = ShellMqttUtil.formatDateTime(info.getUpdatedAt());
-            this.updatedLabel.setText(I18nResourceBundle.i18nString("shell.mqtt.broker.updatedAt") + ": " + time);
+            this.updatedLabel.text(I18nResourceBundle.i18nString("shell.mqtt.broker.updatedAt") + ": " + time);
         }
         if (this.infoController != null) {
             this.infoController.updateBroker(info);

@@ -16,7 +16,7 @@ public class ShellValkeyLatitudeField extends DecimalTextField {
         this.setRequire(true);
         this.setMax(85.05112878);
         this.setMin(-85.05112878);
-        this.setTipText(I18nHelper.latitude());
+        this.tipText(I18nHelper.latitude());
         super.initNode();
     }
 }

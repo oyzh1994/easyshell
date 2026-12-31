@@ -215,7 +215,7 @@ public class ShellUpdateCrateDBConnectController extends StageController {
         }
         // 名称未填，则直接以host为名称
         if (StringUtil.isBlank(this.name.getTextTrim())) {
-            this.name.setText(host.replace(":", "_"));
+            this.name.text(host.replace(":", "_"));
         }
         try {
             String env = this.env.getTextTrim();
@@ -266,7 +266,7 @@ public class ShellUpdateCrateDBConnectController extends StageController {
             // 内容包含“:”，则直接切割字符为ip端口
             if (t1 != null && t1.contains(":")) {
                 try {
-                    this.hostIp.setText(t1.split(":")[0]);
+                    this.hostIp.text(t1.split(":")[0]);
                     this.hostPort.setValue(Integer.parseInt(t1.split(":")[1]));
                 } catch (Exception ex) {
                     JulLog.error("Exception caught", ex);
@@ -281,21 +281,21 @@ public class ShellUpdateCrateDBConnectController extends StageController {
         this.driverPane.setType("CRATEDB");
         this.shellConnect = this.getProp("shellConnect");
         this.driverPane.configure("CRATEDB", this.shellConnect);
-        this.name.setText(this.shellConnect.getName());
-        this.hostIp.setText(this.shellConnect.hostIp());
-        this.remark.setText(this.shellConnect.getRemark());
+        this.name.text(this.shellConnect.getName());
+        this.hostIp.text(this.shellConnect.hostIp());
+        this.remark.text(this.shellConnect.getRemark());
         this.osType.selectType(this.shellConnect.getOsType());
         this.hostPort.setValue(this.shellConnect.hostPort());
         this.connectTimeOut.setValue(this.shellConnect.getConnectTimeOut());
         // 认证处理
-        this.userName.setText(this.shellConnect.getUser());
-        this.password.setText(this.shellConnect.getPassword());
+        this.userName.text(this.shellConnect.getUser());
+        this.password.text(this.shellConnect.getPassword());
         // 环境
         if (this.shellConnect.getEnvironment() != null) {
-            this.env.setText(this.shellConnect.getEnvironment());
+            this.env.text(this.shellConnect.getEnvironment());
         }
         // ssl模式
-        this.sslMode.setSelected(this.shellConnect.isSSLMode());
+        this.sslMode.selected(this.shellConnect.isSSLMode());
         // 跳板机配置
         this.jumpPane.setConnect(this.shellConnect);
         this.jumpPane.setDeleteFromStore(true);
@@ -314,6 +314,6 @@ public class ShellUpdateCrateDBConnectController extends StageController {
     @Override
     public void onStageInitialize(StageAdapter stage) {
         super.onStageInitialize(stage);
-        this.env.setText(ShellCrateDBHelper.defaultEnvironment());
+        this.env.text(ShellCrateDBHelper.defaultEnvironment());
     }
 }

@@ -428,7 +428,7 @@ public class ShellAddSSHConnectController extends StageController {
         }
         // 名称未填，则直接以host为名称
         if (StringUtil.isBlank(this.name.getTextTrim())) {
-            this.name.setText(host.replace(":", "_"));
+            this.name.text(host.replace(":", "_"));
         }
         try {
             ShellConnect shellConnect = new ShellConnect();
@@ -514,7 +514,7 @@ public class ShellAddSSHConnectController extends StageController {
             // 内容包含“:”，则直接切割字符为ip端口
             if (t1 != null && t1.contains(":")) {
                 try {
-                    this.hostIp.setText(t1.split(":")[0]);
+                    this.hostIp.text(t1.split(":")[0]);
                     this.hostPort.setValue(Integer.parseInt(t1.split(":")[1]));
                 } catch (Exception ex) {
                     ex.printStackTrace();
@@ -577,9 +577,9 @@ public class ShellAddSSHConnectController extends StageController {
         this.x11Port.setValue(ShellX11Manager.getX11Port());
         this.x11Cookie.setValue(ShellX11Manager.getX11Cookie());
         if (OSUtil.isWindows()) {
-            this.sshAgent.setText(JSchAgentDescriptors.PAGEANT_IDENTITY_AGENT);
+            this.sshAgent.text(JSchAgentDescriptors.PAGEANT_IDENTITY_AGENT);
         } else {
-            this.sshAgent.setText(JSchAgentDescriptors.UNIX_IDENTITY_AGENT);
+            this.sshAgent.text(JSchAgentDescriptors.UNIX_IDENTITY_AGENT);
         }
     }
 
@@ -615,12 +615,12 @@ public class ShellAddSSHConnectController extends StageController {
     @FXML
     private void loadX11Cookie() {
         if (ShellX11Manager.isBuilt_in(this.getX11Config())) {
-            this.x11Cookie.setText(ShellX11Manager.getX11Cookie());
+            this.x11Cookie.text(ShellX11Manager.getX11Cookie());
         } else if (OSUtil.isLinux()) {
             String str = RuntimeUtil.execForStr("xauth list");
             if (StringUtil.isNotBlank(str)) {
                 String[] arr = str.split("\n")[0].split("\\s+");
-                this.x11Cookie.setText(ArrayUtil.last(arr));
+                this.x11Cookie.text(ArrayUtil.last(arr));
             } else {
                 this.x11Cookie.clear();
             }

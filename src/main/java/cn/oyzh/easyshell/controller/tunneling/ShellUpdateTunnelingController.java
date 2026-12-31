@@ -141,12 +141,12 @@ public class ShellUpdateTunnelingController extends StageController {
     public void onWindowShown(WindowEvent event) {
         super.onWindowShown(event);
         this.config = this.getProp("config");
-        this.enable.setSelected(this.config.isEnabled());
-        this.tunnelingName.setText(this.config.getName());
+        this.enable.selected(this.config.isEnabled());
+        this.tunnelingName.text(this.config.getName());
         this.tunnelingType.setType(this.config.getType());
-        this.localHost.setText(this.config.getLocalHost());
+        this.localHost.text(this.config.getLocalHost());
         this.localPort.setValue(this.config.getLocalPort());
-        this.remoteHost.setText(this.config.getRemoteHost());
+        this.remoteHost.text(this.config.getRemoteHost());
         this.remotePort.setValue(this.config.getRemotePort());
         this.stage.switchOnTab();
         this.stage.hideOnEscape();

@@ -56,12 +56,12 @@ public final class ShellSqliteRecordUtil {
         if (node instanceof FXTextField textField) {
             if (value == null) {
                 if (column.exampleValue() == null) {
-                    textField.setPromptText(DBUtil.nullPromptText());
+                    textField.promptText(DBUtil.nullPromptText());
                 } else {
-                    textField.setPromptText(column.exampleValue().toString());
+                    textField.promptText(column.exampleValue().toString());
                 }
             }
-            textField.setOnContextMenuRequested(event -> {
+            textField.onContextMenuRequested(event -> {
                 if (textField.getContextMenu() == null) {
                     FXContextMenu contextMenu = ContextMenuManager.createContextMenu(
                             textField, getColumnMenuItem(property));

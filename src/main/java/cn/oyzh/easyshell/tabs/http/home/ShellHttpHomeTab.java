@@ -19,7 +19,7 @@ public class ShellHttpHomeTab extends RichTab {
      * 构造主页标签页
      */
     public ShellHttpHomeTab() {
-        this.setClosable(false);
+        this.closable(false);
     }
 
     @Override
@@ -37,8 +37,8 @@ public class ShellHttpHomeTab extends RichTab {
         SVGGlyph graphic = (SVGGlyph) this.getGraphic();
         if (graphic == null) {
             graphic = new HttpSVGGlyph();
-            graphic.setCursor(Cursor.DEFAULT);
-            this.setGraphic(graphic);
+            graphic.cursor(Cursor.DEFAULT);
+            this.graphic(graphic);
         }
     }
 

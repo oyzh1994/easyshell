@@ -84,8 +84,8 @@ public class ShellDockerCommitController extends StageController {
         super.onWindowShown(event);
         this.exec = this.getProp("exec");
         this.container = this.getProp("container");
-        this.repository.setText(this.container.getImage());
-        this.containerName.setText(this.container.getNames());
+        this.repository.text(this.container.getImage());
+        this.containerName.text(this.container.getNames());
         this.stage.switchOnTab();
         this.stage.hideOnEscape();
     }

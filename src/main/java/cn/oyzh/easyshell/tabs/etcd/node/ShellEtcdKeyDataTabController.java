@@ -258,13 +258,13 @@ public class ShellEtcdKeyDataTabController extends SubTabController {
         if (kv == null) {
             // 新键（不存在）
             this.keyData.text("");
-            this.dataSave.setDisable(readonly);
+            this.dataSave.disable(readonly);
             this.updateMeta(null);
         } else {
             // 展示数据
             EditorFormatType formatType = this.keyData.showDetectData(kv.valueText());
             this.format.selectObj(formatType);
-            this.dataSave.setDisable(true);
+            this.dataSave.disable(true);
             this.updateMeta(kv);
         }
         this.keyData.forgetHistory();
@@ -519,9 +519,9 @@ public class ShellEtcdKeyDataTabController extends SubTabController {
     protected void bindListeners() {
         super.bindListeners();
         // 撤销监听
-        this.keyData.undoableProperty().addListener((observable, oldValue, newValue) -> this.dataUndo.setDisable(!newValue));
+        this.keyData.undoableProperty().addListener((observable, oldValue, newValue) -> this.dataUndo.disable(!newValue));
         // 重做监听
-        this.keyData.redoableProperty().addListener((observable, oldValue, newValue) -> this.dataRedo.setDisable(!newValue));
+        this.keyData.redoableProperty().addListener((observable, oldValue, newValue) -> this.dataRedo.disable(!newValue));
         // 格式监听
         this.format.selectedItemChanged((observable, oldValue, newValue) -> {
             if (this.keyData == null || newValue == null) {

@@ -53,8 +53,8 @@ public class ShellDriverInfoTableColumn extends FXTableColumn<JdbcDriver, JdbcDr
      * 构造ShellDriverInfoTableColumn实例
      */
     public ShellDriverInfoTableColumn() {
-        this.setCellValueFactory(data -> new ReadOnlyObjectWrapper<>(data.getValue()));
-        this.setCellFactory(column -> new InfoCell());
+        this.cellValueFactory(data -> new ReadOnlyObjectWrapper<>(data.getValue()));
+        this.cellFactory(column -> new InfoCell());
     }
 
     private static final class InfoCell extends FXTableCell<JdbcDriver, JdbcDriver> {
@@ -71,13 +71,13 @@ public class ShellDriverInfoTableColumn extends FXTableColumn<JdbcDriver, JdbcDr
          * 构造InfoCell实例
          */
         private InfoCell() {
-            this.content.setSpacing(11);
+            this.content.spacing(11);
             this.content.getStyleClass().add("driver-identity-cell");
             this.iconBox.getStyleClass().add("driver-type-icon");
             this.nameLabel.getStyleClass().add("driver-driver-name");
             this.metaLabel.getStyleClass().add("driver-driver-meta");
             FXVBox textBox = new FXVBox();
-            textBox.setSpacing(2);
+            textBox.spacing(2);
             textBox.getChildren().addAll(this.nameLabel, this.metaLabel);
             this.content.getChildren().addAll(this.iconBox, textBox);
             this.setLineHeight(58);
@@ -86,9 +86,9 @@ public class ShellDriverInfoTableColumn extends FXTableColumn<JdbcDriver, JdbcDr
         @Override
         protected void updateItem(JdbcDriver item, boolean empty) {
             super.updateItem(item, empty);
-            super.setText(null);
+            super.text(null);
             if (empty || item == null) {
-                super.setGraphic(null);
+                super.graphic(null);
                 return;
             }
             this.iconBox.getChildren().setAll(iconFor(item.getType()));
@@ -105,7 +105,7 @@ public class ShellDriverInfoTableColumn extends FXTableColumn<JdbcDriver, JdbcDr
                         item.getJdkTarget(), Runtime.version().feature());
             }
             this.metaLabel.text(meta);
-            super.setGraphic(this.content);
+            super.graphic(this.content);
             this.initLineHeight();
         }
     }

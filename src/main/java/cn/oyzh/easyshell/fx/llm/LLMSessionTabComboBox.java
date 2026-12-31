@@ -28,7 +28,7 @@ public class LLMSessionTabComboBox extends FXComboBox<LLMSessionTab> {
      */
     public LLMSessionTabComboBox() {
         this.addItem(this.unboundItem);
-        this.setCellFactory(list -> new LLMSessionTabCell(null));
+        this.cellFactory(list -> new LLMSessionTabCell(null));
         this.setButtonCell(new LLMSessionTabCell(ShellI18nHelper.shellLlmUnboundTab()));
     }
 

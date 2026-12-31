@@ -38,7 +38,7 @@ public class H2ColumnTableView extends FXTableView<H2Column> {
      */
     private FXTableColumn<H2Column, Object> column(String title, java.util.function.Function<H2Column, Object> getter) {
         FXTableColumn<H2Column, Object> column = new FXTableColumn<>(title);
-        column.setCellValueFactory(param -> new SimpleObjectProperty<>(getter.apply(param.getValue())));
+        column.cellValueFactory(param -> new SimpleObjectProperty<>(getter.apply(param.getValue())));
         return column;
     }
 }

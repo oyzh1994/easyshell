@@ -82,7 +82,7 @@ public class LLMSessionTableView extends FXTableView<LLMSession> {
     @Override
     protected void initEvenListener() {
         super.initEvenListener();
-        this.setOnContextMenuRequested(event -> {
+        this.onContextMenuRequested(event -> {
             List<? extends MenuItem> items = this.getMenuItems();
             if (CollectionUtil.isNotEmpty(items)) {
                 this.showContextMenu(items, event.getScreenX(), event.getScreenY());
@@ -97,15 +97,15 @@ public class LLMSessionTableView extends FXTableView<LLMSession> {
         List<FXMenuItem> menuItems = new ArrayList<>();
         List<LLMSession> rows = this.getSelectedItems();
         FXMenuItem restore = MenuItemHelper.restore(this.restoreAction);
-        restore.setDisable(rows.size() != 1);
+        restore.disable(rows.size() != 1);
         menuItems.add(restore);
 
         FXMenuItem edit = MenuItemHelper.edit(this.editAction);
-        edit.setDisable(rows.size() != 1);
+        edit.disable(rows.size() != 1);
         menuItems.add(edit);
 
         FXMenuItem delete = MenuItemHelper.delete(this.deleteAction);
-        delete.setDisable(rows.isEmpty());
+        delete.disable(rows.isEmpty());
         menuItems.add(delete);
         return menuItems;
     }

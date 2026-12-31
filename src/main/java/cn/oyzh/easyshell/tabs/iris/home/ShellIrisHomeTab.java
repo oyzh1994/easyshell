@@ -29,8 +29,8 @@ public class ShellIrisHomeTab extends RichTab {
         IrisSVGGlyph graphic = (IrisSVGGlyph) this.getGraphic();
         if (graphic == null) {
             graphic = new IrisSVGGlyph();
-            graphic.setCursor(Cursor.DEFAULT);
-            this.setGraphic(graphic);
+            graphic.cursor(Cursor.DEFAULT);
+            this.graphic(graphic);
         }
     }
 

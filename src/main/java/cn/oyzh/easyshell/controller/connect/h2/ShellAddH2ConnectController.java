@@ -121,9 +121,9 @@ public class ShellAddH2ConnectController extends StageController {
         this.group = this.getProp("group");
         this.osType.selectType(ShellPrototype.H2);
         this.connectTimeOut.setValue(5);
-        this.env.setText(ShellH2Helper.defaultEnvironment());
-        this.createIfMissing.setSelected(false);
-        this.modeFile.setSelected(true);
+        this.env.text(ShellH2Helper.defaultEnvironment());
+        this.createIfMissing.selected(false);
+        this.modeFile.selected(true);
         this.switchMode();
         this.stage.switchOnTab();
         this.stage.hideOnEscape();
@@ -136,10 +136,10 @@ public class ShellAddH2ConnectController extends StageController {
     private void switchMode() {
         String mode = this.currentMode();
         boolean file = "file".equals(mode);
-        this.filePane.setVisible(file);
-        this.filePane.setManaged(file);
-        this.tcpPane.setVisible(!file);
-        this.tcpPane.setManaged(!file);
+        this.filePane.visible(file);
+        this.filePane.managed(file);
+        this.tcpPane.visible(!file);
+        this.tcpPane.managed(!file);
     }
 
     /**
@@ -260,7 +260,7 @@ public class ShellAddH2ConnectController extends StageController {
                     case "file" -> Path.of(hostValue).getFileName().toString();
                     default -> this.database.getTextTrim();
                 };
-                this.name.setText(nameText);
+                this.name.text(nameText);
             }
             connect.setName(nameText);
             connect.setHost(hostValue);

@@ -104,8 +104,8 @@ public class DuckdbForeignKey extends ShellDBForeignKeyBase implements DBForeign
             // DuckDB 2.0 不保留外键约束名：CREATE 时的 CONSTRAINT 名称会被忽略，
             // 也不支持 ALTER TABLE RENAME/DROP CONSTRAINT，名称只能由数据库自动生成。
             // 必须整体禁用；仅 setEditable(false) 时清除按钮仍可操作，界面上会表现为名称可被清空。
-            nameControl.setDisable(true);
-            nameControl.setFocusTraversable(false);
+            nameControl.disable(true);
+            nameControl.focusTraversable(false);
             Tooltip tooltip = new Tooltip(ShellI18nHelper.duckdbForeignKeyNameTooltip());
             Tooltip.install(nameControl, tooltip);
         }

@@ -84,8 +84,8 @@ public class ShellUpdateJdbcConnectController extends StageController {
         this.driverPane.setType(ShellPrototype.JDBC);
         this.driverPane.configure(ShellPrototype.JDBC, this.shellConnect);
         this.osType.selectType(this.shellConnect.getOsType());
-        this.name.setText(this.shellConnect.getName());
-        this.url.setText(ShellJdbcHelper.url(this.shellConnect));
+        this.name.text(this.shellConnect.getName());
+        this.url.text(ShellJdbcHelper.url(this.shellConnect));
         // 地址跟随驱动选择：回显后再注册，切换驱动时按驱动模板重建 URL
         this.driverPane.setOnSelectionChanged(selection -> {
             if (selection == null || selection.isAuto()) {
@@ -93,15 +93,15 @@ public class ShellUpdateJdbcConnectController extends StageController {
             }
             String templateUrl = ShellJdbcHelper.templateUrl(selection.driver());
             if (StringUtil.isNotBlank(templateUrl)) {
-                this.url.setText(templateUrl);
+                this.url.text(templateUrl);
             }
         });
-        this.user.setText(this.shellConnect.getUser());
-        this.password.setText(this.shellConnect.getPassword());
+        this.user.text(this.shellConnect.getUser());
+        this.password.text(this.shellConnect.getPassword());
         this.connectTimeOut.setValue(this.shellConnect.getConnectTimeOut());
-        this.readOnly.setSelected(this.shellConnect.isReadonly());
-        this.env.setText(this.shellConnect.getEnvironment());
-        this.remark.setText(this.shellConnect.getRemark());
+        this.readOnly.selected(this.shellConnect.isReadonly());
+        this.env.text(this.shellConnect.getEnvironment());
+        this.remark.text(this.shellConnect.getRemark());
         this.stage.switchOnTab();
         this.stage.hideOnEscape();
     }
@@ -156,7 +156,7 @@ public class ShellUpdateJdbcConnectController extends StageController {
             String nameText = this.name.getTextTrim();
             if (StringUtil.isBlank(nameText)) {
                 nameText = urlText;
-                this.name.setText(nameText);
+                this.name.text(nameText);
             }
             this.driverPane.applyTo(this.shellConnect);
             this.shellConnect.setType(ShellPrototype.JDBC);

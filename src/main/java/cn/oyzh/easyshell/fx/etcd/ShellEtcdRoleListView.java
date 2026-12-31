@@ -25,7 +25,7 @@ public class ShellEtcdRoleListView extends FXListView<ShellEtcdRole> {
     private final Set<String> checkedRoles = new LinkedHashSet<>();
 
     public ShellEtcdRoleListView() {
-        this.setCellFactory(list -> new RoleCheckCell());
+        this.cellFactory(list -> new RoleCheckCell());
     }
 
     /**
@@ -116,8 +116,8 @@ public class ShellEtcdRoleListView extends FXListView<ShellEtcdRole> {
             }
             this.updating = true;
             try {
-                this.checkBox.setText(item.getName());
-                this.checkBox.setSelected(ShellEtcdRoleListView.this.isChecked(item.getName()));
+                this.checkBox.text(item.getName());
+                this.checkBox.selected(ShellEtcdRoleListView.this.isChecked(item.getName()));
             } finally {
                 this.updating = false;
             }

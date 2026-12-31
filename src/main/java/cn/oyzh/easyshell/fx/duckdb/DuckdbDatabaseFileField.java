@@ -20,7 +20,7 @@ public class DuckdbDatabaseFileField extends ChooseTextField {
     @Override
     public void initNode() {
         super.initNode();
-        this.setEditable(true);
+        this.editable(true);
         this.setAction(this::selectDatabaseFile);
     }
 
@@ -31,8 +31,8 @@ public class DuckdbDatabaseFileField extends ChooseTextField {
         File file = FXChooserHelper.choose(ShellI18nHelper.shellDuckdbOpenFileTitle(),
                 new FileExtensionFilter("DuckDB", "*.duckdb", "*.ddb", "*.db"), this.getWindow());
         if (file != null) {
-            this.setText(file.getAbsolutePath());
-            this.setTipText(file.getAbsolutePath());
+            this.text(file.getAbsolutePath());
+            this.tipText(file.getAbsolutePath());
         }
     }
 }

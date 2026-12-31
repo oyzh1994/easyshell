@@ -105,16 +105,16 @@ public class ShellLLMUpdateModelController extends StageController {
     @Override
     public void onWindowShown(WindowEvent event) {
         this.model = this.getProp("model");
-        this.name.setText(this.model.getName());
-        this.modelId.setText(this.model.getModelId());
+        this.name.text(this.model.getName());
+        this.modelId.text(this.model.getModelId());
         this.contextWindow.setTokens(this.model.getContextWindowTokens());
         this.outputTokens.setTokens(this.model.getMaxOutputTokens());
-        this.tools.setSelected(this.model.isTools());
-        this.image.setSelected(this.model.isImage());
-        this.pdf.setSelected(this.model.isPdf());
-        this.audio.setSelected(this.model.isAudio());
-        this.video.setSelected(this.model.isVideo());
-        this.thinking.setSelected(this.model.isThinking());
+        this.tools.selected(this.model.isTools());
+        this.image.selected(this.model.isImage());
+        this.pdf.selected(this.model.isPdf());
+        this.audio.selected(this.model.isAudio());
+        this.video.selected(this.model.isVideo());
+        this.thinking.selected(this.model.isThinking());
         super.onWindowShown(event);
         this.stage.switchOnTab();
         this.stage.hideOnEscape();

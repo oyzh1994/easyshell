@@ -18,7 +18,7 @@ public class ShellShortcutKeyMapComboBox extends FXComboBox<ShellShortcutKeyMap>
 
     @Override
     public void initNode() {
-        this.setCellFactory(listView -> this.createCell());
+        this.cellFactory(listView -> this.createCell());
         this.setButtonCell(this.createCell());
         super.initNode();
     }

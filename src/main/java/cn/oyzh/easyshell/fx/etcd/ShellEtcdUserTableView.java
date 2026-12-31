@@ -105,7 +105,7 @@ public class ShellEtcdUserTableView extends FXTableView<ShellEtcdUser> {
     @Override
     public void initNode() {
         super.initNode();
-        this.setOnContextMenuRequested(e -> {
+        this.onContextMenuRequested(e -> {
             List<? extends MenuItem> menuItems = this.getMenuItems();
             if (CollectionUtil.isNotEmpty(menuItems)) {
                 this.showContextMenu(menuItems, e.getScreenX(), e.getScreenY());
@@ -147,14 +147,14 @@ public class ShellEtcdUserTableView extends FXTableView<ShellEtcdUser> {
                 ClipboardUtil.setStringAndTip(data.getName());
             }
         });
-        copy.setDisable(data == null);
+        copy.disable(data == null);
         items.add(copy);
         FXMenuItem delete = MenuItemHelper.delete(() -> {
             if (this.onDelete != null) {
                 this.onDelete.accept(data);
             }
         });
-        delete.setDisable(this.readonly || data == null || this.onDelete == null);
+        delete.disable(this.readonly || data == null || this.onDelete == null);
         items.add(delete);
         return items;
     }

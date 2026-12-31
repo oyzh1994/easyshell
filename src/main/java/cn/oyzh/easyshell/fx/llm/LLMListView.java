@@ -49,9 +49,9 @@ public class LLMListView extends FXListView<LLMMessage> {
      */
     public LLMListView() {
         this.getStyleClass().add("llm-message-list");
-        this.setFocusTraversable(false);
-        this.setPadding(Insets.EMPTY);
-        this.setCellFactory(list -> new LLMMessageCell(this.thinkingVisible));
+        this.focusTraversable(false);
+        this.padding(Insets.EMPTY);
+        this.cellFactory(list -> new LLMMessageCell(this.thinkingVisible));
         this.setSkin(new LLMListViewSkin(this));
         Label placeholder = new Label(ShellI18nHelper.shellLlmChatPlaceholder());
         placeholder.getStyleClass().add("llm-placeholder");
@@ -78,7 +78,7 @@ public class LLMListView extends FXListView<LLMMessage> {
     @Override
     public void initNode() {
         super.initNode();
-        this.setCursor(Cursor.DEFAULT);
+        this.cursor(Cursor.DEFAULT);
     }
 
     @Override

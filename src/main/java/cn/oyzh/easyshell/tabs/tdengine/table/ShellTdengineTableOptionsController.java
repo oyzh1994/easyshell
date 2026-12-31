@@ -142,21 +142,21 @@ public class ShellTdengineTableOptionsController implements ShellDBTableOptions 
             this.initiating = true;
             try {
                 this.tableType.setItem(List.of(this.normalText, this.stableText));
-                this.tableType.setPromptText(null);
+                this.tableType.promptText(null);
                 this.stableName.clearItemList();
                 this.clearTagValues();
                 if (newData) {
                     this.stableName.setStables(stables);
-                    this.tableType.setDisable(false);
+                    this.tableType.disable(false);
                     this.tableType.value(stableTable ? this.stableText : this.normalText);
-                    this.stableName.setDisable(stableTable);
+                    this.stableName.disable(stableTable);
                     this.stableName.text(selectedStable);
                     if (StringUtil.isNotBlank(selectedStable) && initialTags != null && !initialTags.isEmpty()) {
                         this.applyTagRows(selectedStable, initialTags);
                     }
                 } else {
-                    this.tableType.setDisable(true);
-                    this.stableName.setDisable(true);
+                    this.tableType.disable(true);
+                    this.stableName.disable(true);
                     if (stableTable) {
                         this.tableType.value(this.stableText);
                         this.stableName.text("");
@@ -215,7 +215,7 @@ public class ShellTdengineTableOptionsController implements ShellDBTableOptions 
             return;
         }
         boolean stable = this.isStableType();
-        this.stableName.setDisable(stable);
+        this.stableName.disable(stable);
         if (stable) {
             this.initiating = true;
             try {
@@ -306,8 +306,8 @@ public class ShellTdengineTableOptionsController implements ShellDBTableOptions 
         for (TdengineColumn tag : tags) {
             this.addTagRow(tag);
         }
-        this.tagValuesBox.setVisible(true);
-        this.tagValuesBox.setManaged(true);
+        this.tagValuesBox.visible(true);
+        this.tagValuesBox.managed(true);
     }
 
     /**
@@ -320,14 +320,14 @@ public class ShellTdengineTableOptionsController implements ShellDBTableOptions 
         row.setFlexWidth("100%");
         row.setRealHeight(36);
         AccentLabel label = new AccentLabel();
-        label.setText(tag.getName());
+        label.text(tag.getName());
         label.setRealWidth(110);
         label.setRealHeight(26);
         HBox.setMargin(label, new Insets(8, 0, 0, 20));
         FXTextField field = new FXTextField();
         field.setRealHeight(26);
         field.setFlexWidth("100% - 160");
-        field.setPromptText("NULL");
+        field.promptText("NULL");
         HBox.setMargin(field, new Insets(8, 0, 0, 10));
         if (this.statusListener != null) {
             DBStatusListenerManager.bindListener(field, this.statusListener);
@@ -345,8 +345,8 @@ public class ShellTdengineTableOptionsController implements ShellDBTableOptions 
         this.tagColumns.clear();
         this.loadedStable = null;
         this.tagValuesBox.getChildren().clear();
-        this.tagValuesBox.setVisible(false);
-        this.tagValuesBox.setManaged(false);
+        this.tagValuesBox.visible(false);
+        this.tagValuesBox.managed(false);
     }
 
     /**

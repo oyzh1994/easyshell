@@ -174,7 +174,7 @@ public class ShellDriverTableView extends FXTableView<JdbcDriver> {
     @Override
     protected void initEvenListener() {
         super.initEvenListener();
-        this.setOnContextMenuRequested(event -> {
+        this.onContextMenuRequested(event -> {
             List<? extends MenuItem> items = this.getMenuItems();
             if (CollectionUtil.isNotEmpty(items)) {
                 this.showContextMenu(items, event.getScreenX(), event.getScreenY());
@@ -193,13 +193,13 @@ public class ShellDriverTableView extends FXTableView<JdbcDriver> {
         if (selected != null && !selected.isCustom()) {
             FXMenuItem install = new FXMenuItem(new InstallSVGGlyph(),
                     ShellI18nHelper.driverInstall(), this.installAction);
-            install.setDisable(!selected.isAutoDownload());
+            install.disable(!selected.isAutoDownload());
             items.add(install);
         }
         items.add(new FXMenuItem(new ListSVGGlyph(),
                 ShellI18nHelper.driverInstalled(), this.installedAction));
         FXMenuItem remove = MenuItemHelper.delete(this.removeAction);
-        remove.setDisable(this.getSelectedItems().isEmpty());
+        remove.disable(this.getSelectedItems().isEmpty());
         items.add(remove);
         MenuItem verify = MenuItemHelper.menuItem(ShellI18nHelper.driverTest(), new VerifySVGGlyph(), this.verifyAction);
         verify.setDisable(this.getSelectedItems().isEmpty());

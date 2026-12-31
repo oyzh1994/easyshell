@@ -42,7 +42,7 @@ public class ShellDBRecordColumn<R extends DBRecord> extends ShellRecordColumn<R
                 column.isPrimaryKey());
         this.column = column;
 //        this.target = target;
-        this.setCellValueFactory(p -> p.getValue().getProperty(column.getName()));
+        this.cellValueFactory(p -> p.getValue().getProperty(column.getName()));
         this.setPrefWidth(DBUtil.suitableColumnWidth(column));
     }
 

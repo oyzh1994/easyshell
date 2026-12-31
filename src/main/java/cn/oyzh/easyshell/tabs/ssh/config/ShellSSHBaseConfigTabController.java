@@ -200,16 +200,16 @@ public abstract class ShellSSHBaseConfigTabController extends SubTabController {
         });
         // 快捷键提示
         if (this.save != null) {
-            this.save.setTipKeyCombination(KeyboardUtil.save_keyCombination);
+            this.save.tipKeyCombination(KeyboardUtil.save_keyCombination);
         }
         if (this.refresh != null) {
-            this.refresh.setTipKeyCombination(KeyboardUtil.refresh_keyCombination);
+            this.refresh.tipKeyCombination(KeyboardUtil.refresh_keyCombination);
         }
         if (this.apply != null) {
-            this.apply.setTipKeyCombination(KeyboardUtil.apply_keyCombination);
+            this.apply.tipKeyCombination(KeyboardUtil.apply_keyCombination);
         }
         if (this.dataFilter != null) {
-            this.dataFilter.setTipKeyCombination(KeyboardUtil.search_keyCombination);
+            this.dataFilter.tipKeyCombination(KeyboardUtil.search_keyCombination);
             // 监听内容，设置高亮
             //            this.dataFilter.addTextChangeListener((observableValue, s, t1) -> {
             //                this.data.setHighlight(t1);

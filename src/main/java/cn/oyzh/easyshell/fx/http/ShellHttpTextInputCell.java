@@ -50,7 +50,7 @@ public class ShellHttpTextInputCell extends TableCell<ShellHttpKeyValue, String>
                                   String promptText) {
         this.getter = getter;
         this.setter = setter;
-        this.textField.setPromptText(promptText);
+        this.textField.promptText(promptText);
         this.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
         this.textField.setRealHeight(26);
         this.textField.prefWidthProperty().bind(this.widthProperty().subtract(6));
@@ -94,7 +94,7 @@ public class ShellHttpTextInputCell extends TableCell<ShellHttpKeyValue, String>
         // 输入过程中属性会回写并触发 updateItem，文本相同则不能重设，否则光标会跳到开头
         if (!this.textField.isFocused() && !Objects.equals(this.textField.getText(), value)) {
             this.updating = true;
-            this.textField.setText(value);
+            this.textField.text(value);
             this.updating = false;
         }
         if (this.getGraphic() != this.textField) {

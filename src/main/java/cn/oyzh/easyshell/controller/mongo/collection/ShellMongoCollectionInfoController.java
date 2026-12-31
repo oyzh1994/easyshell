@@ -96,15 +96,15 @@ public class ShellMongoCollectionInfoController extends StageController {
         long indexSize = getLong(stats, "nindexes", indexes.size());
         long size = getLong(stats, "storageSize", getLong(stats, "size", 0));
 
-        this.name.setText(collectionName);
-        this.database.setText(dbName);
-        this.documentCount.setText(String.valueOf(count));
-        this.indexCount.setText(String.valueOf(indexSize));
-        this.storageSize.setText(NumberUtil.formatSize(size, 2));
-        this.capped.setText(options.isCapped() ? "true" : "false");
-        this.maxDocuments.setText(options.getMaxDocuments() == null
+        this.name.text(collectionName);
+        this.database.text(dbName);
+        this.documentCount.text(String.valueOf(count));
+        this.indexCount.text(String.valueOf(indexSize));
+        this.storageSize.text(NumberUtil.formatSize(size, 2));
+        this.capped.text(options.isCapped() ? "true" : "false");
+        this.maxDocuments.text(options.getMaxDocuments() == null
                 ? "-" : String.valueOf(options.getMaxDocuments()));
-        this.createDefinition.setText(ShellMongoCollectionDesignUtil
+        this.createDefinition.text(ShellMongoCollectionDesignUtil
                 .toCreateCollectionScript(options, indexes));
     }
 

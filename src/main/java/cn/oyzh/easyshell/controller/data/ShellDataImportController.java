@@ -292,7 +292,7 @@ public class ShellDataImportController extends StageController {
             this.fileName.clear();
             return;
         }
-        this.fileName.setText(this.importFile.getPath());
+        this.fileName.text(this.importFile.getPath());
         if (!this.importFile.exists()) {
             MessageBox.warn(I18nHelper.fileNotExists(), this.getStage());
             return;
@@ -316,7 +316,7 @@ public class ShellDataImportController extends StageController {
         if (source == null) {
             return;
         }
-        this.tipText.setText(switch (source) {
+        this.tipText.text(switch (source) {
             case EASYSHELL -> I18nResourceBundle.i18nString("shell.import.tip3");
             case DBX -> ShellI18nHelper.importTipDbx();
             case NAVICAT -> ShellI18nHelper.importTipNavicat();

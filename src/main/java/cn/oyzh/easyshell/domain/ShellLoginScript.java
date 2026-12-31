@@ -213,7 +213,7 @@ public class ShellLoginScript implements Serializable, ObjectCopier<ShellLoginSc
     @JSONField(serialize = false, deserialize = false)
     public FXToggleSwitch getEnabledStatus() {
         FXToggleSwitch toggleSwitch = new FXToggleSwitch();
-        toggleSwitch.setSelected(this.isEnabled());
+        toggleSwitch.selected(this.isEnabled());
         toggleSwitch.selectedChanged((observable, oldValue, newValue) -> this.setEnabled(newValue));
         return toggleSwitch;
     }
@@ -226,7 +226,7 @@ public class ShellLoginScript implements Serializable, ObjectCopier<ShellLoginSc
     @JSONField(serialize = false, deserialize = false)
     public FXToggleSwitch getSendEnterStatus() {
         FXToggleSwitch toggleSwitch = new FXToggleSwitch();
-        toggleSwitch.setSelected(this.isSendEnter());
+        toggleSwitch.selected(this.isSendEnter());
         toggleSwitch.selectedChanged((observable, oldValue, newValue) -> this.setSendEnter(newValue));
         return toggleSwitch;
     }

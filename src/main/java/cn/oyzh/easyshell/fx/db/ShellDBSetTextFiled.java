@@ -124,7 +124,7 @@ public class ShellDBSetTextFiled extends ChooseTextField {
      * 更新显示文本。
      */
     private void initText() {
-        this.setText(joinValues(this.selectedValues));
+        this.text(joinValues(this.selectedValues));
     }
 
     /**
@@ -150,7 +150,7 @@ public class ShellDBSetTextFiled extends ChooseTextField {
     @Override
     public void initNode() {
         super.setAction(this::initPopup);
-        this.setPromptText(I18nHelper.pleaseSelectContent());
+        this.promptText(I18nHelper.pleaseSelectContent());
         super.initNode();
     }
 }

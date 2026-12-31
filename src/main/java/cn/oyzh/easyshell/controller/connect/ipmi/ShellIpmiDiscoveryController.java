@@ -127,7 +127,7 @@ public class ShellIpmiDiscoveryController extends StageController {
      */
     private void initControls() {
         if (this.targetField != null && this.targetField.getTextTrim().isEmpty()) {
-            this.targetField.setText(IpmiLanDiscovery.suggestLocalTarget());
+            this.targetField.text(IpmiLanDiscovery.suggestLocalTarget());
         }
         if (this.portField != null) {
             this.portField.setValue(IpmiLanDiscovery.DEFAULT_PORT);
@@ -182,10 +182,10 @@ public class ShellIpmiDiscoveryController extends StageController {
         final int scanTimeout = timeout;
         this.scanning = true;
         if (this.scanButton != null) {
-            this.scanButton.setDisable(true);
+            this.scanButton.disable(true);
         }
         if (this.statusLabel != null) {
-            this.statusLabel.setText(ShellI18nHelper.ipmiDiscoverScanning());
+            this.statusLabel.text(ShellI18nHelper.ipmiDiscoverScanning());
         }
         if (this.deviceTable != null) {
             this.deviceTable.setItem(new ArrayList<>());
@@ -202,12 +202,12 @@ public class ShellIpmiDiscoveryController extends StageController {
                         this.deviceTable.setItem(new ArrayList<>(devices));
                     }
                     if (this.statusLabel != null) {
-                        this.statusLabel.setText(devices.isEmpty()
+                        this.statusLabel.text(devices.isEmpty()
                                 ? ShellI18nHelper.ipmiDiscoverEmpty()
                                 : ShellI18nHelper.ipmiDiscoverSummary(devices.size()));
                     }
                     if (this.scanButton != null) {
-                        this.scanButton.setDisable(false);
+                        this.scanButton.disable(false);
                     }
                 });
             } catch (Throwable ex) {
@@ -220,10 +220,10 @@ public class ShellIpmiDiscoveryController extends StageController {
                         return;
                     }
                     if (this.statusLabel != null) {
-                        this.statusLabel.setText(message);
+                        this.statusLabel.text(message);
                     }
                     if (this.scanButton != null) {
-                        this.scanButton.setDisable(false);
+                        this.scanButton.disable(false);
                     }
                 });
             }

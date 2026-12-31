@@ -29,8 +29,8 @@ public class ShellMysqlHomeTab extends RichTab {
         MysqlSVGGlyph graphic = (MysqlSVGGlyph) this.getGraphic();
         if (graphic == null) {
             graphic = new MysqlSVGGlyph();
-            graphic.setCursor(Cursor.DEFAULT);
-            this.setGraphic(graphic);
+            graphic.cursor(Cursor.DEFAULT);
+            this.graphic(graphic);
         }
     }
 

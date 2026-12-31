@@ -76,8 +76,8 @@ public class ShellTdengineTableColumnExtraController extends ShellDBTableColumnE
     private void doInit() {
         if (this.column == null) {
             this.defaultValue.clear();
-            this.autoIncrement.setSelected(false);
-            this.tag.setSelected(false);
+            this.autoIncrement.selected(false);
+            this.tag.selected(false);
             this.setBoxVisible(this.autoIncrementBox, false);
             this.setBoxVisible(this.defaultValueBox, false);
             this.setBoxVisible(this.tagBox, false);
@@ -94,12 +94,12 @@ public class ShellTdengineTableColumnExtraController extends ShellDBTableColumnE
             }
             boolean supportAutoIncrement = this.column.supportAutoIncrement();
             if (supportAutoIncrement) {
-                this.autoIncrement.setSelected(this.column.isAutoIncrement());
+                this.autoIncrement.selected(this.column.isAutoIncrement());
             } else {
                 // TDengine 不支持 autoIncrement，仅重置控件，不写回字段模型，避免把原始空值改成 false 误标为已变更
-                this.autoIncrement.setSelected(false);
+                this.autoIncrement.selected(false);
             }
-            this.tag.setSelected(this.column.isTag());
+            this.tag.selected(this.column.isTag());
             this.setBoxVisible(this.tagBox, true);
             this.setBoxVisible(this.autoIncrementBox, supportAutoIncrement);
             this.setBoxVisible(this.defaultValueBox, supportDefault);
@@ -112,8 +112,8 @@ public class ShellTdengineTableColumnExtraController extends ShellDBTableColumnE
      * 设置控件可见性
      */
     private void setBoxVisible(FXHBox box, boolean visible) {
-        box.setVisible(visible);
-        box.setManaged(visible);
+        box.visible(visible);
+        box.managed(visible);
     }
 
     @Override
