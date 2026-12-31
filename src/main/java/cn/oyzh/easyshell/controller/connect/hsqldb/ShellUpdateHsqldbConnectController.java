@@ -130,6 +130,8 @@ public class ShellUpdateHsqldbConnectController extends StageController {
                 this.shellConnect.getEnvironment(), "schema"));
         this.createIfMissing.setSelected(ShellHsqldbHelper.environmentBoolean(
                 this.shellConnect.getEnvironment(), "createIfMissing", false));
+        this.user.setText(this.shellConnect.getUser());
+        this.password.setText(this.shellConnect.getPassword());
         String urlMode = ShellHsqldbHelper.parseEnvironment(this.shellConnect.getEnvironment())
                 .getProperty("urlMode", "file");
         if ("tcp".equalsIgnoreCase(urlMode)) {
@@ -139,8 +141,6 @@ public class ShellUpdateHsqldbConnectController extends StageController {
                 this.port.setValue(this.shellConnect.hostPort());
             }
             this.database.setText(this.shellConnect.getDatabase());
-            this.user.setText(this.shellConnect.getUser());
-            this.password.setText(this.shellConnect.getPassword());
         } else {
             this.modeFile.setSelected(true);
             this.filePath.setText(this.shellConnect.getHost());
@@ -262,8 +262,6 @@ public class ShellUpdateHsqldbConnectController extends StageController {
                 }
                 hostValue = ShellHsqldbHelper.databasePath(file.toString()).toString();
                 this.shellConnect.setDatabase(null);
-                this.shellConnect.setUser(null);
-                this.shellConnect.setPassword(null);
             }
             String nameText = this.name.getTextTrim();
             if (StringUtil.isBlank(nameText)) {
@@ -276,11 +274,11 @@ public class ShellUpdateHsqldbConnectController extends StageController {
             this.shellConnect.setType(ShellPrototype.HSQLDB);
             this.shellConnect.setName(nameText);
             this.shellConnect.setHost(hostValue);
+            this.shellConnect.setUser(this.user.getTextTrim());
+            this.shellConnect.setPassword(this.password.getText());
             if ("tcp".equals(mode)) {
                 this.shellConnect.setHost(hostValue + ":" + this.port.getIntValue());
                 this.shellConnect.setDatabase(this.database.getTextTrim());
-                this.shellConnect.setUser(this.user.getTextTrim());
-                this.shellConnect.setPassword(this.password.getText());
             }
             this.shellConnect.setOsType(ShellPrototype.HSQLDB);
             this.shellConnect.setConnectTimeOut(this.connectTimeOut.getIntValue());
