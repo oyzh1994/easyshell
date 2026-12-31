@@ -1436,6 +1436,16 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
     }
 
     /**
+     * 是否Apache Derby类型
+     *
+     * @return 结果
+     */
+    @JSONField(serialize = false, deserialize = false)
+    public boolean isDerbyType() {
+        return StringUtil.equalsAnyIgnoreCase(this.type, ShellPrototype.DERBY);
+    }
+
+    /**
      * 是否达梦类型
      *
      * @return 结果

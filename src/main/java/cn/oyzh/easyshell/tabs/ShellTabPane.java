@@ -68,6 +68,7 @@ import cn.oyzh.easyshell.tabs.clickhouse.ShellClickhouseTab;
 import cn.oyzh.easyshell.tabs.jdbc.ShellJdbcTab;
 import cn.oyzh.easyshell.tabs.sqlite.ShellSqliteTab;
 import cn.oyzh.easyshell.tabs.h2.ShellH2Tab;
+import cn.oyzh.easyshell.tabs.derby.ShellDerbyTab;
 import cn.oyzh.easyshell.tabs.ssh.ShellSSHTab;
 import cn.oyzh.easyshell.tabs.telnet.ShellTelnetTab;
 import cn.oyzh.easyshell.tabs.terminal.ShellTerminalTab;
@@ -452,6 +453,8 @@ public class ShellTabPane extends RichTabPane implements FXEventListener {
                 tab = ShellJdbcTab.of(connect);
             } else if (connect.isH2Type()) {
                 tab = ShellH2Tab.of(connect);
+            } else if (connect.isDerbyType()) {
+                tab = ShellDerbyTab.of(connect);
             } else if (connect.isMariadbType()) {
                 tab = ShellMariadbTab.of(connect);
             } else if (connect.isTidbType()) {

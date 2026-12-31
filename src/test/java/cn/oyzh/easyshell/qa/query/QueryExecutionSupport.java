@@ -64,7 +64,7 @@ public final class QueryExecutionSupport {
      */
     public static void prepare(DbDriver driver, String schema, String suffix) {
         String full = qname(driver, schema, table(suffix));
-        driver.execute("DROP TABLE IF EXISTS " + full);
+        dropTableSql(driver, full);
         String pk = q(driver, "ID") + " INTEGER NOT NULL";
         String name = q(driver, "NAME") + " VARCHAR(64)";
         String constraint = ", CONSTRAINT " + q(driver, "pk_qe_" + suffix)
@@ -76,6 +76,21 @@ public final class QueryExecutionSupport {
 
     private static String qname(DbDriver driver, String schema, String name) {
         return DataExtremeSupport.qname(driver, schema, name);
+    }
+
+    /**
+     * 删除表：Derby 不支持 DROP TABLE IF EXISTS，缺失时忽略错误。
+     */
+    private static void dropTableSql(DbDriver driver, String fullTable) {
+        if (driver.dialect() == DBDialect.DERBY) {
+            try {
+                driver.execute("DROP TABLE " + fullTable);
+            } catch (Exception ignored) {
+                // 表不存在时忽略
+            }
+            return;
+        }
+        driver.execute("DROP TABLE IF EXISTS " + fullTable);
     }
 
     /**
@@ -162,7 +177,7 @@ public final class QueryExecutionSupport {
             ScenarioAssert.isTrue(result.columnList().isEmpty(), "DDL 不应有结果列");
             ScenarioAssert.isTrue(!ShellDBQueryMainTabController.hasQueryResult(result),
                     "DDL 不应被判定为查询结果");
-            driver.execute("DROP TABLE IF EXISTS " + ddlTable);
+            dropTableSql(driver, ddlTable);
         });
 
         // 7. 多语句混排：SELECT + DML，逐条判定互不污染

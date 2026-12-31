@@ -75,6 +75,15 @@ import cn.oyzh.easyshell.db.table.ShellTableTarget;
 import cn.oyzh.easyshell.db.ShellDBModelUtil;
 import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 import cn.oyzh.easyshell.h2.generator.table.H2TableCreateSqlGenerator;
+import cn.oyzh.easyshell.derby.ShellDerbyClient;
+import cn.oyzh.easyshell.derby.object.DerbyCheck;
+import cn.oyzh.easyshell.derby.object.DerbyColumn;
+import cn.oyzh.easyshell.derby.object.DerbyForeignKey;
+import cn.oyzh.easyshell.derby.object.DerbyIndex;
+import cn.oyzh.easyshell.derby.object.DerbyTable;
+import cn.oyzh.easyshell.derby.object.DerbyTrigger;
+import cn.oyzh.easyshell.derby.object.DerbyColumnDefinitionParser;
+import cn.oyzh.easyshell.derby.object.DerbyRoutineParam;
 import cn.oyzh.easyshell.h2.object.H2Check;
 import cn.oyzh.easyshell.h2.object.H2Column;
 import cn.oyzh.easyshell.h2.object.H2ForeignKey;
@@ -728,6 +737,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case DAMENG -> new DamengRoutineParam();
             case FIREBIRD -> new FirebirdRoutineParam();
             case IRIS -> new IrisRoutineParam();
+            case DERBY -> new DerbyRoutineParam();
             default -> throw new UnsupportedOperationException("Routine param not supported by " + this.getDialect());
         };
     }
@@ -779,6 +789,9 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             p.setDbClient((ShellDamengClient) this.client());
         } else if (param instanceof FirebirdRoutineParam p) {
             p.setDbClient((ShellFirebirdClient) this.client());
+        } else if (param instanceof DerbyRoutineParam p) {
+            p.setFunctionParam(functionParam);
+            p.setDbClient((ShellDerbyClient) this.client());
         }
     }
 
@@ -837,6 +850,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             // case IRIS -> "/tabs/iris/function/shellIrisFunctionAdvanced.fxml";
             case IRIS -> null;
             case H2 -> "/tabs/h2/routine/shellH2RoutineAdvanced.fxml";
+            case DERBY -> "/tabs/derby/routine/shellDerbyRoutineAdvanced.fxml";
             default -> null;
         };
     }
@@ -1133,6 +1147,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case FIREBIRD -> "/tabs/firebird/table/shellFirebirdTableOptions.fxml";
             case IRIS -> "/tabs/iris/table/shellIrisTableOptions.fxml";
             case H2 -> "/tabs/h2/table/shellH2TableOptions.fxml";
+            case DERBY -> "/tabs/derby/table/shellDerbyTableOptions.fxml";
             case SQLITE -> "/tabs/sqlite/table/shellSqliteTableOptions.fxml";
             case ACCESS -> "/tabs/access/table/shellAccessTableOptions.fxml";
             case DUCKDB -> "/tabs/duckdb/table/shellDuckdbTableOptions.fxml";
@@ -1161,6 +1176,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case FIREBIRD -> "/tabs/firebird/table/shellFirebirdTableColumnExtra.fxml";
             case IRIS -> "/tabs/iris/table/shellIrisTableColumnExtra.fxml";
             case H2 -> "/tabs/h2/table/shellH2TableColumnExtra.fxml";
+            case DERBY -> "/tabs/derby/table/shellDerbyTableColumnExtra.fxml";
             case SQLITE -> "/tabs/sqlite/table/shellSqliteTableColumnExtra.fxml";
             case ACCESS -> "/tabs/access/table/shellAccessTableColumnExtra.fxml";
             case DUCKDB -> "/tabs/duckdb/table/shellDuckdbTableColumnExtra.fxml";
@@ -1189,6 +1205,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case FIREBIRD -> new FirebirdTable();
             case IRIS -> new IrisTable();
             case H2 -> new H2Table();
+            case DERBY -> new DerbyTable();
             case SQLITE -> new SQLiteTable();
             case ACCESS -> new AccessTable();
             case DUCKDB -> new DuckdbTable();
@@ -1217,6 +1234,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case FIREBIRD -> new FirebirdColumn();
             case IRIS -> new IrisColumn();
             case H2 -> new H2Column();
+            case DERBY -> new DerbyColumn();
             case SQLITE -> new SQLiteColumn();
             case ACCESS -> new AccessColumn();
             case DUCKDB -> new DuckdbColumn();
@@ -1245,6 +1263,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case FIREBIRD -> new FirebirdIndex();
             case IRIS -> new IrisIndex();
             case H2 -> new H2Index();
+            case DERBY -> new DerbyIndex();
             case SQLITE -> new SQLiteIndex();
             case ACCESS -> new AccessIndex();
             case DUCKDB -> new DuckdbIndex();
@@ -1273,6 +1292,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case FIREBIRD -> new FirebirdForeignKey();
             case IRIS -> new IrisForeignKey();
             case H2 -> new H2ForeignKey();
+            case DERBY -> new DerbyForeignKey();
             case SQLITE -> new SQLiteForeignKey();
             case ACCESS -> new AccessForeignKey();
             case DUCKDB -> new DuckdbForeignKey();
@@ -1301,6 +1321,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case FIREBIRD -> new FirebirdTrigger();
             case IRIS -> new IrisTrigger();
             case H2 -> new H2Trigger();
+            case DERBY -> new DerbyTrigger();
             case SQLITE -> new SQLiteTrigger();
             case ACCESS -> new AccessTrigger();
             case DUCKDB -> new DuckdbTrigger();
@@ -1329,6 +1350,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case FIREBIRD -> new FirebirdCheck();
             case IRIS -> new IrisCheck();
             case H2 -> new H2Check();
+            case DERBY -> new DerbyCheck();
             case SQLITE -> new SQLiteCheck();
             case ACCESS -> new AccessCheck();
             case DUCKDB -> new DuckdbCheck();
@@ -1454,6 +1476,20 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
                 FirebirdForeignKey item = (FirebirdForeignKey) foreignKey;
                 item.setColumnList(columns);
                 item.setDbClient((ShellFirebirdClient) this.client());
+            }
+            case DERBY -> {
+                DerbyForeignKey item = (DerbyForeignKey) foreignKey;
+                item.setColumnList(columns);
+                ShellDerbyClient derbyClient = (ShellDerbyClient) this.client();
+                item.setDbClient(derbyClient);
+                String schema = this.schema();
+                if (StringUtil.isBlank(schema)) {
+                    schema = derbyClient.schema();
+                }
+                item.setDbName(schema);
+                if (StringUtil.isBlank(item.explicitReferencedSchema())) {
+                    item.setReferencedDatabase(schema);
+                }
             }
             case H2 -> {
                 H2ForeignKey item = (H2ForeignKey) foreignKey;

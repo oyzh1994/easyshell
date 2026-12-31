@@ -39,6 +39,16 @@ public class RoundTripAlterScenario implements Scenario {
             String baselineData = DataFingerprint.of(driver, table, "id", List.of("id", "name", "note"));
 
             String forwardSchema = applyForward(driver, matrix, table, baselineSchema, baselineData);
+            if (!driver.supportsColumnSizeShrink()) {
+                String reason = driver.id() + " 不支持缩短字段长度，跳过逆向恢复往返";
+                ScenarioAssert.skip(driver, matrix, NAME, "inverse-execute", reason);
+                ScenarioAssert.skip(driver, matrix, NAME, "inverse-schema-restored", reason);
+                ScenarioAssert.skip(driver, matrix, NAME, "inverse-data-restored", reason);
+                ScenarioAssert.skip(driver, matrix, NAME, "reapply-execute", reason);
+                ScenarioAssert.skip(driver, matrix, NAME, "reapply-schema-matched", reason);
+                ScenarioAssert.skip(driver, matrix, NAME, "reapply-data-matched", reason);
+                return;
+            }
             applyInverse(driver, matrix, table, baselineSchema, baselineData);
             reapplyForward(driver, matrix, table, forwardSchema, baselineData);
         } finally {

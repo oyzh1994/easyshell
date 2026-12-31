@@ -12,6 +12,8 @@ import cn.oyzh.easyshell.greatsql.generator.function.GreatsqlFunctionCreateSqlGe
 import cn.oyzh.easyshell.db2.generator.function.Db2FunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.db2.generator.function.Db2FunctionCreateSqlGenerator;
 import cn.oyzh.easyshell.h2.generator.function.H2FunctionAlertSqlGenerator;
+import cn.oyzh.easyshell.derby.generator.function.DerbyFunctionAlertSqlGenerator;
+import cn.oyzh.easyshell.derby.generator.function.DerbyFunctionCreateSqlGenerator;
 import cn.oyzh.easyshell.h2.generator.function.H2FunctionCreateSqlGenerator;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.mariadb.generator.function.MariadbFunctionAlertSqlGenerator;
@@ -109,6 +111,11 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
             case IRIS -> "BEGIN\n\tSELECT 0 INTO :r;\n\tRETURN :r;\nEND\n";
             case H2 -> """
                     int evaluate(int value) {
+                        return value;
+                    }
+                    """;
+            case DERBY -> """
+                    public static int evaluate(int value) {
                         return value;
                     }
                     """;
@@ -338,6 +345,7 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
             case FIREBIRD -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, FirebirdFunctionCreateSqlGenerator.class);
             case IRIS -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, IrisFunctionCreateSqlGenerator.class);
             case H2 -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, H2FunctionCreateSqlGenerator.class);
+            case DERBY -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, DerbyFunctionCreateSqlGenerator.class);
             default ->
                     throw new UnsupportedOperationException("Function create preview is not supported by " + this.getDialect());
         };
@@ -367,6 +375,7 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
             case FIREBIRD -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, FirebirdFunctionAlertSqlGenerator.class);
             case IRIS -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, IrisFunctionAlertSqlGenerator.class);
             case H2 -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, H2FunctionAlertSqlGenerator.class);
+            case DERBY -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, DerbyFunctionAlertSqlGenerator.class);
             default ->
                     throw new UnsupportedOperationException("Function alert preview is not supported by " + this.getDialect());
         };

@@ -73,6 +73,7 @@ public final class ShellDriverInstallGroup {
             Map.entry("POLARDBX", "PolarDB-X"),
             Map.entry("POSTGRESQL", "PostgreSQL"),
             Map.entry("H2", "H2"),
+            Map.entry("DERBY", "Apache Derby"),
             Map.entry("SQLITE", "SQLite"),
             Map.entry("ORACLE", "Oracle"),
             Map.entry("SQLSERVER", "SQL Server"),

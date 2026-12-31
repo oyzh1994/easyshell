@@ -8,6 +8,7 @@ import cn.oyzh.easyshell.iris.ShellIrisClient;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.h2.ShellH2Client;
+import cn.oyzh.easyshell.derby.ShellDerbyClient;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.jdbc.ShellJdbcClient;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
@@ -57,6 +58,8 @@ public final class ShellDataAdapters {
     private static final ShellDataAdapter DB2 = new Db2DataAdapter();
 
     private static final ShellDataAdapter H2 = new H2DataAdapter();
+
+    private static final ShellDataAdapter DERBY = new DerbyDataAdapter();
 
     private static final ShellDataAdapter ORACLE = new OracleDataAdapter();
 
@@ -128,6 +131,9 @@ public final class ShellDataAdapters {
         }
         if (client instanceof ShellH2Client) {
             return H2;
+        }
+        if (client instanceof ShellDerbyClient) {
+            return DERBY;
         }
         if (client instanceof ShellOracleClient) {
             return ORACLE;
@@ -210,6 +216,9 @@ public final class ShellDataAdapters {
         }
         if (dialect == DBDialect.H2) {
             return H2;
+        }
+        if (dialect == DBDialect.DERBY) {
+            return DERBY;
         }
         if (dialect == DBDialect.ORACLE) {
             return ORACLE;
@@ -308,6 +317,9 @@ public final class ShellDataAdapters {
         }
         if (dialect == DBDialect.H2) {
             return ShellPrototype.H2;
+        }
+        if (dialect == DBDialect.DERBY) {
+            return ShellPrototype.DERBY;
         }
         if (dialect == DBDialect.ORACLE) {
             return ShellPrototype.ORACLE;

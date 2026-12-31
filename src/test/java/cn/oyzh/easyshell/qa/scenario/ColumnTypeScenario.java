@@ -89,7 +89,7 @@ public class ColumnTypeScenario implements Scenario {
                 String q = driver.quote(table);
                 driver.execute("INSERT INTO " + q + "(\"id\",\"v\") VALUES (1," + item.literal() + ")");
                 String read = ScenarioAssert.queryString(driver,
-                        "SELECT CAST(\"v\" AS VARCHAR) AS \"value\" FROM " + q + " WHERE \"id\"=1");
+                        "SELECT " + driver.castToText("\"v\"") + " AS \"value\" FROM " + q + " WHERE \"id\"=1");
                 ScenarioAssert.isTrue(read != null && !read.isBlank(),
                         "字段回读为空，type=" + item.type() + " value=" + read);
             });
@@ -99,7 +99,7 @@ public class ColumnTypeScenario implements Scenario {
                 driver.execute("INSERT INTO " + q + "(\"id\",\"v\") VALUES (1," + item.literal() + ")");
                 // CHAR 定长类型会右填充空格，TRIM 后再比较（非产品缺陷）。
                 String read = ScenarioAssert.queryString(driver,
-                        "SELECT TRIM(CAST(\"v\" AS VARCHAR)) AS \"value\" FROM " + q + " WHERE \"id\"=1");
+                        "SELECT TRIM(" + driver.castToText("\"v\"") + ") AS \"value\" FROM " + q + " WHERE \"id\"=1");
                 ScenarioAssert.equals(item.expected(), read, "字段回读值不符，type=" + item.type());
             });
         }

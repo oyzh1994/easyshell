@@ -374,31 +374,31 @@
 			"autoDownload": true
 		},
 		{
-		    "id": "iris-jdbc",
-		    "name": "InterSystems IRIS",
-		    "type": "IRIS",
-		    "protocols": [
-		        "jdbc"
-		    ],
-		    "tags": [
-		        "standard"
-		    ],
-		    "aliases": [
-		        "intersystems",
-		        "iris"
-		    ],
-		    "default": true,
-		    "maven": "com.intersystems:intersystems-jdbc:3.11.1",
-		    "latestVersion": "3.11.1",
-		    "versionPrefix": "3.",
-		    "jarFile": "intersystems-jdbc-3.11.1.jar",
-		    "driverClass": "com.intersystems.jdbc.IRISDriver",
-		    "urlPatterns": [
-		        "jdbc:IRIS://{host}:{port}/{database}"
-		    ],
-		    "defaultPort": 1972,
-		    "license": "InterSystems",
-		    "autoDownload": true
+			"id": "iris-jdbc",
+			"name": "InterSystems IRIS",
+			"type": "IRIS",
+			"protocols": [
+				"jdbc"
+			],
+			"tags": [
+				"standard"
+			],
+			"aliases": [
+				"intersystems",
+				"iris"
+			],
+			"default": true,
+			"maven": "com.intersystems:intersystems-jdbc:3.11.1",
+			"latestVersion": "3.11.1",
+			"versionPrefix": "3.",
+			"jarFile": "intersystems-jdbc-3.11.1.jar",
+			"driverClass": "com.intersystems.jdbc.IRISDriver",
+			"urlPatterns": [
+				"jdbc:IRIS://{host}:{port}/{database}"
+			],
+			"defaultPort": 1972,
+			"license": "InterSystems",
+			"autoDownload": true
 		},
 		{
 			"id": "sqlserver-13",
@@ -804,30 +804,40 @@
 		},
 		{
 			"id": "derby-jdbc",
-			"name": "Apache Derby (JDBC)",
+			"name": "Apache Derby",
 			"type": "DERBY",
 			"protocols": [
 				"jdbc"
 			],
 			"tags": [
-				"compat"
+				"standard"
 			],
 			"aliases": [
 				"derby",
+				"apache-derby",
 				"java-db"
 			],
 			"maven": "org.apache.derby:derby:10.17.1.0",
 			"latestVersion": "10.17.1.0",
 			"jarFile": "derby-10.17.1.0.jar",
-			"driverClass": "org.apache.derby.iapi.jdbc.AutoloadedDriver",
+			"driverClass": "cn.oyzh.easyshell.derby.ShellDerbyDriver",
 			"urlPatterns": [
+				"jdbc:derby://{host}:{port}/{database}",
 				"jdbc:derby:{path}"
 			],
-			"defaultPort": null,
+			"defaultPort": 1527,
 			"license": "Apache-2.0",
 			"autoDownload": true,
 			"dependencyMode": "declared",
-			"artifacts": []
+			"artifacts": [
+				{
+					"maven": "org.apache.derby:derbyshared:{version}"
+				},
+				{
+					"maven": "org.apache.derby:derbyclient:{version}"
+				}
+			],
+			"default": true
 		},
 		{
 			"id": "ucanaccess",

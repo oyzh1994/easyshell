@@ -5,6 +5,7 @@ import cn.oyzh.easyshell.db2.object.Db2Database;
 import cn.oyzh.easyshell.clickhouse.object.ClickhouseDatabase;
 import cn.oyzh.easyshell.duckdb.object.DuckdbDatabase;
 import cn.oyzh.easyshell.h2.object.H2Database;
+import cn.oyzh.easyshell.derby.object.DerbyDatabase;
 import cn.oyzh.easyshell.mariadb.object.MariadbDatabase;
 import cn.oyzh.easyshell.polardbx.object.PolardbxDatabase;
 import cn.oyzh.easyshell.mysql.object.MysqlDatabase;
@@ -92,6 +93,17 @@ public final class ShellDBDatabaseInfoUtil {
                     .filePath(h2.getFilePath())
                     .size(fileSize(h2.getFileSize()))
                     .user(h2.getUser())
+                    .details(join(details));
+        } else if (object instanceof DerbyDatabase derby) {
+            List<String> details = new ArrayList<>();
+            append(details, "schema", derby.getSchema());
+            append(details, "readOnly", derby.isReadOnly() ? "true" : null);
+            append(details, "isolationLevel", derby.getIsolationLevel());
+            info.version(derby.getVersion())
+                    .product(derby.getProduct())
+                    .filePath(derby.getFilePath())
+                    .size(fileSize(derby.getFileSize()))
+                    .user(derby.getUser())
                     .details(join(details));
         } else if (object instanceof SQLiteDatabase sqlite) {
             List<String> details = new ArrayList<>();

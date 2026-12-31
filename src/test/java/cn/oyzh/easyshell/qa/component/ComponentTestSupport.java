@@ -1,10 +1,14 @@
 package cn.oyzh.easyshell.qa.component;
 
+import cn.oyzh.easyshell.derby.ShellDerbyClient;
+import cn.oyzh.easyshell.derby.object.DerbySchema;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.h2.object.H2Schema;
 import cn.oyzh.easyshell.qa.driver.DbDriver;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
+import cn.oyzh.easyshell.trees.derby.ShellDerbyTreeView;
+import cn.oyzh.easyshell.trees.derby.schema.ShellDerbySchemaTreeItem;
 import cn.oyzh.easyshell.trees.h2.ShellH2TreeView;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.ShellSqliteTreeView;
@@ -48,6 +52,14 @@ public final class ComponentTestSupport {
                 view.setClient((ShellH2Client) driver.client());
                 H2Schema schema = ((ShellH2Client) driver.client()).schema(null, "PUBLIC");
                 ShellH2SchemaTreeItem schemaItem = new ShellH2SchemaTreeItem(schema, view);
+                view.root().addChild(schemaItem);
+                this.treeView = view;
+                this.scopeItem = schemaItem;
+            } else if ("derby".equals(driver.id())) {
+                ShellDerbyTreeView view = new ShellDerbyTreeView();
+                view.setClient((ShellDerbyClient) driver.client());
+                DerbySchema schema = ((ShellDerbyClient) driver.client()).schema(null, driver.schema());
+                ShellDerbySchemaTreeItem schemaItem = new ShellDerbySchemaTreeItem(schema, view);
                 view.root().addChild(schemaItem);
                 this.treeView = view;
                 this.scopeItem = schemaItem;

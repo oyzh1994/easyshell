@@ -4,10 +4,12 @@ import cn.oyzh.easyshell.db.query.ShellQueryTarget;
 import cn.oyzh.easyshell.db.query.ShellQueryTargets;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellQuery;
+import cn.oyzh.easyshell.derby.ShellDerbyClient;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.easyshell.qa.driver.DbDriver;
+import cn.oyzh.easyshell.qa.driver.DerbyDriver;
 import cn.oyzh.easyshell.qa.driver.H2Driver;
 import cn.oyzh.easyshell.qa.driver.SqliteDriver;
 import cn.oyzh.easyshell.qa.scenario.ScenarioAssert;
@@ -17,6 +19,8 @@ import cn.oyzh.easyshell.tabs.db.query.ShellDBQueryMainTabController;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBQueriesTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBQueryTreeItem;
+import cn.oyzh.easyshell.trees.derby.ShellDerbyTreeView;
+import cn.oyzh.easyshell.trees.derby.root.ShellDerbyRootTreeItem;
 import cn.oyzh.easyshell.trees.h2.ShellH2TreeView;
 import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.ShellSqliteTreeView;
@@ -78,13 +82,18 @@ public class QueryLifecycleMatrixTest {
         this.run(new SqliteDriver());
     }
 
+    @Test
+    public void derbyQueryScenarios() throws Throwable {
+        this.run(new DerbyDriver());
+    }
+
     private void run(DbDriver driver) throws Throwable {
         driver.open();
         String iid = "qa-comp-query-" + driver.id() + "-" + UUID.randomUUID();
         try {
             ShellConnect connect = (ShellConnect) getField(driver.client(), "shellConnect");
             connect.setId(iid);
-            driver.execute("DROP TABLE IF EXISTS " + TABLE);
+            driver.dropTableIfExists(TABLE);
             driver.execute("CREATE TABLE " + TABLE + " (NAME VARCHAR(20))");
 
             CoverageMatrix matrix = new CoverageMatrix();
@@ -186,7 +195,7 @@ public class QueryLifecycleMatrixTest {
             assertFalse("查询矩阵存在失败:\n" + matrix.failureSummary(), matrix.hasFailure());
         } finally {
             ShellQueryStore.INSTANCE.deleteByIid(iid);
-            driver.execute("DROP TABLE IF EXISTS " + TABLE);
+            driver.dropTableIfExists(TABLE);
             driver.close();
         }
     }
@@ -200,6 +209,11 @@ public class QueryLifecycleMatrixTest {
                 h2View.setClient((ShellH2Client) driver.client());
                 root = new ShellH2RootTreeItem(h2View);
                 treeView = h2View;
+            } else if ("derby".equals(driver.id())) {
+                ShellDerbyTreeView derbyView = new ShellDerbyTreeView();
+                derbyView.setClient((ShellDerbyClient) driver.client());
+                root = new ShellDerbyRootTreeItem(derbyView);
+                treeView = derbyView;
             } else {
                 ShellSqliteTreeView sqliteView = new ShellSqliteTreeView();
                 sqliteView.setClient((ShellSqliteClient) driver.client());

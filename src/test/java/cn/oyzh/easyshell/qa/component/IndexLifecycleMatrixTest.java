@@ -5,6 +5,7 @@ import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.easyshell.qa.driver.DbDriver;
+import cn.oyzh.easyshell.qa.driver.DerbyDriver;
 import cn.oyzh.easyshell.qa.driver.H2Driver;
 import cn.oyzh.easyshell.qa.driver.SqliteDriver;
 import cn.oyzh.easyshell.qa.scenario.ScenarioAssert;
@@ -75,7 +76,7 @@ public class IndexLifecycleMatrixTest {
     @Test
     public void indexLifecycleMatrix() throws Throwable {
         CoverageMatrix matrix = new CoverageMatrix();
-        for (DbDriver d : List.of(new H2Driver(), new SqliteDriver())) {
+        for (DbDriver d : List.of(new H2Driver(), new SqliteDriver(), new DerbyDriver())) {
             this.driver = d;
             d.open();
             this.cleanup();
@@ -149,6 +150,21 @@ public class IndexLifecycleMatrixTest {
 
         ScenarioAssert.check(d, matrix, "index-clone", "树节点克隆索引", () -> {
             this.indexHandle(CREATED);
+            if ("derby".equals(d.id())) {
+                // Derby 会把同表同列同唯一性的重复索引静默合并，克隆必须显式拒绝而不是静默无效果
+                boolean rejected = false;
+                try {
+                    runOnFx(() -> {
+                        ShellIndexTarget target = (ShellIndexTarget) this.ui.scopeItem;
+                        target.cloneIndex(this.findIndex(d, CREATED), CLONE);
+                        return null;
+                    });
+                } catch (Throwable expected) {
+                    rejected = true;
+                }
+                assertTrue("Derby 克隆同列索引应被拒绝", rejected);
+                return;
+            }
             runOnFx(() -> {
                 ShellIndexTarget target = (ShellIndexTarget) this.ui.scopeItem;
                 target.cloneIndex(this.findIndex(d, CREATED), CLONE);
@@ -161,6 +177,10 @@ public class IndexLifecycleMatrixTest {
         });
 
         ScenarioAssert.check(d, matrix, "index-rename-refresh-tab", "重命名后设计页原地刷新且保持选中", () -> {
+            if ("derby".equals(d.id()) && this.findIndex(d, CLONE) == null) {
+                // Derby 无法克隆同列索引，为刷新场景在另一列上建一个真实索引
+                d.execute("CREATE INDEX \"" + CLONE + "\" ON \"" + TABLE + "\" (\"NAME\")");
+            }
             this.assertRenameRefreshesTabInPlace(d);
         });
 
@@ -203,7 +223,9 @@ public class IndexLifecycleMatrixTest {
 
             String paneClass = "h2".equals(d.id())
                     ? "cn.oyzh.easyshell.tabs.h2.ShellH2TabPane"
-                    : "cn.oyzh.easyshell.tabs.sqlite.ShellSqliteTabPane";
+                    : "sqlite".equals(d.id())
+                    ? "cn.oyzh.easyshell.tabs.sqlite.ShellSqliteTabPane"
+                    : "cn.oyzh.easyshell.tabs.derby.ShellDerbyTabPane";
             RichTabPane pane = (RichTabPane) Class.forName(paneClass).getDeclaredConstructor().newInstance();
             invoke(pane, "setClient", d.client());
 
@@ -262,7 +284,8 @@ public class IndexLifecycleMatrixTest {
                 "sqlserver/ShellSqlServerTabPane.java",
                 "db2/ShellDb2TabPane.java",
                 "dameng/ShellDamengTabPane.java",
-                "oceanbase/ShellOceanbaseTabPane.java");
+                "oceanbase/ShellOceanbaseTabPane.java",
+                "derby/ShellDerbyTabPane.java");
         List<String> kinds = List.of("Table", "View", "Sequence", "Function", "Procedure", "Trigger", "Index", "Event", "Type");
         for (String relative : panes) {
             Path path = Path.of("src/main/java/cn/oyzh/easyshell/tabs", relative);

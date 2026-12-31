@@ -55,6 +55,7 @@ public final class ShellLLMConnectUtil {
                 || connect.isPolardbxType()
                 || connect.isSqliteType()
                 || connect.isH2Type()
+                || connect.isDerbyType()
                 || connect.isDamengType()
                 || connect.isFirebirdType()
                 || connect.isPostgresqlType()

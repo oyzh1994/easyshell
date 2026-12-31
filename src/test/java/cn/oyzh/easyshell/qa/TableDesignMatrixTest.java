@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.qa;
 
 import cn.oyzh.easyshell.qa.driver.DbDriver;
 import cn.oyzh.easyshell.qa.driver.DbDriverSupport;
+import cn.oyzh.easyshell.qa.driver.DerbyDriver;
 import cn.oyzh.easyshell.qa.driver.H2Driver;
 import cn.oyzh.easyshell.qa.driver.SqliteDriver;
 import cn.oyzh.easyshell.qa.scenario.CheckScenario;
@@ -85,7 +86,7 @@ public class TableDesignMatrixTest {
      * @return 驱动列表
      */
     private static List<DbDriver> drivers() {
-        return List.of(new H2Driver(), new SqliteDriver());
+        return List.of(new H2Driver(), new SqliteDriver(), new DerbyDriver());
     }
 
     /**

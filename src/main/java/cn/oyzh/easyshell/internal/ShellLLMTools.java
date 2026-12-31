@@ -6,6 +6,7 @@ import cn.oyzh.common.log.JulUtil;
 import cn.oyzh.easyshell.ShellConst;
 import cn.oyzh.easyshell.firebird.ShellFirebirdClient;
 import cn.oyzh.easyshell.iris.ShellIrisClient;
+import cn.oyzh.easyshell.derby.ShellDerbyClient;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellFileCollect;
@@ -908,7 +909,7 @@ public class ShellLLMTools implements LLMTools {
     @Tool(name = "create_connection",
             value = "Create and persist a new EasyShell connection without connecting to it. Existing connections are never modified or deleted.")
     public String createConnection(
-@P(name = "type", value = "Connection type: ssh, sftp, ftp, s3, webdav, ipmi, smb, local, telnet, serial, rlogin, rsh, mosh, rdp, vnc, mysql, mariadb, tidb, dolt, greatsql, clickhouse, oceanbase, polardbx, dameng, firebird, oracle, sqlite, h2, mongodb, redis, valkey, or zookeeper") String type,
+@P(name = "type", value = "Connection type: ssh, sftp, ftp, s3, webdav, ipmi, smb, local, telnet, serial, rlogin, rsh, mosh, rdp, vnc, mysql, mariadb, tidb, dolt, greatsql, clickhouse, oceanbase, polardbx, dameng, firebird, oracle, sqlite, h2, derby, mongodb, redis, valkey, or zookeeper") String type,
             @P(name = "name", value = "Display name for the new connection") String name,
             @P(name = "host", value = "Host or address. For SQLite use the database file path. Ignored for Local and Serial.") String host,
             @P(name = "port", value = "Port, ignored when the host already contains a port or for Local, Serial, and SQLite", required = false) Integer port,
@@ -1564,6 +1565,7 @@ public class ShellLLMTools implements LLMTools {
         versions.put("zookeeper", this.packageVersion("org.apache.zookeeper.ZooKeeper"));
         versions.put("sqlite", this.packageVersion("org.sqlite.JDBC"));
         versions.put("h2", this.packageVersion("org.h2.Driver"));
+        versions.put("derby", this.packageVersion("org.apache.derby.client.ClientAutoloadedDriver"));
         StringBuilder result = new StringBuilder();
         versions.forEach((name, version) -> this.append(result, name, version));
         return result.toString();
@@ -2205,6 +2207,7 @@ public class ShellLLMTools implements LLMTools {
             case "oracle" -> "oracle";
             case "sqlite" -> "sqlite";
             case "h2" -> "h2";
+            case "derby", "apache-derby" -> "derby";
             case "mongo", "mongodb" -> "mongodb";
             case "redis" -> "redis";
             case "valkey" -> "valkey";
@@ -2222,7 +2225,7 @@ public class ShellLLMTools implements LLMTools {
      * @return 结果字符串
      */
     private String buildConnectionHost(String host, Integer port, String type) {
-        if (type.equals("local") || type.equals("serial") || type.equals("sqlite") || type.equals("h2")) {
+        if (type.equals("local") || type.equals("serial") || type.equals("sqlite") || type.equals("h2") || type.equals("derby")) {
             return host;
         }
         if (port == null || port <= 0 || this.hasExplicitPort(host)) {
@@ -2402,6 +2405,7 @@ public class ShellLLMTools implements LLMTools {
                 || client instanceof ShellDamengClient
                 || client instanceof ShellFirebirdClient
                 || client instanceof ShellIrisClient
+                || client instanceof ShellDerbyClient
                 || client instanceof ShellOracleClient
                 || client instanceof ShellPostgresqlClient
                 || client instanceof ShellOpenGaussClient

@@ -52,6 +52,7 @@ public final class QaDefaults {
             Map.entry("DAMENG", new Endpoint("127.0.0.1", 15237, "SYSDBA", "SYSDBA001", "SYSDBA")),
             Map.entry("KINGBASE", new Endpoint("127.0.0.1", 15433, "system", "Kingbase@2026", "kingbase")),
             Map.entry("CLICKHOUSE", new Endpoint("127.0.0.1", 18123, "easyshell", "ClickHouse@2026", "demo")),
+            Map.entry("DERBY", new Endpoint("127.0.0.1", 1527, "APP", "Derby@2026", "derby_meta")),
             // IPMI 为 UDP 协议，端口需映射到 BMC 报告的 623（SOL 会话按 623 通信）
             Map.entry("IPMI", new Endpoint("127.0.0.1", 623, "ADMIN", "ADMIN", ""))
     );
@@ -82,7 +83,8 @@ public final class QaDefaults {
             Map.entry("DAMENG", "dm.jdbc.driver.DmDriver"),
             Map.entry("KINGBASE", "com.kingbase8.Driver"),
             Map.entry("H2", "org.h2.Driver"),
-            Map.entry("SQLITE", "org.sqlite.JDBC")
+            Map.entry("SQLITE", "org.sqlite.JDBC"),
+            Map.entry("DERBY", "cn.oyzh.easyshell.derby.ShellDerbyDriver")
     );
 
     /**

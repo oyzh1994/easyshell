@@ -7,6 +7,7 @@ import cn.oyzh.easyshell.query.dameng.ShellDamengQueryEditor;
 import cn.oyzh.easyshell.query.db2.ShellDb2QueryEditor;
 import cn.oyzh.easyshell.query.greatsql.ShellGreatsqlQueryEditor;
 import cn.oyzh.easyshell.query.h2.ShellH2QueryEditor;
+import cn.oyzh.easyshell.query.derby.ShellDerbyQueryEditor;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryEditor;
 import cn.oyzh.easyshell.query.dolt.ShellDoltQueryEditor;
 import cn.oyzh.easyshell.query.oceanbase.ShellOceanbaseQueryEditor;
@@ -82,6 +83,7 @@ public interface ShellRoutineTarget extends DBDialectObject {
             case FIREBIRD -> new ShellFirebirdQueryEditor();
             case IRIS -> new ShellIrisQueryEditor();
             case H2 -> new ShellH2QueryEditor();
+            case DERBY -> new ShellDerbyQueryEditor();
             default -> null;
         };
     }

@@ -1,11 +1,14 @@
 package cn.oyzh.easyshell.qa.component;
 
+import cn.oyzh.easyshell.derby.ShellDerbyClient;
+import cn.oyzh.easyshell.derby.object.DerbyView;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.h2.object.H2View;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.easyshell.qa.driver.DbDriver;
+import cn.oyzh.easyshell.qa.driver.DerbyDriver;
 import cn.oyzh.easyshell.qa.driver.H2Driver;
 import cn.oyzh.easyshell.qa.driver.SqliteDriver;
 import cn.oyzh.easyshell.qa.scenario.ScenarioAssert;
@@ -14,6 +17,7 @@ import cn.oyzh.easyshell.sqlite.object.SQLiteView;
 import cn.oyzh.easyshell.tabs.db.view.ShellDBViewDesignTab;
 import cn.oyzh.easyshell.tabs.db.view.ShellDBViewDesignTabController;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
+import cn.oyzh.easyshell.trees.derby.view.ShellDerbyViewTreeItem;
 import cn.oyzh.easyshell.trees.h2.view.ShellH2ViewTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.view.ShellSqliteViewTreeItem;
 import cn.oyzh.fx.db.view.DBView;
@@ -80,7 +84,7 @@ public class ViewLifecycleMatrixTest {
     @Test
     public void viewLifecycleMatrix() throws Throwable {
         CoverageMatrix matrix = new CoverageMatrix();
-        for (DbDriver d : List.of(new H2Driver(), new SqliteDriver())) {
+        for (DbDriver d : List.of(new H2Driver(), new SqliteDriver(), new DerbyDriver())) {
             this.driver = d;
             d.open();
             this.cleanup();
@@ -209,6 +213,10 @@ public class ViewLifecycleMatrixTest {
             return ((ShellH2Client) d.client()).selectView(
                     ((ShellH2Client) d.client()).viewParam(null, "PUBLIC", name)) != null;
         }
+        if ("derby".equals(d.id())) {
+            return ((ShellDerbyClient) d.client()).selectView(
+                    ((ShellDerbyClient) d.client()).viewParam(null, "APP", name)) != null;
+        }
         return ((ShellSqliteClient) d.client()).selectView(
                 ((ShellSqliteClient) d.client()).viewParam("main", null, name)) != null;
     }
@@ -287,6 +295,12 @@ public class ViewLifecycleMatrixTest {
                 TestH2ViewTreeItem item = new TestH2ViewTreeItem(view, this.ui.treeView, cloneName);
                 this.ui.scopeItem.addChild(item);
                 ref.set(new ViewHandle(item));
+            } else if ("derby".equals(this.driver.id())) {
+                ShellDerbyClient client = (ShellDerbyClient) this.driver.client();
+                DerbyView view = client.selectView(client.viewParam(null, "APP", name));
+                TestDerbyViewTreeItem item = new TestDerbyViewTreeItem(view, this.ui.treeView, cloneName);
+                this.ui.scopeItem.addChild(item);
+                ref.set(new ViewHandle(item));
             } else {
                 SQLiteView view = ((ShellSqliteClient) this.driver.client()).selectView(
                         ((ShellSqliteClient) this.driver.client()).viewParam("main", null, name));
@@ -340,6 +354,35 @@ public class ViewLifecycleMatrixTest {
         private final String cloneName;
 
         private TestH2ViewTreeItem(H2View view, RichTreeView treeView, String cloneName) {
+            super(view, treeView);
+            this.cloneName = cloneName;
+        }
+
+        @Override
+        protected String cloneName() {
+            return this.cloneName;
+        }
+
+        @Override
+        public void uiClone() {
+            this.doCloneView();
+        }
+
+        @Override
+        public void uiDrop() {
+            this.dropObject();
+        }
+
+        @Override
+        public void uiRename(String oldName, String newName) {
+            this.renameObject(oldName, newName);
+        }
+    }
+
+    private static final class TestDerbyViewTreeItem extends ShellDerbyViewTreeItem implements ViewActions {
+        private final String cloneName;
+
+        private TestDerbyViewTreeItem(DerbyView view, RichTreeView treeView, String cloneName) {
             super(view, treeView);
             this.cloneName = cloneName;
         }

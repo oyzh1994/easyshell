@@ -6418,6 +6418,69 @@ public class ShellI18nHelper {
     }
 
     /**
+     * 获取国际化文本：shell.derby.dbName
+     *
+     * @return 文本
+     */
+    public static String shellDerbyDbName() {
+        return I18nResourceBundle.i18nString("shell.derby.dbName");
+    }
+
+    /**
+     * 获取国际化文本：shell.derby.fileNotExist
+     *
+     * @return 文本
+     */
+    public static String shellDerbyFileNotExist() {
+        return I18nResourceBundle.i18nString("shell.derby.fileNotExist");
+    }
+
+    /**
+     * 获取国际化文本：shell.derby.invalidFileSuffix
+     *
+     * @return 文本
+     */
+    public static String shellDerbyInvalidFileSuffix() {
+        return I18nResourceBundle.i18nString("shell.derby.invalidFileSuffix");
+    }
+
+    /**
+     * 获取国际化文本：shell.derby.notNull
+     *
+     * @return 文本
+     */
+    public static String shellDerbyNotNull() {
+        return I18nResourceBundle.i18nString("shell.derby.notNull");
+    }
+
+    /**
+     * 获取国际化文本：shell.derby.openFileTitle
+     *
+     * @return 文本
+     */
+    public static String shellDerbyOpenFileTitle() {
+        return I18nResourceBundle.i18nString("shell.derby.openFileTitle");
+    }
+
+    /**
+     * 获取国际化文本：shell.derby.pathNotFile
+     *
+     * @return 文本
+     */
+    public static String shellDerbyPathNotFile() {
+        return I18nResourceBundle.i18nString("shell.derby.pathNotFile");
+    }
+
+    /**
+     * 获取国际化文本：shell.derby.selectFile
+     *
+     * @return 文本
+     */
+    public static String shellDerbySelectFile() {
+        return I18nResourceBundle.i18nString("shell.derby.selectFile");
+    }
+
+    /**
      * 获取国际化文本：shell.h2.dbName
      *
      * @return 文本

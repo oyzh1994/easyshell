@@ -1,32 +1,79 @@
 # Apache Derby 说明
 
-Apache Derby 是纯 Java 嵌入式数据库，**无需 Docker 容器、无需挂载文件**：驱动 jar 随应用加载，直接在 JVM 内启动内存库。此目录仅保留基准对象脚本供参考。
+Apache Derby 是纯 Java 数据库，支持嵌入式（文件/内存）与独立网络服务两种部署方式。
+嵌入式模式**无需 Docker 容器、无需挂载文件**；远程访问时可单独启动 Derby Network Server
+（不强制容器，任意 JVM 均可启动），连接方式与普通服务端数据库一致。
 
 ## 驱动
 
 ```text
 Maven：org.apache.derby:derby:10.17.1.0
-驱动类：org.apache.derby.iapi.jdbc.AutoloadedDriver  （Derby 10.17 的 SPI 注册类）
+网络服务：org.apache.derby:derbyclient:10.17.1.0
+网络服务端：org.apache.derby:derbyshared:10.17.1.0、derbynet:10.17.1.0、derbytools:10.17.1.0
+嵌入式 SPI 驱动类：org.apache.derby.iapi.jdbc.AutoloadedDriver
+网络 SPI 驱动类：org.apache.derby.client.ClientAutoloadedDriver
+EasyShell 包装驱动类：cn.oyzh.easyshell.derby.ShellDerbyDriver（按连接模式反射加载上述两个 SPI 类）
 协议：jdbc
 ```
 
-> Derby 10.17 起 `org.apache.derby.jdbc.EmbeddedDriver` 已从主 jar 移除，SPI `META-INF/services/java.sql.Driver` 注册的是 `org.apache.derby.iapi.jdbc.AutoloadedDriver`，驱动清单按此配置。
+> Derby 10.17 起 `org.apache.derby.jdbc.EmbeddedDriver` 已从主 jar 移除，SPI
+> `META-INF/services/java.sql.Driver` 注册的是 `org.apache.derby.iapi.jdbc.AutoloadedDriver`，
+> 驱动清单按此配置。EasyShell 通过独立类加载器（`~/.easyshell_dev/drivers/derby-jdbc-remote-10.17.1.0/`）
+> 加载 `ShellDerbyDriver`，客户端业务代码不直接引用 Derby 驱动类。
 
-## 连接（嵌入式内存库）
+## 连接（嵌入式）
+
+文件模式（数据库是目录，不需要追加任何文件后缀）：
 
 ```text
-JDBC URL：jdbc:derby:memory:compat_it;create=true
-用户：APP（可留空）
-密码：留空
+JDBC URL：jdbc:derby:<数据库目录>[;create=true]
+用户：APP
+密码：<连接密码>
+环境参数：urlMode=file、createIfMissing=true|false
 ```
 
-- 内存库随 JVM 退出即清空，每次连接用相同 URL 即可在同一 JVM 内复用。
-- 若需文件库，改用 `jdbc:derby:./derbydata;create=true`（会落盘到当前目录）。
+内存模式：
+
+```text
+JDBC URL：jdbc:derby:memory:<库名>[;create=true]
+用户：APP
+环境参数：urlMode=mem、createIfMissing=true|false
+```
+
+- 内存库随 JVM 退出即清空；同一 JVM 内使用相同库名可复用。
+- 文件模式数据库目录不存在时，需 `createIfMissing=true` 才自动创建，否则明确报错。
+
+## 连接（网络服务）
+
+启动 Derby Network Server（示例使用离线 jar 目录 `/tmp/derby-jars`）：
+
+```bash
+java -Dderby.system.home=/home/oyzh/easyshell-derby \
+  -cp '/tmp/derby-jars/*' \
+  org.apache.derby.drda.NetworkServerControl start -h 127.0.0.1 -p 1527
+```
+
+```text
+JDBC URL：jdbc:derby://127.0.0.1:1527/<库名>[;create=true]
+用户：APP
+密码：Derby@2026
+环境参数：urlMode=tcp、createIfMissing=true|false
+```
+
+- 网络模式由 `derbyclient` 驱动建立连接，`ShellConnect.host` 支持 `host:port` 合并格式或 host + port 分开填写。
+- 库名相对 `derby.system.home` 解析；示例库名为 `derby_meta`。
+- `NetworkServerControl ping -h 127.0.0.1 -p 1527` 可用于健康检查。
 
 ## 初始化测试对象
 
-连接后执行 `init.sql`（先建 `object_test` 6 行、`complex_types` 1 行）。脚本可重复执行前先 `DROP TABLE`。
+连接后执行 `init.sql`（先建 `object_test` 6 行、`complex_types` 1 行）；
+表设计深度用例执行 `init-table-design-deep.sql`。脚本面向空库执行，
+重复初始化前先删除对应表或使用新的数据库目录/库名。
+Derby 不支持 `DROP TABLE IF EXISTS`、`COMMENT ON`、`CREATE OR REPLACE VIEW`，
+脚本与生成器均按 Derby 10.17 方言处理。
 
 ## 说明
 
-本库不提供 `docker-compose.yml`，因为它本身就是嵌入式引擎，无独立服务进程。基准测试在测试代码内直接建表读写完成。
+嵌入式模式不提供 `docker-compose.yml`，因为它本身就是纯 Java 引擎，无独立服务进程；
+远程模式可直接用任意 JVM 启动 NetworkServerControl（无需 Docker），也可自行封装容器镜像。
+基准测试在测试代码内直接建库读写完成，并额外覆盖本地 Derby Network Server 的远程 live 用例。

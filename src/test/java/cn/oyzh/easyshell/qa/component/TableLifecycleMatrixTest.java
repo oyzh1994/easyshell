@@ -1,5 +1,8 @@
 package cn.oyzh.easyshell.qa.component;
 
+import cn.oyzh.easyshell.derby.ShellDerbyClient;
+import cn.oyzh.easyshell.derby.object.DerbySchema;
+import cn.oyzh.easyshell.derby.object.DerbyTable;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.h2.object.H2Schema;
@@ -7,6 +10,7 @@ import cn.oyzh.easyshell.h2.object.H2Table;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.easyshell.qa.driver.DbDriver;
+import cn.oyzh.easyshell.qa.driver.DerbyDriver;
 import cn.oyzh.easyshell.qa.driver.H2Driver;
 import cn.oyzh.easyshell.qa.driver.SqliteDriver;
 import cn.oyzh.easyshell.qa.scenario.ScenarioAssert;
@@ -16,6 +20,9 @@ import cn.oyzh.easyshell.tabs.db.table.ShellDBTableDesignTab;
 import cn.oyzh.easyshell.tabs.db.table.ShellDBTableDesignTabController;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
+import cn.oyzh.easyshell.trees.derby.ShellDerbyTreeView;
+import cn.oyzh.easyshell.trees.derby.schema.ShellDerbySchemaTreeItem;
+import cn.oyzh.easyshell.trees.derby.table.ShellDerbyTableTreeItem;
 import cn.oyzh.easyshell.trees.h2.ShellH2TreeView;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 import cn.oyzh.easyshell.trees.h2.table.ShellH2TableTreeItem;
@@ -98,7 +105,7 @@ public class TableLifecycleMatrixTest {
     @Test
     public void tableLifecycleMatrix() throws Throwable {
         CoverageMatrix matrix = new CoverageMatrix();
-        for (DbDriver d : List.of(new H2Driver(), new SqliteDriver())) {
+        for (DbDriver d : List.of(new H2Driver(), new SqliteDriver(), new DerbyDriver())) {
             this.driver = d;
             d.open();
             this.cleanup();
@@ -468,6 +475,14 @@ public class TableLifecycleMatrixTest {
                 view.root().addChild(schemaItem);
                 this.treeView = view;
                 this.scopeItem = schemaItem;
+            } else if ("derby".equals(driver.id())) {
+                ShellDerbyTreeView view = new ShellDerbyTreeView();
+                view.setClient((ShellDerbyClient) driver.client());
+                DerbySchema schema = ((ShellDerbyClient) driver.client()).schema(null, "APP");
+                ShellDerbySchemaTreeItem schemaItem = new ShellDerbySchemaTreeItem(schema, view);
+                view.root().addChild(schemaItem);
+                this.treeView = view;
+                this.scopeItem = schemaItem;
             } else {
                 ShellSqliteTreeView view = new ShellSqliteTreeView();
                 view.setClient((ShellSqliteClient) driver.client());
@@ -483,6 +498,12 @@ public class TableLifecycleMatrixTest {
                     H2Table table = ((ShellH2Client) this.driver.client()).selectTable(
                             ((ShellH2Client) this.driver.client()).tableParam(null, "PUBLIC", tableName));
                     TestH2TableTreeItem item = new TestH2TableTreeItem(table, this.treeView, cloneName);
+                    this.scopeItem.addChild(item);
+                    ref.set(new TreeTableHandle(item));
+                } else if ("derby".equals(this.driver.id())) {
+                    ShellDerbyClient client = (ShellDerbyClient) this.driver.client();
+                    DerbyTable table = client.selectTable(client.tableParam(null, "APP", tableName));
+                    TestDerbyTableTreeItem item = new TestDerbyTableTreeItem(table, this.treeView, cloneName);
                     this.scopeItem.addChild(item);
                     ref.set(new TreeTableHandle(item));
                 } else {
@@ -545,6 +566,35 @@ public class TableLifecycleMatrixTest {
         private final String cloneName;
 
         private TestH2TableTreeItem(H2Table table, RichTreeView treeView, String cloneName) {
+            super(table, treeView);
+            this.cloneName = cloneName;
+        }
+
+        @Override
+        protected String cloneName() {
+            return this.cloneName;
+        }
+
+        @Override
+        public void uiClone(boolean includeRecord) {
+            this.doCloneTable(includeRecord);
+        }
+
+        @Override
+        public void uiDrop() {
+            this.dropObject();
+        }
+
+        @Override
+        public void uiRename(String oldName, String newName) {
+            this.renameObject(oldName, newName);
+        }
+    }
+
+    private static final class TestDerbyTableTreeItem extends ShellDerbyTableTreeItem implements TableActions {
+        private final String cloneName;
+
+        private TestDerbyTableTreeItem(DerbyTable table, RichTreeView treeView, String cloneName) {
             super(table, treeView);
             this.cloneName = cloneName;
         }

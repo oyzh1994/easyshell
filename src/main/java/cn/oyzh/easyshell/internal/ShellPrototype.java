@@ -149,6 +149,11 @@ public class ShellPrototype {
     public static final String H2 = "H2";
 
     /**
+     * Apache Derby 连接类型
+     */
+    public static final String DERBY = "Derby";
+
+    /**
      * 达梦连接类型
      */
     public static final String DAMENG = "Dameng";

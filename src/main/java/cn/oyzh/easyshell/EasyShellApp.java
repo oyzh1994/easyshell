@@ -31,6 +31,8 @@ import cn.oyzh.easyshell.util.duckdb.ShellDuckdbColumnUtil;
 import cn.oyzh.easyshell.util.firebird.ShellFirebirdColumnUtil;
 import cn.oyzh.easyshell.util.greatsql.ShellGreatsqlColumnUtil;
 import cn.oyzh.easyshell.util.h2.ShellH2ColumnUtil;
+import cn.oyzh.easyshell.util.derby.ShellDerbyColumnUtil;
+import cn.oyzh.easyshell.derby.condition.DerbyConditionUtil;
 import cn.oyzh.easyshell.util.jdbc.ShellJdbcColumnUtil;
 import cn.oyzh.easyshell.util.kingbase.ShellKingbaseColumnUtil;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbColumnUtil;
@@ -261,6 +263,8 @@ public class EasyShellApp extends FXApplication implements EventListener {
         IrisConditionUtil.ensureRegistered();
         DBColumnFieldManager.registerInitializer(DBDialect.SQLITE, ShellSqliteColumnUtil::init);
         DBColumnFieldManager.registerInitializer(DBDialect.H2, ShellH2ColumnUtil::init);
+        DBColumnFieldManager.registerInitializer(DBDialect.DERBY, ShellDerbyColumnUtil::init);
+        DerbyConditionUtil.ensureRegistered();
         DBColumnFieldManager.registerInitializer(DBDialect.MARIADB, ShellMariadbColumnUtil::init);
         DBColumnFieldManager.registerInitializer(DBDialect.TIDB, ShellTidbColumnUtil::init);
         DBColumnFieldManager.registerInitializer(DBDialect.DOLT, ShellDoltColumnUtil::init);

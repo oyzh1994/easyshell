@@ -26,6 +26,7 @@
 <?import cn.oyzh.fx.plus.gui.svg.glyph.database.DamengSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.database.FirebirdSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.database.IrisSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.database.DerbySVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.database.AccessSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.database.MariadbSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.database.MongodbSVGGlyph?>
@@ -472,6 +473,18 @@
                                                 <IrisSVGGlyph sizeStr="22,22"/>
                                             </FXStackPane>
                                             <FXLabel text="IRIS" styleClass="connect-card-name"/>
+                                            <FXLabel text="%base.database" styleClass="connect-card-category"/>
+                                        </FXVBox>
+                                    </graphic>
+                                </FXRadioButton>
+                                <FXRadioButton styleClass="connect-type-card" toggleGroup="$cardGroup"
+                                               userData="derby" onMouseClicked="#onCardClicked">
+                                    <graphic>
+                                        <FXVBox spacing="5" alignment="CENTER_LEFT">
+                                            <FXStackPane styleClass="connect-card-icon">
+                                                <DerbySVGGlyph sizeStr="22,22"/>
+                                            </FXStackPane>
+                                            <FXLabel text="Derby" styleClass="connect-card-name"/>
                                             <FXLabel text="%base.database" styleClass="connect-card-category"/>
                                         </FXVBox>
                                     </graphic>
