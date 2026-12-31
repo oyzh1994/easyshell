@@ -300,6 +300,9 @@ public class ShellDBColumnControlHelper {
         try {
             if (StringUtil.isBlank(column.getType())) {
                 column.setType(type);
+                if (column.isCreated()) {
+                    applySuggestSize(column);
+                }
             }
             if (comboBox.getItems().stream().noneMatch(item -> StringUtil.equalsIgnoreCase(item, type))) {
                 comboBox.getItems().add(0, type);

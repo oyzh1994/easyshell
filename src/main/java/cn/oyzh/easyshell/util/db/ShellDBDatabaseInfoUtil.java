@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.util.db;
 import cn.oyzh.easyshell.db.info.ShellInfoDatabase;
 import cn.oyzh.easyshell.db2.object.Db2Database;
 import cn.oyzh.easyshell.clickhouse.object.ClickhouseDatabase;
+import cn.oyzh.easyshell.tdengine.object.TdengineDatabase;
 import cn.oyzh.easyshell.duckdb.object.DuckdbDatabase;
 import cn.oyzh.easyshell.h2.object.H2Database;
 import cn.oyzh.easyshell.hsqldb.object.HsqldbDatabase;
@@ -123,6 +124,16 @@ public final class ShellDBDatabaseInfoUtil {
             append(details, "comment", clickhouse.getComment());
             info.version(clickhouse.getVersion())
                     .details(join(details));
+        } else if (object instanceof TdengineDatabase tdengine) {
+            List<String> details = new ArrayList<>();
+            append(details, "createTime", tdengine.getCreateTime());
+            append(details, "keep", tdengine.getKeep());
+            append(details, "duration", tdengine.getDuration());
+            append(details, "vgroups", tdengine.getVgroups());
+            append(details, "replica", tdengine.getReplica());
+            append(details, "precision", tdengine.getPrecision());
+            append(details, "status", tdengine.getStatus());
+            info.details(join(details));
         } else if (object instanceof DuckdbDatabase duckdb) {
             List<String> details = new ArrayList<>();
             append(details, "readOnly", duckdb.isReadOnly() ? "true" : null);

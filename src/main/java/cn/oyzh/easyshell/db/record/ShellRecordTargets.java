@@ -20,6 +20,12 @@ import cn.oyzh.easyshell.dameng.object.DamengRecordFilter;
 import cn.oyzh.easyshell.dameng.object.DamengRecordPrimaryKey;
 import cn.oyzh.easyshell.access.object.AccessRecord;
 import cn.oyzh.easyshell.clickhouse.object.ClickhouseColumn;
+import cn.oyzh.easyshell.tdengine.object.TdengineColumn;
+import cn.oyzh.easyshell.tdengine.object.TdengineTable;
+import cn.oyzh.easyshell.trees.tdengine.table.ShellTdengineTableTreeItem;
+import cn.oyzh.easyshell.tdengine.object.TdengineRecord;
+import cn.oyzh.easyshell.tdengine.object.TdengineRecordFilter;
+import cn.oyzh.easyshell.tdengine.object.TdengineRecordPrimaryKey;
 import cn.oyzh.easyshell.clickhouse.object.ClickhouseRecord;
 import cn.oyzh.easyshell.clickhouse.object.ClickhouseRecordFilter;
 import cn.oyzh.easyshell.clickhouse.object.ClickhouseRecordPrimaryKey;
@@ -150,7 +156,10 @@ public final class ShellRecordTargets {
         // 表与视图的节点基类已统一承载记录操作（作用域、主键、分页、增删改全部模板化），
         // 这里只按基类分流，不再按 9 个方言 × 表/视图逐一枚举。
         if (source instanceof ShellDBTableTreeItem<?, ?, ?, ?> item) {
-            return builder(item, item.getDialect(), item.connectName(), item.scopeName(), item.objectName(), false, true, item.client())
+            boolean editable = !(item instanceof ShellTdengineTableTreeItem tdengineTable
+                    && tdengineTable.value() instanceof TdengineTable table && table.isStable());
+            return builder(item, item.getDialect(), item.connectName(), item.scopeName(), item.objectName(),
+                    false, editable, item.client())
                     .columns(item::columns)
                     .primaryKey(item::getPrimaryKey)
                     .page(item::recordPage)
@@ -261,6 +270,7 @@ public final class ShellRecordTargets {
             case ACCESS -> new AccessRecord(columns(columns));
             case DUCKDB -> new DuckdbRecord(columns(columns));
             case CLICKHOUSE -> new ClickhouseRecord(columns(columns));
+            case TDENGINE -> new TdengineRecord(columns(columns));
             case CRATEDB -> new CrateDBRecord(columns(columns));
             default -> null;
         };
@@ -297,6 +307,7 @@ public final class ShellRecordTargets {
             case DUCKDB -> new DuckdbRecordFilter();
             case CLICKHOUSE -> new ClickhouseRecordFilter();
             case CRATEDB -> new CrateDBRecordFilter();
+            case TDENGINE -> new TdengineRecordFilter();
             default -> null;
         };
     }
@@ -471,6 +482,11 @@ public final class ShellRecordTargets {
         if (record instanceof CrateDBRecord r && column != null) {
             CrateDBRecordPrimaryKey key = new CrateDBRecordPrimaryKey();
             key.init(column, r);
+            return key;
+        }
+        if (record instanceof TdengineRecord r && column instanceof TdengineColumn c) {
+            TdengineRecordPrimaryKey key = new TdengineRecordPrimaryKey();
+            key.init(c, r);
             return key;
         }
         return null;

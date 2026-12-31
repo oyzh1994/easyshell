@@ -6,6 +6,8 @@ import cn.oyzh.easyshell.iris.ShellIrisClient;
 import cn.oyzh.easyshell.terminal.iris.IrisTerminalPane;
 import cn.oyzh.easyshell.access.ShellAccessClient;
 import cn.oyzh.easyshell.clickhouse.ShellClickhouseClient;
+import cn.oyzh.easyshell.tdengine.ShellTdengineClient;
+import cn.oyzh.easyshell.terminal.tdengine.TdengineTerminalPane;
 import cn.oyzh.easyshell.terminal.clickhouse.ClickhouseTerminalPane;
 import cn.oyzh.easyshell.duckdb.ShellDuckdbClient;
 import cn.oyzh.easyshell.terminal.duckdb.ShellDuckdbTerminalPane;
@@ -288,6 +290,11 @@ public final class ShellTerminalTargets {
                     pane.init((ShellClickhouseClient) client, scope);
                     return finish(pane);
                 }
+        if (item.getDialect() == DBDialect.TDENGINE) {
+            TdengineTerminalPane pane = new TdengineTerminalPane();
+            pane.init((ShellTdengineClient) client, scope);
+            return finish(pane);
+        }
                 // SQLite：数据库终端
                 if (item.getDialect() == DBDialect.DUCKDB) {
                     ShellDuckdbTerminalPane pane = new ShellDuckdbTerminalPane();

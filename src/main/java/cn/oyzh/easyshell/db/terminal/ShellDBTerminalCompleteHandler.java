@@ -12,6 +12,8 @@ import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.access.ShellAccessClient;
 import cn.oyzh.easyshell.clickhouse.ShellClickhouseClient;
+import cn.oyzh.easyshell.tdengine.ShellTdengineClient;
+import cn.oyzh.easyshell.query.tdengine.ShellTdengineQueryUtil;
 import cn.oyzh.easyshell.clickhouse.object.ClickhouseDatabase;
 import cn.oyzh.easyshell.clickhouse.object.ClickhouseTable;
 import cn.oyzh.easyshell.clickhouse.object.ClickhouseView;
@@ -207,7 +209,7 @@ public class ShellDBTerminalCompleteHandler implements TerminalCompleteHandler<D
      */
     private String scope(DBTerminalPane terminal) {
         return switch (terminal.terminalName()) {
-case "mysql", "mariadb", "tidb", "dolt", "greatsql", "oceanbase", "polardbx", "clickhouse", "cratedb" -> terminal.getDbName();
+case "mysql", "mariadb", "tidb", "dolt", "greatsql", "oceanbase", "polardbx", "clickhouse", "tdengine", "cratedb" -> terminal.getDbName();
             case "dameng", "db2", "oracle", "firebird" -> terminal.getSchema();
             case "postgresql" -> PostgresqlDataAdapter.scopeName(terminal.getDbName(), terminal.getSchema());
             case "opengauss" -> OpenGaussDataAdapter.scopeName(terminal.getDbName(), terminal.getSchema());
@@ -381,6 +383,14 @@ case "mysql", "mariadb", "tidb", "dolt", "greatsql", "oceanbase", "polardbx", "c
                     ShellClickhouseQueryUtil.useScope(c, scope);
                 }
             }
+            case "tdengine" -> {
+                ShellTdengineClient c = (ShellTdengineClient) client;
+                if (StringUtil.isBlank(scope)) {
+                    ShellTdengineQueryUtil.updateIndex(c);
+                } else {
+                    ShellTdengineQueryUtil.useScope(c, scope);
+                }
+            }
             default -> {
             }
         }
@@ -490,6 +500,9 @@ case "mysql", "mariadb", "tidb", "dolt", "greatsql", "oceanbase", "polardbx", "c
                     names(ShellCrateDBQueryUtil.getDatabases(connectId), Function.identity(), DBSqlQueryPromptCategory.DATABASE),
                     names(ShellCrateDBQueryUtil.getTables(connectId), Function.identity(), DBSqlQueryPromptCategory.TABLE),
                     names(ShellCrateDBQueryUtil.getViews(connectId), Function.identity(), DBSqlQueryPromptCategory.VIEW));
+            case "tdengine" -> combine(
+                    names(ShellTdengineQueryUtil.getDatabases(connectId), Function.identity(), DBSqlQueryPromptCategory.DATABASE),
+                    names(ShellTdengineQueryUtil.getTables(connectId), Function.identity(), DBSqlQueryPromptCategory.TABLE));
             case "jdbc" -> {
                 // 通用 JDBC 客户端不维护补全索引，直接从 JDBC 元数据取终端当前作用域的库/模式/表/视图
                 if (terminal.getClient() instanceof ShellJdbcClient jdbc) {

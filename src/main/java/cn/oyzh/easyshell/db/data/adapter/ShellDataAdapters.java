@@ -4,6 +4,7 @@ import cn.oyzh.easyshell.access.ShellAccessClient;
 import cn.oyzh.easyshell.duckdb.ShellDuckdbClient;
 import cn.oyzh.easyshell.clickhouse.ShellClickhouseClient;
 import cn.oyzh.easyshell.cratedb.ShellCrateDBClient;
+import cn.oyzh.easyshell.tdengine.ShellTdengineClient;
 import cn.oyzh.easyshell.firebird.ShellFirebirdClient;
 import cn.oyzh.easyshell.iris.ShellIrisClient;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
@@ -90,6 +91,8 @@ public final class ShellDataAdapters {
      */
     private static final ShellDataAdapter CRATEDB = new CrateDBDataAdapter();
 
+    private static final ShellDataAdapter TDENGINE = new TdengineDataAdapter();
+
     /**
      * 构造ShellDataAdapters实例
      */
@@ -174,6 +177,9 @@ public final class ShellDataAdapters {
         }
         if (client instanceof ShellClickhouseClient) {
             return CLICKHOUSE;
+        }
+        if (client instanceof ShellTdengineClient) {
+            return TDENGINE;
         }
         if (client instanceof ShellCrateDBClient) {
             return CRATEDB;
@@ -265,6 +271,9 @@ public final class ShellDataAdapters {
         }
         if (dialect == DBDialect.CRATEDB) {
             return CRATEDB;
+        }
+        if (dialect == DBDialect.TDENGINE) {
+            return TDENGINE;
         }
         return null;
         // return switch (dialect) {
@@ -369,6 +378,9 @@ public final class ShellDataAdapters {
         }
         if (dialect == DBDialect.CRATEDB) {
             return ShellPrototype.CRATEDB;
+        }
+        if (dialect == DBDialect.TDENGINE) {
+            return ShellPrototype.TDENGINE;
         }
         return null;
         // return switch (dialect) {

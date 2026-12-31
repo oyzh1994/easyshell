@@ -805,13 +805,13 @@
 		},
 		{
 			"id": "taos-jdbcdriver",
-			"name": "TDengine (JDBC)",
+			"name": "TDengine",
 			"type": "TDENGINE",
 			"protocols": [
 				"jdbc"
 			],
 			"tags": [
-				"compat"
+				"standard"
 			],
 			"aliases": [
 				"tdengine",

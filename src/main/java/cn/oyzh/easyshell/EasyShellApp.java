@@ -25,6 +25,7 @@ import cn.oyzh.easyshell.util.ShellViewFactory;
 import cn.oyzh.easyshell.util.access.ShellAccessColumnUtil;
 import cn.oyzh.easyshell.util.clickhouse.ShellClickhouseColumnUtil;
 import cn.oyzh.easyshell.util.cratedb.ShellCrateDBColumnUtil;
+import cn.oyzh.easyshell.util.tdengine.ShellTdengineColumnUtil;
 import cn.oyzh.easyshell.util.dameng.ShellDamengColumnUtil;
 import cn.oyzh.easyshell.util.db2.ShellDb2ColumnUtil;
 import cn.oyzh.easyshell.util.dolt.ShellDoltColumnUtil;
@@ -280,6 +281,7 @@ public class EasyShellApp extends FXApplication implements EventListener {
         DBColumnFieldManager.registerInitializer(DBDialect.DUCKDB, ShellDuckdbColumnUtil::init);
         DBColumnFieldManager.registerInitializer(DBDialect.CLICKHOUSE, ShellClickhouseColumnUtil::init);
         DBColumnFieldManager.registerInitializer(DBDialect.CRATEDB, ShellCrateDBColumnUtil::init);
+        DBColumnFieldManager.registerInitializer(DBDialect.TDENGINE, ShellTdengineColumnUtil::init);
         // 动态 JDBC Provider 改为延迟注册：启动阶段只登记提供者，首次创建 JDBC 连接时
         // 才由 ShellJdbcDriverContext 初始化驱动注册表与隔离类加载器池，避免启动时预加载相关类
         // 初始化动态 JDBC Provider

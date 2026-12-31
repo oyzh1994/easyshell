@@ -4,11 +4,11 @@ docker-compose -f .\文件名 up -d
 ###### docker启动 macos
 docker compose -f 文件名 up -d
 ###### docker启动 linux
-docker compose -f .\文件名 up -d  
-或  
-docker-compose -f .\文件名 up -d  
+docker compose -f .\文件名 up -d
+或
+docker-compose -f .\文件名 up -d
 ###### docker构建镜像
-docker build -t rlogin-server -f rlogin.dockerfile . 
+docker build -t rlogin-server -f rlogin.dockerfile .
 ###### 数据库示例
 - MySQL：`mysql/mysql.txt`（初始化脚本：`mysql/init.sql`）
 - MariaDB：`mariadb/mariadb.txt`（初始化脚本：`mariadb/init.sql`）
@@ -29,7 +29,7 @@ docker build -t rlogin-server -f rlogin.dockerfile .
 - CrateDB：`cratedb/docker.txt`（Compose：`cratedb/docker-compose.yml`，PostgreSQL 线协议端口 `15436`，HTTP 端口 `14200`，初始化脚本：`cratedb/init.sql`）
 - QuestDB：`questdb/docker.txt`（Compose：`questdb/docker-compose.yml`，PostgreSQL 线协议端口 18812，初始化脚本：`questdb/init.sql`）
 - Trino：`trino/docker.txt`（Compose：`trino/docker-compose.yml`，JDBC/HTTP 端口 18080，内置 memory/tpch catalog，初始化脚本：`trino/init.sql`）
-- TDengine：`tdengine/docker.txt`（Compose：`tdengine/docker-compose.yml`，WebSocket 端口 16041，初始化脚本：`tdengine/init.sql`；需容器前置配置，见说明）
+- TDengine：`tdengine/docker.txt`（Compose：`tdengine/docker-compose.yml`，镜像 `3.3.6.0`，WebSocket 端口 16041，初始化脚本：`tdengine/init.sql`）
 - Apache Derby：`derby/docker.txt`（纯 Java 嵌入式，无容器，内存库 `jdbc:derby:memory:compat_it;create=true`，初始化脚本：`derby/init.sql`）
 - Microsoft Access：`access/access.txt`（UCanAccess 纯 Java 驱动、单文件库、无容器，初始化脚本：`access/init.sql`）
 - SQLite：`sqlite/sqlite.txt`（初始化脚本：`sqlite/init.sql`）

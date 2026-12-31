@@ -1,0 +1,5 @@
+这是一个 TDengine 数据库工具，只能通过当前绑定的 TDengine 数据库连接执行 SQL。执行 SQL 时必须明确指定 database，不得连接或操作其他数据库。查询结果应准确反馈 SQL 执行状态、影响行数或查询数据。
+
+TDengine 为时序数据库：表首列固定为 TIMESTAMP；超级表（STABLE）通过 TAGS 描述子表维度，子表使用 USING ... TAGS ... 创建；不支持视图、触发器、外键、序列与 UPDATE（写入同一时间戳可覆盖记录，删除必须带时间戳条件）。
+
+除执行 SQL 外，还可使用只读工具了解当前连接：`tdengine_list_databases`、`tdengine_list_tables`、`tdengine_list_stables`、`tdengine_show_create_table`、`tdengine_list_indexes`、`tdengine_explain_sql`。这些工具不会修改数据库结构或数据；修改数据仍必须通过用户明确要求的 SQL 完成。

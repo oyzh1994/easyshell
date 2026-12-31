@@ -5,11 +5,11 @@
 ## 1. 拉取镜像（国内源）
 
 ```bash
-docker pull docker.m.daocloud.io/tdengine/tdengine:3.3.3.0
-docker tag docker.m.daocloud.io/tdengine/tdengine:3.3.3.0 tdengine/tdengine:3.3.3.0
+docker pull docker.m.daocloud.io/tdengine/tdengine:3.3.6.0
+docker tag docker.m.daocloud.io/tdengine/tdengine:3.3.6.0 tdengine/tdengine:3.3.6.0
 ```
 
-- 镜像为 TDengine 官方 `tdengine/tdengine:3.3.3.0`，单节点内同时运行 `taosd` + `taosAdapter`。
+- 镜像为 TDengine 官方 `tdengine/tdengine:3.3.6.0`，单节点内同时运行 `taosd` + `taosAdapter`。
 - 端口映射：6030（原生）→ 16030，6041（REST/WebSocket）→ 16041。
 
 ## 2. 启动
@@ -49,7 +49,7 @@ TDengine 的 CLI 通过 stdin 管道导入会逐字符解析导致 `USE` 失效�
 
 ```bash
 docker exec easyshell-tdengine taos -s "DROP DATABASE IF EXISTS demo"
-docker exec easyshell-tdengine taos -s "CREATE DATABASE demo"
+docker exec easyshell-tdengine taos -s "CREATE DATABASE IF NOT EXISTS demo KEEP 365 DURATION 10"
 docker exec easyshell-tdengine taos -s "CREATE TABLE demo.object_test (ts TIMESTAMP, id INT, name VARCHAR(100), amount DOUBLE, remark VARCHAR(200))"
 docker exec easyshell-tdengine taos -s "INSERT INTO demo.object_test VALUES ('2026-01-01 09:00:00',1,'alpha',10.5,'first') ('2026-01-02 09:00:00',2,'beta',20.0,NULL) ('2026-01-03 09:00:00',3,'gamma',30.25,'third') ('2026-01-04 09:00:00',4,'delta',40.0,NULL) ('2026-01-05 09:00:00',5,'epsilon',50.75,'fifth') ('2026-01-06 09:00:00',6,'zeta',60.0,NULL)"
 docker exec easyshell-tdengine taos -s "CREATE TABLE demo.complex_types (ts TIMESTAMP, id INT, payload VARCHAR(500))"
@@ -67,9 +67,9 @@ docker exec easyshell-tdengine taos -s "INSERT INTO demo.complex_types VALUES ('
 用户：root
 密码：taosdata
 JDBC URL：jdbc:TAOS-WS://127.0.0.1:16041/demo
-驱动：com.taosdata.jdbc:taos-jdbcdriver:3.6.0:dist（com.taosdata.jdbc.ws.WebSocketDriver）
+驱动：com.taosdata.jdbc:taos-jdbcdriver:3.10.1:dist（com.taosdata.jdbc.ws.WebSocketDriver）
 
-> 注意：3.6.0 驱动的 WebSocket 前缀是 `jdbc:TAOS-WS://`（不是 `TAOS-WebSocket`，也不是原生 `TAOS://`）；`TSDBDriver` 只接受 `TAOS://`，`RestfulDriver` 只接受 `TAOS-RS://`，本清单用 `WebSocketDriver` + `TAOS-WS`。
+> 注意：3.10.1 驱动要求服务端版本不低于 3.3.6.0（连接旧服务端会报 `ERROR (0x2321): minimal supported version is 3.3.6.0`），因此容器镜像固定为 `tdengine/tdengine:3.3.6.0`。驱动的 WebSocket URL 前缀是 `jdbc:TAOS-WS://`（不是 `TAOS-WebSocket`，也不是原生 `TAOS://`）；`TSDBDriver` 只接受 `TAOS://`，`RestfulDriver` 只接受 `TAOS-RS://`，本清单用 `WebSocketDriver` + `TAOS-WS`。真库回归测试统一通过 `ShellDBProviderConfig.select(connect, "taos-jdbcdriver", "3.10.1", "remote")` 加载本地 `taos-jdbcdriver-3.10.1-dist.jar`。
 ```
 
 ## 6. 验证

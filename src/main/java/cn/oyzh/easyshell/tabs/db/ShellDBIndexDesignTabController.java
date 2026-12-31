@@ -5,6 +5,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.index.ShellIndexHelper;
 import cn.oyzh.easyshell.db.index.ShellIndexTarget;
 import cn.oyzh.easyshell.event.db.index.ShellDBIndexEventUtil;
+import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.fx.db.ShellDBEditor;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBDialect;
@@ -20,7 +21,6 @@ import cn.oyzh.i18n.I18nHelper;
 import javafx.fxml.FXML;
 
 import java.util.List;
-import cn.oyzh.easyshell.exception.ShellException;
 
 /**
  * 索引设计标签内容组件
@@ -160,6 +160,10 @@ public class ShellDBIndexDesignTabController extends RichTabController {
     private String newDefinition() {
         String scope = this.target.indexScope();
         String prefix = StringUtil.isBlank(scope) ? "" : scope + ".";
+        if (this.getDialect() == DBDialect.TDENGINE) {
+            return "-- " + ShellI18nHelper.indexDefinitionTip() + "\n"
+                    + "-- CREATE INDEX INDEX_NAME ON " + prefix + "STABLE_NAME (TAG_COLUMN)";
+        }
         if (this.getDialect() == DBDialect.CLICKHOUSE) {
             return "-- " + ShellI18nHelper.indexDefinitionTip() + "\n"
                     + "-- ALTER TABLE " + prefix + "TABLE_NAME ADD INDEX INDEX_NAME COLUMN_NAME TYPE minmax GRANULARITY 1";
@@ -230,7 +234,12 @@ public class ShellDBIndexDesignTabController extends RichTabController {
             if (!newData && !nameChanged && this.needDropBeforeSave(sqlList)) {
                 // 同名修改：多数数据库不支持直接改定义，仍由 DBClient 完成安全重建
                 this.target.client().rebuildIndex(this.index, indexName, definition);
-            } else if (!newData && nameChanged && (this.getDialect() == DBDialect.DUCKDB || this.getDialect() == DBDialect.CLICKHOUSE || this.getDialect() == DBDialect.CRATEDB)) {
+            } else if (!newData && nameChanged && (
+                    this.getDialect() == DBDialect.DUCKDB
+                            || this.getDialect() == DBDialect.CLICKHOUSE
+                            || this.getDialect() == DBDialect.CRATEDB
+                            || this.getDialect() == DBDialect.TDENGINE
+            )) {
                 // DuckDB 没有 ALTER INDEX RENAME，设计页修改索引名按重命名处理：
                 // 重建新索引并删除旧索引，否则会残留旧索引且编辑器仍回显旧定义
                 this.target.client().rebuildIndex(this.index, indexName, definition);

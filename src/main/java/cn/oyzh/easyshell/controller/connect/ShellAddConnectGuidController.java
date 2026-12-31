@@ -365,6 +365,8 @@ public class ShellAddConnectGuidController extends StageController {
                 ShellViewFactory.addDuckdbConnect(group);
             } else if (ShellPrototype.CLICKHOUSE.equalsIgnoreCase(userData)) {
                 ShellViewFactory.addClickhouseConnect(group);
+        } else if (ShellPrototype.TDENGINE.equalsIgnoreCase(userData)) {
+            ShellViewFactory.addTdengineConnect(group);
             } else if (ShellPrototype.CRATEDB.equalsIgnoreCase(userData)) {
                 ShellViewFactory.addCrateDBConnect(group);
             } else if (ShellPrototype.JDBC.equalsIgnoreCase(userData)) {

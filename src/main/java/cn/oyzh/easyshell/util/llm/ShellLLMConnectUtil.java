@@ -68,7 +68,8 @@ public final class ShellLLMConnectUtil {
                 || connect.isAccessType()
                 || connect.isDuckdbType()
                 || connect.isClickhouseType()
-                || connect.isCrateDBType();
+                || connect.isCrateDBType()
+                || connect.isTdengineType();
     }
 
     /**

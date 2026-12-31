@@ -186,6 +186,9 @@ public class ShellConnectTreeItemValue extends RichTreeItemValue {
         if (this.item().isCrateDBType()) {
             return Color.valueOf("#003B5C");
         }
+        if (this.item().isTdengineType()) {
+            return Color.valueOf("#2F6FED");
+        }
         if (this.item().isJdbcType()) {
             return Color.valueOf("#0E7490");
         }

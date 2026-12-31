@@ -114,6 +114,12 @@ public final class ShellDataCapabilitiesRegistry {
             ShellDataObjectType.SEQUENCE);
 
     /**
+     * TDengine传输对象：仅表/超级表，无视图/序列/函数/过程/触发器/事件
+     */
+    private static final List<ShellDataObjectType> TDENGINE_OBJECTS = List.of(
+            ShellDataObjectType.TABLE);
+
+    /**
      * ClickHouse传输对象：仅表与视图，无序列/函数/过程/触发器/事件
      */
     private static final List<ShellDataObjectType> CLICKHOUSE_OBJECTS = List.of(
@@ -188,6 +194,8 @@ public final class ShellDataCapabilitiesRegistry {
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, TABLE_OBJECTS, "sql", "sql", true));
         map.put(DBDialect.DUCKDB, new ShellDataCapabilities(DBDialect.DUCKDB,
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, DUCKDB_OBJECTS, "sql", "sql", true));
+        map.put(DBDialect.TDENGINE, new ShellDataCapabilities(DBDialect.TDENGINE,
+                "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, TDENGINE_OBJECTS, "sql", "sql", true));
         map.put(DBDialect.CLICKHOUSE, new ShellDataCapabilities(DBDialect.CLICKHOUSE,
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, CLICKHOUSE_OBJECTS, "sql", "sql", true));
         map.put(DBDialect.CRATEDB, new ShellDataCapabilities(DBDialect.CRATEDB,

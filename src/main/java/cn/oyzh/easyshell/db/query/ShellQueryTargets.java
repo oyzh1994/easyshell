@@ -24,6 +24,15 @@ import cn.oyzh.easyshell.jdbc.ShellJdbcClient;
 import cn.oyzh.easyshell.jdbc.ShellJdbcHelper;
 import cn.oyzh.easyshell.util.jdbc.ShellJdbcViewFactory;
 import cn.oyzh.easyshell.clickhouse.ShellClickhouseClient;
+import cn.oyzh.easyshell.tdengine.ShellTdengineClient;
+import cn.oyzh.easyshell.tdengine.object.TdengineColumn;
+import cn.oyzh.easyshell.tdengine.object.TdengineRecord;
+import cn.oyzh.easyshell.tdengine.object.TdengineRecordPrimaryKey;
+import cn.oyzh.easyshell.query.tdengine.ShellTdengineQueryEditor;
+import cn.oyzh.easyshell.query.tdengine.ShellTdengineQueryUtil;
+import cn.oyzh.easyshell.trees.tdengine.database.ShellTdengineDatabaseTreeItem;
+import cn.oyzh.easyshell.util.tdengine.ShellTdengineViewFactory;
+
 import cn.oyzh.easyshell.clickhouse.object.ClickhouseColumn;
 import cn.oyzh.easyshell.clickhouse.object.ClickhouseRecord;
 import cn.oyzh.easyshell.clickhouse.object.ClickhouseRecordPrimaryKey;
@@ -1272,6 +1281,97 @@ public final class ShellQueryTargets {
                         exportTable.columns(result.columnList());
                         exportTable.setRecords(records(result));
                         ShellClickhouseViewFactory.exportData(item.client(), result.dbName(), null, 1, exportTable);
+                    });
+        }
+
+        if (source instanceof ShellTdengineDatabaseTreeItem item) {
+            return builder(item, DBDialect.TDENGINE, item.connectName(), item.dbName())
+                    .editor(ShellTdengineQueryEditor::new)
+                    .executor(item::executeSql)
+                    .explainer(item::explainSql)
+                    .singleExecutor(item::executeSingleSql)
+                    .infoId(() -> item.connect().getId())
+                    .indexReady(indexReady(() -> ShellTdengineQueryUtil.index(item.connect().getId()), null))
+                    .index(() -> ShellTdengineQueryUtil.activateIndex(item.client()))
+                    .refreshIndex(() -> ShellTdengineQueryUtil.refreshIndex(item.client()))
+                    .save(query -> {
+                        query.setDbName(item.dbName());
+                        // 两层结构：数据库名称即模式名称，不单独记录模式
+                        query.setSchema(null);
+                        query.setIid(item.connect().getId());
+                        boolean result;
+                        if (query.isNew()) {
+                            result = ShellQueryStore.INSTANCE.insert(query);
+                            if (result) {
+                                item.getQueryTypeChild().addQuery(query);
+                            }
+                        } else {
+                            result = ShellQueryStore.INSTANCE.update(query);
+                        }
+                        return result;
+                    })
+                    .insert((record, result) -> {
+                        TdengineRecord r = (TdengineRecord) record;
+                        TdengineRecordPrimaryKey key = (TdengineRecordPrimaryKey) primaryKey(result, r);
+                        DBRecordInsertParam<TdengineRecordPrimaryKey> param = new DBRecordInsertParam<>(result.dbName(), null);
+                        param.setRecord(r.getRecordData());
+                        param.setPrimaryKey(key);
+                        param.setDbName(result.dbName());
+                        param.setTableName(result.tableName());
+                        item.client().insertRecord(param);
+                        if (key != null) {
+                            DBRecordSelectParam<TdengineColumn, TdengineRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(result.dbName(), null);
+                            selectParam.setPrimaryKey(key);
+                            selectParam.setDbName(result.dbName());
+                            selectParam.setTableName(result.tableName());
+                            ShellRecordUtil.copyValues(r, item.client().selectRecord(selectParam));
+                        }
+                    })
+                    .update((record, result) -> {
+                        TdengineRecord r = (TdengineRecord) record;
+                        TdengineRecordPrimaryKey key = (TdengineRecordPrimaryKey) primaryKey(result, r);
+                        DBRecordUpdateParam<TdengineRecordPrimaryKey> param = new DBRecordUpdateParam<>(result.dbName(), null);
+                        param.setDbName(result.dbName());
+                        param.setTableName(result.tableName());
+                        if (key != null) {
+                            DBRecordData recordData = r.getChangedRecordData();
+                            if (!r.isColumnChanged(key.getColumnName())) {
+                                recordData.remove(key.getColumnName());
+                            }
+                            if (recordData.isEmpty()) {
+                                return;
+                            }
+                            param.setUpdateRecord(recordData);
+                            param.setPrimaryKey(key);
+                            item.client().updateRecord(param);
+                            DBRecordSelectParam<TdengineColumn, TdengineRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(result.dbName(), null);
+                            selectParam.setPrimaryKey(key);
+                            selectParam.setDbName(result.dbName());
+                            selectParam.setTableName(result.tableName());
+                            ShellRecordUtil.copyValues(r, item.client().selectRecord(selectParam));
+                        } else {
+                            param.setRecord(r.getOriginalRecordData());
+                            param.setUpdateRecord(r.getChangedRecordData());
+                            item.client().updateRecord(param);
+                        }
+                    })
+                    .delete((record, result) -> {
+                        TdengineRecord r = (TdengineRecord) record;
+                        TdengineRecordPrimaryKey key = (TdengineRecordPrimaryKey) primaryKey(result, r);
+                        DBRecordDeleteParam<TdengineRecordPrimaryKey> param = new DBRecordDeleteParam<>(result.dbName(), null);
+                        param.setDbName(result.dbName());
+                        param.setTableName(result.tableName());
+                        param.setPrimaryKey(key);
+                        param.setRecord(r.getOriginalRecordData());
+                        return item.deleteRecord(param) == 1;
+                    })
+                    .export((result, name) -> {
+                        ShellDBDataExportTable exportTable = new ShellDBDataExportTable();
+                        exportTable.setSelected(true);
+                        exportTable.setName(name);
+                        exportTable.columns(result.columnList());
+                        exportTable.setRecords(records(result));
+                        ShellTdengineViewFactory.exportData(item.client(), result.dbName(), null, 1, exportTable);
                     });
         }
         if (source instanceof ShellGreatsqlDatabaseTreeItem item) {

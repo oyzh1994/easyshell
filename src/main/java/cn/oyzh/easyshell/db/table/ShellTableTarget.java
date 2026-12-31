@@ -7,6 +7,8 @@ import cn.oyzh.easyshell.access.generator.table.AccessTableAlertSqlGenerator;
 import cn.oyzh.easyshell.access.generator.table.AccessTableCreateSqlGenerator;
 import cn.oyzh.easyshell.clickhouse.generator.table.ClickhouseTableAlertSqlGenerator;
 import cn.oyzh.easyshell.clickhouse.generator.table.ClickhouseTableCreateSqlGenerator;
+import cn.oyzh.easyshell.tdengine.generator.table.TdengineTableAlertSqlGenerator;
+import cn.oyzh.easyshell.tdengine.generator.table.TdengineTableCreateSqlGenerator;
 import cn.oyzh.easyshell.duckdb.generator.table.DuckdbTableAlertSqlGenerator;
 import cn.oyzh.easyshell.duckdb.generator.table.DuckdbTableCreateSqlGenerator;
 import cn.oyzh.easyshell.db2.generator.table.Db2TableAlertSqlGenerator;
@@ -64,6 +66,7 @@ import cn.oyzh.fx.db.index.DBIndexs;
 import cn.oyzh.fx.db.object.DBDialectObject;
 import cn.oyzh.fx.db.param.DBTableAlertParam;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
+import cn.oyzh.easyshell.tdengine.object.TdengineTable;
 import cn.oyzh.fx.db.table.DBTable;
 import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.fx.db.trigger.DBTriggers;
@@ -317,6 +320,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
             case ACCESS -> DBTableCreateSqlGenerator.generateSqlSingle(param, AccessTableCreateSqlGenerator.class);
             case DUCKDB -> DBTableCreateSqlGenerator.generateSqlSingle(param, DuckdbTableCreateSqlGenerator.class);
             case CLICKHOUSE -> DBTableCreateSqlGenerator.generateSqlSingle(param, ClickhouseTableCreateSqlGenerator.class);
+            case TDENGINE -> DBTableCreateSqlGenerator.generateSqlSingle(param, TdengineTableCreateSqlGenerator.class);
             case CRATEDB -> DBTableCreateSqlGenerator.generateSqlSingle(param, CrateDBTableCreateSqlGenerator.class);
             default -> throw new UnsupportedOperationException("Unsupported table design dialect: " + this.getDialect());
         };
@@ -353,6 +357,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
             case DUCKDB -> DBTableAlertSqlGenerator.generateSqlSingle(param, DuckdbTableAlertSqlGenerator.class);
             case CLICKHOUSE -> DBTableAlertSqlGenerator.generateSqlSingle(param, ClickhouseTableAlertSqlGenerator.class);
             case CRATEDB -> DBTableAlertSqlGenerator.generateSqlSingle(param, CrateDBTableAlertSqlGenerator.class);
+            case TDENGINE -> DBTableAlertSqlGenerator.generateSqlSingle(param, TdengineTableAlertSqlGenerator.class);
             default -> throw new UnsupportedOperationException("Unsupported table design dialect: " + this.getDialect());
         };
     }
@@ -420,7 +425,9 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
      */
     default boolean showIndexUnique() {
         DBDialect dialect = this.getDialect();
-        return dialect != DBDialect.CLICKHOUSE && dialect != DBDialect.CRATEDB;
+        return this.getDialect() != DBDialect.CLICKHOUSE
+                && this.getDialect() != DBDialect.TDENGINE
+                && dialect != DBDialect.CRATEDB;
     }
 
     /**
@@ -472,6 +479,21 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
     }
 
     /**
+     * 是否支持表索引页签。
+     * <p>
+     * TDengine 仅超级表标签列支持索引，普通表/子表隐藏索引页签。
+     *
+     * @param table 表对象
+     * @return 是否支持
+     */
+    default boolean supportIndex(DBTable table) {
+        if (this.getDialect() != DBDialect.TDENGINE) {
+            return true;
+        }
+        return table == null || table.isNew() || (table instanceof TdengineTable tdengine && tdengine.isStable());
+    }
+
+    /**
      * 是否支持检查约束页签
      *
      * @return 是否支持
@@ -489,8 +511,9 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
      * @return 是否支持
      */
     default boolean supportForeignKey() {
-        DBDialect dialect = this.getDialect();
-        return dialect != DBDialect.CLICKHOUSE && dialect != DBDialect.CRATEDB;
+        return this.getDialect() != DBDialect.CLICKHOUSE
+                && this.getDialect() != DBDialect.TDENGINE
+                && this.getDialect() != DBDialect.CRATEDB;
     }
 
     /**
@@ -503,7 +526,12 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
      */
     default boolean supportTrigger() {
         DBDialect dialect = this.getDialect();
-        if (dialect == DBDialect.ACCESS || dialect == DBDialect.TIDB || dialect == DBDialect.CLICKHOUSE || dialect == DBDialect.CRATEDB) {
+        if (dialect == DBDialect.ACCESS
+                || dialect == DBDialect.TIDB
+                || dialect == DBDialect.CLICKHOUSE
+                || dialect == DBDialect.CRATEDB
+                || dialect == DBDialect.TDENGINE
+        ) {
             return false;
         }
         if (dialect == DBDialect.DUCKDB) {

@@ -3,9 +3,12 @@ package cn.oyzh.easyshell.db.index;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.fx.db.DBClient;
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBScopeLevel;
+import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.object.DBDialectObject;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 
 import java.util.List;
 
@@ -157,6 +160,15 @@ public interface ShellIndexTarget extends DBDialectObject {
         String clusterMessage = ShellIndexHelper.damengClusterCloneMessage(definition, this.getDialect());
         if (clusterMessage != null) {
             throw new ShellException(clusterMessage);
+        }
+        if (this.getDialect() == DBDialect.TDENGINE) {
+            // TDengine 同一标签列只允许一个索引，原索引与同列副本无法并存；
+            // 克隆必须保留原索引，把定义落到同一超级表的其他空闲标签列上。
+            DBColumnSelectParam columnParam = new DBColumnSelectParam(index.getDbName(), index.getSchema(), index.getTableName());
+            List<DBColumn> columns = this.client().selectColumns(columnParam);
+            String cloneDefinition = ShellIndexHelper.tdengineCloneDefinition(index, newName, this.selectIndexes(), columns);
+            this.executeIndexSql(ShellIndexHelper.parseSqlList(cloneDefinition, this.getDialect()));
+            return;
         }
         String newDefinition = ShellIndexHelper.renameDefinition(definition, newName);
         this.executeIndexSql(ShellIndexHelper.parseSqlList(newDefinition, this.getDialect()));

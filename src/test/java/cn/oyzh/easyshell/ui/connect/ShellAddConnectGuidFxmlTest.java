@@ -178,7 +178,7 @@ List<String> expectedIds = List.of("access", "clickhouse", "cratedb", "dameng", 
                         "http", "ipmi", "iris", "jdbc", "kingbase", "local", "mariadb", "mongodb", "mosh",
                         "mqtt", "mysql", "oceanbase", "opengauss", "oracle", "polardbx", "postgresql", "rdp", "redis",
                         "rlogin", "rsh", "s3", "s3_cos", "s3_minio", "s3_obs", "s3_oss", "serial",
-                        "sftp", "smb", "sqlite", "sqlserver", "ssh", "telnet", "tidb", "valkey",
+                        "sftp", "smb", "sqlite", "sqlserver", "ssh", "tdengine", "telnet", "tidb", "valkey",
                         "vnc", "webdav", "wsl", "zookeeper")
                 .stream().sorted().toList();
         List<String> cardIds = allCards(sectionBox).stream()

@@ -278,6 +278,17 @@ public class ShellConnectStore extends JdbcStandardStore<ShellConnect> {
     }
 
     /**
+     * 加载 TDengine 类型连接
+     *
+     * @return TDengine 类型连接
+     */
+    public List<ShellConnect> loadTdengineType() {
+        SelectParam selectParam = new SelectParam();
+        List<ShellConnect> connects = super.selectList(selectParam);
+        return connects.stream().filter(ShellConnect::isTdengineType).collect(Collectors.toList());
+    }
+
+    /**
      * 加载 CrateDB 类型连接
      *
      * @return CrateDB 类型连接
