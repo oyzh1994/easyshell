@@ -191,6 +191,53 @@ public class ShellI18nHelper {
     }
 
     /**
+     * 获取容器信息标题
+     *
+     * @return 结果字符串
+     */
+    public static String containerInfo() {
+        return text("shell.container.info");
+    }
+
+    /**
+     * 获取容器版本标题
+     *
+     * @return 结果字符串
+     */
+    public static String containerVersion() {
+        return text("shell.container.version");
+    }
+
+    /**
+     * 获取容器服务未找到提示
+     *
+     * @param engine 容器引擎名称
+     * @return 结果字符串
+     */
+    public static String containerServiceNotFound(Object engine) {
+        return text("shell.container.serviceNotFound", engine);
+    }
+
+    /**
+     * 获取容器服务未启动提示
+     *
+     * @param engine 容器引擎名称
+     * @return 结果字符串
+     */
+    public static String containerServiceNotStarted(Object engine) {
+        return text("shell.container.serviceNotStarted", engine);
+    }
+
+    /**
+     * 获取容器compose版本标题
+     *
+     * @return 结果字符串
+     */
+    public static String containerComposeVersion() {
+        return text("shell.container.composeVersion");
+    }
+
+    /**
      * 连接Tip5
      *
      * @return 结果字符串

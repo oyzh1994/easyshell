@@ -190,7 +190,7 @@ import cn.oyzh.easyshell.s3.ShellS3File;
 import cn.oyzh.easyshell.sftp.ShellSFTPClient;
 import cn.oyzh.easyshell.ssh.ShellSSHClient;
 import cn.oyzh.easyshell.ssh.docker.ShellDockerContainer;
-import cn.oyzh.easyshell.ssh.docker.ShellDockerExec;
+import cn.oyzh.easyshell.ssh.container.AbstractShellContainerExec;
 import cn.oyzh.easyshell.ssh.docker.ShellDockerImage;
 import cn.oyzh.easyshell.ssh.docker.ShellDockerImageHistory;
 import cn.oyzh.easyshell.ssh.docker.ShellDockerPort;
@@ -2343,7 +2343,7 @@ public class ShellViewFactory {
      * @param resource 资源
      * @param id       id
      */
-    public static void dockerResource(ShellDockerExec exec, ShellDockerResource resource, String id) {
+    public static void dockerResource(AbstractShellContainerExec exec, ShellDockerResource resource, String id) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellDockerResourceController.class, StageManager.getPrimaryStage());
             adapter.setProp("exec", exec);
@@ -2664,7 +2664,7 @@ public class ShellViewFactory {
      * @param exec  执行器
      * @param image 镜像
      */
-    public static void runImage(ShellDockerExec exec, ShellDockerImage image) {
+    public static void runImage(AbstractShellContainerExec exec, ShellDockerImage image) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellDockerRunController.class, StageManager.getPrimaryStage());
             adapter.setProp("exec", exec);
@@ -2682,7 +2682,7 @@ public class ShellViewFactory {
      * @param exec  执行器
      * @param image 镜像
      */
-    public static void saveImage(ShellDockerExec exec, ShellDockerImage image) {
+    public static void saveImage(AbstractShellContainerExec exec, ShellDockerImage image) {
         try {
             Class<?> clazz = ShellDockerSaveController.class;
             if (StageManager.frontStage(clazz, "image", image)) {
@@ -2704,7 +2704,7 @@ public class ShellViewFactory {
      * @param exec  执行器
      * @param image 镜像
      */
-    public static void tagImage(ShellDockerExec exec, ShellDockerImage image) {
+    public static void tagImage(AbstractShellContainerExec exec, ShellDockerImage image) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellDockerTagController.class, StageManager.getPrimaryStage());
             adapter.setProp("exec", exec);
@@ -2722,7 +2722,7 @@ public class ShellViewFactory {
      * @param exec      执行器
      * @param container 容器
      */
-    public static void commitContainer(ShellDockerExec exec, ShellDockerContainer container) {
+    public static void commitContainer(AbstractShellContainerExec exec, ShellDockerContainer container) {
         try {
             Class<?> clazz = ShellDockerCommitController.class;
             if (StageManager.frontStage(clazz, "container", container)) {

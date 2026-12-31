@@ -237,7 +237,7 @@ public class ShellSSHLLMTools implements LLMTools {
         }
         try {
             ShellDockerExec docker = this.client.dockerExec();
-            String result = includeStopped ? docker.docker_ps_a() : docker.docker_ps();
+            String result = includeStopped ? docker.psAll() : docker.ps();
             return StringUtil.isBlank(result) ? "No containers." : result;
         } catch (Exception ex) {
             return this.failure("List Docker containers", ex);
@@ -255,7 +255,7 @@ public class ShellSSHLLMTools implements LLMTools {
             return "SSH client is unavailable.";
         }
         try {
-            String result = this.client.dockerExec().docker_images();
+            String result = this.client.dockerExec().images();
             return StringUtil.isBlank(result) ? "No images." : result;
         } catch (Exception ex) {
             return this.failure("List Docker images", ex);
@@ -273,7 +273,7 @@ public class ShellSSHLLMTools implements LLMTools {
             return "SSH client is unavailable.";
         }
         try {
-            return this.client.dockerExec().docker_info();
+            return this.client.dockerExec().info();
         } catch (Exception ex) {
             return this.failure("Get Docker info", ex);
         }
@@ -290,7 +290,7 @@ public class ShellSSHLLMTools implements LLMTools {
             return "SSH client is unavailable.";
         }
         try {
-            return this.client.dockerExec().docker_version();
+            return this.client.dockerExec().version();
         } catch (Exception ex) {
             return this.failure("Get Docker version", ex);
         }

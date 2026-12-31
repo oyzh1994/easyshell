@@ -6,7 +6,7 @@ import cn.oyzh.easyshell.fx.ShellDataEditor;
 import cn.oyzh.easyshell.sftp.ShellSFTPClient;
 import cn.oyzh.easyshell.ssh.ShellSSHClient;
 import cn.oyzh.easyshell.ssh.exec.ShellSSHExec;
-import cn.oyzh.easyshell.tabs.ssh.ShellSSHDockerTabController;
+import cn.oyzh.easyshell.tabs.ssh.container.ShellSSHContainerEngineTabController;
 import cn.oyzh.fx.plus.gui.tabs.SubTabController;
 import cn.oyzh.fx.plus.controls.label.FXLabel;
 import cn.oyzh.fx.plus.controls.tab.FXTab;
@@ -53,7 +53,7 @@ public class ShellSSHDockerDaemonTabController extends SubTabController {
     private void refresh() {
         // 设置文件路径
         if (this.filePath.isEmpty()) {
-            this.filePath.text(this.client().dockerExec().getDaemonFilePath());
+            this.filePath.text(this.parent().getExec().getConfigFilePath());
         }
         StageManager.showMask(this.getWindow(), () -> {
             try {
@@ -160,8 +160,8 @@ public class ShellSSHDockerDaemonTabController extends SubTabController {
     }
 
     @Override
-    public ShellSSHDockerTabController parent() {
-        return (ShellSSHDockerTabController) super.parent();
+    public ShellSSHContainerEngineTabController parent() {
+        return (ShellSSHContainerEngineTabController) super.parent();
     }
 
 //    @Override

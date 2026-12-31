@@ -7,7 +7,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
-<FixedTab xmlns="http://javafx.com/javafx"
+<FixedTab fx:id="root" xmlns="http://javafx.com/javafx"
           xmlns:fx="http://javafx.com/fxml"
           fx:controller="cn.oyzh.easyshell.tabs.ssh.docker.ShellSSHDockerExtraTabController" text="%base.extra">
     <FXVBox flexWidth="100%" flexHeight="100%">
@@ -17,12 +17,12 @@
             </FXVBox.margin>
         </InfoLabel>
         <FXHBox flexWidth="100%">
-            <FXButton onMousePrimaryClicked="#dockerInfo" text="Docker Info">
+            <FXButton onMousePrimaryClicked="#dockerInfo" text="%base.info">
                 <FXHBox.margin>
                     <Insets left="30" top="5"/>
                 </FXHBox.margin>
             </FXButton>
-            <FXButton onMousePrimaryClicked="#dockerVersion" text="Docker Version">
+            <FXButton onMousePrimaryClicked="#dockerVersion" text="%base.version">
                 <FXHBox.margin>
                     <Insets left="10" top="5"/>
                 </FXHBox.margin>
@@ -61,12 +61,12 @@
             </FXVBox.margin>
         </InfoLabel>
         <FXHBox flexWidth="100%">
-            <FXButton onMousePrimaryClicked="#dockerComposeVersion" text="Docker Compose Version">
+            <FXButton onMousePrimaryClicked="#dockerComposeVersion" text="%shell.container.composeVersion">
                 <FXHBox.margin>
                     <Insets left="30" top="5"/>
                 </FXHBox.margin>
             </FXButton>
-            <FXButton onMousePrimaryClicked="#dockerRestart" text="Docker Restart">
+            <FXButton fx:id="restartButton" onMousePrimaryClicked="#dockerRestart" text="%base.restart">
                 <FXHBox.margin>
                     <Insets left="10" top="5"/>
                 </FXHBox.margin>

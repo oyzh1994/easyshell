@@ -5,7 +5,7 @@ import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.ssh.docker.ShellDockerContainer;
-import cn.oyzh.easyshell.ssh.docker.ShellDockerExec;
+import cn.oyzh.easyshell.ssh.container.AbstractShellContainerExec;
 import cn.oyzh.easyshell.ssh.docker.ShellDockerParser;
 import cn.oyzh.easyshell.ssh.docker.ShellDockerPort;
 import cn.oyzh.easyshell.ssh.docker.ShellDockerResource;
@@ -83,14 +83,14 @@ public class ShellDockerContainerTableView extends FXTableView<ShellDockerContai
     /**
      * docker 执行器
      */
-    private ShellDockerExec exec;
+    private AbstractShellContainerExec exec;
 
     /**
      * 设置 docker 执行器
      *
      * @param exec docker 执行器
      */
-    public void setExec(ShellDockerExec exec) {
+    public void setExec(AbstractShellContainerExec exec) {
         this.exec = exec;
     }
 
@@ -99,7 +99,7 @@ public class ShellDockerContainerTableView extends FXTableView<ShellDockerContai
      *
      * @return docker 执行器
      */
-    public ShellDockerExec getExec() {
+    public AbstractShellContainerExec getExec() {
         return exec;
     }
 
@@ -147,11 +147,11 @@ public class ShellDockerContainerTableView extends FXTableView<ShellDockerContai
     public void loadContainer() {
         String output;
         if (this.status == 0) {
-            output = this.exec.docker_ps();
+            output = this.exec.ps();
         } else if (this.status == 1) {
-            output = this.exec.docker_ps_a();
+            output = this.exec.psAll();
         } else {
-            output = this.exec.docker_ps_exited();
+            output = this.exec.psExited();
         }
         this.containers = ShellDockerParser.ps(output);
         this.setItem(this.doFilter(this.containers));
@@ -224,9 +224,9 @@ public class ShellDockerContainerTableView extends FXTableView<ShellDockerContai
             try {
                 String output;
                 if (force) {
-                    output = this.exec.docker_rm_f(container.getContainerId());
+                    output = this.exec.rmForce(container.getContainerId());
                 } else {
-                    output = this.exec.docker_rm(container.getContainerId());
+                    output = this.exec.rm(container.getContainerId());
                 }
                 if (StringUtil.isNotBlank(output)) {
                     this.containers.remove(container);
@@ -318,7 +318,7 @@ public class ShellDockerContainerTableView extends FXTableView<ShellDockerContai
         }
         StageManager.showMask(this.getWindow(), () -> {
             try {
-                String output = this.exec.docker_start(container.getContainerId());
+                String output = this.exec.start(container.getContainerId());
                 if (StringUtil.isNotBlank(output)) {
                     this.loadContainer();
                 } else {
@@ -345,7 +345,7 @@ public class ShellDockerContainerTableView extends FXTableView<ShellDockerContai
         }
         StageManager.showMask(this.getWindow(), () -> {
             try {
-                String output = this.exec.docker_stop(container.getContainerId());
+                String output = this.exec.stop(container.getContainerId());
                 if (StringUtil.isNotBlank(output)) {
                     this.loadContainer();
                 } else {
@@ -368,7 +368,7 @@ public class ShellDockerContainerTableView extends FXTableView<ShellDockerContai
         }
         StageManager.showMask(this.getWindow(), () -> {
             try {
-                String output = this.exec.docker_kill(container.getContainerId());
+                String output = this.exec.kill(container.getContainerId());
                 if (StringUtil.isNotBlank(output)) {
                     this.loadContainer();
                 } else {
@@ -395,7 +395,7 @@ public class ShellDockerContainerTableView extends FXTableView<ShellDockerContai
         }
         StageManager.showMask(this.getWindow(), () -> {
             try {
-                String output = this.exec.docker_restart(container.getContainerId());
+                String output = this.exec.restart(container.getContainerId());
                 if (StringUtil.isNotBlank(output)) {
                     this.loadContainer();
                 } else {
@@ -422,7 +422,7 @@ public class ShellDockerContainerTableView extends FXTableView<ShellDockerContai
         }
         StageManager.showMask(this.getWindow(), () -> {
             try {
-                String output = this.exec.docker_pause(container.getContainerId());
+                String output = this.exec.pause(container.getContainerId());
                 if (StringUtil.isNotBlank(output)) {
                     this.loadContainer();
                 } else {
@@ -445,7 +445,7 @@ public class ShellDockerContainerTableView extends FXTableView<ShellDockerContai
         }
         StageManager.showMask(this.getWindow(), () -> {
             try {
-                String output = this.exec.docker_unpause(container.getContainerId());
+                String output = this.exec.unpause(container.getContainerId());
                 if (StringUtil.isNotBlank(output)) {
                     this.loadContainer();
                 } else {
@@ -469,7 +469,7 @@ public class ShellDockerContainerTableView extends FXTableView<ShellDockerContai
         }
         StageManager.showMask(this.getWindow(), () -> {
             try {
-                String output = this.exec.docker_inspect(container.getContainerId());
+                String output = this.exec.inspect(container.getContainerId());
                 if (StringUtil.isBlank(output)) {
                     MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
                 } else {
@@ -489,7 +489,7 @@ public class ShellDockerContainerTableView extends FXTableView<ShellDockerContai
         ShellDockerContainer container = this.getSelectedItem();
         StageManager.showMask(this.getWindow(), () -> {
             try {
-                String output = this.exec.docker_resource(container.getContainerId());
+                String output = this.exec.resource(container.getContainerId());
                 if (StringUtil.isBlank(output)) {
                     MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
                 } else {
@@ -515,7 +515,7 @@ public class ShellDockerContainerTableView extends FXTableView<ShellDockerContai
                 AtomicReference<Throwable> errRef = new AtomicReference<>();
                 ThreadUtil.start(() -> {
                     try {
-                        String output = this.exec.docker_logs(container.getContainerId());
+                        String output = this.exec.logs(container.getContainerId());
                         ref.set(output);
                     } catch (Throwable ex) {
                         errRef.set(ex);
@@ -562,7 +562,7 @@ public class ShellDockerContainerTableView extends FXTableView<ShellDockerContai
         }
         StageManager.showMask(this.getWindow(), () -> {
             try {
-                String output = this.exec.docker_rename(container.getContainerId(), newName);
+                String output = this.exec.rename(container.getContainerId(), newName);
                 if (StringUtil.isNotBlank(output)) {
                     MessageBox.warn(output, this.getWindow());
                 } else {
@@ -583,7 +583,7 @@ public class ShellDockerContainerTableView extends FXTableView<ShellDockerContai
         ShellDockerContainer container = this.getSelectedItem();
         StageManager.showMask(this.getWindow(), () -> {
             try {
-                String output = this.exec.docker_port(container.getContainerId());
+                String output = this.exec.port(container.getContainerId());
                 List<ShellDockerPort> ports = ShellDockerParser.port(output);
 //                FXUtil.runLater(() -> {
 //                    StageAdapter adapter = StageManager.parseStage(ShellDockerPortController.class);

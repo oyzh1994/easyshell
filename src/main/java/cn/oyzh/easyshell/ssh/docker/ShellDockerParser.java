@@ -31,8 +31,7 @@ public class ShellDockerParser {
      */
     public static List<ShellDockerContainer> ps(String output) {
         if (StringUtil.isBlank(output)
-                || ShellUtil.isCommandNotFound(output)
-                || ShellUtil.isWindowsCommandNotFound(output, "docker")) {
+                || isCommandUnavailable(output)) {
             //        if (StringUtil.isBlank(output) || StringUtil.containsIgnoreCase(output, "daemon")) {
             return Collections.emptyList();
         }
@@ -81,8 +80,7 @@ public class ShellDockerParser {
      */
     public static List<ShellDockerImage> images(String output) {
         if (StringUtil.isBlank(output)
-                || ShellUtil.isCommandNotFound(output)
-                || ShellUtil.isWindowsCommandNotFound(output, "docker")) {
+                || isCommandUnavailable(output)) {
             return Collections.emptyList();
         }
         if (JulLog.isInfoEnabled()) {
@@ -126,8 +124,7 @@ public class ShellDockerParser {
      */
     public static ShellDockerResource resource(String output) {
         if (StringUtil.isBlank(output)
-                || ShellUtil.isCommandNotFound(output)
-                || ShellUtil.isWindowsCommandNotFound(output, "docker")) {
+                || isCommandUnavailable(output)) {
             return null;
         }
         output = output.replace("\n", "");
@@ -180,8 +177,7 @@ public class ShellDockerParser {
      */
     public static List<ShellDockerPort> port(String output) {
         if (StringUtil.isBlank(output)
-                || ShellUtil.isCommandNotFound(output)
-                || ShellUtil.isWindowsCommandNotFound(output, "docker")) {
+                || isCommandUnavailable(output)) {
             return Collections.emptyList();
         }
         if (JulLog.isInfoEnabled()) {
@@ -219,8 +215,7 @@ public class ShellDockerParser {
      */
     public static List<ShellDockerImageHistory> history(String output) {
         if (StringUtil.isBlank(output)
-                || ShellUtil.isCommandNotFound(output)
-                || ShellUtil.isWindowsCommandNotFound(output, "docker")) {
+                || isCommandUnavailable(output)) {
             return Collections.emptyList();
         }
         List<ShellDockerImageHistory> histories = new ArrayList<>();
@@ -265,6 +260,18 @@ public class ShellDockerParser {
             histories.add(history);
         }
         return histories;
+    }
+
+    /**
+     * 判断输出是否为命令未找到
+     *
+     * @param output 输出
+     * @return 是否满足条件
+     */
+    private static boolean isCommandUnavailable(String output) {
+        return ShellUtil.isCommandNotFound(output)
+                || ShellUtil.isWindowsCommandNotFound(output, "docker")
+                || ShellUtil.isWindowsCommandNotFound(output, "podman");
     }
 
     /**

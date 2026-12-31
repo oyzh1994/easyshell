@@ -7,6 +7,7 @@ import cn.oyzh.easyshell.internal.ShellConnState;
 import cn.oyzh.easyshell.ssh.ShellSSHClient;
 import cn.oyzh.easyshell.store.ShellConnectStore;
 import cn.oyzh.easyshell.tabs.ShellParentTabController;
+import cn.oyzh.easyshell.tabs.ssh.container.ShellSSHContainerTabController;
 import cn.oyzh.easyshell.util.ShellClientUtil;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.plus.gui.tabs.RichTabController;
@@ -81,10 +82,10 @@ public class ShellSSHTabController extends ShellParentTabController {
     private ShellSSHServerTabController serverTabController;
 
     /**
-     * docker
+     * 容器
      */
     @FXML
-    private ShellSSHDockerTabController dockerTabController;
+    private ShellSSHContainerTabController containerTabController;
 
     /**
      * 进程
@@ -150,7 +151,7 @@ public class ShellSSHTabController extends ShellParentTabController {
                         //                }
                         this.serverTabController.setClient(this.client);
                         this.configTabController.setClient(this.client);
-                        this.dockerTabController.setClient(this.client);
+                        this.containerTabController.setClient(this.client);
                         this.monitorTabController.setClient(this.client);
                         this.processTabController.setClient(this.client);
                     } catch (Throwable ex) {
@@ -180,7 +181,7 @@ public class ShellSSHTabController extends ShellParentTabController {
     @Override
     public List<? extends RichTabController> getSubControllers() {
         List<RichTabController> controllers = new ArrayList<>();
-        controllers.add(this.dockerTabController);
+        controllers.add(this.containerTabController);
         controllers.add(this.serverTabController);
         controllers.add(this.processTabController);
         controllers.add(this.monitorTabController);

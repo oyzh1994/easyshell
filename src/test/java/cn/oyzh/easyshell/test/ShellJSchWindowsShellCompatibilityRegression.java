@@ -301,18 +301,18 @@ public final class ShellJSchWindowsShellCompatibilityRegression {
     private static void verifyDocker(ShellSSHClient client) {
         try {
             verifyDockerCommandQuoting(client);
-            String version = client.dockerExec().docker_version();
+            String version = client.dockerExec().version();
             if (version == null || version.isBlank() || isCommandMissing(version)) {
                 System.out.println("docker: unavailable");
                 return;
             }
             System.out.println("docker: " + oneLine(version));
-            String info = client.dockerExec().docker_info();
-            String containers = client.dockerExec().docker_ps();
-            String images = client.dockerExec().docker_images();
-            System.out.println("docker_info: " + oneLine(info));
-            System.out.println("docker_ps: " + oneLine(containers));
-            System.out.println("docker_images: " + oneLine(images));
+            String info = client.dockerExec().info();
+            String containers = client.dockerExec().ps();
+            String images = client.dockerExec().images();
+            System.out.println("info: " + oneLine(info));
+            System.out.println("ps: " + oneLine(containers));
+            System.out.println("images: " + oneLine(images));
             require(info != null && containers != null && images != null,
                     "docker API returned null");
             if (isDockerDaemonUnavailable(info) || isDockerDaemonUnavailable(containers)
@@ -333,7 +333,7 @@ public final class ShellJSchWindowsShellCompatibilityRegression {
         ShellDockerCommit commit = new ShellDockerCommit();
         commit.setContainerId("container-id");
         commit.setComment("it's $HOME");
-        String command = client.dockerExec().docker_commit_cmd(commit);
+        String command = client.dockerExec().commitCmd(commit);
         if (client.isPowershellType()) {
             require(command.contains("-m 'it''s $HOME'"), "PowerShell docker quoting: " + command);
         } else if (client.isWindowsPosixShellType()) {

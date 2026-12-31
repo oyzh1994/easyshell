@@ -76,27 +76,27 @@ public final class ShellJSchDockerReadOnlyRegression {
                 return false;
             }
 
-            String version = requireHealthy(docker.docker_version(), "docker version");
+            String version = requireHealthy(docker.version(), "docker version");
             requireContains(version, "Client:", "docker version missing client section");
             requireContains(version, "Server:", "docker version missing server section");
 
-            String info = requireHealthy(docker.docker_info(), "docker info");
+            String info = requireHealthy(docker.info(), "docker info");
             String lowerInfo = info.toLowerCase(Locale.ROOT);
             require(lowerInfo.contains("server version") || lowerInfo.contains("containers"),
                     "docker info output is not recognizable");
 
-            String compose = docker.docker_compose_version();
+            String compose = docker.composeVersion();
             boolean composeAvailable = compose != null && !compose.isBlank() && !isFailureOutput(compose);
             String composePlugin = client.exec("docker compose version");
             boolean composePluginAvailable = composePlugin != null && !composePlugin.isBlank()
                     && !isFailureOutput(composePlugin);
             require(!composePluginAvailable || composeAvailable,
-                    "docker_compose_version did not fall back to the docker compose plugin");
+                    "composeVersion did not fall back to the docker compose plugin");
 
-            String psOutput = healthyOrEmpty(docker.docker_ps(), "docker ps");
-            String psAllOutput = healthyOrEmpty(docker.docker_ps_a(), "docker ps -a");
-            String psExitedOutput = healthyOrEmpty(docker.docker_ps_exited(), "docker ps exited");
-            String imagesOutput = healthyOrEmpty(docker.docker_images(), "docker images");
+            String psOutput = healthyOrEmpty(docker.ps(), "docker ps");
+            String psAllOutput = healthyOrEmpty(docker.psAll(), "docker ps -a");
+            String psExitedOutput = healthyOrEmpty(docker.psExited(), "docker ps exited");
+            String imagesOutput = healthyOrEmpty(docker.images(), "docker images");
 
             List<ShellDockerContainer> running = ShellDockerParser.ps(psOutput);
             List<ShellDockerContainer> all = ShellDockerParser.ps(psAllOutput);
@@ -124,12 +124,12 @@ public final class ShellJSchDockerReadOnlyRegression {
                 }
                 String containerId = container.getContainerId();
                 require(containerId != null && !containerId.isBlank(), "docker ps returned a blank container id");
-                String inspect = requireHealthy(docker.docker_inspect(containerId), "docker inspect");
+                String inspect = requireHealthy(docker.inspect(containerId), "docker inspect");
                 require(!inspect.isBlank(), "docker inspect output is blank");
-                String resourceOutput = docker.docker_resource(containerId);
+                String resourceOutput = docker.resource(containerId);
                 ShellDockerResource resource = ShellDockerParser.resource(resourceOutput);
                 require(resource != null, "docker resource parse returned null");
-                parsedPorts += ShellDockerParser.port(docker.docker_port(containerId)).size();
+                parsedPorts += ShellDockerParser.port(docker.port(containerId)).size();
                 parsedResources++;
                 inspectedContainers++;
             }
@@ -142,7 +142,7 @@ public final class ShellJSchDockerReadOnlyRegression {
                 }
                 String imageId = image.getImageId();
                 require(imageId != null && !imageId.isBlank(), "docker images returned a blank image id");
-                String historyOutput = healthyOrEmpty(docker.docker_history(imageId), "docker history");
+                String historyOutput = healthyOrEmpty(docker.history(imageId), "docker history");
                 parsedHistory += ShellDockerParser.history(historyOutput).size();
                 inspectedImages++;
             }
