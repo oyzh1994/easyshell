@@ -104,10 +104,8 @@ public interface ShellProcedureTarget<C extends ShellBaseClient & DBClient> exte
                         System.out.println(value);
                     }
                     """;
-            case DERBY -> """
-                    public static void execute(String value) {
-                    }
-                    """;
+            // Derby 过程只能引用外部 Java 方法，没有内联定义模板
+            case DERBY -> "";
             default -> "";
         };
     }

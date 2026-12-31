@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.data.derby.handler;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.data.ShellDataFileUtil;
 import cn.oyzh.easyshell.data.derby.util.DerbySqlSchemaRewriter;
@@ -22,6 +23,10 @@ import java.util.regex.Pattern;
  * @author oyzh
  */
 public class ShellDerbyDataRunSqlFileHandler extends DBDataRunFileHandler<String> {
+
+    private static final Pattern CREATE_SCHEMA = Pattern.compile(
+            "(?is)^\\s*CREATE\\s+SCHEMA\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?"
+                    + "(?:\"((?:[^\"]|\"\")*+)\"|([A-Za-z_][\\w$]*))\\s*;?\\s*$");
 
     private static final Pattern CREATE_TRIGGER = Pattern.compile(
             "(?is)^\\s*CREATE\\s+(?:FORCE\\s+)?TRIGGER\\s+"
@@ -58,6 +63,12 @@ public class ShellDerbyDataRunSqlFileHandler extends DBDataRunFileHandler<String
                 try {
                     sql = DerbySqlSchemaRewriter.rewriteStatement(
                             sql, sourceSchema, this.schema);
+                    // Derby 不支持 CREATE SCHEMA IF NOT EXISTS，且模式已存在时应跳过创建
+                    sql = this.normalizeCreateSchema(sql);
+                    if (sql == null) {
+                        this.processedIncr();
+                        continue;
+                    }
                     // 新增记录用批量处理，避免逐条事务提交
                     if (StringUtil.startWithIgnoreCase(sql.stripLeading(), "INSERT INTO ")) {
                         this.addInsert(sql);
@@ -70,7 +81,12 @@ public class ShellDerbyDataRunSqlFileHandler extends DBDataRunFileHandler<String
                         } else {
                             String dropTrigger = this.dropTriggerSql(sql);
                             if (dropTrigger != null) {
-                                this.client.executeSqlSimple(null, this.schema, dropTrigger);
+                                try {
+                                    this.client.executeSqlSimple(null, this.schema, dropTrigger);
+                                } catch (Exception dropEx) {
+                                    // 触发器尚不存在时 Derby 的 DROP TRIGGER 会报错，继续执行 CREATE TRIGGER
+                                    JulLog.debug("Drop derby trigger before create skipped: {}", dropEx.getMessage());
+                                }
                             }
                             this.client.executeSqlSimple(null, this.schema, sql);
                         }
@@ -108,6 +124,28 @@ public class ShellDerbyDataRunSqlFileHandler extends DBDataRunFileHandler<String
     @Override
     public boolean enableParallel() {
         return false;
+    }
+
+    /**
+     * 规范化 CREATE SCHEMA 语句，兼容 IF NOT EXISTS 并跳过已存在的模式。
+     *
+     * @param sql SQL
+     * @return 规范化后的 SQL，无需执行时返回 null
+     */
+    private String normalizeCreateSchema(String sql) {
+        Matcher matcher = CREATE_SCHEMA.matcher(sql);
+        if (!matcher.matches()) {
+            return sql;
+        }
+        String schema = StringUtil.blankToDefault(
+                unquote(matcher.group(1)), unquote(matcher.group(2)));
+        if (StringUtil.isBlank(schema)) {
+            return sql;
+        }
+        if (this.client.findSchema(schema) != null) {
+            return null;
+        }
+        return "CREATE SCHEMA " + DerbyGeneratorUtil.quote(schema);
     }
 
     /**

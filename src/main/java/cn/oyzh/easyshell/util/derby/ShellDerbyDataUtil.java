@@ -62,6 +62,11 @@ public final class ShellDerbyDataUtil {
             .appendOffsetId()
             .toFormatter();
 
+    private static final DateTimeFormatter TIMESTAMP_FORMATTER = new DateTimeFormatterBuilder()
+            .appendPattern("yyyy-MM-dd HH:mm:ss")
+            .appendFraction(ChronoField.NANO_OF_SECOND, 0, 9, true)
+            .toFormatter();
+
     /**
      * 构造ShellDerbyDataUtil实例
      */
@@ -461,7 +466,71 @@ public final class ShellDerbyDataUtil {
             String time = toTimeText(value);
             return time == null ? value : time;
         }
+        if (DBColumnUtil.isDateTimeType(DBDialect.DERBY, column.getType())) {
+            LocalDateTime dateTime = toLocalDateTime(value);
+            return dateTime == null ? value : dateTime.format(TIMESTAMP_FORMATTER);
+        }
         return value;
+    }
+
+    /**
+     * 转换为Local日期时间
+     *
+     * @param value 值
+     * @return 处理结果
+     */
+    private static LocalDateTime toLocalDateTime(Object value) {
+        if (value instanceof LocalDateTime dateTime) {
+            return dateTime;
+        }
+        if (value instanceof OffsetDateTime dateTime) {
+            return dateTime.toLocalDateTime();
+        }
+        if (value instanceof ZonedDateTime dateTime) {
+            return dateTime.toLocalDateTime();
+        }
+        if (value instanceof java.sql.Timestamp timestamp) {
+            return timestamp.toLocalDateTime();
+        }
+        if (value instanceof LocalDate date) {
+            return date.atStartOfDay();
+        }
+        if (value instanceof java.util.Date date) {
+            return date.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime();
+        }
+        if (value instanceof CharSequence text) {
+            String dateTime = text.toString().trim();
+            if (dateTime.isEmpty()) {
+                return null;
+            }
+            String normalized = dateTime.replace('T', ' ');
+            try {
+                // 带时区偏移的 ISO 文本先按偏移解析，再取本地时间部分
+                if (normalized.endsWith("Z") || normalized.matches(".*[+-]\\d{2}:?\\d{2}$")) {
+                    return OffsetDateTime.parse(dateTime.trim().replace(' ', 'T')).toLocalDateTime();
+                }
+                if (normalized.length() == 10) {
+                    return LocalDate.parse(normalized).atStartOfDay();
+                }
+                return LocalDateTime.parse(normalized, TIMESTAMP_FORMATTER);
+            } catch (DateTimeParseException ignored) {
+                try {
+                    // 兼容省略秒的 yyyy-MM-dd HH:mm 以及 Derby 原生的 -/. 分隔格式
+                    if (normalized.matches("\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}")) {
+                        return LocalDateTime.parse(normalized + ":00", TIMESTAMP_FORMATTER);
+                    }
+                    if (normalized.matches("\\d{4}-\\d{2}-\\d{2}-\\d{2}\\.\\d{2}\\.\\d{2}(\\.\\d+)?")) {
+                        String standard = normalized.replaceFirst(
+                                "^(\\d{4}-\\d{2}-\\d{2})-(\\d{2})\\.(\\d{2})\\.(\\d{2})(\\.\\d+)?$",
+                                "$1 $2:$3:$4$5");
+                        return LocalDateTime.parse(standard, TIMESTAMP_FORMATTER);
+                    }
+                } catch (DateTimeParseException ignoredAgain) {
+                    return null;
+                }
+            }
+        }
+        return null;
     }
 
     /**
@@ -617,12 +686,41 @@ public final class ShellDerbyDataUtil {
      * @return JDBC 绑定值
      */
     public static Object jdbcValue(DBColumn column, Object value) {
-        if (column != null && ShellDerbyColumnUtil.isJsonType(column.getType())) {
-            if (value instanceof byte[] bytes) {
-                return new String(bytes, StandardCharsets.UTF_8);
+        if (column != null) {
+            if (ShellDerbyColumnUtil.isJsonType(column.getType())) {
+                if (value instanceof byte[] bytes) {
+                    return new String(bytes, StandardCharsets.UTF_8);
+                }
+                if (value != null && !(value instanceof CharSequence)) {
+                    return JSON.toJSONString(value);
+                }
             }
-            if (value != null && !(value instanceof CharSequence)) {
-                return JSON.toJSONString(value);
+            if (value != null) {
+                String type = column.getType();
+                // Derby 的强类型时间列直接把字符串交给 setObject 时会按字符串字面量解析，
+                // ISO 的 T 分隔、省略秒或带时区的输入都会报 22007；统一解析后按 JDBC 时间类型绑定。
+                if (DBColumnUtil.isDateType(DBDialect.DERBY, type)) {
+                    LocalDate date = toLocalDate(value);
+                    if (date != null) {
+                        return java.sql.Date.valueOf(date);
+                    }
+                } else if (DBColumnUtil.isTimeType(DBDialect.DERBY, type)) {
+                    String timeText = toTimeText(value);
+                    if (timeText != null) {
+                        try {
+                            LocalTime time = timeText.indexOf('+') >= 0 || timeText.lastIndexOf('-') > 0
+                                    ? OffsetTime.parse(timeText, OFFSET_TIME_FORMATTER).toLocalTime()
+                                    : LocalTime.parse(timeText, TIME_FORMATTER);
+                            return java.sql.Time.valueOf(time);
+                        } catch (DateTimeParseException ignored) {
+                        }
+                    }
+                } else if (DBColumnUtil.isDateTimeType(DBDialect.DERBY, type)) {
+                    LocalDateTime dateTime = toLocalDateTime(value);
+                    if (dateTime != null) {
+                        return java.sql.Timestamp.valueOf(dateTime);
+                    }
+                }
             }
         }
         return valueStandardization(value);

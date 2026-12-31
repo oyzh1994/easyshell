@@ -157,17 +157,36 @@ public final class DerbyColumnDefinitionParser {
      */
     public static List<DerbyCheck> checksExcludingColumns(String createSql, List<DerbyColumn> columns) {
         Set<String> columnCheckNames = new java.util.HashSet<>();
+        Set<String> columnCheckClauses = new java.util.HashSet<>();
         if (columns != null) {
-            columns.stream()
-                    .map(DerbyColumn::getCheckName)
-                    .filter(StringUtil::isNotBlank)
-                    .map(name -> name.toLowerCase(Locale.ROOT))
-                    .forEach(columnCheckNames::add);
+            for (DerbyColumn column : columns) {
+                if (column == null) {
+                    continue;
+                }
+                if (StringUtil.isNotBlank(column.getCheckName())) {
+                    columnCheckNames.add(column.getCheckName().toLowerCase(Locale.ROOT));
+                }
+                if (StringUtil.isNotBlank(column.getCheck())) {
+                    columnCheckClauses.add(normalizeCheckClause(column.getCheck()));
+                }
+            }
         }
         return checks(createSql).stream()
                 .filter(check -> !columnCheckNames.contains(
                         StringUtil.blankToDefault(check.getName(), "").toLowerCase(Locale.ROOT)))
+                // showCreate 会去掉系统自动生成的约束名，解析后只能按检查条件匹配已回填的列级 CHECK
+                .filter(check -> !columnCheckClauses.contains(normalizeCheckClause(check.getClause())))
                 .toList();
+    }
+
+    /**
+     * 归一化检查条件，用于匹配同一约束在 showCreate 与字段属性中的文本。
+     *
+     * @param clause 检查条件
+     * @return 归一化结果
+     */
+    private static String normalizeCheckClause(String clause) {
+        return clause == null ? "" : clause.trim().replaceAll("\\s+", " ").toUpperCase(Locale.ROOT);
     }
 
     /**
@@ -386,6 +405,49 @@ public final class DerbyColumnDefinitionParser {
                 .filter(definition -> !isCheckConstraint(definition))
                 .toList();
         return constraints.isEmpty() ? null : String.join(",\n", constraints);
+    }
+
+    /**
+     * 移除已经由字段内联 UNIQUE 表达的单列唯一约束。
+     * <p>
+     * 克隆表时字段来自 selectColumns，单列唯一约束会标记为字段 unique 并内联输出；
+     * 如果同时保留 showCreate 解析出的表级 UNIQUE (col)，CREATE TABLE 会出现两个同列唯一约束，
+     * Derby 直接报 Constraints have the same set of columns, which is not allowed。
+     *
+     * @param constraints 表级约束
+     * @param columns     字段列表
+     * @return 过滤后的约束
+     */
+    public static String withoutColumnUniqueConstraints(String constraints, Collection<DerbyColumn> columns) {
+        if (StringUtil.isBlank(constraints)) {
+            return constraints;
+        }
+        Set<String> uniqueColumns = new HashSet<>();
+        if (columns != null) {
+            for (DerbyColumn column : columns) {
+                if (column != null && column.isUnique() && StringUtil.isNotBlank(column.getName())) {
+                    uniqueColumns.add(column.getName().toUpperCase(Locale.ROOT));
+                }
+            }
+        }
+        if (uniqueColumns.isEmpty()) {
+            return constraints;
+        }
+        Pattern singleUnique = Pattern.compile(
+                "(?is)^UNIQUE\\s*\\(\\s*(" + IDENTIFIER + ")\\s*\\)$");
+        List<String> kept = new ArrayList<>();
+        for (String definition : splitDefinitions(constraints)) {
+            String trimmed = definition.trim();
+            Matcher matcher = singleUnique.matcher(trimmed);
+            if (matcher.find()
+                    && uniqueColumns.contains(DerbyGeneratorUtil.unquote(matcher.group(1)).toUpperCase(Locale.ROOT))) {
+                continue;
+            }
+            if (!trimmed.isEmpty()) {
+                kept.add(trimmed);
+            }
+        }
+        return String.join(",\n", kept);
     }
 
     /**

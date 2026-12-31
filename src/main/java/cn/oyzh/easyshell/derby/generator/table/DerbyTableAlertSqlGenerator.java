@@ -122,8 +122,10 @@ public class DerbyTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
         // 索引/触发器依附于字段：先删再改字段，否则 Derby 不允许删除被索引引用的字段。
         // 创建放到表改名之后，避免定义里写了新表名时 ALTER 尚未执行导致 Table not found。
         this.appendIndexDrops(scripts, param, schema);
-        if (renamedTable) {
-            // 表改名时所有触发器都被视为依赖对象，必须全部先删后建
+        // 表改名或任一字段改名时，Derby 会把该表上所有触发器都视为依赖对象（即使触发器没引用被改名字段），
+        // 必须先全部删除，改名后再按新表名/新列名重建
+        boolean triggerRecreateAll = renamedTable || !renamedColumns.isEmpty();
+        if (triggerRecreateAll) {
             if (param.getTriggers() != null) {
                 for (DBTrigger trigger : param.getTriggers()) {
                     if (trigger == null || trigger.isCreated() || StringUtil.isBlank(trigger.originalName())) {
@@ -207,7 +209,8 @@ public class DerbyTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
         }
         // 改名之后再建索引/触发器，统一按最终表名归一化定义并限定模式。
         this.appendIndexCreates(scripts, param, schema, targetTableName);
-        this.appendTriggerCreates(scripts, param, schema, originalName, targetTableName, renamedTable);
+        this.appendTriggerCreates(scripts, param, schema, originalName, targetTableName,
+                triggerRecreateAll, renamedColumns);
         this.sqlBuilder.append(String.join(";\n", scripts));
         if (!scripts.isEmpty()) {
             this.sqlBuilder.append(';');
@@ -274,7 +277,8 @@ public class DerbyTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
      */
     private static void appendTriggerCreates(List<String> scripts, DBTableAlertParam<?> param,
                                              String schema, String originalTableName,
-                                             String targetTableName, boolean recreateAll) {
+                                             String targetTableName, boolean recreateAll,
+                                             Map<String, String> renamedColumns) {
         if (param.getTriggers() == null) {
             return;
         }
@@ -282,10 +286,20 @@ public class DerbyTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
             if (trigger == null || trigger.isDeleted() || StringUtil.isBlank(trigger.getDefinition())) {
                 continue;
             }
-            if (!recreateAll && !trigger.isCreated() && !trigger.isChangedDefinition()) {
+            boolean unchanged = !trigger.isCreated() && !trigger.isChangedDefinition();
+            if (!recreateAll && unchanged) {
                 continue;
             }
-            String definition = ((DerbyTrigger) trigger).normalizedDefinition(targetTableName, targetTableName);
+            DerbyTrigger source = (DerbyTrigger) trigger;
+            // 未被改动的触发器随字段改名被动重建时，主体里引用的原列名要换成新列名
+            if (unchanged && !renamedColumns.isEmpty()) {
+                DerbyTrigger copy = new DerbyTrigger();
+                copy.copy(source);
+                copy.setDefinition(DerbyGeneratorUtil.replaceColumnReferences(
+                        source.getDefinition(), renamedColumns));
+                source = copy;
+            }
+            String definition = source.normalizedDefinition(targetTableName, targetTableName);
             // 触发器主体里可能引用被改名的原表，统一按新表名重写
             if (recreateAll && StringUtil.isNotBlank(originalTableName)) {
                 definition = DerbyGeneratorUtil.replaceTableReference(definition,

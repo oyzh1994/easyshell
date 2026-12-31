@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.derby.object;
 
 import cn.oyzh.common.object.ObjectCopier;
+import cn.oyzh.easyshell.db.record.ShellRecordUtil;
 import cn.oyzh.easyshell.derby.object.DerbyColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.object.DBObject;
@@ -287,6 +288,9 @@ public class DerbyRecord extends DBObject implements DBRecord, ObjectCopier<Derb
                 continue;
             }
             if (column.isAutoIncrement() && property.get() == null) {
+                continue;
+            }
+            if (ShellRecordUtil.isUnresolvedDefaultExpression(column, property.get())) {
                 continue;
             }
             recordData.put(column, property.get());

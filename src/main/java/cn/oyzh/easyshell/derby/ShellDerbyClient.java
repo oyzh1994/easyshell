@@ -101,6 +101,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -1060,14 +1061,425 @@ public class ShellDerbyClient implements ShellBaseClient, DBClient {
 
     @Override
     public void renameTable(DBRenameParam entry) {
-        String schema = entry.getSchema();
+        String schema = this.schemaName(entry.getDbName(), entry.getSchema());
         String oldName = entry.getName();
         String newName = entry.getNewName();
-        //        this.renameTable(this.scopeOf(database, schema), oldName, newName);
         oldName = this.requireExistingObject(schema, oldName, "table");
         this.requireAvailableName(schema, newName, oldName);
-        this.executeSqlSimple(null, this.schema(), "RENAME TABLE " + DerbyGeneratorUtil.qualified(schema, oldName)
-                + " TO " + DerbyGeneratorUtil.quote(newName));
+        if (StringUtil.equalsIgnoreCase(oldName, newName)) {
+            return;
+        }
+        // Derby 的 RENAME TABLE 在表存在约束（包括自引用外键）时会直接拒绝，无法通过 SQL 语法完成；
+        // 按业务语义重建：先创建新表并复制数据、约束、索引，再删除旧表并迁移依赖对象。
+        String createSql = this.showCreate(schema, oldName);
+        List<DerbyColumn> tableColumns = this.selectColumns(new DBColumnSelectParam(null, schema, oldName));
+        Map<String, Long> identityNextValues = this.identityNextValues(schema, oldName, tableColumns);
+        List<DerbyTrigger> triggers = this.selectTriggers(DBTriggerSelectParam.of(null, schema, oldName));
+        Map<String, DerbyView> savedViews = this.loadDependentViews(schema, oldName);
+        String sourceTableName = oldName;
+        List<InboundForeignKey> inboundForeignKeys = this.loadInboundForeignKeys(schema, sourceTableName).stream()
+                .filter(item -> !(StringUtil.equalsIgnoreCase(item.schema(), schema)
+                        && StringUtil.equalsIgnoreCase(item.table(), sourceTableName)))
+                .toList();
+        List<DerbyIndex> indexes = this.selectIndexes(this.indexesParam(null, schema, oldName));
+
+        StringBuilder createScript = new StringBuilder(this.tableCopyScript(
+                schema, oldName, newName, createSql, tableColumns, true, true));
+        for (Map.Entry<String, Long> identity : identityNextValues.entrySet()) {
+            createScript.append("ALTER TABLE ").append(DerbyGeneratorUtil.qualified(schema, newName))
+                    .append(" ALTER COLUMN ").append(DerbyGeneratorUtil.quote(identity.getKey()))
+                    .append(" RESTART WITH ").append(identity.getValue()).append(";\n");
+        }
+        List<TempIndex> tempIndexes = new ArrayList<>();
+        if (indexes != null) {
+            for (DerbyIndex index : indexes) {
+                if (index == null || index.isInvalid()) {
+                    continue;
+                }
+                String tempName = index.getName() + DBUtil.genCloneName();
+                String tempSql = DerbyGeneratorUtil.replaceCreateObjectName(index.getDefinition(), tempName);
+                tempSql = DerbyGeneratorUtil.replaceTableReference(tempSql, oldName, newName, true);
+                tempSql = DerbyGeneratorUtil.qualifyCreateIndex(tempSql, schema);
+                createScript.append(tempSql).append(";\n");
+                tempIndexes.add(new TempIndex(tempName, index.getName(), tempSql, index.getDefinition()));
+            }
+        }
+
+        // 第一阶段：只创建新表并复制数据，失败则清理新表，旧表保持不变。
+        try {
+            this.executeSqlSimple(null, this.schema(), createScript.toString());
+        } catch (Exception ex) {
+            this.dropTableQuietly(schema, newName);
+            throw new ShellException(ex);
+        }
+
+        List<DerbyView> droppedViews = new ArrayList<>();
+        List<InboundForeignKey> droppedForeignKeys = new ArrayList<>();
+        try {
+            // 视图与入站外键会阻塞 DROP TABLE，需先临时移除。
+            this.dropDependentViews(schema, savedViews.values(), droppedViews);
+            for (InboundForeignKey inbound : inboundForeignKeys) {
+                this.executeSqlSimple(null, this.schema(),
+                        "ALTER TABLE " + DerbyGeneratorUtil.qualified(inbound.schema(), inbound.table())
+                                + " DROP CONSTRAINT " + DerbyGeneratorUtil.quote(inbound.constraintName()));
+                droppedForeignKeys.add(inbound);
+            }
+            this.executeSqlSimple(null, this.schema(),
+                    "DROP TABLE " + DerbyGeneratorUtil.qualified(schema, oldName));
+        } catch (Exception ex) {
+            // 旧表仍存在：恢复已移除的依赖并清理新表。
+            for (InboundForeignKey inbound : droppedForeignKeys) {
+                try {
+                    this.executeSqlSimple(null, this.schema(),
+                            "ALTER TABLE " + DerbyGeneratorUtil.qualified(inbound.schema(), inbound.table())
+                                    + " ADD " + inbound.constraintSql());
+                } catch (Exception restoreEx) {
+                    JulLog.warn("Restore derby foreign key failed: {}", restoreEx.getMessage());
+                }
+            }
+            if (!droppedViews.isEmpty()) {
+                try {
+                    this.createViewsWithRetry(schema, droppedViews);
+                } catch (Exception restoreEx) {
+                    JulLog.warn("Restore derby views failed: {}", restoreEx.getMessage());
+                }
+            }
+            this.dropTableQuietly(schema, newName);
+            throw new ShellException(ex);
+        }
+
+        // 第二阶段：旧表已删除，把依赖对象切换到新表，并恢复原始索引名。
+        try {
+            for (InboundForeignKey inbound : inboundForeignKeys) {
+                String constraintSql = DerbyGeneratorUtil.replaceTableReference(
+                        inbound.constraintSql(), oldName, newName, true);
+                this.executeSqlSimple(null, this.schema(),
+                        "ALTER TABLE " + DerbyGeneratorUtil.qualified(inbound.schema(), inbound.table())
+                                + " ADD " + constraintSql);
+            }
+            for (TempIndex index : tempIndexes) {
+                String originalSql = DerbyGeneratorUtil.replaceTableReference(
+                        index.originalDefinition(), oldName, newName, true);
+                originalSql = DerbyGeneratorUtil.qualifyCreateIndex(originalSql, schema);
+                // Derby 会把同表同列索引静默合并到先创建的索引，必须先删临时索引再建原名索引
+                this.executeSqlSimple(null, this.schema(),
+                        "DROP INDEX " + DerbyGeneratorUtil.qualified(schema, index.tempName()));
+                try {
+                    this.executeSqlSimple(null, this.schema(), originalSql);
+                } catch (Exception ex) {
+                    try {
+                        this.executeSqlSimple(null, this.schema(), index.tempDefinition());
+                    } catch (Exception restoreEx) {
+                        JulLog.warn("Restore derby temp index failed: {}", restoreEx.getMessage());
+                    }
+                    throw ex;
+                }
+            }
+            for (DerbyTrigger trigger : triggers) {
+                if (trigger == null || trigger.isInvalid()) {
+                    continue;
+                }
+                String triggerSql = trigger.toCreateSql(newName);
+                triggerSql = DerbyGeneratorUtil.replaceTableReference(triggerSql, oldName, newName, true);
+                this.executeSqlSimple(null, this.schema(), triggerSql);
+            }
+            if (!savedViews.isEmpty()) {
+                for (DerbyView view : savedViews.values()) {
+                    view.setDefinition(DerbyGeneratorUtil.replaceTableReference(
+                            view.getDefinition(), oldName, newName, true));
+                }
+                this.createViewsWithRetry(schema, savedViews.values());
+            }
+        } catch (Exception ex) {
+            throw new ShellException(ex);
+        }
+    }
+
+    /**
+     * 临时索引记录。
+     *
+     * @param tempName           临时索引名
+     * @param originalName       原索引名
+     * @param originalDefinition 原索引定义
+     */
+
+    private record TempIndex(String tempName, String originalName,
+                             String tempDefinition, String originalDefinition) {
+    }
+
+    /**
+     * 构造复制表的建表与数据复制 SQL。
+     *
+     * @param schema            模式名称
+     * @param sourceName        源表名称
+     * @param targetName        目标表名称
+     * @param createSql         源表建表 SQL
+     * @param tableColumns      源表字段
+     * @param includeRecords    是否复制数据
+     * @param remapSelfReference 是否把自引用外键改指向目标表
+     * @return SQL 脚本
+     */
+    private String tableCopyScript(String schema, String sourceName, String targetName, String createSql,
+                                   List<DerbyColumn> tableColumns, boolean includeRecords,
+                                   boolean remapSelfReference) {
+        List<String> constraints = new ArrayList<>();
+        String baseConstraints = DerbyColumnDefinitionParser.baseTableConstraints(createSql);
+        if (StringUtil.isNotBlank(baseConstraints)) {
+            // 单列唯一约束已由字段内联 UNIQUE 输出，不能再重复拼表级 UNIQUE (col)
+            baseConstraints = DerbyColumnDefinitionParser.withoutConstraintNames(baseConstraints);
+            baseConstraints = DerbyColumnDefinitionParser.withoutColumnUniqueConstraints(baseConstraints, tableColumns);
+            if (StringUtil.isNotBlank(baseConstraints)) {
+                constraints.add(baseConstraints);
+            }
+        }
+        List<DerbyForeignKey> foreignKeys = DerbyColumnDefinitionParser.foreignKeys(createSql);
+        if (foreignKeys != null) {
+            for (DerbyForeignKey item : foreignKeys) {
+                if (item == null || item.isInvalid()) {
+                    continue;
+                }
+                String constraintSql = item.toConstraintSql();
+                String refSchema = item.explicitReferencedSchema();
+                if (remapSelfReference
+                        && StringUtil.equalsIgnoreCase(item.getReferencedTable(), sourceName)
+                        && (StringUtil.isBlank(refSchema) || StringUtil.equalsIgnoreCase(refSchema, schema))) {
+                    constraintSql = DerbyGeneratorUtil.replaceTableReference(
+                            constraintSql, sourceName, targetName, true);
+                }
+                constraints.add(DerbyColumnDefinitionParser.withoutConstraintName(constraintSql));
+            }
+        }
+        // 已回填到字段的列级 CHECK 由字段定义内联输出，表级检查跳过它们避免重复
+        List<DerbyCheck> checks = DerbyColumnDefinitionParser.checksExcludingColumns(createSql, tableColumns);
+        if (checks != null) {
+            for (DerbyCheck item : checks) {
+                if (item == null || item.isInvalid()) {
+                    continue;
+                }
+                constraints.add(DerbyColumnDefinitionParser.withoutConstraintName(item.toConstraintSql()));
+            }
+        }
+        StringBuilder script = new StringBuilder(DerbyTableCreateSqlGenerator.createTable(
+                schema, targetName, tableColumns, String.join(",\n", constraints))).append('\n');
+        if (includeRecords) {
+            List<String> columns = tableColumns.stream()
+                    .filter(column -> !column.isGenerated())
+                    .map(column -> DerbyGeneratorUtil.quote(column.getName()))
+                    .toList();
+            if (!columns.isEmpty()) {
+                String columnSql = String.join(", ", columns);
+                script.append("INSERT INTO ").append(DerbyGeneratorUtil.qualified(schema, targetName))
+                        .append(" (").append(columnSql).append(") SELECT ")
+                        .append(columnSql).append(" FROM ")
+                        .append(DerbyGeneratorUtil.qualified(schema, sourceName)).append(";\n");
+            }
+        }
+        return script.toString();
+    }
+
+    /**
+     * 获取自增列重命名后的下一个可用值。
+     *
+     * @param schema    模式名称
+     * @param tableName 表名称
+     * @param columns   字段集合
+     * @return 字段名与下一个值
+     */
+    public Map<String, Long> identityNextValues(String schema, String tableName, List<DerbyColumn> columns) {
+        Map<String, Long> result = new LinkedHashMap<>();
+        if (columns == null) {
+            return result;
+        }
+        for (DerbyColumn column : columns) {
+            if (column == null || !column.isAutoIncrement()) {
+                continue;
+            }
+            Long next = this.peekIdentity(schema, tableName);
+            if (next == null) {
+                Long start = column.getIdentityStart();
+                Long max = this.maxColumnValue(schema, tableName, column.getName());
+                if (max != null) {
+                    long increment = column.getIdentityIncrement() == null ? 1L : column.getIdentityIncrement();
+                    next = max + increment;
+                } else {
+                    next = start == null ? 1L : start;
+                }
+            }
+            result.put(column.getName(), next);
+        }
+        return result;
+    }
+
+    /**
+     * 读取自增列下一个待生成值。
+     *
+     * @param schema    模式名称
+     * @param tableName 表名称
+     * @return 下一个值，读取失败返回 null
+     */
+    private Long peekIdentity(String schema, String tableName) {
+        try (PreparedStatement statement = this.connection().prepareStatement(
+                "VALUES SYSCS_UTIL.SYSCS_PEEK_AT_IDENTITY(?, ?)")) {
+            statement.setString(1, schema);
+            statement.setString(2, tableName);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    long value = resultSet.getLong(1);
+                    return resultSet.wasNull() ? null : value;
+                }
+            }
+        } catch (Exception ex) {
+            JulLog.debug("Peek derby identity failed: {}", ex.getMessage());
+        }
+        return null;
+    }
+
+    /**
+     * 查询列最大值。
+     *
+     * @param schema     模式名称
+     * @param tableName  表名称
+     * @param columnName 列名称
+     * @return 最大值，失败或空表返回 null
+     */
+    private Long maxColumnValue(String schema, String tableName, String columnName) {
+        String sql = "SELECT MAX(" + DerbyGeneratorUtil.quote(columnName) + ") FROM "
+                + DerbyGeneratorUtil.qualified(schema, tableName);
+        try (Statement statement = this.connection().createStatement();
+             ResultSet resultSet = statement.executeQuery(sql)) {
+            if (resultSet.next()) {
+                long value = resultSet.getLong(1);
+                return resultSet.wasNull() ? null : value;
+            }
+        } catch (Exception ex) {
+            JulLog.debug("Query derby identity max failed: {}", ex.getMessage());
+        }
+        return null;
+    }
+
+    /**
+     * 加载直接或间接依赖指定表的视图。
+     *
+     * @param schema    模式名称
+     * @param tableName 表名称
+     * @return 视图名称与视图对象
+     */
+    private Map<String, DerbyView> loadDependentViews(String schema, String tableName) {
+        Map<String, DerbyView> result = new LinkedHashMap<>();
+        List<DerbyView> views = this.<DerbyView>selectViews(null, schema);
+        if (views == null || views.isEmpty()) {
+            return result;
+        }
+        for (DerbyView view : views) {
+            if (view != null && StringUtil.isNotBlank(view.getDefinition())
+                    && DerbyGeneratorUtil.referencesTable(view.getDefinition(), tableName)) {
+                result.put(view.getName(), view);
+            }
+        }
+        boolean changed = true;
+        while (changed) {
+            changed = false;
+            for (DerbyView view : views) {
+                if (view == null || StringUtil.isBlank(view.getName())
+                        || result.containsKey(view.getName())
+                        || StringUtil.isBlank(view.getDefinition())) {
+                    continue;
+                }
+                for (String name : result.keySet()) {
+                    if (DerbyGeneratorUtil.referencesTable(view.getDefinition(), name)) {
+                        result.put(view.getName(), view);
+                        changed = true;
+                        break;
+                    }
+                }
+            }
+        }
+        return result;
+    }
+
+    /**
+     * 按依赖顺序删除视图（被依赖视图先删，失败重试）。
+     *
+     * @param schema      模式名称
+     * @param views       待删除视图
+     * @param droppedViews 已删除视图记录
+     */
+    private void dropDependentViews(String schema, Collection<DerbyView> views, List<DerbyView> droppedViews) {
+        if (views == null || views.isEmpty()) {
+            return;
+        }
+        List<DerbyView> pending = new ArrayList<>(views);
+        while (!pending.isEmpty()) {
+            boolean progress = false;
+            Exception firstError = null;
+            for (DerbyView view : new ArrayList<>(pending)) {
+                try {
+                    String viewSchema = StringUtil.blankToDefault(view.getSchema(), schema);
+                    this.executeSqlSimple(null, this.schema(),
+                            "DROP VIEW " + DerbyGeneratorUtil.qualified(viewSchema, view.getName()));
+                    droppedViews.add(view);
+                    pending.remove(view);
+                    progress = true;
+                } catch (Exception ex) {
+                    if (firstError == null) {
+                        firstError = ex;
+                    }
+                }
+            }
+            if (!progress) {
+                throw new ShellException(firstError);
+            }
+        }
+    }
+
+    /**
+     * 重建视图，自动处理视图间依赖顺序。
+     *
+     * @param schema 模式名称
+     * @param views  视图集合
+     */
+    private void createViewsWithRetry(String schema, Collection<DerbyView> views) {
+        if (views == null || views.isEmpty()) {
+            return;
+        }
+        List<DerbyView> pending = new ArrayList<>(views);
+        while (!pending.isEmpty()) {
+            boolean progress = false;
+            Exception firstError = null;
+            for (DerbyView view : new ArrayList<>(pending)) {
+                try {
+                    String viewSchema = StringUtil.blankToDefault(view.getSchema(), schema);
+                    this.executeSqlSimple(null, this.schema(), DerbyViewCreateSqlGenerator.createView(
+                            viewSchema, view.getName(), view.getDefinition()));
+                    pending.remove(view);
+                    progress = true;
+                } catch (Exception ex) {
+                    if (firstError == null) {
+                        firstError = ex;
+                    }
+                }
+            }
+            if (!progress) {
+                throw new ShellException(firstError);
+            }
+        }
+    }
+
+    /**
+     * 静默删除新表，用于失败回滚。
+     *
+     * @param schema    模式名称
+     * @param tableName 表名称
+     */
+    private void dropTableQuietly(String schema, String tableName) {
+        try {
+            if (this.selectTable(this.tableParam(null, schema, tableName)) != null) {
+                this.executeSqlSimple(null, this.schema(),
+                        "DROP TABLE " + DerbyGeneratorUtil.qualified(schema, tableName));
+            }
+        } catch (Exception ex) {
+            JulLog.warn("Drop derby table failed: {}", ex.getMessage());
+        }
     }
 
     @Override
@@ -1089,40 +1501,8 @@ public class ShellDerbyClient implements ShellBaseClient, DBClient {
         }
         String createSql = this.showCreate(schema, sourceName);
         List<DerbyColumn> tableColumns = this.selectColumns(new DBColumnSelectParam(null, schema, sourceName));
-        List<String> constraints = new ArrayList<>();
-        String baseConstraints = DerbyColumnDefinitionParser.baseTableConstraints(createSql);
-        if (StringUtil.isNotBlank(baseConstraints)) {
-            constraints.add(DerbyColumnDefinitionParser.withoutConstraintNames(baseConstraints));
-        }
-        List<DerbyForeignKey> foreignKeys = DerbyColumnDefinitionParser.foreignKeys(createSql);
-        if (foreignKeys != null) {
-            foreignKeys.stream()
-                    .filter(item -> item != null && !item.isInvalid())
-                    .map(item -> DerbyColumnDefinitionParser.withoutConstraintName(item.toConstraintSql()))
-                    .forEach(constraints::add);
-        }
-        List<DerbyCheck> checks = DerbyColumnDefinitionParser.checks(createSql);
-        if (checks != null) {
-            checks.stream()
-                    .filter(item -> item != null && !item.isInvalid())
-                    .map(item -> DerbyColumnDefinitionParser.withoutConstraintName(item.toConstraintSql()))
-                    .forEach(constraints::add);
-        }
-        StringBuilder script = new StringBuilder(DerbyTableCreateSqlGenerator.createTable(
-                schema, targetName, tableColumns, String.join(",\n", constraints))).append('\n');
-        if (includeRecords) {
-            List<String> columns = tableColumns.stream()
-                    .filter(column -> !column.isGenerated())
-                    .map(column -> DerbyGeneratorUtil.quote(column.getName()))
-                    .toList();
-            if (!columns.isEmpty()) {
-                String columnSql = String.join(", ", columns);
-                script.append("INSERT INTO ").append(DerbyGeneratorUtil.qualified(schema, targetName))
-                        .append(" (").append(columnSql).append(") SELECT ")
-                        .append(columnSql).append(" FROM ")
-                        .append(DerbyGeneratorUtil.qualified(schema, sourceName)).append(";\n");
-            }
-        }
+        StringBuilder script = new StringBuilder(this.tableCopyScript(
+                schema, sourceName, targetName, createSql, tableColumns, includeRecords, false));
         for (DerbyIndex index : this.selectIndexes(this.indexesParam(null, schema, sourceName))) {
             if (index.isInvalid()) {
                 continue;
@@ -3286,6 +3666,7 @@ public class ShellDerbyClient implements ShellBaseClient, DBClient {
                         routine.setExternalMethodMode(true);
                         routine.setParams(DerbyRoutineSqlGenerator.parseParams(aliasInfo, function));
                         routine.setDeterministic(DerbyRoutineSqlGenerator.parseDeterministic(aliasInfo));
+                        routine.setSqlDataAccess(DerbyRoutineSqlGenerator.parseSqlDataAccess(aliasInfo));
                         routine.setDataType(DerbyRoutineSqlGenerator.parseReturnType(aliasInfo));
                         // Derby 的 SPECIFICNAME 是系统生成的内部标识（SQL000...），
                         // 不是用户可辨识的重载名；写入模型会让树节点显示内部哈希后缀。
@@ -4050,7 +4431,8 @@ public class ShellDerbyClient implements ShellBaseClient, DBClient {
             connection.setAutoCommit(false);
             statement = connection.createStatement();
             for (String sql : sqlList) {
-                result += statement.executeUpdate(sql);
+                // Derby JDBC 不接受语句末尾分号，生成器默认带分号，批量执行前统一清理
+                result += statement.executeUpdate(DerbyGeneratorUtil.stripSemicolon(sql));
             }
             connection.commit();
             return result;

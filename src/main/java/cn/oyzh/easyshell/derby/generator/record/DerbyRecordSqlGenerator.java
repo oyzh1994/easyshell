@@ -102,8 +102,13 @@ public final class DerbyRecordSqlGenerator {
             }
             return "JSON " + DerbyGeneratorUtil.literal(String.valueOf(value));
         }
-        if ("UUID".equals(ShellDerbyColumnUtil.normalizeType(column.getType()))) {
+        String type = ShellDerbyColumnUtil.normalizeType(column.getType());
+        if ("UUID".equals(type)) {
             return "UUID " + DerbyGeneratorUtil.literal(String.valueOf(value));
+        }
+        // Derby 的 BLOB 不能直接接收位串字面量，需要显式 CAST
+        if (("BLOB".equals(type) || "BINARY LARGE OBJECT".equals(type)) && value instanceof byte[] bytes) {
+            return "CAST(" + DerbyGeneratorUtil.literal(bytes) + " AS BLOB)";
         }
         return DerbyGeneratorUtil.literal(value);
     }

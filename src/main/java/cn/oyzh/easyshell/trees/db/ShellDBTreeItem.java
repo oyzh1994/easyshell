@@ -877,6 +877,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             // case IRIS -> "/tabs/iris/procedure/shellIrisProcedureAdvanced.fxml";
             case IRIS -> null;
             case H2 -> "/tabs/h2/routine/shellH2RoutineAdvanced.fxml";
+            case DERBY -> "/tabs/derby/routine/shellDerbyRoutineAdvanced.fxml";
             default -> null;
         };
     }

@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.derby;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.db.sequence.ShellSequenceTarget;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.derby.object.DerbySchema;
 import cn.oyzh.easyshell.internal.ShellPrototype;
@@ -296,6 +297,21 @@ public class DerbyTableDesignUiSmokeTest {
         Object dialect = invoke(preview, "getDialect");
         String sql = (String) invoke(preview, "getTextTrim");
         return new UIState(names, sql, (DBDialect) dialect);
+    }
+
+    /**
+     * Derby 序列不支持 CACHE，设计页应禁用缓存字段，避免用户修改缓存后保存不生效。
+     */
+    @Test
+    public void derbySequenceDisablesUnsupportedCacheField() {
+        assertFalse("Derby 不支持 CACHE，应禁用缓存字段",
+                this.schemaItem.supportsSequenceField(null, ShellSequenceTarget.SequenceField.CACHE));
+        assertTrue(this.schemaItem.supportsSequenceField(null, ShellSequenceTarget.SequenceField.MIN));
+        assertTrue(this.schemaItem.supportsSequenceField(null, ShellSequenceTarget.SequenceField.MAX));
+        assertTrue(this.schemaItem.supportsSequenceField(null, ShellSequenceTarget.SequenceField.CURRENT));
+        assertTrue(this.schemaItem.supportsSequenceField(null, ShellSequenceTarget.SequenceField.INCREMENT));
+        assertTrue(this.schemaItem.supportsSequenceField(null, ShellSequenceTarget.SequenceField.CYCLE));
+        assertFalse("Derby 不支持 ORDER", this.schemaItem.supportsSequenceOrder());
     }
 
     private static final class UIState {

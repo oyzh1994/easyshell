@@ -13,6 +13,7 @@ import cn.oyzh.easyshell.derby.object.DerbySequence;
 import cn.oyzh.easyshell.derby.object.DerbyTable;
 import cn.oyzh.easyshell.derby.object.DerbyTrigger;
 import cn.oyzh.easyshell.derby.object.DerbyView;
+import cn.oyzh.easyshell.db.sequence.ShellSequenceTarget;
 import cn.oyzh.easyshell.query.ShellQueryEditor;
 import cn.oyzh.easyshell.query.derby.ShellDerbyQueryUtil;
 import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionsTreeItem;
@@ -205,6 +206,12 @@ public class ShellDerbySchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScope
     @Override
     public boolean supportsSequenceOrder() {
         return false;
+    }
+
+    @Override
+    public boolean supportsSequenceField(DBSequence sequence, ShellSequenceTarget.SequenceField field) {
+        // Derby CREATE SEQUENCE 不支持 CACHE，界面不提供缓存字段，避免修改缓存值后不生效
+        return field != ShellSequenceTarget.SequenceField.CACHE;
     }
 
     @Override

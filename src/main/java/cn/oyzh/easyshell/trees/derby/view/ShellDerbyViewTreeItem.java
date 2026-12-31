@@ -15,8 +15,12 @@ import cn.oyzh.easyshell.trees.db.value.ShellDBViewTreeItemValue;
 import cn.oyzh.easyshell.trees.derby.schema.ShellDerbySchemaTreeItem;
 import cn.oyzh.easyshell.db.data.ShellDataViewFactory;
 import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
+import cn.oyzh.fx.db.record.DBRecord;
 import cn.oyzh.fx.db.record.DBRecordData;
+import cn.oyzh.fx.db.record.DBRecordFilter;
 import cn.oyzh.fx.db.record.DBRecordPrimaryKey;
+import cn.oyzh.common.dto.Paging;
 import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 import java.util.Map;
 import javafx.scene.control.MenuItem;
@@ -359,6 +363,27 @@ public class ShellDerbyViewTreeItem extends ShellDBViewTreeItem<ShellDBViewTreeI
     }
 
     @Override
+    public Paging<? extends DBRecord> recordPage(long pageNo, long limit,
+                                                 List<? extends DBRecordFilter> filters,
+                                                 List<? extends DBColumn> columns) {
+        // 记录查询始终直接读视图本身，非可更新视图只读展示，不能要求先解析更新映射
+        DBRecordSelectParam<DBColumn, DBRecordPrimaryKey<?>> param =
+                new DBRecordSelectParam<>(this.dbName(), this.schema());
+        param.setLimit(limit);
+        param.setStart(pageNo * limit);
+        param.setFilters(ShellDerbyViewTreeItem.<DBRecordFilter>cast(filters));
+        param.setColumns(ShellDerbyViewTreeItem.<DBColumn>cast(columns));
+        param.setReadonly(this.recordReadonly());
+        param.setTableName(this.viewName());
+        this.client().applyScope(param, this.dbName(), this.schema());
+        List<? extends DBRecord> rows = this.client().selectRecords(param);
+        long count = this.client().selectRecordCount(param);
+        Paging<DBRecord> paging = new Paging<>(ShellDerbyViewTreeItem.<DBRecord>cast(rows), limit, count);
+        paging.currentPage(pageNo);
+        return paging;
+    }
+
+    @Override
     protected DBRecordPrimaryKey<?> mapPrimaryKey(DBRecordPrimaryKey<?> primaryKey) {
         return this.mapPrimaryKey((DerbyRecordPrimaryKey) primaryKey, this.requireUpdateMapping());
     }
@@ -526,5 +551,17 @@ public class ShellDerbyViewTreeItem extends ShellDBViewTreeItem<ShellDBViewTreeI
         // 旧实现：基类视图菜单未接入导出时由 Derby 方言在此补；现基类已与表节点同位置统一接入，
         // 此处再加会出现两条「导出数据」，旧行注释保留
         // items.add(MenuItemHelper.exportData(this::export));
+    }
+
+    /**
+     * 泛型类型转换。
+     *
+     * @param list 原始列表
+     * @param <T>  目标类型
+     * @return 转换后的列表
+     */
+    @SuppressWarnings("unchecked")
+    private static <T> List<T> cast(List<?> list) {
+        return (List<T>) list;
     }
 }

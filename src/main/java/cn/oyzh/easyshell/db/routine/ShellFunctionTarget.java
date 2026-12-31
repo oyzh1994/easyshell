@@ -114,11 +114,8 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
                         return value;
                     }
                     """;
-            case DERBY -> """
-                    public static int evaluate(int value) {
-                        return value;
-                    }
-                    """;
+            // Derby 例程只能引用外部 Java 方法，没有内联定义模板
+            case DERBY -> "";
             default -> "";
         };
     }

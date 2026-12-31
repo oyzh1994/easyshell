@@ -68,6 +68,10 @@ public final class DerbyRoutineSqlGenerator {
             sql.append(" RETURNS ").append(returnType);
         }
         sql.append(" LANGUAGE JAVA PARAMETER STYLE JAVA");
+        String sqlDataAccess = normalizeSqlDataAccess(routine.getSqlDataAccess());
+        if (StringUtil.isNotBlank(sqlDataAccess)) {
+            sql.append(" ").append(sqlDataAccess);
+        }
         if (routine.isDeterministic()) {
             sql.append(" DETERMINISTIC");
         }
@@ -123,21 +127,16 @@ public final class DerbyRoutineSqlGenerator {
 
     /**
      * 外部 Java 方法名。
+     * <p>Derby 不支持内联源码，必须显式提供 class.method 形式的外部方法，不能回退到定义文本。</p>
      *
      * @param routine 例程
      * @return 方法名
      */
     public static String externalName(DerbyRoutine routine) {
-        if (routine == null) {
+        if (routine == null || StringUtil.isBlank(routine.getExternalName())) {
             return null;
         }
-        if (routine.isExternalMethodMode() && StringUtil.isNotBlank(routine.getExternalName())) {
-            return routine.getExternalName().trim();
-        }
-        if (StringUtil.isNotBlank(routine.getExternalName())) {
-            return routine.getExternalName().trim();
-        }
-        return StringUtil.isBlank(routine.getDefinition()) ? null : routine.getDefinition().trim();
+        return routine.getExternalName().trim();
     }
 
     /**
@@ -306,6 +305,49 @@ public final class DerbyRoutineSqlGenerator {
             return null;
         }
         return DerbyGeneratorUtil.unquote(aliasInfo.substring(0, left).trim());
+    }
+
+    /**
+     * 规范化 SQL 数据访问级别。
+     *
+     * @param sqlDataAccess 数据访问级别
+     * @return 规范化值，未知或为空返回 null
+     */
+    public static String normalizeSqlDataAccess(String sqlDataAccess) {
+        if (StringUtil.isBlank(sqlDataAccess)) {
+            return null;
+        }
+        String value = sqlDataAccess.trim().replaceAll("\\s+", " ").toUpperCase(Locale.ROOT);
+        return switch (value) {
+            case "NO SQL", "CONTAINS SQL", "READS SQL DATA", "MODIFIES SQL DATA" -> value;
+            default -> null;
+        };
+    }
+
+    /**
+     * 解析 SQL 数据访问级别。
+     *
+     * @param aliasInfo ALIASINFO 文本
+     * @return 数据访问级别
+     */
+    public static String parseSqlDataAccess(String aliasInfo) {
+        if (StringUtil.isBlank(aliasInfo)) {
+            return null;
+        }
+        String upper = aliasInfo.toUpperCase(Locale.ROOT);
+        if (upper.contains("NO SQL")) {
+            return "NO SQL";
+        }
+        if (upper.contains("READS SQL DATA")) {
+            return "READS SQL DATA";
+        }
+        if (upper.contains("CONTAINS SQL")) {
+            return "CONTAINS SQL";
+        }
+        if (upper.contains("MODIFIES SQL DATA")) {
+            return "MODIFIES SQL DATA";
+        }
+        return null;
     }
 
     /**

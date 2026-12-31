@@ -449,10 +449,24 @@ public final class DerbyGeneratorUtil {
      * @return 替换后的 SQL
      */
     public static String replaceTableReference(String sql, String oldName, String newName) {
+        return replaceTableReference(sql, oldName, newName, false);
+    }
+
+    /**
+     * 替换 SQL 中的表引用。
+     *
+     * @param sql      原 SQL
+     * @param oldName  旧表名
+     * @param newName  新表名
+     * @param quoteNew 未引号化表名替换后是否强制加双引号（用于保留新表大小写）
+     * @return 结果
+     */
+    public static String replaceTableReference(String sql, String oldName, String newName, boolean quoteNew) {
         if (StringUtil.equals(oldName, newName) || StringUtil.isBlank(sql)) {
             return sql;
         }
-        String replacement = Matcher.quoteReplacement(newName);
+        String escapedNewName = newName.replace("\"", "\"\"");
+        String replacement = Matcher.quoteReplacement(escapedNewName);
         // 表名可能带「模式.」限定前缀，替换时保留前缀，只替换对象名
         String qualifier = "((?:\"(?:[^\"]|\"\")*+\"|`(?:[^`]|``)*+`|[\\w$]+)\\s*\\.\\s*)?";
         // 引号化表名：ON "old" / FROM "old" / REFERENCES "old" 等
@@ -460,9 +474,10 @@ public final class DerbyGeneratorUtil {
                         + qualifier + "\"\\Q" + oldName + "\\E\"",
                 "$1$2\"" + replacement + "\"");
         // 未引号化表名
+        String unquotedReplacement = quoteNew ? "\"" + replacement + "\"" : replacement;
         return result.replaceAll("(?i)(\\b(?:ON|FROM|JOIN|UPDATE|INTO|TABLE|REFERENCES)\\s+)"
                         + qualifier + "(?!(?:\"|`))\\Q" + oldName + "\\E(?![\\w$])",
-                "$1$2" + replacement);
+                "$1$2" + unquotedReplacement);
     }
 
     /**

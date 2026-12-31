@@ -194,6 +194,9 @@ public class ShellDerbyRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemV
 
     @Override
     public void loadChild() {
+        if (this.client() == null) {
+            return;
+        }
         this.clearChild();
         List<TreeItem<?>> list = new ArrayList<>();
         for (DerbySchema scope : this.loadScopes()) {
@@ -263,7 +266,10 @@ public class ShellDerbyRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemV
 
     @Override
     public void onPrimaryDoubleClick() {
-        this.tabPane().showHome();
+        ShellDerbyTabPane tabPane = this.tabPane();
+        if (tabPane != null) {
+            tabPane.showHome();
+        }
     }
 
     /**

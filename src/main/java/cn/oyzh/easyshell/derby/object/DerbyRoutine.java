@@ -34,6 +34,11 @@ public class DerbyRoutine extends DBObject implements DBFunction, DBProcedure, D
     private boolean deterministic;
 
     /**
+     * SQL 数据访问级别：NO SQL / CONTAINS SQL / READS SQL DATA / MODIFIES SQL DATA
+     */
+    private String sqlDataAccess;
+
+    /**
      * 是否通过外部 Java 方法名定义例程（对应 CREATE ALIAS ... FOR）。
      * 该标志仅用于设计页回显，生成 SQL 仍由 externalName 决定。
      */
@@ -166,6 +171,24 @@ public class DerbyRoutine extends DBObject implements DBFunction, DBProcedure, D
     }
 
     /**
+     * 获取 SQL 数据访问级别。
+     *
+     * @return SQL 数据访问级别
+     */
+    public String getSqlDataAccess() {
+        return sqlDataAccess;
+    }
+
+    /**
+     * 设置 SQL 数据访问级别。
+     *
+     * @param sqlDataAccess SQL 数据访问级别
+     */
+    public void setSqlDataAccess(String sqlDataAccess) {
+        this.sqlDataAccess = sqlDataAccess;
+    }
+
+    /**
      * 判断是否使用外部 Java 方法名定义例程
      *
      * @return 是否满足条件
@@ -193,6 +216,7 @@ public class DerbyRoutine extends DBObject implements DBFunction, DBProcedure, D
         this.definition = routine.definition;
         this.externalName = routine.externalName;
         this.deterministic = routine.deterministic;
+        this.sqlDataAccess = routine.sqlDataAccess;
         this.externalMethodMode = routine.externalMethodMode;
     }
 

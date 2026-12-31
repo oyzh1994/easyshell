@@ -33,7 +33,10 @@ public final class ShellDerbyColumnUtil {
             "CHARACTER LARGE OBJECT", "TEXT");
 
     private static final Set<String> BINARY_TYPES = Set.of(
-            "BINARY", "BINARY VARYING", "VARBINARY", "BINARY LARGE OBJECT", "BLOB");
+            "BINARY", "BINARY VARYING", "VARBINARY", "BINARY LARGE OBJECT", "BLOB",
+            "CHAR FOR BIT DATA", "CHARACTER FOR BIT DATA",
+            "VARCHAR FOR BIT DATA", "CHARACTER VARYING FOR BIT DATA",
+            "LONG VARCHAR FOR BIT DATA");
 
     private static final Set<String> BOOLEAN_TYPES = Set.of("BOOLEAN", "BOOL");
 
@@ -82,6 +85,10 @@ public final class ShellDerbyColumnUtil {
         DBColumnField binaryVarying = binaryType("BINARY VARYING", "VARBINARY", 255);
         DBColumnField binary = binaryType("BINARY", null, 1);
         DBColumnField blob = binaryType("BINARY LARGE OBJECT", "BLOB", null);
+        DBColumnField charForBitData = binaryType("CHAR FOR BIT DATA", "CHARACTER FOR BIT DATA", 1);
+        DBColumnField varcharForBitData = binaryType("VARCHAR FOR BIT DATA",
+                "CHARACTER VARYING FOR BIT DATA", 255);
+        DBColumnField longVarcharForBitData = binaryType("LONG VARCHAR FOR BIT DATA", null, null);
 
         DBColumnField numeric = numericType("NUMERIC", "DECIMAL", 20, true);
         DBColumnField decfloat = numericType("DECFLOAT", null, 34, true);
@@ -143,6 +150,9 @@ public final class ShellDerbyColumnUtil {
         putFiled(binaryVarying);
         putFiled(binary);
         putFiled(blob);
+        putFiled(charForBitData);
+        putFiled(varcharForBitData);
+        putFiled(longVarcharForBitData);
         putFiled(decfloat);
         putFiled(real);
         putFiled(doublePrecision);

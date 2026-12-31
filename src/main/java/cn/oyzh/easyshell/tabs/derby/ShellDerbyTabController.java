@@ -119,6 +119,8 @@ public class ShellDerbyTabController extends ShellBaseTabController {
                 this.hideLeft();
             } catch (Throwable ex) {
                 if (ShellDriverExceptionUtil.isMissingDriver(ex)) {
+                    // 驱动安装弹窗由全局回调负责，当前连接页尚未初始化完成，直接关闭避免留下无法使用的空标签页
+                    this.closeTab();
                     return;
                 }
                 if (!ThreadUtil.isInterrupted()) {

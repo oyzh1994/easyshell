@@ -13,6 +13,7 @@ import cn.oyzh.easyshell.derby.object.DerbyTable;
 import cn.oyzh.easyshell.derby.object.DerbyTrigger;
 import cn.oyzh.easyshell.derby.object.DerbyView;
 import cn.oyzh.fx.db.param.DBFunctionSelectParam;
+import cn.oyzh.fx.db.param.DBProcedureSelectParam;
 import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.DBDialect;
@@ -85,11 +86,12 @@ public class ShellDerbyDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     private void dumpDatabase() throws Exception {
-        this.fileWriter.writeLine("CREATE SCHEMA IF NOT EXISTS "
+        this.fileWriter.writeLine("CREATE SCHEMA "
                 + DerbyGeneratorUtil.quote(this.schema) + ";");
-        // 序列与函数先于表写出：表字段默认值可能引用序列，生成列/视图可能引用别名函数
+        // 序列、函数与过程先于表/触发器写出：默认值、生成列、视图、触发器可能依赖这些对象
         this.dumpSequences();
         this.dumpFunctions();
+        this.dumpProcedures();
         for (DerbyTable table : this.client.<DerbyTable>selectTablesSimple(null, this.schema)) {
             this.checkInterrupt();
             try {
@@ -185,6 +187,28 @@ public class ShellDerbyDataDumpHandler extends DBDataDumpHandler {
     }
 
     /**
+     * 输出模式下的过程（Derby 触发器动作依赖 CALL 过程）。
+     *
+     * @throws Exception 异常
+     */
+    private void dumpProcedures() throws Exception {
+        for (DerbyRoutine procedure : this.client.<DerbyRoutine>selectProcedures(
+                new DBProcedureSelectParam(null, this.schema, null))) {
+            this.checkInterrupt();
+            try {
+                String definition = this.client.showCreateProcedure(procedure);
+                if (StringUtil.isBlank(definition)) {
+                    continue;
+                }
+                this.writeSql(definition);
+                this.processedIncr();
+            } catch (Exception ex) {
+                this.handleDumpError(ex);
+            }
+        }
+    }
+
+    /**
      * 输出表
      *
      * @param tableName 表名称
@@ -224,6 +248,7 @@ public class ShellDerbyDataDumpHandler extends DBDataDumpHandler {
         this.processedIncr();
         if (this.isDumpRecord()) {
             this.dumpRecords(tableName);
+            this.dumpIdentityRestarts(tableName);
         }
         if (writeDependencies) {
             this.dumpTableIndexes(tableName);
@@ -319,6 +344,25 @@ public class ShellDerbyDataDumpHandler extends DBDataDumpHandler {
         }
         return "CREATE VIEW " + DerbyGeneratorUtil.qualified(this.schema, viewName)
                 + " AS " + definition.strip();
+    }
+
+    /**
+     * 输出自增列下一个值，避免恢复后插入记录与已复制数据主键冲突。
+     *
+     * @param tableName 表名称
+     * @throws Exception 异常
+     */
+    private void dumpIdentityRestarts(String tableName) throws Exception {
+        List<DerbyColumn> columns = this.client.selectColumns(
+                new DBColumnSelectParam(this.dbName, this.schema, tableName));
+        Map<String, Long> nextValues = this.client.identityNextValues(this.schema, tableName, columns);
+        for (Map.Entry<String, Long> entry : nextValues.entrySet()) {
+            String sql = "ALTER TABLE " + DerbyGeneratorUtil.qualified(this.schema, tableName)
+                    + " ALTER COLUMN " + DerbyGeneratorUtil.quote(entry.getKey())
+                    + " RESTART WITH " + entry.getValue();
+            this.writeSql(sql);
+            this.processedIncr();
+        }
     }
 
     /**

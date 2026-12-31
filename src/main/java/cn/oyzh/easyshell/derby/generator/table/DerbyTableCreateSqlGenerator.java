@@ -230,16 +230,24 @@ public class DerbyTableCreateSqlGenerator extends DBTableCreateSqlGenerator {
      */
     public static String dataType(DBColumn column) {
         String type = column.getType().trim();
-        if (type.contains("(") || column.getSize() == null || !column.supportSize()) {
+        String bitDataSuffix = " FOR BIT DATA";
+        boolean bitData = type.toUpperCase(java.util.Locale.ROOT).endsWith(bitDataSuffix);
+        String baseType = bitData
+                ? type.substring(0, type.length() - bitDataSuffix.length()).trim() : type;
+        if (baseType.contains("(") || column.getSize() == null || !column.supportSize()) {
             return type;
         }
-        StringBuilder value = new StringBuilder(type).append('(').append(column.getSize());
+        StringBuilder value = new StringBuilder(baseType).append('(').append(column.getSize());
         boolean supportsScale = column.supportDigits()
                 && !"DECFLOAT".equals(ShellDerbyColumnUtil.normalizeType(type));
         if (supportsScale && column.getDigits() != null) {
             value.append(',').append(column.getDigits());
         }
-        return value.append(')').toString();
+        value.append(')');
+        if (bitData) {
+            value.append(bitDataSuffix);
+        }
+        return value.toString();
     }
 
     /**

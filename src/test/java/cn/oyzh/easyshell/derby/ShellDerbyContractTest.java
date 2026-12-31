@@ -186,6 +186,74 @@ public class ShellDerbyContractTest {
     }
 
     @Test
+    public void recordInsertWithUnresolvedDefaultExpressions() {
+        String tableName = "T_REC_DEFAULT";
+        exec("CREATE TABLE " + SCHEMA + "." + tableName + " ("
+                + "ID INT PRIMARY KEY,"
+                + "CREATED_AT TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,"
+                + "D DATE DEFAULT CURRENT_DATE,"
+                + "TM TIME DEFAULT CURRENT_TIME)");
+        DBColumns<DerbyColumn> columns = loadColumns(tableName);
+        // 模拟记录页新增行：默认值会以数据库表达式文本填入单元格，插入时应交还给数据库 DEFAULT 求值
+        DerbyRecord record = new DerbyRecord(columns);
+        record.putValue(columns.column("ID"), 1);
+        record.putValue(columns.column("CREATED_AT"), columns.column("CREATED_AT").getDefaultValue());
+        record.putValue(columns.column("D"), columns.column("D").getDefaultValue());
+        record.putValue(columns.column("TM"), columns.column("TM").getDefaultValue());
+        DBRecordData data = record.getRecordData();
+        assertFalse(data.columns().contains("CREATED_AT"));
+        assertFalse(data.columns().contains("D"));
+        assertFalse(data.columns().contains("TM"));
+        DBRecordInsertParam<DerbyRecordPrimaryKey> insert = new DBRecordInsertParam<>(null, SCHEMA);
+        insert.setTableName(tableName);
+        insert.setRecord(data);
+        assertEquals(1, client.insertRecord(insert));
+        DerbyRecord inserted = client.selectRecords(new DBRecordSelectParam<>(null, SCHEMA, tableName)).get(0);
+        assertNotNull(inserted.toMap().get("CREATED_AT"));
+        assertNotNull(inserted.toMap().get("D"));
+        assertNotNull(inserted.toMap().get("TM"));
+    }
+
+    @Test
+    public void recordTemporalStringBinding() {
+        String tableName = "T_REC_TEMPORAL";
+        exec("CREATE TABLE " + SCHEMA + "." + tableName
+                + " (ID INT PRIMARY KEY, CREATED_AT TIMESTAMP, D DATE, TM TIME)");
+        DBColumns<DerbyColumn> columns = loadColumns(tableName);
+        DBRecordData data = new DBRecordData();
+        data.put(columns.column("ID"), 1);
+        data.put(columns.column("CREATED_AT"), "2026-12-31T22:23:00");
+        data.put(columns.column("D"), "2026-12-31T00:00:00");
+        data.put(columns.column("TM"), "22:23:00");
+        DBRecordInsertParam<DerbyRecordPrimaryKey> insert = new DBRecordInsertParam<>(null, SCHEMA);
+        insert.setTableName(tableName);
+        insert.setRecord(data);
+        assertEquals(1, client.insertRecord(insert));
+        DerbyRecord record = client.selectRecords(new DBRecordSelectParam<>(null, SCHEMA, tableName)).get(0);
+        assertTrue(String.valueOf(record.toMap().get("CREATED_AT")).startsWith("2026-12-31 22:23:00"));
+        assertEquals("2026-12-31", String.valueOf(record.toMap().get("D")));
+        assertTrue(String.valueOf(record.toMap().get("TM")).startsWith("22:23:00"));
+
+        // 更新路径同样按时间类型绑定
+        DBRecordUpdateParam<DerbyRecordPrimaryKey> update = new DBRecordUpdateParam<>(null, SCHEMA);
+        update.setTableName(tableName);
+        DBRecordData updateData = new DBRecordData();
+        updateData.put(columns.column("CREATED_AT"), "2026-12-31 23:59:59");
+        updateData.put(columns.column("D"), "2027-01-01");
+        updateData.put(columns.column("TM"), "23:59");
+        update.setUpdateRecord(updateData);
+        DerbyRecordPrimaryKey pk = new DerbyRecordPrimaryKey();
+        pk.setColumnName("ID");
+        pk.setData(1);
+        update.setPrimaryKey(pk);
+        assertEquals(1, client.updateRecord(update));
+        DerbyRecord updated = client.selectRecords(new DBRecordSelectParam<>(null, SCHEMA, tableName)).get(0);
+        assertTrue(String.valueOf(updated.toMap().get("CREATED_AT")).startsWith("2026-12-31 23:59:59"));
+        assertEquals("2027-01-01", String.valueOf(updated.toMap().get("D")));
+        assertTrue(String.valueOf(updated.toMap().get("TM")).startsWith("23:59:00"));
+    }
+
+    @Test
     public void identityAndGeneratedColumns() {
         String tableName = "T_IDENT";
         exec("CREATE TABLE " + SCHEMA + "." + tableName + " ("

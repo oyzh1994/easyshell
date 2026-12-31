@@ -120,6 +120,13 @@ public final class ShellDerbyHelper {
             value = value.substring(0, value.length() - " NOT NULL".length()).trim();
         }
         column.setNullable(!notNull);
+        // Derby 二进制定长/变长类型在目录中表现为 CHAR(n) FOR BIT DATA / VARCHAR(n) FOR BIT DATA，
+        // 必须保留 FOR BIT DATA 标记，否则会退化成普通字符类型导致数据写入类型不匹配。
+        String bitDataSuffix = " FOR BIT DATA";
+        boolean bitData = value.toUpperCase(Locale.ROOT).endsWith(bitDataSuffix);
+        if (bitData) {
+            value = value.substring(0, value.length() - bitDataSuffix.length()).trim();
+        }
         String base = value;
         String args = null;
         int left = value.indexOf('(');
@@ -128,12 +135,9 @@ public final class ShellDerbyHelper {
             base = value.substring(0, left).trim();
             args = value.substring(left + 1, right).trim();
         }
-        base = base.replaceAll("\\s+", " ");
-        String baseUpper = base.toUpperCase(Locale.ROOT);
-        if (baseUpper.endsWith(" FOR BIT DATA")) {
-            base = base.substring(0, base.length() - " FOR BIT DATA".length()).trim().toUpperCase(Locale.ROOT);
-        } else {
-            base = baseUpper;
+        base = base.replaceAll("\\s+", " ").trim().toUpperCase(Locale.ROOT);
+        if (bitData) {
+            base = base + bitDataSuffix;
         }
         column.setType(base);
         if (StringUtil.isNotBlank(args)) {

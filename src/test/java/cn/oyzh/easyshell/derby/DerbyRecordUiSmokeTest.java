@@ -317,6 +317,28 @@ public class DerbyRecordUiSmokeTest {
     }
 
     /**
+     * 不可更新视图记录页应以只读方式正常加载，不能因缺少更新映射而报错。
+     */
+    @Test
+    public void nonUpdatableViewLoadsReadonlyRecords() throws Throwable {
+        String complexView = "QA_UI_COMPLEX_VIEW";
+        this.driver.dropView(complexView);
+        this.driver.exec("CREATE VIEW " + this.driver.qualified(complexView)
+                + " AS SELECT \"NAME\", COUNT(*) AS \"CNT\" FROM " + this.driver.qualified(TABLE)
+                + " GROUP BY \"NAME\"");
+        try {
+            ShellRecordTarget viewTarget = this.driver.viewTarget(complexView);
+            this.openTab(viewTarget);
+            List<DBRecord> viewItems = runOnFx(() -> this.items(this.holder.controller));
+            assertEquals("不可更新视图也应加载记录", 1, viewItems.size());
+            assertEquals("keep", viewItems.getFirst().getValue("NAME"));
+            assertFalse("不可更新视图应只读", viewTarget.editable());
+        } finally {
+            this.driver.dropView(complexView);
+        }
+    }
+
+    /**
      * 加载真实 FXML 并注入 target，同步调用 doReload。
      *
      * <p>不调用 {@code init()} 是因为其 reload 会经遮罩异步执行，无头测试中会在连接关闭后才回查，

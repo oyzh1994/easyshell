@@ -72,6 +72,8 @@ public class ShellDerbyDataTransportHandler extends DBDataTransportHandler<Strin
 
     private final List<String> foreignKeyScripts = new ArrayList<>();
 
+    private final List<String> identityRestartScripts = new ArrayList<>();
+
     /**
      * 构造DerbyDataTransportHandler实例
      */
@@ -83,6 +85,7 @@ public class ShellDerbyDataTransportHandler extends DBDataTransportHandler<Strin
     protected void doActionInternal() throws Exception {
         this.message("Transport Starting");
         this.foreignKeyScripts.clear();
+        this.identityRestartScripts.clear();
         if (this.sameDatabase()
                 && this.sourceClient.schemaName(this.sourceDatabase)
                 .equalsIgnoreCase(this.targetClient.schemaName(this.targetDatabase))) {
@@ -139,6 +142,7 @@ public class ShellDerbyDataTransportHandler extends DBDataTransportHandler<Strin
                     .toList());
         }
         this.doBatchInsert();
+        this.transportIdentityRestarts();
         this.transportForeignKeys();
         for (String viewName : this.viewsWithTriggers) {
             this.checkInterrupt();
@@ -237,8 +241,29 @@ public class ShellDerbyDataTransportHandler extends DBDataTransportHandler<Strin
                     break;
                 }
             }
+            Map<String, Long> identityNextValues = this.sourceClient.identityNextValues(
+                    sourceSchema, sourceTableName, columns);
+            for (Map.Entry<String, Long> identity : identityNextValues.entrySet()) {
+                this.identityRestartScripts.add("ALTER TABLE "
+                        + DerbyGeneratorUtil.qualified(targetSchema, targetTableName)
+                        + " ALTER COLUMN " + DerbyGeneratorUtil.quote(identity.getKey())
+                        + " RESTART WITH " + identity.getValue());
+            }
         }
         this.tablesWithDependencies.add(sourceTableName);
+    }
+
+    /**
+     * 恢复目标表自增列下一个值，避免传输数据后新增记录主键冲突。
+     *
+     * @throws Exception 异常
+     */
+    private void transportIdentityRestarts() throws Exception {
+        String targetSchema = this.targetClient.schemaName(this.targetDatabase);
+        for (String sql : this.identityRestartScripts) {
+            this.targetClient.executeSqlSimple(null, targetSchema, sql);
+        }
+        this.identityRestartScripts.clear();
     }
 
     /**
@@ -518,8 +543,10 @@ public class ShellDerbyDataTransportHandler extends DBDataTransportHandler<Strin
         try {
             String sourceSchema = this.sourceClient.schemaName(this.sourceDatabase);
             String targetSchema = this.targetClient.schemaName(this.targetDatabase);
-            DerbyTrigger sourceTrigger = this.sourceClient.selectTriggers(
-                            DBTriggerSelectParam.of(null, sourceSchema, triggerName)).stream()
+            DBTriggerSelectParam triggerParam =
+                    new DBTriggerSelectParam(null, sourceSchema, triggerName);
+            triggerParam.setFull(true);
+            DerbyTrigger sourceTrigger = this.sourceClient.selectTriggers(triggerParam).stream()
                     .filter(item -> triggerName.equalsIgnoreCase(item.getName()))
                     .findFirst().orElse(null);
             if (sourceTrigger == null) {
