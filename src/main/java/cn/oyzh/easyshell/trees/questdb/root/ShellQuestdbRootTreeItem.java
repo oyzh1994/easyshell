@@ -40,7 +40,7 @@ import java.util.List;
 /**
  * QuestDB 树根节点。
  * <p>
- * 单库 FLAT 结构：根节点挂载表、视图、索引、查询与终端分组。
+ * 单库 FLAT 结构：根节点挂载表、视图、查询与终端分组（QuestDB 不支持命名索引，不展示索引分组）。
  * QuestDB 不支持触发器、函数与过程，故不提供这些分组。
  *
  * @author oyzh
@@ -156,7 +156,6 @@ public class ShellQuestdbRootTreeItem extends ShellQuestdbTreeItem<ShellDBRootTr
         List<TreeItem<?>> items = new ArrayList<>();
         items.add(new ShellDBTablesTreeItem<ShellQuestdbClient>(this.getTreeView()));
         items.add(new ShellDBViewsTreeItem<ShellQuestdbClient>(this.getTreeView()));
-        items.add(new ShellDBIndexesTreeItem(this.getTreeView(), this));
         items.add(new ShellDBQueriesTreeItem<ShellQuestdbClient>(this.getTreeView()));
         items.add(new ShellQuestdbTerminalTreeItem(this.getTreeView()));
         return items;

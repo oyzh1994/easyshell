@@ -227,6 +227,28 @@ public final class ShellQuestdbColumnUtil {
     }
 
     /**
+     * 是否文本类型（仅这些类型允许保存空字符串；UUID/LONG256/IPV4 等空白输入按 NULL 处理）
+     *
+     * @param type 类型名
+     * @return 结果
+     */
+    public static boolean isTextType(String type) {
+        String value = normalizeType(type);
+        return "VARCHAR".equals(value) || "STRING".equals(value) || "TEXT".equals(value)
+                || "SYMBOL".equals(value) || "CHAR".equals(value);
+    }
+
+    /**
+     * 是否 LONG256 类型
+     *
+     * @param type 类型名
+     * @return 结果
+     */
+    public static boolean isLong256Type(String type) {
+        return "LONG256".equals(normalizeType(type));
+    }
+
+    /**
      * 是否字符串类型（含 SYMBOL/CHAR/UUID/LONG256/IPV4）
      *
      * @param type 类型名
@@ -237,6 +259,44 @@ public final class ShellQuestdbColumnUtil {
         return "VARCHAR".equals(value) || "STRING".equals(value) || "TEXT".equals(value)
                 || "SYMBOL".equals(value) || "CHAR".equals(value) || "UUID".equals(value)
                 || "LONG256".equals(value) || "IPV4".equals(value);
+    }
+
+    /**
+     * 将 pgjdbc 返回的 PostgreSQL 类型名映射为 QuestDB 类型名。
+     * <p>
+     * QuestDB 经 PostgreSQL 线协议返回的类型名是 PG 类型（int2/int4/int8/float4/float8/bpchar/varchar 等），
+     * 与 QuestDB 自身类型名不一致，且无法区分 BYTE/SHORT、STRING/SYMBOL/VARCHAR 等；
+     * 这里仅作为无法读取来源表/视图真实字段元数据时的兜底映射。
+     *
+     * @param typeName PostgreSQL 类型名
+     * @param jdbcType JDBC 类型
+     * @return QuestDB 类型名
+     */
+    public static String normalizePgTypeName(String typeName, int jdbcType) {
+        String value = StringUtil.blankToDefault(typeName, "").trim().toLowerCase(Locale.ROOT);
+        int index = value.indexOf('(');
+        if (index >= 0) {
+            value = value.substring(0, index).trim();
+        }
+        return switch (value) {
+            case "" -> normalizeJdbcType(jdbcType);
+            case "bool", "boolean" -> "BOOLEAN";
+            case "int2", "smallint" -> "SHORT";
+            case "int4", "integer" -> "INT";
+            case "int8", "bigint" -> "LONG";
+            case "float4", "real" -> "FLOAT";
+            case "float8", "double precision" -> "DOUBLE";
+            case "numeric", "decimal" -> "DECIMAL";
+            case "bpchar", "char", "character" -> "CHAR";
+            case "varchar", "character varying", "text", "name" -> "STRING";
+            case "timestamp", "timestamptz", "timestamp without time zone", "timestamp with time zone" -> "TIMESTAMP";
+            case "date" -> "DATE";
+            case "uuid" -> "UUID";
+            case "bytea" -> "BINARY";
+            case "long256" -> "LONG256";
+            case "ipv4" -> "IPV4";
+            default -> normalizeType(value);
+        };
     }
 
     /**

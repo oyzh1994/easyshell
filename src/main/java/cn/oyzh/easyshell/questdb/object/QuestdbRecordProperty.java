@@ -10,6 +10,7 @@ import cn.oyzh.fx.db.record.DBRecordProperty;
 import cn.oyzh.fx.plus.gui.text.field.BinaryTextFiled;
 import cn.oyzh.fx.plus.tableview.TableViewUtil;
 import cn.oyzh.fx.plus.util.ClipboardUtil;
+import cn.oyzh.easyshell.util.questdb.ShellQuestdbColumnUtil;
 import cn.oyzh.easyshell.util.questdb.ShellQuestdbDataUtil;
 import cn.oyzh.easyshell.util.questdb.ShellQuestdbRecordUtil;
 import cn.oyzh.fx.db.util.DBNodeUtil;
@@ -86,7 +87,19 @@ public class QuestdbRecordProperty extends DBRecordProperty {
 
     @Override
     public boolean isReadonly() {
-        return super.isReadonly() || (this.column != null && this.getColumn().isGenerated());
+        if (super.isReadonly()) {
+            return true;
+        }
+        if (this.column == null) {
+            return false;
+        }
+        if (this.getColumn().isGenerated()) {
+            return true;
+        }
+        // QuestDB 不支持更新 LONG256 字段（UPDATE 会报 Column type LONG256 not supported for updates），
+        // 仅新增记录时允许填写
+        return ShellQuestdbColumnUtil.isLong256Type(this.getColumn().getType())
+                && (this.record == null || !this.record.isCreated());
     }
 
     @Override

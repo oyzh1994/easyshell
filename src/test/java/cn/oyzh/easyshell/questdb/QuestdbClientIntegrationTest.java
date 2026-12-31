@@ -6,8 +6,10 @@ import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.easyshell.questdb.object.QuestdbColumn;
 import cn.oyzh.easyshell.questdb.object.QuestdbRecord;
+import cn.oyzh.easyshell.questdb.object.QuestdbRecordPrimaryKey;
 import cn.oyzh.easyshell.questdb.object.QuestdbTable;
 import cn.oyzh.easyshell.questdb.object.QuestdbView;
+import cn.oyzh.easyshell.query.questdb.ShellQuestdbQueryResult;
 import cn.oyzh.easyshell.util.questdb.ShellQuestdbColumnUtil;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.DBCloneParam;
@@ -22,6 +24,7 @@ import cn.oyzh.fx.db.param.DBTableSelectParam;
 import cn.oyzh.fx.db.param.DBViewAlertParam;
 import cn.oyzh.fx.db.param.DBViewCreateParam;
 import cn.oyzh.fx.db.param.DBViewSelectParam;
+import cn.oyzh.fx.db.query.DBQueryResult;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.record.DBRecordData;
 import org.junit.AfterClass;
@@ -29,9 +32,12 @@ import org.junit.Assume;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
+import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
@@ -53,11 +59,13 @@ public class QuestdbClientIntegrationTest {
 
     private static final String TABLE = "QDBN_IT_TABLE";
     private static final String TABLE2 = "QDBN_IT_TABLE2";
+    private static final String RICH = "QDBN_IT_RICH";
     private static final String CLONE = "QDBN_IT_CLONE";
     private static final String RENAMED = "QDBN_IT_RENAMED";
     private static final String VIEW = "QDBN_IT_VIEW";
     private static final String CLONE_VIEW = "QDBN_IT_VIEW_CLONE";
     private static final String RENAMED_VIEW = "QDBN_IT_VIEW_RENAMED";
+    private static final String COMPLEX_VIEW = "QDBN_IT_VIEW_COMPLEX";
 
     private static ShellQuestdbClient client;
 
@@ -92,7 +100,7 @@ public class QuestdbClientIntegrationTest {
     }
 
     private static void cleanup() {
-        for (String name : List.of(RENAMED_VIEW, CLONE_VIEW, VIEW)) {
+        for (String name : List.of(RENAMED_VIEW, CLONE_VIEW, COMPLEX_VIEW, VIEW)) {
             try {
                 if (client != null) {
                     client.dropViewIfExists(client.view(null, null, name));
@@ -100,7 +108,7 @@ public class QuestdbClientIntegrationTest {
             } catch (Exception ignored) {
             }
         }
-        for (String name : List.of(CLONE, RENAMED, TABLE2, TABLE)) {
+        for (String name : List.of(RICH, CLONE, RENAMED, TABLE2, TABLE)) {
             try {
                 if (client != null && client.selectTable(tableParam(name)) != null) {
                     client.dropTable(client.table(null, null, name));
@@ -322,6 +330,26 @@ public class QuestdbClientIntegrationTest {
         assertEquals("one", query.getRecords().getFirst().getValue("name"));
         assertTrue(client.explainSql(null, null, "SELECT * FROM " + TABLE2).isSuccess());
 
+        // 查询结果字段类型应为 QuestDB 真实类型，而不是 pgjdbc 返回的 PostgreSQL 类型名
+        var resultColumns = client.executeSql(null, null, "SELECT * FROM " + TABLE2 + " LIMIT 1")
+                .getResults().getFirst().getColumns();
+        assertEquals("TIMESTAMP", resultColumns.column("ts").getType());
+        assertEquals("LONG", resultColumns.column("id").getType());
+        assertEquals("SYMBOL", resultColumns.column("sym").getType());
+        assertEquals("DOUBLE", resultColumns.column("val").getType());
+        assertEquals("STRING", resultColumns.column("name").getType());
+        // 完整字段的单表查询可更新（QuestDB 无主键，按全部原值条件更新/新增）
+        DBQueryResult fullQuery = client.executeSql(null, null, "SELECT * FROM " + TABLE2 + " LIMIT 1").getResults().getFirst();
+        assertTrue(fullQuery.isUpdatable());
+        assertEquals(TABLE2, ((ShellQuestdbQueryResult) fullQuery).getUpdatableTable());
+        // 字段子集、表达式查询不可更新
+        assertFalse(client.executeSql(null, null, "SELECT id, name FROM " + TABLE2).getResults().getFirst().isUpdatable());
+        // 无法映射到来源表字段的表达式列使用 PostgreSQL 类型名兜底映射
+        DBQueryResult countQuery = client.executeSql(null, null, "SELECT count() AS total FROM " + TABLE2).getResults().getFirst();
+        assertFalse(countQuery.isUpdatable());
+        var countColumn = countQuery.getColumns().getFirst();
+        assertEquals("LONG", countColumn.getType());
+
         // 多语句与只读拒绝
         DBQueryResults<?> multi = client.executeSql(null, null,
                 "CREATE TABLE QDBN_IT_MULTI (a INT); INSERT INTO QDBN_IT_MULTI VALUES (1), (2); SELECT count() FROM QDBN_IT_MULTI;");
@@ -392,10 +420,177 @@ public class QuestdbClientIntegrationTest {
         assertEquals(1L, scalar("SELECT count() FROM " + TABLE2 + " WHERE name = 'FOUR'"));
         assertEquals(3L, scalar("SELECT count() FROM " + TABLE2 + " WHERE name <> 'FOUR'"));
 
+        // 记录页时间控件返回 java.util.Date：插入、更新条件都应正常绑定
+        DBRecordData dateData = new DBRecordData();
+        for (QuestdbColumn column : client.<QuestdbColumn>selectColumns(new DBColumnSelectParam(null, null, TABLE2))) {
+            Object value = switch (column.getName().toLowerCase(Locale.ROOT)) {
+                case "ts" -> new Date(1767225605000L);
+                case "id" -> 5L;
+                case "sym" -> "d";
+                case "val" -> 5.5d;
+                case "name" -> "five";
+                default -> null;
+            };
+            if (value != null) {
+                dateData.put(column, value);
+            }
+        }
+        DBRecordInsertParam<QuestdbRecordPrimaryKey> dateInsert = new DBRecordInsertParam<>(null, null);
+        dateInsert.setTableName(TABLE2);
+        dateInsert.setRecord(dateData);
+        assertEquals(1L, client.insertRecord(dateInsert));
+        assertEquals(1L, awaitScalar("SELECT count() FROM " + TABLE2 + " WHERE id = 5", 1L));
+
+        // 指定时间戳列为空时自动补齐当前时间
+        DBRecordData nullTsData = new DBRecordData();
+        for (QuestdbColumn column : client.<QuestdbColumn>selectColumns(new DBColumnSelectParam(null, null, TABLE2))) {
+            Object value = switch (column.getName().toLowerCase(Locale.ROOT)) {
+                case "ts" -> null;
+                case "id" -> 6L;
+                case "sym" -> "e";
+                case "val" -> 6.5d;
+                case "name" -> "six";
+                default -> null;
+            };
+            nullTsData.put(column, value);
+        }
+        DBRecordInsertParam<QuestdbRecordPrimaryKey> nullTsInsert = new DBRecordInsertParam<>(null, null);
+        nullTsInsert.setTableName(TABLE2);
+        nullTsInsert.setRecord(nullTsData);
+        assertEquals(1L, client.insertRecord(nullTsInsert));
+        assertEquals(1L, awaitScalar("SELECT count() FROM " + TABLE2 + " WHERE id = 6", 1L));
+        assertEquals(1L, scalar("SELECT count() FROM " + TABLE2 + " WHERE id = 6 AND ts IS NOT NULL"));
+
+        // 记录页数字控件返回 BigInteger/BigDecimal，按字段类型绑定
+        DBRecordData numericData = new DBRecordData();
+        for (QuestdbColumn column : client.<QuestdbColumn>selectColumns(new DBColumnSelectParam(null, null, TABLE2))) {
+            Object value = switch (column.getName().toLowerCase(Locale.ROOT)) {
+                case "ts" -> new Date(1767225606000L);
+                case "id" -> new BigInteger("7");
+                case "sym" -> "f";
+                case "val" -> new BigDecimal("7.5");
+                case "name" -> "seven";
+                default -> null;
+            };
+            if (value != null) {
+                numericData.put(column, value);
+            }
+        }
+        DBRecordInsertParam<QuestdbRecordPrimaryKey> numericInsert = new DBRecordInsertParam<>(null, null);
+        numericInsert.setTableName(TABLE2);
+        numericInsert.setRecord(numericData);
+        assertEquals(1L, client.insertRecord(numericInsert));
+        assertEquals(1L, awaitScalar("SELECT count() FROM " + TABLE2 + " WHERE id = 7 AND val = 7.5", 1L));
+
+        // java.util.Date 作为更新条件（记录页原始值）时正常绑定
+        DBRecordUpdateParam<QuestdbRecordPrimaryKey> dateUpdate = new DBRecordUpdateParam<>(null, null);
+        dateUpdate.setTableName(TABLE2);
+        DBRecordData dateOld = new DBRecordData();
+        DBRecordData dateNew = new DBRecordData();
+        for (QuestdbColumn column : client.<QuestdbColumn>selectColumns(new DBColumnSelectParam(null, null, TABLE2))) {
+            Object value = switch (column.getName().toLowerCase(Locale.ROOT)) {
+                case "ts" -> new Date(1767225605000L);
+                case "id" -> 5L;
+                case "sym" -> "d";
+                case "val" -> 5.5d;
+                case "name" -> "five";
+                default -> null;
+            };
+            if (value != null) {
+                dateOld.put(column, value);
+            }
+            if ("name".equalsIgnoreCase(column.getName())) {
+                dateNew.put(column, "FIVE");
+            }
+        }
+        dateUpdate.setRecord(dateOld);
+        dateUpdate.setUpdateRecord(dateNew);
+        long dateUpdated = client.updateRecord(dateUpdate);
+        assertTrue("QuestDB update count: " + dateUpdated, dateUpdated >= 1);
+        awaitCondition(() -> "FIVE".equals(text("SELECT name FROM " + TABLE2 + " WHERE id = 5")), "date update visible");
+
+        // 记录页回读后按原值更新：原值包含查询返回的 TIMESTAMP，条件应能匹配（时区偏移回归）
+        DBRecordSelectParam<QuestdbColumn, QuestdbRecordPrimaryKey> roundTripPage =
+                new DBRecordSelectParam<>(null, null, TABLE2);
+        roundTripPage.setColumns(client.selectColumns(new DBColumnSelectParam(null, null, TABLE2)));
+        QuestdbRecord readBack = client.selectRecords(roundTripPage).stream()
+                .filter(record -> record.getValue("id") instanceof Number n && n.longValue() == 1L)
+                .findFirst().orElseThrow();
+        DBRecordUpdateParam<QuestdbRecordPrimaryKey> roundTripUpdate = new DBRecordUpdateParam<>(null, null);
+        roundTripUpdate.setTableName(TABLE2);
+        roundTripUpdate.setRecord(readBack.getRecordData());
+        DBRecordData roundTripNew = new DBRecordData();
+        for (QuestdbColumn column : client.<QuestdbColumn>selectColumns(new DBColumnSelectParam(null, null, TABLE2))) {
+            if ("name".equalsIgnoreCase(column.getName())) {
+                roundTripNew.put(column, "ROUNDTRIP");
+            }
+        }
+        roundTripUpdate.setUpdateRecord(roundTripNew);
+        long roundTripUpdated = client.updateRecord(roundTripUpdate);
+        assertTrue("QuestDB read-back update count: " + roundTripUpdated, roundTripUpdated >= 1);
+        awaitCondition(() -> "ROUNDTRIP".equals(text("SELECT name FROM " + TABLE2 + " WHERE id = 1")), "read-back update visible");
+
         // DELETE 明确不支持
         Exception deleteError = assertThrows(Exception.class, () -> client.deleteRecord(null));
         assertTrue(deleteError.getMessage(), deleteError.getMessage().toUpperCase(Locale.ROOT).contains("DOES NOT SUPPORT"));
         execute("DROP TABLE " + TABLE2);
+    }
+
+    @Test
+    public void richColumnUpdateAndQueryResultRoundTrip() {
+        String table = RICH;
+        execute("DROP TABLE IF EXISTS " + table);
+        execute("CREATE TABLE " + table + " (ts TIMESTAMP, id LONG, tiny BYTE, ip IPV4, big LONG256, name STRING) TIMESTAMP(ts)");
+        execute("INSERT INTO " + table + " VALUES ('2026-01-02T03:04:05.000000Z', 1, 1, '1.2.3.4', '0x1234567890abcdef', 'one')");
+        assertEquals(1L, awaitScalar("SELECT count() FROM " + table, 1L));
+
+        List<QuestdbColumn> columns = client.selectColumns(new DBColumnSelectParam(null, null, table));
+        DBRecordSelectParam<QuestdbColumn, QuestdbRecordPrimaryKey> select =
+                new DBRecordSelectParam<>(null, null, table);
+        select.setColumns(columns);
+        QuestdbRecord record = client.selectRecords(select).getFirst();
+        assertEquals("0x1234567890abcdef", record.getValue("big"));
+        assertTrue("已有记录的 LONG256 字段应只读", record.getProperty("big").isReadonly());
+        QuestdbRecord created = new QuestdbRecord(DBColumns.of(columns), false);
+        created.setCreated(true);
+        created.putValue(columns.stream().filter(c -> "big".equalsIgnoreCase(c.getName())).findFirst().orElseThrow(), "0x1");
+        assertFalse("新增记录允许填写 LONG256", created.getProperty("big").isReadonly());
+
+        // 更新同时覆盖：BYTE 新值（需 CAST）、LONG256 空串（不可更新应忽略）、IPV4 空串（按 NULL）
+        DBRecordData oldData = record.getRecordData();
+        DBRecordData newData = new DBRecordData();
+        newData.put(columns.stream().filter(c -> "tiny".equalsIgnoreCase(c.getName())).findFirst().orElseThrow(), 7);
+        newData.put(columns.stream().filter(c -> "ip".equalsIgnoreCase(c.getName())).findFirst().orElseThrow(), "");
+        newData.put(columns.stream().filter(c -> "big".equalsIgnoreCase(c.getName())).findFirst().orElseThrow(), "");
+        newData.put(columns.stream().filter(c -> "name".equalsIgnoreCase(c.getName())).findFirst().orElseThrow(), "TWO");
+        DBRecordUpdateParam<QuestdbRecordPrimaryKey> update = new DBRecordUpdateParam<>(null, null);
+        update.setTableName(table);
+        update.setRecord(oldData);
+        update.setUpdateRecord(newData);
+        long updated = client.updateRecord(update);
+        assertTrue("rich update count: " + updated, updated >= 1);
+        awaitCondition(() -> "TWO".equals(text("SELECT name FROM " + table + " WHERE id = 1")), "rich update visible");
+        assertEquals(7L, scalar("SELECT tiny FROM " + table + " WHERE id = 1"));
+        assertEquals(1L, scalar("SELECT count() FROM " + table + " WHERE id = 1 AND ip IS NULL"));
+        assertEquals("0x1234567890abcdef", text("SELECT big FROM " + table + " WHERE id = 1"));
+
+        // 查询结果全字段更新：TIMESTAMP 原值按 UTC 还原后条件能匹配，LONG256 原值可参与条件
+        DBQueryResult queryResult = client.executeSql(null, null, "SELECT * FROM " + table).getResults().getFirst();
+        assertTrue(queryResult.isUpdatable());
+        QuestdbRecord queryRecord = (QuestdbRecord) queryResult.getRecords().getFirst();
+        assertEquals("2026-01-02T03:04:05Z",
+                ((java.sql.Timestamp) queryRecord.getValue("ts")).toInstant().toString());
+        assertTrue("查询结果已有记录的 LONG256 字段应只读", queryRecord.getProperty("big").isReadonly());
+        DBRecordUpdateParam<QuestdbRecordPrimaryKey> queryUpdate = new DBRecordUpdateParam<>(null, null);
+        queryUpdate.setTableName(table);
+        queryUpdate.setRecord(queryRecord.getOriginalRecordData());
+        DBRecordData queryNew = new DBRecordData();
+        queryNew.put(queryResult.getColumns().column("name"), "QUERY");
+        queryUpdate.setUpdateRecord(queryNew);
+        long queryUpdated = client.updateRecord(queryUpdate);
+        assertTrue("query update count: " + queryUpdated, queryUpdated >= 1);
+        awaitCondition(() -> "QUERY".equals(text("SELECT name FROM " + table + " WHERE id = 1")), "query update visible");
+        execute("DROP TABLE " + table);
     }
 
     @Test
@@ -411,9 +606,30 @@ public class QuestdbClientIntegrationTest {
         QuestdbView loaded = client.selectView(new DBViewSelectParam(null, null, VIEW));
         assertNotNull(loaded);
         assertNotNull(loaded.getDefinition());
-        assertFalse(loaded.isUpdatable());
+        // 简单单表查询视图可映射回基础表写入
+        assertTrue(loaded.isUpdatable());
         assertTrue(client.showCreateView(loaded).toUpperCase(Locale.ROOT).contains("CREATE VIEW"));
         assertEquals(2, client.viewColumns(new DBColumnSelectParam(null, null, VIEW)).size());
+        // 视图查询结果的字段类型同样按真实 QuestDB 类型展示，简单视图查询可映射回基础表更新
+        DBQueryResult viewQuery = client.executeSql(null, null, "SELECT * FROM " + VIEW).getResults().getFirst();
+        var viewResultColumns = viewQuery.getColumns();
+        assertEquals("LONG", viewResultColumns.column("id").getType());
+        assertEquals("STRING", viewResultColumns.column("name").getType());
+        assertTrue(viewQuery.isUpdatable());
+        assertEquals("QDBN_IT_SRC", ((ShellQuestdbQueryResult) viewQuery).getUpdatableTable());
+
+        // 聚合等复杂查询视图不可更新
+        execute("DROP VIEW IF EXISTS " + COMPLEX_VIEW);
+        QuestdbView complexView = new QuestdbView(COMPLEX_VIEW);
+        complexView.setDefinition("SELECT id, count() AS total FROM QDBN_IT_SRC GROUP BY id");
+        client.createView(new DBViewCreateParam<>(complexView));
+        QuestdbView complexLoaded = client.selectView(new DBViewSelectParam(null, null, COMPLEX_VIEW));
+        assertNotNull(complexLoaded);
+        assertFalse(complexLoaded.isUpdatable());
+        DBQueryResult complexQuery = client.executeSql(null, null, "SELECT * FROM " + COMPLEX_VIEW).getResults().getFirst();
+        assertFalse(complexQuery.isUpdatable());
+        assertNull(((ShellQuestdbQueryResult) complexQuery).getUpdatableTable());
+        client.dropView(complexLoaded);
 
         // 更新视图
         loaded.setDefinition("SELECT id, name FROM QDBN_IT_SRC");

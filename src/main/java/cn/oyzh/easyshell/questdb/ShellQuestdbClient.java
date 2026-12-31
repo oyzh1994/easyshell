@@ -25,6 +25,7 @@ import cn.oyzh.easyshell.query.questdb.ShellQuestdbExecuteResult;
 import cn.oyzh.easyshell.util.db.ShellDBProxyTunnel;
 import cn.oyzh.easyshell.util.questdb.ShellQuestdbColumnUtil;
 import cn.oyzh.easyshell.util.questdb.ShellQuestdbDataUtil;
+import cn.oyzh.easyshell.util.questdb.ShellQuestdbViewUtil;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBFeature;
@@ -85,13 +86,22 @@ import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.ChangeListener;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -859,7 +869,9 @@ public class ShellQuestdbClient implements ShellBaseClient, DBClient {
                 view.setDbName(this.currentCatalog());
                 String definition = ShellQuestdbHelper.getString(resultSet, "view_sql");
                 view.setDefinition(StringUtil.isBlank(definition) ? null : QuestdbDdlUtil.stripSemicolon(definition));
-                view.setUpdatable(false);
+                // QuestDB 不支持直接修改视图，简单单表查询视图可映射回基础表写入，复杂查询保持只读
+                view.setUpdatable(StringUtil.isNotBlank(view.getDefinition())
+                        && StringUtil.isNotBlank(ShellQuestdbViewUtil.updatableTable(view.getDefinition())));
                 if (param != null && param.isFull() && StringUtil.isNotBlank(view.getName())) {
                     view.setColumns(new DBColumns<>(this.selectColumns(
                             new DBColumnSelectParam(this.currentCatalog(), null, view.getName()))));
@@ -1196,7 +1208,7 @@ public class ShellQuestdbClient implements ShellBaseClient, DBClient {
      * @param column 字段名
      * @param value  值
      */
-    private record ColumnValue(String column, Object value) {
+    private record ColumnValue(DBColumn column, String name, Object value) {
     }
 
     /**
@@ -1212,7 +1224,7 @@ public class ShellQuestdbClient implements ShellBaseClient, DBClient {
                 if (entry.getKey() == null || StringUtil.isBlank(entry.getKey().getName())) {
                     continue;
                 }
-                values.add(new ColumnValue(entry.getKey().getName(), entry.getValue()));
+                values.add(new ColumnValue(entry.getKey(), entry.getKey().getName(), entry.getValue()));
             }
         }
         return values;
@@ -1264,7 +1276,14 @@ public class ShellQuestdbClient implements ShellBaseClient, DBClient {
                 Integer position = column.getPosition();
                 value = position != null && position >= 1 ? resultSet.getObject(position) : null;
             }
-            record.putValue(column, ShellQuestdbDataUtil.valueStandardization(value));
+            Object standardized = ShellQuestdbDataUtil.valueStandardization(value);
+            if (standardized instanceof Timestamp timestamp
+                    && ShellQuestdbColumnUtil.isDateTimeType(column.getType())) {
+                // QuestDB 的 TIMESTAMP 为 UTC 时间，pgjdbc 以无时区的原始字段返回；
+                // 按 UTC 字段还原为真实时刻，避免记录页回读后按原值条件更新时带本地时区偏移而匹配不到行
+                standardized = Timestamp.from(timestamp.toLocalDateTime().toInstant(ZoneOffset.UTC));
+            }
+            record.putValue(column, standardized);
         }
         return record;
     }
@@ -1342,7 +1361,7 @@ public class ShellQuestdbClient implements ShellBaseClient, DBClient {
             Connection connection = this.connection(param.getDbName(), param.getSchema());
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
                 if (useKey && keyValue != null) {
-                    statement.setObject(1, keyValue);
+                    this.bindValue(statement, 1, null, keyValue);
                 }
                 try (ResultSet resultSet = statement.executeQuery()) {
                     if (!resultSet.next()) {
@@ -1388,9 +1407,11 @@ public class ShellQuestdbClient implements ShellBaseClient, DBClient {
         if (values.isEmpty()) {
             throw new ShellException("QuestDB record insert requires at least one column");
         }
+        this.fillDesignatedTimestamp(param.getDbName(), param.getSchema(), param.getTableName(),
+                param.getRecord(), values);
         try {
             String table = this.tableQualified(param.getDbName(), param.getSchema(), param.getTableName());
-            String columns = values.stream().map(item -> this.quote(item.column()))
+            String columns = values.stream().map(item -> this.quote(item.name()))
                     .reduce((a, b) -> a + ", " + b).orElse("");
             String placeholders = String.join(", ", Collections.nCopies(values.size(), "?"));
             String sql = "INSERT INTO " + table + " (" + columns + ") VALUES (" + placeholders + ")";
@@ -1399,13 +1420,159 @@ public class ShellQuestdbClient implements ShellBaseClient, DBClient {
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
                 int index = 1;
                 for (ColumnValue value : values) {
-                    statement.setObject(index++, ShellQuestdbDataUtil.valueStandardization(value.value()));
+                    this.bindValue(statement, index++, value.column(), value.value());
                 }
                 return statement.executeUpdate();
             }
         } catch (Exception ex) {
             throw new ShellException(ex);
         }
+    }
+
+    /**
+     * 补齐指定时间戳列。
+     * <p>
+     * QuestDB 要求指定时间戳列在写入时必须非空，记录页新增行未填该列时默认使用当前时间。
+     *
+     * @param dbName     库名
+     * @param schema     模式名
+     * @param tableName  表名
+     * @param recordData 记录数据
+     * @param values     字段值列表
+     */
+    private void fillDesignatedTimestamp(String dbName, String schema, String tableName,
+                                         DBRecordData recordData, List<ColumnValue> values) {
+        String designated = null;
+        if (recordData != null) {
+            for (Map.Entry<DBColumn, Object> entry : recordData.entrySet()) {
+                if (entry.getKey() instanceof QuestdbColumn column && column.isDesignated()) {
+                    designated = column.getName();
+                    break;
+                }
+            }
+        }
+        if (StringUtil.isBlank(designated)) {
+            DBTableSelectParam selectParam = new DBTableSelectParam(dbName, schema);
+            selectParam.setTableName(tableName);
+            DBTable catalog = this.selectTable(selectParam);
+            if (catalog instanceof QuestdbTable table) {
+                designated = table.getDesignatedTimestamp();
+            }
+        }
+        if (StringUtil.isBlank(designated)) {
+            return;
+        }
+        for (int i = 0; i < values.size(); i++) {
+            ColumnValue value = values.get(i);
+            if (value.name().equalsIgnoreCase(designated)) {
+                if (value.value() == null) {
+                    values.set(i, new ColumnValue(value.column(), value.name(), new Timestamp(System.currentTimeMillis())));
+                }
+                return;
+            }
+        }
+        values.add(new ColumnValue(null, designated, new Timestamp(System.currentTimeMillis())));
+    }
+
+    /**
+     * 绑定 JDBC 参数值。
+     * <p>
+     * 记录页时间控件返回 java.util.Date，数字控件返回 BigInteger/BigDecimal，
+     * PG 驱动无法用 setObject 推断其 SQL 类型（QuestDB 会报 DECIMAL 无法转换为 LONG 等错误），
+     * 因此按字段类型转换为对应的 JDBC 类型后再绑定。
+     *
+     * @param statement 语句
+     * @param index     参数下标
+     * @param column    字段（可为空）
+     * @param value     值
+     * @throws SQLException 异常
+     */
+    private void bindValue(PreparedStatement statement, int index, DBColumn column, Object value) throws SQLException {
+        Object normalized = ShellQuestdbDataUtil.valueStandardization(value);
+        if (normalized instanceof CharSequence text && StringUtil.isBlank(text.toString())
+                && column != null && !ShellQuestdbColumnUtil.isTextType(column.getType())) {
+            // 非文本列（数值/时间/布尔/UUID/LONG256/IPV4/BINARY 等）空白输入按 NULL 处理，
+            // 避免 PG 驱动把空串作为 STRING 绑定后触发 inconvertible types 或 invalid IPv4 format
+            normalized = null;
+        }
+        if (normalized == null) {
+            statement.setObject(index, null);
+            return;
+        }
+        if (this.bindTemporal(statement, index, normalized)) {
+            return;
+        }
+        String type = column == null ? null : ShellQuestdbColumnUtil.normalizeType(column.getType());
+        if (type != null && normalized instanceof Number number) {
+            switch (type) {
+                case "BYTE" -> {
+                    statement.setByte(index, number.byteValue());
+                    return;
+                }
+                case "SHORT" -> {
+                    statement.setShort(index, number.shortValue());
+                    return;
+                }
+                case "INT" -> {
+                    statement.setInt(index, number.intValue());
+                    return;
+                }
+                case "LONG" -> {
+                    statement.setLong(index, number.longValue());
+                    return;
+                }
+                case "FLOAT" -> {
+                    statement.setFloat(index, number.floatValue());
+                    return;
+                }
+                case "DOUBLE" -> {
+                    statement.setDouble(index, number.doubleValue());
+                    return;
+                }
+                case "DECIMAL", "NUMERIC" -> {
+                    statement.setBigDecimal(index, number instanceof BigDecimal decimal
+                            ? decimal : new BigDecimal(number.toString()));
+                    return;
+                }
+                default -> {
+                }
+            }
+        }
+        if (type != null && "BOOLEAN".equals(type) && normalized instanceof Boolean bool) {
+            statement.setBoolean(index, bool);
+            return;
+        }
+        statement.setObject(index, normalized);
+    }
+
+    /**
+     * 绑定时间类型参数。
+     *
+     * @param statement  语句
+     * @param index      参数下标
+     * @param normalized 标准化后的值
+     * @return 是否为时间值
+     * @throws SQLException 异常
+     */
+    private boolean bindTemporal(PreparedStatement statement, int index, Object normalized) throws SQLException {
+        if (normalized instanceof Timestamp timestamp) {
+            statement.setObject(index, timestamp);
+        } else if (normalized instanceof Date date) {
+            statement.setTimestamp(index, new Timestamp(date.getTime()));
+        } else if (normalized instanceof LocalDateTime dateTime) {
+            statement.setTimestamp(index, Timestamp.valueOf(dateTime));
+        } else if (normalized instanceof LocalDate date) {
+            statement.setTimestamp(index, Timestamp.valueOf(date.atStartOfDay()));
+        } else if (normalized instanceof OffsetDateTime dateTime) {
+            statement.setTimestamp(index, Timestamp.from(dateTime.toInstant()));
+        } else if (normalized instanceof ZonedDateTime dateTime) {
+            statement.setTimestamp(index, Timestamp.from(dateTime.toInstant()));
+        } else if (normalized instanceof Instant instant) {
+            statement.setTimestamp(index, Timestamp.from(instant));
+        } else {
+            return false;
+        }
+        return true;
     }
 
     @Override
@@ -1415,12 +1582,15 @@ public class ShellQuestdbClient implements ShellBaseClient, DBClient {
             return 0;
         }
         List<ColumnValue> values = this.recordValues(param.getUpdateRecord());
+        // QuestDB 不支持更新 LONG256 字段（包括更新为 NULL），即使界面已只读也在此兜底剔除
+        values.removeIf(item -> item.column() != null
+                && ShellQuestdbColumnUtil.isLong256Type(item.column().getType()));
         if (values.isEmpty()) {
             return 0;
         }
         List<ColumnValue> conditions = new ArrayList<>();
         if (param.getPrimaryKey() != null && StringUtil.isNotBlank(param.getPrimaryKey().getColumnName())) {
-            conditions.add(new ColumnValue(param.getPrimaryKey().getColumnName(),
+            conditions.add(new ColumnValue(null, param.getPrimaryKey().getColumnName(),
                     param.getPrimaryKey().originalData()));
         } else if (param.getRecord() != null) {
             conditions.addAll(this.recordValues(param.getRecord()));
@@ -1431,10 +1601,16 @@ public class ShellQuestdbClient implements ShellBaseClient, DBClient {
         try {
             String table = this.tableQualified(param.getDbName(), param.getSchema(), param.getTableName());
             StringBuilder builder = new StringBuilder("UPDATE ").append(table).append(" SET ");
-            builder.append(values.stream().map(item -> this.quote(item.column()) + " = ?")
+            builder.append(values.stream().map(item -> {
+                        // QuestDB 对 BYTE 列直接赋值参数会报 INT/SHORT -> BYTE 不可转换，需显式 CAST
+                        String placeholder = item.column() != null
+                                && "BYTE".equals(ShellQuestdbColumnUtil.normalizeType(item.column().getType()))
+                                ? "CAST(? AS BYTE)" : "?";
+                        return this.quote(item.name()) + " = " + placeholder;
+                    })
                     .reduce((a, b) -> a + ", " + b).orElse(""));
             builder.append(" WHERE ")
-                    .append(conditions.stream().map(item -> this.quote(item.column())
+                    .append(conditions.stream().map(item -> this.quote(item.name())
                                     + (item.value() == null ? " IS NULL" : " = ?"))
                             .reduce((a, b) -> a + " AND " + b).orElse(""));
             String sql = builder.toString();
@@ -1443,11 +1619,11 @@ public class ShellQuestdbClient implements ShellBaseClient, DBClient {
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
                 int index = 1;
                 for (ColumnValue value : values) {
-                    statement.setObject(index++, ShellQuestdbDataUtil.valueStandardization(value.value()));
+                    this.bindValue(statement, index++, value.column(), value.value());
                 }
                 for (ColumnValue condition : conditions) {
                     if (condition.value() != null) {
-                        statement.setObject(index++, ShellQuestdbDataUtil.valueStandardization(condition.value()));
+                        this.bindValue(statement, index++, condition.column(), condition.value());
                     }
                 }
                 return statement.executeUpdate();

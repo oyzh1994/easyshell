@@ -408,7 +408,7 @@ public class QuestdbQaMatrixTest {
                 client.createView(new DBViewCreateParam<>(view));
                 QuestdbView loaded = client.selectView(new DBViewSelectParam(null, null, PREFIX + "view"));
                 ScenarioAssert.isTrue(loaded != null, "视图应存在");
-                ScenarioAssert.isTrue(!loaded.isUpdatable(), "QuestDB 视图应为只读");
+                ScenarioAssert.isTrue(loaded.isUpdatable(), "简单单表查询视图应可映射回基础表更新");
                 ScenarioAssert.isTrue(loaded.getDefinition() != null && loaded.getDefinition().contains(PREFIX + "data"),
                         "视图定义应回读");
                 ScenarioAssert.equals(2, client.viewColumns(new DBColumnSelectParam(null, null, PREFIX + "view")).size(),

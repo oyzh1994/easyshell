@@ -21,13 +21,13 @@
 | 能力 | 结论 | 接入策略 |
 | --- | --- | --- |
 | 连接方式 | PostgreSQL 线协议，HTTP 端口 9000（客户端 SQL）、PG 端口 8812（默认，`pg.port` 可改） | `ShellQuestdbConnConfig`/`ShellQuestdbConnManager` 统一拼装 URL，单库单连接；`scopeName()` 返回 URL 中的库名 |
-| 目录/模式 | 单库（无 catalog/schema 层级） | `supportCatalogs=false`、`supportSchemas=false`，树采用 FLAT 根节点直接挂「表/视图/索引(空)/查询/终端」分组 |
+| 目录/模式 | 单库（无 catalog/schema 层级） | `supportCatalogs=false`、`supportSchemas=false`，树采用 FLAT 根节点直接挂「表/视图/查询/终端」分组（QuestDB 不支持命名索引对象，不展示索引分组；SYMBOL 列的内联 BITMAP 索引在表设计字段扩展中维护） |
 | 元数据 | `tables()`、`views()`、`table_columns()` 提供 designation/partitionBy/ttl/wal/dedup、列类型/精度、索引、designated/upsertKey | 全部直接查询系统表函数，不依赖 JDBC `DatabaseMetaData` 缺失字段；视图列走 `table_columns()` 回退 |
 | SQL 方言 | 双引号标识符（大小写敏感，未加引号折叠为大写）、无反斜杠转义、`LIMIT a, b` 为半开区间 | base-common 新增 `SqlDatabase.QUESTDB` + `QuestdbSqlDialect` + `SqlLexicalProfile.QUESTDB`；fx-db `DBDialect.QUESTDB(true, false, SINGLE, DATABASE, false)`，`DBUtil.wrap` 使用双引号 |
 | 表 DDL | `CREATE TABLE ... TIMESTAMP(ts) [PARTITION BY ...] [TTL n UNIT] [WAL [DEDUP UPSERT KEYS(...)]] [BYPASS WAL]` | `QuestdbDdlUtil` 生成；未指定时间戳列时不附加任何时序子句 |
 | 表 ALTER | 支持 `ADD/DROP/RENAME COLUMN`、`ALTER COLUMN ... TYPE`、`ALTER COLUMN ... ADD/DROP INDEX`、`SET TYPE WAL/BYPASS WAL`、`RENAME TABLE` | 可在线变更走 ALTER；指定时间戳列、分区方式、DEDUP 变更明确拒绝（`does not support ...`）；WAL 切换为延迟转换（见 §6） |
 | 列类型 | `BYTE/SHORT/INT/LONG/FLOAT/DOUBLE/STRING(VARCHAR)/CHAR/SYMBOL/BOOLEAN/TIMESTAMP/DATE/UUID/LONG256/BINARY/IPV4/DECIMAL(p,s)` | `ShellQuestdbColumnUtil` 注册全部类型的输入/展示能力；仅 `SYMBOL` 支持 BITMAP 索引（列内联 `INDEX`） |
-| 视图 | `CREATE VIEW ... AS (...)`、`CREATE OR REPLACE VIEW`、`SHOW CREATE VIEW`；不支持 RENAME VIEW；视图只读 | 修改走 `CREATE OR REPLACE VIEW`；改名走「按原定义重建新视图 + 删除旧视图」；`QuestdbView.isUpdatable=false` 记录页只读 |
+| 视图 | `CREATE VIEW ... AS (...)`、`CREATE OR REPLACE VIEW`、`SHOW CREATE VIEW`；不支持 RENAME VIEW；服务端不允许直接修改视图（`cannot modify view`） | 修改走 `CREATE OR REPLACE VIEW`；改名走「按原定义重建新视图 + 删除旧视图」；`ShellQuestdbViewUtil` 判定简单单表查询视图并映射回基础表写回（`QuestdbView.isUpdatable`），聚合/连接/计算列等复杂查询保持只读 |
 | 记录 | `SELECT`/`INSERT`/`UPDATE` 可用；`UPDATE` 返回候选行数；无主键（记录页更新按全体原值条件 fallback）；无行级 DELETE | `ShellQuestdbClient.insertRecord/updateRecord` 实现；`deleteRecord` 明确报不支持 |
 | 查询结果 | 多语句逐个返回结果集；`EXPLAIN` 文本计划 | `ShellQuestdbExecuteResult`/`ShellQuestdbQueryResult`、补全索引 `ShellQuestdbQueryUtil` |
 | 终端 | 无 `USE`/库模式切换命令 | `ShellQuestdbTerminalPane` 在当前连接上直接执行 SQL；补全索引按连接维护 |
@@ -88,8 +88,11 @@
 - **在线变更边界**：指定时间戳列、分区方式、DEDUP 绑定在建表期，改表时由客户端校验并报
   `QuestDB does not support ...`；WAL 切换生成 `SET TYPE WAL/BYPASS WAL`，但服务端为延迟转换
   （写 `_convert` 标记，表重开/服务重启后生效），不作为即时生效操作承诺。
-- **视图只读与重建改名**：`QuestdbView.isUpdatable=false`；改名因 `RENAME VIEW` 不受支持，
-  采用「按原定义建新视图 + 删除旧视图」。
+- **视图可更新映射与重建改名**：QuestDB 不支持 `INSERT/UPDATE/DELETE` 视图（报 `cannot modify view`），
+  `ShellQuestdbViewUtil.updatableTable` 识别单表简单查询（`*`、字段投影、可带 `WHERE`/`ORDER BY`），
+  写入时由 `ShellQuestdbViewTreeItem` 映射回基础表；记录页读取仍走视图，记录页无主键时按全体原值条件更新。
+  `QuestdbView.isUpdatable` 按定义是否可映射设置；聚合、连接、计算列等复杂查询保持只读。
+  改名因 `RENAME VIEW` 不受支持，采用「按原定义建新视图 + 删除旧视图」。
 - **无约束/无注释模型**：`QuestdbColumn` 固定 `nullable=true`、`primaryKey=false`、`autoIncrement=false`、
   `generated=false`、`supportDefaultValue=false`；`selectPrimaryKeys` 恒返回空；`isSupportFeature` 恒返回 false。
 - **WAL 异步可见性**：WAL 表的 DDL/DML 由 WAL apply 线程异步生效，测试与设计页回读使用轮询等待，
@@ -138,6 +141,17 @@ CHECK/FOREIGN KEY、触发器/例程/序列/事件、表列注释、生成列/�
   表目录 `walEnabled` 在表重开/服务重启后才变化；非分区表切换报 `Cannot convert non-partitioned table`。
 - **TTL 归一化**：建表 `TTL 7 DAYS` 回读为 `ttlValue=1, ttlUnit=WEEK`，不能按原值直接比较。
 - **UPDATE 语义**：`UPDATE` 返回候选行数而非实际更新行数；表无主键，记录页按全部原值条件更新。
+- **查询结果编辑**：QuestDB 无主键，查询结果仅完整字段（`SELECT *`）的单表或简单单表查询视图可编辑，
+  写入使用 `ShellQuestdbQueryResult.updatableTable`（视图映射回基础表），字段子集、聚合、连接、复杂视图保持只读。
+- **TIMESTAMP 时区**：QuestDB 存储 UTC，pgjdbc 返回的无时区 `Timestamp` 字段即 UTC 值，
+  pgjdbc 简单查询模式绑定 `Timestamp` 时又带本地偏移（如 `+08`），回读原值做更新条件会匹配 0 行；
+  `readRecord` 与 `ShellQuestdbQueryResult.normalizeValue` 均按 UTC 字段还原为真实时刻，
+  保证记录页/查询结果回读后按原值更新可命中。
+- **LONG256 不可更新**：QuestDB `UPDATE` 报 `Column type LONG256 not supported for updates`（包括更新为 NULL），
+  现有记录的 LONG256 字段在记录页/查询结果中只读，新增记录仍可填写；`updateRecord` 兜底剔除 LONG256 更新值。
+- **参数绑定细节**：`UPDATE ... SET` 的 BYTE 列需 `CAST(? AS BYTE)`（直接绑定参数报 `INT/SHORT -> BYTE` 不可转换）；
+  非文本列（数值/时间/布尔/UUID/LONG256/IPV4/BINARY）空白输入按 NULL 绑定，避免空串作为 STRING 触发
+  `inconvertible types` 或 `invalid IPv4 format`；BINARY 非空值无法通过 PG 简单协议更新。
 - **无行级 DELETE**：`deleteRecord` 报 `QuestDB does not support row-level DELETE`。
 - **DECIMAL 字面量**：`UPDATE`/`INSERT` 中裸小数字面量被 QuestDB 解析为 DOUBLE，写入 DECIMAL 列报
   `inconvertible types: DOUBLE -> DECIMAL(12,2)`；且 `DECIMAL = '字符串'` 比较无匹配运算符
@@ -145,7 +159,8 @@ CHECK/FOREIGN KEY、触发器/例程/序列/事件、表列注释、生成列/�
   `ShellQuestdbDataUtil.literal(value, column)` 对 DECIMAL/NUMERIC 列统一输出
   `CAST('值' AS DECIMAL(p,s))`，导入/转储/传输/查询导出/记录页 SQL 全部走该入口（已修，矩阵与架构测试覆盖）；
   记录页 PreparedStatement 直接绑定 `BigDecimal` 可正常插入/更新。
-- **视图只读**：`QuestdbView.isUpdatable=false`，记录页只读；`RENAME VIEW` 不支持，按原定义重建。
+- **视图可更新**：简单单表查询视图经基础表写入（记录页可新增、修改；无主键按原值条件更新），
+  复杂查询视图只读；`RENAME VIEW` 不支持，按原定义重建。行级 DELETE 本身不受 QuestDB 支持。
 - **标识符大小写**：双引号标识符区分大小写；未加引号标识符会折叠为大写，测试统一使用双引号小写名。
 - **LIMIT 分页**：`LIMIT a, b` 为半开区间，分页偏移由客户端换算。
 - **无模式切换**：`DBDialect.QUESTDB` 为 `SINGLE` 连接 + `DATABASE` 作用域，无 schema 层级；

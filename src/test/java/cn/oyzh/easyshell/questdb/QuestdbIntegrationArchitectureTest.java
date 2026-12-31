@@ -7,6 +7,7 @@ import cn.oyzh.common.db.SqlDialects;
 import cn.oyzh.common.db.SqlLexicalProfile;
 import cn.oyzh.easyshell.controller.connect.questdb.ShellAddQuestdbConnectController;
 import cn.oyzh.easyshell.controller.connect.questdb.ShellUpdateQuestdbConnectController;
+import cn.oyzh.easyshell.db.record.ShellRecordTargets;
 import cn.oyzh.easyshell.db.data.adapter.ShellDataAdapter;
 import cn.oyzh.easyshell.db.data.adapter.ShellDataAdapters;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -16,12 +17,15 @@ import cn.oyzh.easyshell.fx.driver.ShellDriverInstallGroup;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.questdb.generator.QuestdbDdlUtil;
 import cn.oyzh.easyshell.questdb.object.QuestdbColumn;
+import cn.oyzh.easyshell.questdb.object.QuestdbRecord;
+import cn.oyzh.easyshell.questdb.object.QuestdbRecordFilter;
 import cn.oyzh.easyshell.questdb.object.QuestdbTable;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.easyshell.util.questdb.ShellQuestdbColumnUtil;
 import cn.oyzh.fx.db.DBConnectionScope;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBScopeLevel;
+import cn.oyzh.fx.db.record.DBRecord;
 import cn.oyzh.fx.db.driver.JdbcDriver;
 import cn.oyzh.fx.plus.controller.StageController;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.QuestDBSVGGlyph;
@@ -415,6 +419,31 @@ public class QuestdbIntegrationArchitectureTest {
 
         String typeMapper = this.sourceText("cn/oyzh/easyshell/data/internal/ShellExternalTypeMapper.java");
         assertTrue(typeMapper.contains("Map.entry(\"questdb\", new TypeSpec(ShellPrototype.QUESTDB, 8812))"));
+    }
+
+    /**
+     * 记录页目标与记录/过滤对象接线（新增行依赖 createRecord，否则点击新增行静默无响应）
+     */
+    @Test
+    public void testRecordTargetsWiring() throws Exception {
+        String recordTargets = this.sourceText("cn/oyzh/easyshell/db/record/ShellRecordTargets.java");
+        assertTrue(recordTargets.contains("case QUESTDB -> new QuestdbRecord(columns(columns));"));
+        assertTrue(recordTargets.contains("case QUESTDB -> new QuestdbRecordFilter();"));
+        assertTrue(recordTargets.contains("record instanceof QuestdbRecord r && column instanceof QuestdbColumn c"));
+        QuestdbColumn column = new QuestdbColumn();
+        column.setName("id");
+        DBRecord record = ShellRecordTargets.createRecord(DBDialect.QUESTDB, List.of(column));
+        assertTrue(record instanceof QuestdbRecord);
+        assertEquals(1, ((QuestdbRecord) record).getColumns().size());
+        Method createFilter = ShellRecordTargets.class.getDeclaredMethod("createFilter", DBDialect.class);
+        createFilter.setAccessible(true);
+        Object filter = createFilter.invoke(null, DBDialect.QUESTDB);
+        assertTrue(filter instanceof QuestdbRecordFilter);
+        QuestdbColumn designated = new QuestdbColumn("ts");
+        designated.setDesignated(true);
+        QuestdbRecord newRecord = (QuestdbRecord) ShellRecordTargets.createRecord(DBDialect.QUESTDB, List.of(column, designated));
+        newRecord.putValue(designated, null);
+        assertNotNull(newRecord.getValue("ts"));
     }
 
     /**

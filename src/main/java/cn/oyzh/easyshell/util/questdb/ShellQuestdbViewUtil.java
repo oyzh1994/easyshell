@@ -12,9 +12,9 @@ import java.util.regex.Pattern;
 /**
  * QuestDB 视图（保存查询）更新判定工具。
  * <p>
- * QuestDB 的简单单表查询在 QuestDB 中可以经查询名直接 INSERT/UPDATE/DELETE，
- * 但 DISTINCT、聚合、分组、连接、子查询、计算列或别名列等查询不可更新。
- * 本工具负责从查询定义识别「可更新查询」并返回其基础表名，供字段主键回填与记录页读写判定使用。
+ * QuestDB 不支持直接修改视图（{@code cannot modify view}），简单单表查询视图的写入需映射回基础表；
+ * DISTINCT、聚合、分组、连接、子查询、计算列或别名列等查询无法安全映射，保持只读。
+ * 本工具负责从查询定义识别「可更新查询」并返回其基础表名，供记录页读写判定与记录写入映射使用。
  *
  * @author oyzh
  * @since 2026-12-31

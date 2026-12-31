@@ -23,6 +23,10 @@ import cn.oyzh.easyshell.duckdb.object.DuckdbColumn;
 import cn.oyzh.easyshell.duckdb.object.DuckdbRecord;
 import cn.oyzh.easyshell.duckdb.object.DuckdbRecordFilter;
 import cn.oyzh.easyshell.duckdb.object.DuckdbRecordPrimaryKey;
+import cn.oyzh.easyshell.questdb.object.QuestdbColumn;
+import cn.oyzh.easyshell.questdb.object.QuestdbRecord;
+import cn.oyzh.easyshell.questdb.object.QuestdbRecordFilter;
+import cn.oyzh.easyshell.questdb.object.QuestdbRecordPrimaryKey;
 import cn.oyzh.easyshell.access.object.AccessRecordFilter;
 import cn.oyzh.easyshell.access.object.AccessRecordPrimaryKey;
 import cn.oyzh.easyshell.db2.object.Db2Column;
@@ -252,6 +256,7 @@ public final class ShellRecordTargets {
             case ACCESS -> new AccessRecord(columns(columns));
             case DUCKDB -> new DuckdbRecord(columns(columns));
             case CLICKHOUSE -> new ClickhouseRecord(columns(columns));
+            case QUESTDB -> new QuestdbRecord(columns(columns));
             default -> null;
         };
     }
@@ -285,6 +290,7 @@ public final class ShellRecordTargets {
             case ACCESS -> new AccessRecordFilter();
             case DUCKDB -> new DuckdbRecordFilter();
             case CLICKHOUSE -> new ClickhouseRecordFilter();
+            case QUESTDB -> new QuestdbRecordFilter();
             default -> null;
         };
     }
@@ -448,6 +454,11 @@ public final class ShellRecordTargets {
         }
         if (record instanceof ClickhouseRecord r && column instanceof ClickhouseColumn c) {
             ClickhouseRecordPrimaryKey key = new ClickhouseRecordPrimaryKey();
+            key.init(c, r);
+            return key;
+        }
+        if (record instanceof QuestdbRecord r && column instanceof QuestdbColumn c) {
+            QuestdbRecordPrimaryKey key = new QuestdbRecordPrimaryKey();
             key.init(c, r);
             return key;
         }

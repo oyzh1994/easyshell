@@ -50,14 +50,14 @@ public class ShellQuestdbTableOptionsController implements ShellDBTableOptions {
         this.ttlUnit.setItem(QuestdbDdlUtil.TTL_UNITS);
         if (table instanceof QuestdbTable questdbTable) {
             this.designatedTimestamp.text(StringUtil.blankToDefault(questdbTable.getDesignatedTimestamp(), ""));
-            this.partitionBy.setValue(QuestdbDdlUtil.normalizePartitionBy(questdbTable.getPartitionBy()));
+            this.partitionBy.value(QuestdbDdlUtil.normalizePartitionBy(questdbTable.getPartitionBy()));
             Long ttl = questdbTable.getTtlValue();
             this.ttlValue.text(ttl == null || ttl <= 0 ? "" : String.valueOf(ttl));
             String ttlUnit = StringUtil.isBlank(questdbTable.getTtlUnit()) ? null
                     : QuestdbDdlUtil.normalizeTtlUnit(questdbTable.getTtlUnit());
-            this.ttlUnit.setValue(ttlUnit == null ? "" : ttlUnit);
-            this.walEnabled.setSelected(questdbTable.isWalEnabled());
-            this.dedup.setSelected(questdbTable.isDedup());
+            this.ttlUnit.value(ttlUnit == null ? "" : ttlUnit);
+            this.walEnabled.selected(questdbTable.isWalEnabled());
+            this.dedup.selected(questdbTable.isDedup());
         }
     }
 

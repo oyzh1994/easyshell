@@ -11,6 +11,7 @@ import cn.oyzh.fx.db.record.DBRecordProperty;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumnBase;
 
+import java.util.Date;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -116,6 +117,10 @@ public class QuestdbRecord extends DBObject implements DBRecord, ObjectCopier<Qu
      * @return 记录属性
      */
     public QuestdbRecordProperty putValue(DBColumn column, Object value) {
+        // 指定时间戳列不能为 NULL，新增记录未填该列时默认使用当前时间
+        if (value == null && column instanceof QuestdbColumn questdbColumn && questdbColumn.isDesignated()) {
+            value = new Date();
+        }
         QuestdbRecordProperty property = this.properties.get(column.getName());
         if (property == null) {
             property = new QuestdbRecordProperty(this, column, value, this.readonly);

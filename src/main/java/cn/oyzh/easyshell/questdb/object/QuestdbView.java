@@ -13,7 +13,7 @@ import java.util.Objects;
  * QuestDB 视图。
  * <p>
  * QuestDB 的视图是保存的 SELECT 查询（{@code views().view_sql}），设计页可编辑并回写；
- * QuestDB 不支持通过视图写入数据，视图记录页只读。
+ * QuestDB 不支持直接修改视图，简单单表查询视图的记录写入由基础表承接，复杂查询保持只读。
  *
  * @author oyzh
  * @since 2026-12-31

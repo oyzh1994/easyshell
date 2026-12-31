@@ -135,6 +135,7 @@ import cn.oyzh.easyshell.query.opengauss.ShellOpenGaussQueryUtil;
 import cn.oyzh.easyshell.query.kingbase.ShellKingbaseQueryUtil;
 import cn.oyzh.easyshell.query.access.ShellAccessQueryEditor;
 import cn.oyzh.easyshell.query.questdb.ShellQuestdbQueryEditor;
+import cn.oyzh.easyshell.query.questdb.ShellQuestdbQueryResult;
 import cn.oyzh.easyshell.query.questdb.ShellQuestdbQueryUtil;
 import cn.oyzh.easyshell.query.access.ShellAccessQueryUtil;
 import cn.oyzh.easyshell.query.sqlite.ShellSqliteQueryEditor;
@@ -2144,13 +2145,13 @@ public final class ShellQueryTargets {
                         param.setRecord(r.getRecordData());
                         param.setPrimaryKey(key);
                         param.setDbName(result.dbName());
-                        param.setTableName(result.tableName());
+                        param.setTableName(questdbTableName(result));
                         item.client().insertRecord(param);
                         if (key != null) {
                             DBRecordSelectParam<DBColumn, QuestdbRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(result.dbName(), null);
                             selectParam.setPrimaryKey(key);
                             selectParam.setDbName(result.dbName());
-                            selectParam.setTableName(result.tableName());
+                            selectParam.setTableName(questdbTableName(result));
                             selectParam.setColumns(result.columnList());
                             ShellRecordUtil.copyValues(r, item.client().selectRecord(selectParam));
                         }
@@ -2160,7 +2161,7 @@ public final class ShellQueryTargets {
                         QuestdbRecordPrimaryKey key = (QuestdbRecordPrimaryKey) primaryKey(result, r);
                         DBRecordUpdateParam<QuestdbRecordPrimaryKey> param = new DBRecordUpdateParam<>(result.dbName(), null);
                         param.setDbName(result.dbName());
-                        param.setTableName(result.tableName());
+                        param.setTableName(questdbTableName(result));
                         if (key != null) {
                             DBRecordData recordData = r.getChangedRecordData();
                             if (!r.isColumnChanged(key.getColumnName())) {
@@ -2175,7 +2176,7 @@ public final class ShellQueryTargets {
                             DBRecordSelectParam<DBColumn, QuestdbRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(result.dbName(), null);
                             selectParam.setPrimaryKey(key);
                             selectParam.setDbName(result.dbName());
-                            selectParam.setTableName(result.tableName());
+                            selectParam.setTableName(questdbTableName(result));
                             selectParam.setColumns(result.columnList());
                             ShellRecordUtil.copyValues(r, item.client().selectRecord(selectParam));
                         } else {
@@ -2189,7 +2190,7 @@ public final class ShellQueryTargets {
                         QuestdbRecordPrimaryKey key = (QuestdbRecordPrimaryKey) primaryKey(result, r);
                         DBRecordDeleteParam<QuestdbRecordPrimaryKey> param = new DBRecordDeleteParam<>(result.dbName(), null);
                         param.setDbName(result.dbName());
-                        param.setTableName(result.tableName());
+                        param.setTableName(questdbTableName(result));
                         param.setPrimaryKey(key);
                         param.setRecord(r.getOriginalRecordData());
                         return item.client().deleteRecord(param) == 1;
@@ -2459,6 +2460,20 @@ public final class ShellQueryTargets {
      */
     private static TargetBuilder builder(Object source, DBDialect dialect, String connectName, String scope) {
         return new TargetBuilder(source, dialect, connectName, scope);
+    }
+
+    /**
+     * 获取 QuestDB 查询结果的可写入表名（简单单表查询视图映射回基础表）。
+     *
+     * @param result 执行结果
+     * @return 表名
+     */
+    private static String questdbTableName(DBQueryResult result) {
+        if (result instanceof ShellQuestdbQueryResult queryResult
+                && StringUtil.isNotBlank(queryResult.getUpdatableTable())) {
+            return queryResult.getUpdatableTable();
+        }
+        return result.tableName();
     }
 
     /**
