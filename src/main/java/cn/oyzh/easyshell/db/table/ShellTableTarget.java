@@ -179,6 +179,9 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
         if (dialect == DBDialect.HSQLDB) {
             return "CHARACTER VARYING";
         }
+        if (dialect == DBDialect.INFLUXDB) {
+            return "FLOAT";
+        }
         if (dialect == DBDialect.QUESTDB) {
             return "LONG";
         }
@@ -347,6 +350,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
             case TDENGINE -> DBTableCreateSqlGenerator.generateSqlSingle(param, TdengineTableCreateSqlGenerator.class);
             case CRATEDB -> DBTableCreateSqlGenerator.generateSqlSingle(param, CrateDBTableCreateSqlGenerator.class);
             case QUESTDB -> DBTableCreateSqlGenerator.generateSqlSingle(param, QuestdbTableCreateSqlGenerator.class);
+            case INFLUXDB -> throw new UnsupportedOperationException("InfluxDB does not support table design");
             case PHOENIX -> DBTableCreateSqlGenerator.generateSqlSingle(param, PhoenixTableCreateSqlGenerator.class);
             case HIVE -> DBTableCreateSqlGenerator.generateSqlSingle(param, HiveTableCreateSqlGenerator.class);
             default -> throw new UnsupportedOperationException("Unsupported table design dialect: " + this.getDialect());
@@ -388,6 +392,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
             case CRATEDB -> DBTableAlertSqlGenerator.generateSqlSingle(param, CrateDBTableAlertSqlGenerator.class);
             case TDENGINE -> DBTableAlertSqlGenerator.generateSqlSingle(param, TdengineTableAlertSqlGenerator.class);
             case QUESTDB -> DBTableAlertSqlGenerator.generateSqlSingle(param, QuestdbTableAlertSqlGenerator.class);
+            case INFLUXDB -> throw new UnsupportedOperationException("InfluxDB does not support table design");
             case PHOENIX -> DBTableAlertSqlGenerator.generateSqlSingle(param, PhoenixTableAlertSqlGenerator.class);
             case HIVE -> DBTableAlertSqlGenerator.generateSqlSingle(param, HiveTableAlertSqlGenerator.class);
             default -> throw new UnsupportedOperationException("Unsupported table design dialect: " + this.getDialect());
@@ -413,7 +418,8 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
         // return true;
         DBDialect dialect = this.getDialect();
         return dialect != DBDialect.SQLITE && dialect != DBDialect.ACCESS && dialect != DBDialect.CRATEDB
-                && dialect != DBDialect.QUESTDB && dialect != DBDialect.DERBY && dialect != DBDialect.PHOENIX;
+                && dialect != DBDialect.QUESTDB && dialect != DBDialect.DERBY && dialect != DBDialect.PHOENIX
+                && dialect != DBDialect.INFLUXDB;
     }
 
     /**
@@ -428,7 +434,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
         DBDialect dialect = this.getDialect();
         return dialect != DBDialect.SQLITE && dialect != DBDialect.ACCESS && dialect != DBDialect.IRIS
                 && dialect != DBDialect.CRATEDB && dialect != DBDialect.QUESTDB && dialect != DBDialect.DERBY
-                && dialect != DBDialect.PHOENIX;
+                && dialect != DBDialect.PHOENIX && dialect != DBDialect.INFLUXDB;
     }
 
     /**
@@ -512,7 +518,8 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
     default boolean showForeignKeyDatabase() {
         DBDialect dialect = this.getDialect();
         return dialect != DBDialect.H2 && dialect != DBDialect.HSQLDB && dialect != DBDialect.DERBY
-                && dialect != DBDialect.SQLITE && dialect != DBDialect.ACCESS && dialect != DBDialect.QUESTDB;
+                && dialect != DBDialect.SQLITE && dialect != DBDialect.ACCESS && dialect != DBDialect.QUESTDB
+                && dialect != DBDialect.INFLUXDB;
     }
 
     /**
@@ -524,7 +531,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
      * @return 是否支持
      */
     default boolean supportIndex(DBTable table) {
-        if (this.getDialect() == DBDialect.HIVE) {
+        if (this.getDialect() == DBDialect.HIVE || this.getDialect() == DBDialect.INFLUXDB) {
             return false;
         }
         if (this.getDialect() != DBDialect.TDENGINE) {
@@ -539,7 +546,8 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
      * @return 是否支持
      */
     default boolean supportCheck() {
-        if (this.getDialect() == DBDialect.QUESTDB || this.getDialect() == DBDialect.PHOENIX || this.getDialect() == DBDialect.HIVE) {
+        if (this.getDialect() == DBDialect.QUESTDB || this.getDialect() == DBDialect.PHOENIX
+                || this.getDialect() == DBDialect.HIVE || this.getDialect() == DBDialect.INFLUXDB) {
             return false;
         }
         return this.isSupportCheckFeature();
@@ -554,7 +562,8 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
      * @return 是否支持
      */
     default boolean supportIndex() {
-        return this.getDialect() != DBDialect.QUESTDB && this.getDialect() != DBDialect.HIVE;
+        return this.getDialect() != DBDialect.QUESTDB && this.getDialect() != DBDialect.HIVE
+                && this.getDialect() != DBDialect.INFLUXDB;
     }
 
     /**
@@ -571,6 +580,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
                 && dialect != DBDialect.TDENGINE
                 && dialect != DBDialect.CRATEDB
                 && dialect != DBDialect.QUESTDB
+                && dialect != DBDialect.INFLUXDB
                 && dialect != DBDialect.PHOENIX && dialect != DBDialect.HIVE;
     }
 
@@ -591,6 +601,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
                 || dialect == DBDialect.COCKROACHDB
                 || dialect == DBDialect.TDENGINE
                 || dialect == DBDialect.QUESTDB
+                || dialect == DBDialect.INFLUXDB
                 || dialect == DBDialect.PHOENIX || dialect == DBDialect.HIVE) {
             return false;
         }

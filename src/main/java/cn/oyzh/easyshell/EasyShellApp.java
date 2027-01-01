@@ -30,6 +30,8 @@ import cn.oyzh.easyshell.util.dameng.ShellDamengColumnUtil;
 import cn.oyzh.easyshell.util.db2.ShellDb2ColumnUtil;
 import cn.oyzh.easyshell.util.dolt.ShellDoltColumnUtil;
 import cn.oyzh.easyshell.util.duckdb.ShellDuckdbColumnUtil;
+import cn.oyzh.easyshell.util.influxdb.ShellInfluxdbColumnUtil;
+import cn.oyzh.easyshell.util.influxdb.ShellInfluxdbConditionUtil;
 import cn.oyzh.easyshell.util.questdb.ShellQuestdbColumnUtil;
 import cn.oyzh.easyshell.util.questdb.ShellQuestdbConditionUtil;
 import cn.oyzh.easyshell.util.hive.ShellHiveColumnUtil;
@@ -322,6 +324,8 @@ public class EasyShellApp extends FXApplication implements EventListener {
         DBColumnFieldManager.registerInitializer(DBDialect.CRATEDB, ShellCrateDBColumnUtil::init);
         DBColumnFieldManager.registerInitializer(DBDialect.TDENGINE, ShellTdengineColumnUtil::init);
         DBColumnFieldManager.registerInitializer(DBDialect.QUESTDB, ShellQuestdbColumnUtil::init);
+        DBColumnFieldManager.registerInitializer(DBDialect.INFLUXDB, ShellInfluxdbColumnUtil::init);
+        ShellInfluxdbConditionUtil.ensureRegistered();
         DBColumnFieldManager.registerInitializer(DBDialect.PHOENIX, ShellPhoenixColumnUtil::init);
         ShellQuestdbConditionUtil.ensureRegistered();
         ShellPhoenixConditionUtil.ensureRegistered();

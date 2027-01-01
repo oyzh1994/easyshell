@@ -31,6 +31,7 @@ import cn.oyzh.easyshell.util.clickhouse.ShellClickhouseViewFactory;
 import cn.oyzh.easyshell.util.tdengine.ShellTdengineViewFactory;
 import cn.oyzh.easyshell.util.cratedb.ShellCrateDBViewFactory;
 import cn.oyzh.easyshell.util.duckdb.ShellDuckdbViewFactory;
+import cn.oyzh.easyshell.util.influxdb.ShellInfluxdbViewFactory;
 import cn.oyzh.easyshell.util.questdb.ShellQuestdbViewFactory;
 import cn.oyzh.easyshell.util.phoenix.ShellPhoenixViewFactory;
 import cn.oyzh.easyshell.util.hive.ShellHiveViewFactory;
@@ -352,6 +353,11 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
         } else if (this.isQuestdbType()) {
             FXMenuItem transportData = MenuItemHelper.transportData(() -> {
                 ShellQuestdbViewFactory.transportData(this.value);
+            });
+            items.add(transportData);
+        } else if (this.isInfluxdbType()) {
+            FXMenuItem transportData = MenuItemHelper.transportData(() -> {
+                ShellInfluxdbViewFactory.transportData(this.value);
             });
             items.add(transportData);
         } else if (this.isPhoenixType()) {
@@ -738,6 +744,15 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
     }
 
     /**
+     * 是否 InfluxDB 类型
+     *
+     * @return 结果
+     */
+    public boolean isInfluxdbType() {
+        return value.isInfluxdbType();
+    }
+
+    /**
      * 是否 Phoenix 类型
      *
      * @return 结果
@@ -1000,6 +1015,8 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
             ShellViewFactory.updateTdengineConnect(this.value);
         } else if (this.isQuestdbType()) {
             ShellViewFactory.updateQuestdbConnect(this.value);
+        } else if (this.isInfluxdbType()) {
+            ShellViewFactory.updateInfluxdbConnect(this.value);
         } else if (this.isPhoenixType()) {
             ShellViewFactory.updatePhoenixConnect(this.value);
         } else if (this.isHiveType()) {

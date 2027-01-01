@@ -64,6 +64,12 @@ import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBRecordUpdateParam;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.access.object.AccessRecord;
+import cn.oyzh.easyshell.influxdb.object.InfluxdbRecord;
+import cn.oyzh.easyshell.influxdb.object.InfluxdbRecordPrimaryKey;
+import cn.oyzh.easyshell.query.influxdb.ShellInfluxdbQueryEditor;
+import cn.oyzh.easyshell.query.influxdb.ShellInfluxdbQueryUtil;
+import cn.oyzh.easyshell.trees.influxdb.database.ShellInfluxdbDatabaseTreeItem;
+import cn.oyzh.easyshell.util.influxdb.ShellInfluxdbViewFactory;
 import cn.oyzh.easyshell.questdb.object.QuestdbRecord;
 import cn.oyzh.easyshell.questdb.object.QuestdbRecordPrimaryKey;
 import cn.oyzh.easyshell.access.object.AccessRecordPrimaryKey;
@@ -2439,6 +2445,97 @@ public final class ShellQueryTargets {
                         ShellAccessViewFactory.exportData(item.client(), null, 1, exportTable);
                     });
         }
+        if (source instanceof ShellInfluxdbDatabaseTreeItem item) {
+            return builder(item, DBDialect.INFLUXDB, item.connectName(), item.dbName())
+                    .editor(ShellInfluxdbQueryEditor::new)
+                    .executor(item::executeSql)
+                    .explainer(item::explainSql)
+                    .singleExecutor(item::executeSingleSql)
+                    .infoId(() -> item.connect().getId())
+                    .indexReady(indexReady(() -> ShellInfluxdbQueryUtil.index(item.connect().getId()), item.dbName()))
+                    .index(() -> ShellInfluxdbQueryUtil.activateIndex(item.client(), item.dbName()))
+                    .refreshIndex(() -> ShellInfluxdbQueryUtil.refreshIndex(item.client(), item.dbName()))
+                    .save(query -> {
+                        query.setDbName(item.dbName());
+                        query.setSchema(null);
+                        query.setIid(item.connect().getId());
+                        boolean result;
+                        if (query.isNew()) {
+                            result = ShellQueryStore.INSTANCE.insert(query);
+                            if (result) {
+                                item.getQueryTypeChild().addQuery(query);
+                            }
+                        } else {
+                            result = ShellQueryStore.INSTANCE.update(query);
+                        }
+                        return result;
+                    })
+                    .insert((record, result) -> {
+                        InfluxdbRecord r = (InfluxdbRecord) record;
+                        InfluxdbRecordPrimaryKey key = (InfluxdbRecordPrimaryKey) primaryKey(result, r);
+                        DBRecordInsertParam<InfluxdbRecordPrimaryKey> param = new DBRecordInsertParam<>(result.dbName(), null);
+                        param.setRecord(r.getRecordData());
+                        param.setPrimaryKey(key);
+                        param.setDbName(result.dbName());
+                        param.setTableName(result.tableName());
+                        item.client().insertRecord(param);
+                        if (key != null) {
+                            DBRecordSelectParam<DBColumn, InfluxdbRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(result.dbName(), null);
+                            selectParam.setPrimaryKey(key);
+                            selectParam.setDbName(result.dbName());
+                            selectParam.setTableName(result.tableName());
+                            selectParam.setColumns(result.columnList());
+                            ShellRecordUtil.copyValues(r, item.client().selectRecord(selectParam));
+                        }
+                    })
+                    .update((record, result) -> {
+                        InfluxdbRecord r = (InfluxdbRecord) record;
+                        InfluxdbRecordPrimaryKey key = (InfluxdbRecordPrimaryKey) primaryKey(result, r);
+                        DBRecordUpdateParam<InfluxdbRecordPrimaryKey> param = new DBRecordUpdateParam<>(result.dbName(), null);
+                        param.setDbName(result.dbName());
+                        param.setTableName(result.tableName());
+                        param.setRecord(r.getOriginalRecordData());
+                        if (key != null) {
+                            DBRecordData recordData = r.getChangedRecordData();
+                            if (!r.isColumnChanged(key.getColumnName())) {
+                                recordData.remove(key.getColumnName());
+                            }
+                            if (recordData.isEmpty()) {
+                                return;
+                            }
+                            param.setUpdateRecord(recordData);
+                            param.setPrimaryKey(key);
+                            item.client().updateRecord(param);
+                            DBRecordSelectParam<DBColumn, InfluxdbRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(result.dbName(), null);
+                            selectParam.setPrimaryKey(key);
+                            selectParam.setDbName(result.dbName());
+                            selectParam.setTableName(result.tableName());
+                            selectParam.setColumns(result.columnList());
+                            ShellRecordUtil.copyValues(r, item.client().selectRecord(selectParam));
+                        } else {
+                            param.setUpdateRecord(r.getChangedRecordData());
+                            item.client().updateRecord(param);
+                        }
+                    })
+                    .delete((record, result) -> {
+                        InfluxdbRecord r = (InfluxdbRecord) record;
+                        InfluxdbRecordPrimaryKey key = (InfluxdbRecordPrimaryKey) primaryKey(result, r);
+                        DBRecordDeleteParam<InfluxdbRecordPrimaryKey> param = new DBRecordDeleteParam<>(result.dbName(), null);
+                        param.setDbName(result.dbName());
+                        param.setTableName(result.tableName());
+                        param.setPrimaryKey(key);
+                        param.setRecord(r.getOriginalRecordData());
+                        return item.client().deleteRecord(param) == 1;
+                    })
+                    .export((result, name) -> {
+                        ShellDBDataExportTable exportTable = new ShellDBDataExportTable();
+                        exportTable.setSelected(true);
+                        exportTable.setName(StringUtil.isBlank(name) ? "query_result" : name);
+                        exportTable.columns(result.columnList());
+                        exportTable.setRecords(records(result));
+                        ShellInfluxdbViewFactory.exportData(item.client(), result.dbName(), null, 1, exportTable);
+                    });
+        }
         if (source instanceof ShellQuestdbRootTreeItem item) {
             return builder(item, DBDialect.QUESTDB, item.connectName(), item.dbName())
                     .editor(ShellQuestdbQueryEditor::new)
@@ -3674,7 +3771,7 @@ public final class ShellQueryTargets {
             return this.dialect == DBDialect.MYSQL || this.dialect == DBDialect.MARIADB || this.dialect == DBDialect.TIDB || this.dialect == DBDialect.DOLT
                     || this.dialect == DBDialect.GREATSQL || this.dialect == DBDialect.POLARDBX
                     || this.dialect == DBDialect.H2 || this.dialect == DBDialect.HSQLDB || this.dialect == DBDialect.SQLITE
-                    || this.dialect == DBDialect.JDBC || this.dialect == DBDialect.ACCESS || this.dialect == DBDialect.QUESTDB || this.dialect == DBDialect.HIVE
+                    || this.dialect == DBDialect.JDBC || this.dialect == DBDialect.ACCESS || this.dialect == DBDialect.QUESTDB || this.dialect == DBDialect.HIVE || this.dialect == DBDialect.INFLUXDB
                     ? result.dbName() : result.schema();
         }
 

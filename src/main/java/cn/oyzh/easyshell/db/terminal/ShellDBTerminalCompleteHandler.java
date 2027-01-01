@@ -13,6 +13,8 @@ import cn.oyzh.easyshell.db.data.adapter.IrisDataAdapter;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.access.ShellAccessClient;
+import cn.oyzh.easyshell.influxdb.ShellInfluxdbClient;
+import cn.oyzh.easyshell.query.influxdb.ShellInfluxdbQueryUtil;
 import cn.oyzh.easyshell.questdb.ShellQuestdbClient;
 import cn.oyzh.easyshell.clickhouse.ShellClickhouseClient;
 import cn.oyzh.easyshell.tdengine.ShellTdengineClient;
@@ -400,6 +402,7 @@ case "mysql", "mariadb", "tidb", "dolt", "greatsql", "oceanbase", "polardbx", "c
             case "duckdb" -> ShellDuckdbQueryUtil.updateIndex((ShellDuckdbClient) client);
             case "cratedb" -> ShellCrateDBQueryUtil.updateIndex((ShellCrateDBClient) client);
             case "questdb" -> ShellQuestdbQueryUtil.updateIndex((ShellQuestdbClient) client);
+            case "influxdb" -> ShellInfluxdbQueryUtil.updateIndex((ShellInfluxdbClient) client);
             case "phoenix" -> ShellPhoenixQueryUtil.updateIndex((ShellPhoenixClient) client);
             case "hive" -> {
                 ShellHiveClient c = (ShellHiveClient) client;
@@ -538,6 +541,9 @@ case "mysql", "mariadb", "tidb", "dolt", "greatsql", "oceanbase", "polardbx", "c
                     names(ShellQuestdbQueryUtil.getDatabases(connectId), Function.identity(), DBSqlQueryPromptCategory.DATABASE),
                     names(ShellQuestdbQueryUtil.getTables(connectId), Function.identity(), DBSqlQueryPromptCategory.TABLE),
                     names(ShellQuestdbQueryUtil.getViews(connectId), Function.identity(), DBSqlQueryPromptCategory.VIEW));
+            case "influxdb" -> combine(
+                    names(ShellInfluxdbQueryUtil.getDatabases(connectId), Function.identity(), DBSqlQueryPromptCategory.DATABASE),
+                    names(ShellInfluxdbQueryUtil.getTables(connectId), Function.identity(), DBSqlQueryPromptCategory.TABLE));
             case "phoenix" -> combine(
                     names(ShellPhoenixQueryUtil.getDatabases(connectId), Function.identity(), DBSqlQueryPromptCategory.DATABASE),
                     names(ShellPhoenixQueryUtil.getTables(connectId), Function.identity(), DBSqlQueryPromptCategory.TABLE),

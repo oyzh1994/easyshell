@@ -29,6 +29,7 @@ docker build -t rlogin-server -f rlogin.dockerfile .
 - CrateDB：`cratedb/docker.txt`（Compose：`cratedb/docker-compose.yml`，PostgreSQL 线协议端口 `15436`，HTTP 端口 `14200`，初始化脚本：`cratedb/init.sql`）
 - CockroachDB：`cockroachdb/docker.txt`（Compose：`cockroachdb/docker-compose.yml`，PostgreSQL 线协议端口 `26257`，DB Console 端口 `18080`，初始化脚本：`cockroachdb/init.sql`）
 - QuestDB：`questdb/docker.txt`（Compose：`questdb/docker-compose.yml`，PostgreSQL 线协议端口 18812，初始化脚本：`questdb/init.sql`）
+- InfluxDB：`influxdb/docker.txt`（Compose：`influxdb/docker-compose.yml`，HTTP API 端口 `18086`，镜像 `influxdb:1.8`，初始化脚本：`influxdb/init.sql` + 行协议 `init.points`）
 - Trino：`trino/docker.txt`（Compose：`trino/docker-compose.yml`，JDBC/HTTP 端口 18080，内置 memory/tpch catalog，初始化脚本：`trino/init.sql`）
 - Apache Hive：`hive/docker.txt`（Compose：`hive/docker-compose.yml`，HiveServer2/JDBC 端口 10000，Web UI 10002，镜像 `apache/hive:4.0.1`，账号 `hive` 空密码，库 `default`，初始化脚本：`hive/init.sql`）
 - TDengine：`tdengine/docker.txt`（Compose：`tdengine/docker-compose.yml`，镜像 `3.3.6.0`，WebSocket 端口 16041，初始化脚本：`tdengine/init.sql`）
@@ -55,7 +56,7 @@ Oracle/SQL Server/达梦/DB2 无 MySQL 风格事件，Apache Hive 无外键/CHEC
 （经 EasyShell 视图设计页写入 MSysQueries，UCanAccess 不支持 SQL `CREATE VIEW`），触发器/函数/过程/序列/事件/独立类型均省略；
 `init.sql` 面向新建空库执行，重复初始化需删除 `.accdb` 文件或先删表（UCanAccess 的 `DROP TABLE IF EXISTS` 对已存在表清理不彻底）。
 已有容器的数据卷不会自动重跑初始化脚本，需按各库说明手动执行以补齐新增对象。
-KingbaseES / openGauss / OceanBase / TiDB / Dolt / ClickHouse / CrateDB / CockroachDB / QuestDB / Trino / TDengine / Hive 的 compose 不挂载本地文件，`init.sql` 在容器就绪后经标准输入或 CLI 导入（见各自 `docker.txt`）。PolarDB-X 的 compose 通过 `polardbx/Dockerfile` 将 `start.sh`、`init.sql` 打入镜像，首次启动自动完成 GMS/CN 初始化并导入 `init.sql`（见 `polardbx/docker.txt`）。Apache Derby、SQLite、DuckDB 为嵌入式引擎，无容器。
+KingbaseES / openGauss / OceanBase / TiDB / Dolt / ClickHouse / CrateDB / CockroachDB / QuestDB / InfluxDB / Trino / TDengine / Hive 的 compose 不挂载本地文件，`init.sql` 在容器就绪后经标准输入或 CLI 导入（见各自 `docker.txt`）。PolarDB-X 的 compose 通过 `polardbx/Dockerfile` 将 `start.sh`、`init.sql` 打入镜像，首次启动自动完成 GMS/CN 初始化并导入 `init.sql`（见 `polardbx/docker.txt`）。Apache Derby、SQLite、DuckDB 为嵌入式引擎，无容器。
 
 所有初始化脚本均可重复执行（幂等）：MySQL/MariaDB、H2、SQLite、DuckDB、SQL Server、DB2、Oracle、Hive 采用先删除再重建的方式；
 PostgreSQL、达梦采用 `IF NOT EXISTS` / `OR REPLACE` 与按业务键跳过重复数据的方式，避免清掉已有数据。

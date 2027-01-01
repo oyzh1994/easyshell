@@ -261,6 +261,11 @@ public class ShellPrototype {
     public static final String QUESTDB = "QuestDB";
 
     /**
+     * InfluxDB 连接类型（专用协议，HTTP API 接入）
+     */
+    public static final String INFLUXDB = "InfluxDB";
+
+    /**
      * Apache Phoenix 连接类型（专用协议，Phoenix Query Server 瘦客户端接入）
      */
     public static final String PHOENIX = "Phoenix";

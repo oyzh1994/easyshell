@@ -148,6 +148,12 @@ public final class ShellDataCapabilitiesRegistry {
             ShellDataObjectType.TABLE);
 
     /**
+     * InfluxDB传输对象：仅 measurement（表），无视图/序列/函数/过程/触发器/事件
+     */
+    private static final List<ShellDataObjectType> INFLUXDB_OBJECTS = List.of(
+            ShellDataObjectType.TABLE);
+
+    /**
      * ClickHouse传输对象：仅表与视图，无序列/函数/过程/触发器/事件
      */
     private static final List<ShellDataObjectType> CLICKHOUSE_OBJECTS = List.of(
@@ -201,6 +207,9 @@ public final class ShellDataCapabilitiesRegistry {
         // QuestDB 仅支持表与视图，无模式层级（单作用域），查询结果不展示脚本
         map.put(DBDialect.QUESTDB, new ShellDataCapabilities(DBDialect.QUESTDB,
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, TABLE_OBJECTS, "sql", "sql", true));
+        // InfluxDB 仅支持 measurement（表），无视图/索引/外键/触发器/函数/过程，数据文件使用 SQL 格式（行协议）
+        map.put(DBDialect.INFLUXDB, new ShellDataCapabilities(DBDialect.INFLUXDB,
+                "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, INFLUXDB_OBJECTS, "sql", "sql", true));
         // Hive 仅支持表与视图（无索引/外键/触发器/函数/过程），数据文件使用 SQL 格式
         map.put(DBDialect.HIVE, new ShellDataCapabilities(DBDialect.HIVE,
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, TABLE_OBJECTS, "sql", "sql", true));

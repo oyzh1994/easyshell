@@ -86,6 +86,7 @@ public final class ShellDriverInstallGroup {
             Map.entry("CLICKHOUSE", "ClickHouse"),
             Map.entry("CRATEDB", "CrateDB"),
             Map.entry("QUESTDB", "QuestDB"),
+            Map.entry("INFLUXDB", "InfluxDB"),
             Map.entry("PHOENIX", "Apache Phoenix"),
             Map.entry("DUCKDB", "DuckDB"),
             Map.entry("HSQLDB", "HSQLDB"),

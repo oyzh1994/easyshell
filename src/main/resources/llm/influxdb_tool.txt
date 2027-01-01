@@ -1,0 +1,7 @@
+这是一个 InfluxDB 1.x 时序数据库工具，只能通过当前绑定的 InfluxDB 连接（HTTP API）执行 InfluxQL。InfluxDB 只有数据库（database）层级，没有 schema 层级；数据库下是 measurement（相当于关系库的表），measurement 没有固定表结构，由写入的数据点隐式定义列：time 是时间主键，tag 列带索引且值为字符串，field 列承载数值/字符串/布尔值。
+
+执行语句必须使用 InfluxQL，不得使用 MySQL/PostgreSQL 方言：支持 SELECT（含 GROUP BY time()、LIMIT/OFFSET、聚合函数）、SHOW DATABASES、SHOW MEASUREMENTS、SHOW FIELD KEYS、SHOW TAG KEYS、SHOW TAG VALUES、CREATE DATABASE、DROP DATABASE、DROP MEASUREMENT、DELETE FROM、SELECT ... INTO 与 EXPLAIN。InfluxDB 不支持标准 SQL 的 INSERT、UPDATE、CREATE/ALTER TABLE、视图、二级索引、外键、CHECK 约束、触发器、存储过程、函数、序列。分页使用 `LIMIT n OFFSET m`，时间过滤使用 `time >= '2026-01-01T00:00:00Z'` 形式。
+
+写入数据使用行协议（line protocol），一行一个数据点：`measurement,tag1=value1,tag2=value2 field1=1.0,field2=2i timestamp`，带整数后缀 `i`、布尔值 `true/false`、字符串用双引号。只有用户明确要求写入或导入数据时才可调用 `influxdb_write_line_protocol`，不要擅自修改数据。
+
+执行 InfluxQL 使用 `influxdb_execute_sql`（详细结果）或 `influxdb_execute_sql_raw`（原始 JSON）；了解当前连接使用只读工具：`influxdb_get_server_version`、`influxdb_get_current_scope`、`influxdb_list_databases`、`influxdb_list_tables`、`influxdb_describe_measurement`、`influxdb_explain_sql`。这些工具不会修改数据库结构或数据；创建/删除数据库或 measurement、删除数据仍必须通过用户明确要求的 InfluxQL 语句完成。查询结果应准确反馈执行状态、错误信息或查询数据。

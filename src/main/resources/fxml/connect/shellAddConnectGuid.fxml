@@ -70,6 +70,7 @@
 <?import cn.oyzh.fx.plus.gui.svg.glyph.database.DB2SVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.database.ClickhouseSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.database.TDengineSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.database.InfluxDBSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.database.CrateDBSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.database.DuckdbSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.database.GreatsqlSVGGlyph?>
@@ -765,6 +766,18 @@
                                                 <TDengineSVGGlyph sizeStr="22,22"/>
                                             </FXStackPane>
                                             <FXLabel text="TDengine" styleClass="connect-card-name"/>
+                                            <FXLabel text="%base.database" styleClass="connect-card-category"/>
+                                        </FXVBox>
+                                    </graphic>
+                                </FXRadioButton>
+                                <FXRadioButton styleClass="connect-type-card" toggleGroup="$cardGroup"
+                                               userData="influxdb" onMouseClicked="#onCardClicked">
+                                    <graphic>
+                                        <FXVBox spacing="5" alignment="CENTER_LEFT">
+                                            <FXStackPane styleClass="connect-card-icon">
+                                                <InfluxDBSVGGlyph sizeStr="22,22"/>
+                                            </FXStackPane>
+                                            <FXLabel text="InfluxDB" styleClass="connect-card-name"/>
                                             <FXLabel text="%base.database" styleClass="connect-card-category"/>
                                         </FXVBox>
                                     </graphic>
