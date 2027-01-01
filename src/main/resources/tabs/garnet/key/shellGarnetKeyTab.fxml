@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import cn.oyzh.fx.plus.controls.tab.FXTabPane?>
+<FXTabPane xmlns:fx="http://javafx.com/fxml" flexWidth="100%" flexHeight="100%"
+           fx:controller="cn.oyzh.easyshell.tabs.garnet.key.ShellGarnetKeyTabController"
+           tabMinHeight="30" tabClosingPolicy="UNAVAILABLE" side="RIGHT" rotateGraphic="true">
+    <fx:include fx:id="keyData" source="shellGarnetKeyDataTab.fxml"/>
+    <fx:include fx:id="keyHex" source="shellGarnetKeyHexTab.fxml"/>
+    <fx:include fx:id="keyInfo" source="shellGarnetKeyInfoTab.fxml"/>
+</FXTabPane>

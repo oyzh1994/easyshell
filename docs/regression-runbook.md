@@ -49,6 +49,7 @@ docker ps --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'
 | Zookeeper | `docker/zk/README.md`、`docker/zk/cluster/` | `127.0.0.1:2181`；集群节点 `12181-12187` |
 | Redis / Valkey | `docker/redis/README.md`、`docker/valkey/README.md` 及 `auth/`、`cluster/`、`ssl/` | Redis `127.0.0.1:16379`；Valkey `16380` |
 | Tendis | `docker compose -f docker/tendis/docker-compose.yml up -d`；`docker/tendis/README.md` | `127.0.0.1:16381`，密码 `123456`，用户留空；样例数据 `python3 docker/tendis/seed.py`（`sample-data.txt`，幂等且逐项校验）；镜像为 amd64，Apple Silicon 需在 x86 Docker 主机运行或做 TCP 转发 |
+| Garnet | `docker compose -f docker/garnet/docker-compose.yml up -d`；`docker/garnet/README.md` | `127.0.0.1:16383`，密码 `123456`，用户留空；16 DB，启用 `--lua` 与 `--metrics-sampling-freq 1`；样例数据 `python3 docker/garnet/seed.py`（`sample-data.txt`，幂等且逐项校验）；镜像支持 amd64/arm64 |
 | MongoDB | `docker compose -f docker/mongo/mongo-compose.yml up -d`；`docker/mongo/docker.txt` | `127.0.0.1:27017`，`admin / mongo@2026` |
 | PostgreSQL | `docker/postgresql/docker.txt` | `127.0.0.1:15432`（`QaDefaults` 前缀 `PG`/`POSTGRESQL`） |
 | MySQL / MariaDB / GreatSQL | `docker/mysql/mysql.txt`、`docker/mariadb/mariadb.txt`、`docker/greatsql/docker.txt` | `33306` / `33307` / `13307` |
@@ -72,7 +73,7 @@ mvn -o "-Dtest=I18nResourceIntegrityTest,ShellProtocolDriverTest,ShellDriverFxml
 ### 2. NoSQL 协议矩阵（本轮已执行）
 
 ```powershell
-mvn -o "-Dtest=EtcdV3ProtocolMatrixTest,Mqttv3ProtocolMatrixTest,Mqttv5ProtocolMatrixTest,ZookeeperProtocolMatrixTest,RedisProtocolMatrixTest,ValkeyProtocolMatrixTest,TendisProtocolMatrixTest,MongoProtocolMatrixTest,NoSqlTerminalSmokeTest" test
+mvn -o "-Dtest=EtcdV3ProtocolMatrixTest,Mqttv3ProtocolMatrixTest,Mqttv5ProtocolMatrixTest,ZookeeperProtocolMatrixTest,RedisProtocolMatrixTest,ValkeyProtocolMatrixTest,TendisProtocolMatrixTest,GarnetProtocolMatrixTest,MongoProtocolMatrixTest,NoSqlTerminalSmokeTest" test
 ```
 
 按需补跑深入用例：
@@ -87,6 +88,7 @@ mvn -o "-Dtest=ShellMqttProtocolVersionTest,ShellMqttV3OptionsTest,ShellMqttV5Op
 # 完整/业务矩阵（依赖对应容器全部就绪）
 mvn -o "-Dtest=ZkFullMatrixTest,RedisFullMatrixTest,ValkeyFullMatrixTest,MongoFullMatrixTest,NoSqlClassicCaseMatrixTest,NoSqlDataFlowMatrixTest,NoSqlUiBusinessMatrixTest" test
 mvn -o "-Dtest=TendisFullMatrixTest,TendisUiBusinessMatrixTest,ShellTendisFxmlTest,NoSqlClassicCaseMatrixTest#tendis*,NoSqlDataFlowMatrixTest#tendis*,NoSqlUiBusinessMatrixTest" "-Deasyshell.conn=/tmp/qa-tendis-conn.json" test
+mvn -o "-Dtest=GarnetProtocolMatrixTest,GarnetFullMatrixTest,GarnetUiBusinessMatrixTest,ShellGarnetFxmlTest,NoSqlClassicCaseMatrixTest#garnet*,NoSqlDataFlowMatrixTest#garnet*,NoSqlUiBusinessMatrixTest" "-Deasyshell.conn=/tmp/qa-garnet-conn.json" test
 ```
 
 ### 3. JDBC 协议矩阵

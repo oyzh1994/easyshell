@@ -39,6 +39,7 @@ import cn.oyzh.easyshell.util.derby.ShellDerbyViewFactory;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerViewFactory;
 import cn.oyzh.easyshell.util.valkey.ShellValkeyViewFactory;
 import cn.oyzh.easyshell.util.tendis.ShellTendisViewFactory;
+import cn.oyzh.easyshell.util.garnet.ShellGarnetViewFactory;
 import cn.oyzh.easyshell.util.zk.ShellZKViewFactory;
 import cn.oyzh.easyshell.wsl.ShellWslOptions;
 import cn.oyzh.fx.plus.gui.menu.MenuItemHelper;
@@ -148,6 +149,19 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
             items.add(importData);
             FXMenuItem exportData = MenuItemHelper.exportData(() -> {
                 ShellTendisViewFactory.exportData(this.value, null);
+            });
+            items.add(exportData);
+        } else if (this.isGarnetType()) {
+            FXMenuItem transportData = MenuItemHelper.transportData(() -> {
+                ShellGarnetViewFactory.transportData(this.value, null);
+            });
+            items.add(transportData);
+            FXMenuItem importData = MenuItemHelper.importData(() -> {
+                ShellGarnetViewFactory.importData(this.value, null);
+            });
+            items.add(importData);
+            FXMenuItem exportData = MenuItemHelper.exportData(() -> {
+                ShellGarnetViewFactory.exportData(this.value, null);
             });
             items.add(exportData);
         } else if (this.isRedisType()) {
@@ -546,6 +560,15 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
     }
 
     /**
+     * 是否Garnet类型
+     *
+     * @return 结果
+     */
+    public boolean isGarnetType() {
+        return value.isGarnetType();
+    }
+
+    /**
      * 是否Mysql类型
      *
      * @return 结果
@@ -884,6 +907,8 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
             ShellViewFactory.updateValkeyConnect(this.value);
         } else if (this.isTendisType()) {
             ShellViewFactory.updateTendisConnect(this.value);
+        } else if (this.isGarnetType()) {
+            ShellViewFactory.updateGarnetConnect(this.value);
         } else if (this.isRedisType()) {
             ShellViewFactory.updateRedisConnect(this.value);
         } else if (this.isZKType()) {

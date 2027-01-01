@@ -37,6 +37,7 @@ import cn.oyzh.fx.plus.gui.svg.glyph.protol.RedisSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.JdbcSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.protol.ValkeySVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.protol.TendisSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.protol.GarnetSVGGlyph;
 import cn.oyzh.easyshell.fx.svg.glyph.zk.ZookeeperSVGGlyph;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.DamengSVGGlyph;
@@ -113,6 +114,7 @@ public class ShellOsTypeComboBox extends FXComboBox<String> {
         this.addItem(ShellPrototype.REDIS);
         this.addItem(ShellPrototype.VALKEY);
         this.addItem(ShellPrototype.TENDIS);
+        this.addItem(ShellPrototype.GARNET);
         this.addItem(ShellPrototype.RLOGIN);
         this.addItem(ShellPrototype.RSH);
         this.addItem(ShellPrototype.WEBDAV);
@@ -215,6 +217,8 @@ public class ShellOsTypeComboBox extends FXComboBox<String> {
             super.select(ShellPrototype.VALKEY);
         } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.TENDIS)) {
             super.select(ShellPrototype.TENDIS);
+        } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.GARNET)) {
+            super.select(ShellPrototype.GARNET);
         } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.ZOOKEEPER)) {
             super.select(ShellPrototype.ZOOKEEPER);
         } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.RDP)) {
@@ -340,6 +344,7 @@ public class ShellOsTypeComboBox extends FXComboBox<String> {
             case "redis" -> new RedisSVGGlyph();
             case "valkey" -> new ValkeySVGGlyph();
             case "tendis" -> new TendisSVGGlyph();
+            case "garnet" -> new GarnetSVGGlyph();
             case "zk", "zookeeper" -> new ZookeeperSVGGlyph();
             case "rdp" -> new RDPSVGGlyph();
             case "webdav" -> new WebdavSVGGlyph();
