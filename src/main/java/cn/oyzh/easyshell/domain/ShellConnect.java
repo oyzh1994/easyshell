@@ -1325,6 +1325,16 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
     }
 
     /**
+     * 是否KVRocks类型
+     *
+     * @return 结果
+     */
+    @JSONField(serialize = false, deserialize = false)
+    public boolean isKVRocksType() {
+        return ShellPrototype.KVROCKS.equalsIgnoreCase(this.type);
+    }
+
+    /**
      * 是否Zookeeper类型
      *
      * @return 结果

@@ -4,6 +4,7 @@ import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.dto.redis.ShellRedisDBInfo;
 import cn.oyzh.easyshell.dto.valkey.ShellValkeyDBInfo;
 import cn.oyzh.easyshell.dto.tendis.ShellTendisDBInfo;
+import cn.oyzh.easyshell.dto.kvrocks.ShellKVRocksDBInfo;
 import cn.oyzh.easyshell.dto.garnet.ShellGarnetDBInfo;
 import cn.oyzh.easyshell.dto.zk.ShellZKACL;
 import cn.oyzh.easyshell.mongo.column.MongoColumn;
@@ -14,6 +15,7 @@ import cn.oyzh.easyshell.util.mongo.ShellMongoUtil;
 import cn.oyzh.easyshell.util.redis.ShellRedisCommandUtil;
 import cn.oyzh.easyshell.util.valkey.ShellValkeyCommandUtil;
 import cn.oyzh.easyshell.util.tendis.ShellTendisCommandUtil;
+import cn.oyzh.easyshell.util.kvrocks.ShellKVRocksCommandUtil;
 import cn.oyzh.easyshell.util.garnet.ShellGarnetCommandUtil;
 import cn.oyzh.easyshell.util.zk.ShellZKACLUtil;
 import cn.oyzh.easyshell.zk.ShellZKClient;
@@ -37,7 +39,7 @@ import static cn.oyzh.easyshell.qa.nosql.full.NoSqlFullSupport.*;
  *
  * <p>既有四维矩阵覆盖 Client/终端，本矩阵聚焦 UI 层真正调用的工具与 DTO：
  * ZK 权限面板的 ACL 位运算与解析（关联本轮可变 ACL 修复）、
- * Redis/Valkey/Tendis/Garnet 命令补全面板与服务器信息页、Mongo 记录页字段类型与集合识别。
+ * Redis/Valkey/Tendis/KVRocks/Garnet 命令补全面板与服务器信息页、Mongo 记录页字段类型与集合识别。
  * 纯逻辑场景无需 FX 弹窗，ZK ACL 做真服务端到端回读。</p>
  *
  * @author oyzh
@@ -60,6 +62,7 @@ public class NoSqlUiBusinessMatrixTest {
             "valkey.ui.command-meta", "valkey.ui.dbinfo-parse",
             "tendis.ui.command-meta", "tendis.ui.dbinfo-parse",
             "garnet.ui.command-meta", "garnet.ui.dbinfo-parse",
+            "kvrocks.ui.command-meta", "kvrocks.ui.dbinfo-parse",
             "mongo.ui.value-type", "mongo.ui.collection-bucket", "mongo.ui.id-value",
             "mongo.ui.column-copy"
     };
@@ -292,6 +295,32 @@ public class NoSqlUiBusinessMatrixTest {
             eq(8, info.getKeys(), "keys 数");
             eq(2, info.getExpires(), "expires 数");
             org.junit.Assert.assertEquals("avg_ttl", 120.0, info.getAvgTTL(), 0.0001);
+        });
+    }
+
+    // ---------------- KVRocks：命令补全面板 + 服务器信息页 ----------------
+
+    @Test
+    public void kvrocksUiCommandMeta() {
+        check(KVROCKS, MATRIX, "kvrocks.ui.command-meta", "命令元数据（补全/说明/参数/可用性）", () -> {
+            org.junit.Assert.assertNotNull("GET 命令存在", ShellKVRocksCommandUtil.getCommand("GET"));
+            org.junit.Assert.assertFalse("命令总数非空", ShellKVRocksCommandUtil.getCommands().isEmpty());
+            org.junit.Assert.assertNull("未知命令返回 null", ShellKVRocksCommandUtil.getCommand("__QA_UNKNOWN__"));
+            eq("", ShellKVRocksCommandUtil.getCommandArgs("__QA_UNKNOWN__"), "未知命令参数为空串");
+            eq("99.0.0", ShellKVRocksCommandUtil.getCommand("MOVE").getAvailable(), "KVRocks 2.17 MOVE 实际不迁移，按不可用标记");
+            eq("6.2.0", ShellKVRocksCommandUtil.getCommand("COPY").getAvailable(), "COPY 在 KVRocks 中可用");
+            eq("2.8.9", ShellKVRocksCommandUtil.getCommand("PFADD").getAvailable(), "PFADD 在 KVRocks 中可用");
+            eq("99.0.0", ShellKVRocksCommandUtil.getCommand("ACL").getAvailable(), "ACL 在 KVRocks 中标记为不可用");
+        });
+    }
+
+    @Test
+    public void kvrocksUiDbInfoParse() {
+        check(KVROCKS, MATRIX, "kvrocks.ui.dbinfo-parse", "服务器信息页 db 统计解析（兼容 KVRocks 扩展字段）", () -> {
+            ShellKVRocksDBInfo info = ShellKVRocksDBInfo.parse("db0:keys=3,expires=1,avg_ttl=88,expired=0");
+            eq(0, info.getIndex(), "db 索引");
+            eq(3, info.getKeys(), "keys 数");
+            eq(1, info.getExpires(), "expires 数");
         });
     }
 

@@ -12395,4 +12395,414 @@ public class ShellI18nHelper {
     public static String shellGarnetTitleZSetMemberAdd() {
         return I18nResourceBundle.i18nString("shell.garnet.title.zSetMemberAdd");
     }
+
+    /**
+     * 获取kvrocks键Tip9
+     *
+     * @return 结果字符串
+     */
+    public static String kvrocksKeyTip9() {
+        return I18nResourceBundle.i18nString("shell.kvrocks.key.tip9");
+    }
+
+    /**
+     * 获取kvrocksTtlTip1
+     *
+     * @return 结果字符串
+     */
+    public static String kvrocksTtlTip1() {
+        return I18nResourceBundle.i18nString("shell.kvrocks.ttl.tip1");
+    }
+
+    /**
+     * 获取kvrocks添加Tip2
+     *
+     * @return 结果字符串
+     */
+    public static String kvrocksAddTip2() {
+        return I18nResourceBundle.i18nString("shell.kvrocks.add.tip2");
+    }
+
+    /**
+     * 获取kvrocks添加Tip3
+     *
+     * @return 结果字符串
+     */
+    public static String kvrocksAddTip3() {
+        return I18nResourceBundle.i18nString("shell.kvrocks.add.tip3");
+    }
+
+    /**
+     * 获取kvrocks添加Tip4
+     *
+     * @return 结果字符串
+     */
+    public static String kvrocksAddTip4() {
+        return I18nResourceBundle.i18nString("shell.kvrocks.add.tip4");
+    }
+
+    /**
+     * 获取kvrocks添加Tip1
+     *
+     * @return 结果字符串
+     */
+    public static String kvrocksAddTip1() {
+        return I18nResourceBundle.i18nString("shell.kvrocks.add.tip1");
+    }
+
+    /**
+     * 获取kvrocks批次Tip1
+     *
+     * @return 结果字符串
+     */
+    public static String kvrocksBatchTip1() {
+        return I18nResourceBundle.i18nString("shell.kvrocks.batch.tip1");
+    }
+
+    /**
+     * 获取kvrocks批次Tip2
+     *
+     * @return 结果字符串
+     */
+    public static String kvrocksBatchTip2() {
+        return I18nResourceBundle.i18nString("shell.kvrocks.batch.tip2");
+    }
+
+    /**
+     * 获取kvrocks批次Tip3
+     *
+     * @return 结果字符串
+     */
+    public static String kvrocksBatchTip3() {
+        return I18nResourceBundle.i18nString("shell.kvrocks.batch.tip3");
+    }
+
+    /**
+     * 获取kvrocks批次Tip4
+     *
+     * @return 结果字符串
+     */
+    public static String kvrocksBatchTip4() {
+        return I18nResourceBundle.i18nString("shell.kvrocks.batch.tip4");
+    }
+
+    /**
+     * 获取kvrocks批次Tip5
+     *
+     * @return 结果字符串
+     */
+    public static String kvrocksBatchTip5() {
+        return I18nResourceBundle.i18nString("shell.kvrocks.batch.tip5");
+    }
+
+    /**
+     * 获取kvrocks批次Tip6
+     *
+     * @return 结果字符串
+     */
+    public static String kvrocksBatchTip6() {
+        return I18nResourceBundle.i18nString("shell.kvrocks.batch.tip6");
+    }
+
+    /**
+     * 获取kvrocks移动Tip1
+     *
+     * @return 结果字符串
+     */
+    public static String kvrocksMoveTip1() {
+        return I18nResourceBundle.i18nString("shell.kvrocks.move.tip1");
+    }
+
+    /**
+     * 获取kvrocks移动Tip2
+     *
+     * @return 结果字符串
+     */
+    public static String kvrocksMoveTip2() {
+        return I18nResourceBundle.i18nString("shell.kvrocks.move.tip2");
+    }
+
+    /**
+     * 获取kvrocks复制Tip1
+     *
+     * @return 结果字符串
+     */
+    public static String kvrocksCopyTip1() {
+        return I18nResourceBundle.i18nString("shell.kvrocks.copy.tip1");
+    }
+
+    /**
+     * 获取kvrocksPubsubTip1
+     *
+     * @return 结果字符串
+     */
+    public static String kvrocksPubsubTip1() {
+        return I18nResourceBundle.i18nString("shell.kvrocks.pubsub.tip1");
+    }
+
+    /**
+     * 获取kvrocksExport后缀
+     *
+     * @param fileType 文件类型
+     * @return 结果字符串
+     */
+    public static String kvrocksExportSuffix(String fileType) {
+        return text("shell.kvrocks.exportSuffix", fileType);
+    }
+
+    /**
+     * 获取kvrocksOpenSubscribe
+     *
+     * @return 结果字符串
+     */
+    public static String kvrocksOpenSubscribe() {
+        return text("shell.kvrocks.openSubscribe");
+    }
+
+    /**
+     * 获取kvrocks键AlreadyExists
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
+    public static String kvrocksKeyAlreadyExists(String key) {
+        return text("shell.alert.keyAlreadyExists", key);
+    }
+
+    /**
+     * 获取kvrocksExpired键删除Confirm
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
+    public static String kvrocksExpiredKeyDeleteConfirm(String key) {
+        return text("shell.kvrocks.expiredKeyDelete", key);
+    }
+
+    /**
+     * 获取kvrocks删除键Success
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
+    public static String kvrocksDeleteKeySuccess(String key) {
+        return text("shell.kvrocks.deleteKey.success", key);
+    }
+
+    /**
+     * 获取kvrocks删除键Fail
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
+    public static String kvrocksDeleteKeyFail(String key) {
+        return text("shell.kvrocks.deleteKey.fail", key);
+    }
+
+    /**
+     * 获取kvrocksHandle键Success
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
+    public static String kvrocksHandleKeySuccess(String key) {
+        return text("shell.kvrocks.handleKey.success", key);
+    }
+
+    /**
+     * 获取kvrocksHandle键Fail
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
+    public static String kvrocksHandleKeyFail(String key) {
+        return text("shell.kvrocks.handleKey.fail", key);
+    }
+
+    /**
+     * 获取kvrocks移动键Success
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
+    public static String kvrocksMoveKeySuccess(String key) {
+        return text("shell.kvrocks.moveKey.success", key);
+    }
+
+    /**
+     * 获取kvrocks移动键Fail
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
+    public static String kvrocksMoveKeyFail(String key) {
+        return text("shell.kvrocks.moveKey.fail", key);
+    }
+
+    /**
+     * 获取kvrocks复制键Success
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
+    public static String kvrocksCopyKeySuccess(String key) {
+        return text("shell.kvrocks.copyKey.success", key);
+    }
+
+    /**
+     * 获取kvrocks复制键Fail
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
+    public static String kvrocksCopyKeyFail(String key) {
+        return text("shell.kvrocks.copyKey.fail", key);
+    }
+
+    /**
+     * 获取kvrocks批次Summary
+     *
+     * @param success 参数
+     * @param fail 参数
+     * @return 结果字符串
+     */
+    public static String kvrocksBatchSummary(Object success, Object fail) {
+        return text("shell.kvrocks.batchSummary", success, fail);
+    }
+
+    /**
+     * 获取kvrocksFound
+     *
+     * @param count 数量
+     * @return 结果字符串
+     */
+    public static String kvrocksFound(Object count) {
+        return text("shell.kvrocks.found", count);
+    }
+
+    /**
+     * 获取kvrocksUnsupported命令
+     *
+     * @param command 命令
+     * @return 结果字符串
+     */
+    public static String kvrocksUnsupportedCommand(String command) {
+        return text("shell.kvrocks.unsupportedCommand", command);
+    }
+
+    /**
+     * 获取kvrocksKeysCopied
+     *
+     * @param connect 参数
+     * @param keys 参数
+     * @param sourceDb 来源数据库
+     * @param targetDb 目标数据库
+     * @return 结果字符串
+     */
+    public static String kvrocksKeysCopied(String connect, Object keys, int sourceDb, int targetDb) {
+        return text("shell.kvrocks.keysCopied", connect, keys, sourceDb, targetDb);
+    }
+
+    /**
+     * 获取kvrocksTtlUpdated
+     *
+     * @param connect 参数
+     * @param key 键
+     * @param db 数据库
+     * @param ttl 参数
+     * @return 结果字符串
+     */
+    public static String kvrocksTtlUpdated(String connect, String key, int db, Long ttl) {
+        return text("shell.kvrocks.ttlUpdated", connect, key, db, ttl);
+    }
+
+    /**
+     * 获取国际化文本：shell.kvrocks.title.hashFieldAdd
+     *
+     * @return 文本
+     */
+    public static String shellKVRocksTitleHashFieldAdd() {
+        return I18nResourceBundle.i18nString("shell.kvrocks.title.hashFieldAdd");
+    }
+
+    /**
+     * 获取国际化文本：shell.kvrocks.title.hyLogElementsAdd
+     *
+     * @return 文本
+     */
+    public static String shellKVRocksTitleHyLogElementsAdd() {
+        return I18nResourceBundle.i18nString("shell.kvrocks.title.hyLogElementsAdd");
+    }
+
+    /**
+     * 获取国际化文本：shell.kvrocks.title.key.add
+     *
+     * @return 文本
+     */
+    public static String shellKVRocksTitleKeyAdd() {
+        return I18nResourceBundle.i18nString("shell.kvrocks.title.key.add");
+    }
+
+    /**
+     * 获取国际化文本：shell.kvrocks.title.key.batchOperation
+     *
+     * @return 文本
+     */
+    public static String shellKVRocksTitleKeyBatchOperation() {
+        return I18nResourceBundle.i18nString("shell.kvrocks.title.key.batchOperation");
+    }
+
+    /**
+     * 获取国际化文本：shell.kvrocks.title.key.ttlUpdate
+     *
+     * @return 文本
+     */
+    public static String shellKVRocksTitleKeyTtlUpdate() {
+        return I18nResourceBundle.i18nString("shell.kvrocks.title.key.ttlUpdate");
+    }
+
+    /**
+     * 获取国际化文本：shell.kvrocks.title.listRowAdd
+     *
+     * @return 文本
+     */
+    public static String shellKVRocksTitleListRowAdd() {
+        return I18nResourceBundle.i18nString("shell.kvrocks.title.listRowAdd");
+    }
+
+    /**
+     * 获取国际化文本：shell.kvrocks.title.setMemberAdd
+     *
+     * @return 文本
+     */
+    public static String shellKVRocksTitleSetMemberAdd() {
+        return I18nResourceBundle.i18nString("shell.kvrocks.title.setMemberAdd");
+    }
+
+    /**
+     * 获取国际化文本：shell.kvrocks.title.streamMessageAdd
+     *
+     * @return 文本
+     */
+    public static String shellKVRocksTitleStreamMessageAdd() {
+        return I18nResourceBundle.i18nString("shell.kvrocks.title.streamMessageAdd");
+    }
+
+    /**
+     * 获取国际化文本：shell.kvrocks.title.zSetCoordinateAdd
+     *
+     * @return 文本
+     */
+    public static String shellKVRocksTitleZSetCoordinateAdd() {
+        return I18nResourceBundle.i18nString("shell.kvrocks.title.zSetCoordinateAdd");
+    }
+
+    /**
+     * 获取国际化文本：shell.kvrocks.title.zSetMemberAdd
+     *
+     * @return 文本
+     */
+    public static String shellKVRocksTitleZSetMemberAdd() {
+        return I18nResourceBundle.i18nString("shell.kvrocks.title.zSetMemberAdd");
+    }
 }

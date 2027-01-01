@@ -1,0 +1,9 @@
+services:
+  # Apache KVRocks 单机示例（带密码 + 多库）：宿主机端口 16382 -> 容器内 6666
+  kvrocks:
+    image: apache/kvrocks:latest
+    container_name: easyshell-kvrocks
+    restart: unless-stopped
+    command: ["--bind", "0.0.0.0", "--requirepass", "123456", "--redis-databases", "16"]
+    ports:
+      - "16382:6666"

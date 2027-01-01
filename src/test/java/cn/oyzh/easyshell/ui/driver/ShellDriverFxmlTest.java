@@ -394,6 +394,8 @@ public class ShellDriverFxmlTest {
                 "/fxml/connect/tendis/shellUpdateTendisConnect.fxml:tendis",
                 "/fxml/connect/garnet/shellAddGarnetConnect.fxml:garnet",
                 "/fxml/connect/garnet/shellUpdateGarnetConnect.fxml:garnet",
+                "/fxml/connect/kvrocks/shellAddKVRocksConnect.fxml:kvrocks",
+                "/fxml/connect/kvrocks/shellUpdateKVRocksConnect.fxml:kvrocks",
                 "/fxml/connect/serial/shellAddSerialConnect.fxml:serial",
                 "/fxml/connect/serial/shellUpdateSerialConnect.fxml:serial",
                 "/fxml/connect/smb/shellAddSMBConnect.fxml:smb",
@@ -458,8 +460,8 @@ public class ShellDriverFxmlTest {
                 }
             }
         }
-        assertEquals(90, proxyForms);
-        assertEquals(68, jumpForms);
+        assertEquals(92, proxyForms);
+        assertEquals(70, jumpForms);
     }
 
     /**

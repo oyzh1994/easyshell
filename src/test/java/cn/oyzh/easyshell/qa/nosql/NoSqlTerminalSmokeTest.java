@@ -10,6 +10,8 @@ import cn.oyzh.easyshell.terminal.mongo.MongoTerminalPane;
 import cn.oyzh.easyshell.terminal.redis2.RedisTerminalPane;
 import cn.oyzh.easyshell.terminal.valkey.ValkeyTerminalPane;
 import cn.oyzh.easyshell.terminal.tendis.TendisTerminalPane;
+import cn.oyzh.easyshell.terminal.kvrocks.KVRocksTerminalPane;
+import cn.oyzh.easyshell.kvrocks.ShellKVRocksClient;
 import cn.oyzh.easyshell.tendis.ShellTendisClient;
 import cn.oyzh.easyshell.terminal.garnet.GarnetTerminalPane;
 import cn.oyzh.easyshell.garnet.ShellGarnetClient;
@@ -36,7 +38,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
- * 非 SQL 终端冒烟：Mongo / ZK / Redis / Valkey / Tendis / Garnet 各自构造真实终端面板、
+ * 非 SQL 终端冒烟：Mongo / ZK / Redis / Valkey / Tendis / KVRocks / Garnet 各自构造真实终端面板、
  * 注入真服务 client、eval 真实命令，断言输出来自真服务。
  *
  * @author oyzh
@@ -224,6 +226,46 @@ public class NoSqlTerminalSmokeTest {
     }
 
     /**
+     * 测试 KVRocks 终端
+     */
+    @Test
+    public void kvrocksTerminal() throws Throwable {
+        String host = System.getProperty("kvrocks.host", "127.0.0.1:16382");
+        Assume.assumeTrue("KVRocks 不可达", NoSqlSupport.reachable(host));
+        ShellConnect connect = kvrocksConnect(host, "qa-term-kvrocks");
+        ShellKVRocksClient client = new ShellKVRocksClient(connect);
+        client.startDatabase(0);
+        String key = "qa:term:kvrocks:" + UUID.randomUUID().toString().substring(0, 8);
+        try {
+            assertTrue("应已连接", client.isConnected());
+            String out = runOnFx(() -> {
+                KVRocksTerminalPane pane = new KVRocksTerminalPane();
+                pane.init(client, 0);
+                eval(pane.eval("SET " + key + " kvrocks-value"));
+                return eval(pane.eval("GET " + key));
+            });
+            NoSqlSupport.checkTerminal("kvrocks", MATRIX, "term-cmd-crud",
+                    "SET/GET 走真实命令处理器回读真值", () ->
+                            assertTrue("终端应回读 kvrocks-value: " + out, out.contains("kvrocks-value")));
+            String ping = runOnFx(() -> {
+                KVRocksTerminalPane pane = new KVRocksTerminalPane();
+                pane.init(client, 0);
+                return eval(pane.eval("PING"));
+            });
+            NoSqlSupport.checkTerminal("kvrocks", MATRIX, "term-cmd-ping",
+                    "终端 eval PING 回读 PONG", () ->
+                            assertTrue("终端 PING 应含 PONG: " + ping, ping.toUpperCase().contains("PONG")));
+            String name = runOnFx(() -> new KVRocksTerminalPane().terminalName());
+            NoSqlSupport.checkTerminal("kvrocks", MATRIX, "term-open",
+                    "终端面板可构造且有终端名", () ->
+                            assertTrue("终端名不应为空", name != null && !name.isBlank()));
+        } finally {
+            client.del(0, key);
+            client.close();
+        }
+    }
+
+    /**
      * 测试 ZooKeeper 终端
      */
     @Test
@@ -345,6 +387,21 @@ public class NoSqlTerminalSmokeTest {
         ShellConnect connect = new ShellConnect();
         connect.setName(name);
         connect.setType(ShellPrototype.GARNET);
+        connect.setHost(host);
+        connect.setUser(user);
+        connect.setPassword(password);
+        connect.setConnectTimeOut(5);
+        connect.setExecuteTimeOut(5);
+        connect.setReadonly(false);
+        return connect;
+    }
+
+    private static ShellConnect kvrocksConnect(String host, String name) {
+        String user = System.getProperty("kvrocks.user", "");
+        String password = System.getProperty("kvrocks.password", "123456");
+        ShellConnect connect = new ShellConnect();
+        connect.setName(name);
+        connect.setType(ShellPrototype.KVROCKS);
         connect.setHost(host);
         connect.setUser(user);
         connect.setPassword(password);

@@ -129,7 +129,7 @@ JdbcDriver dolt = ShellJdbcDriverContext.MANAGER.list().stream().filter(item -> 
         assertTrue(clickhouse.hasTag(ShellJdbcHelper.TAG_STANDARD));
         assertTrue(!clickhouse.hasTag(ShellJdbcHelper.TAG_COMPAT));
         // 非 JDBC 外置驱动（协议驱动）同样带标准标签，且不依赖本地元数据
-        for (String id : List.of("mongodb", "redis", "valkey", "tendis", "garnet", "serial", "smb", "s3", "http",
+        for (String id : List.of("mongodb", "redis", "valkey", "tendis", "garnet", "kvrocks", "serial", "smb", "s3", "http",
                 "webdav", "telnet", "rsh", "rlogin", "ftp", "mosh", "zookeeper", "llm")) {
             DriverPackage driverPackage = ShellProtocolDriverRegistry.INSTANCE.findById(id);
             assertNotNull("缺少协议驱动: " + id, driverPackage);

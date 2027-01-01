@@ -1,6 +1,6 @@
 # EasyShell 代码审查与遗留 TODO 整改清单
 
-> 更新时间：2027-01-01
+> 更新时间：2027-01-02
 > 范围：`easyshell`、`base`、`fx-base` 三仓库中 `cn.oyzh` 开头或所属的 `cn.oyzh.*` 活动源码、测试与 i18n 资源。
 > 约定：`[x]` 表示已完成并验证，`[ ]` 表示待处理。
 
@@ -243,3 +243,13 @@
 - [x] Docker 环境与样例数据：重写 `docker/garnet/`（`docker-compose.yml`、`example/garnet-example-compose.yml`、`README.md`、`sample-data.txt`、`seed.py`），镜像 `ghcr.io/microsoft/garnet:latest`（Garnet 2.2.15，arm64/amd64 可用，端口 `16383->6379`，`--auth Password --password 123456 --max-databases 16 --memory 256m --checkpointdir /data --lua --metrics-sampling-freq 1`，`ulimit memlock=-1`）；`seed.py` 仅用 Python 标准库经 RESP2 写入并逐项校验 `easyshell:sample:*`（db0/db1 隔离、TTL、UTF-8），真实容器经 `docker compose up -d` 启动后连续两遍复跑幂等通过；已更新 `docker/README.md`、`README.md`、`README_EN.md`、`docs/regression-runbook.md`、`changes/1.3/v1.3.0.md`。
 - [x] 真实环境与矩阵回归：真实 Microsoft Garnet 2.2.15（Redis 兼容 7.4.3，本机 arm64 Docker Compose 环境 `127.0.0.1:16383`）上 `GarnetProtocolMatrixTest` 9/9、`GarnetFullMatrixTest` 21/21、`GarnetUiBusinessMatrixTest` 8/8、`ShellGarnetFxmlTest` 13/13 PASS；共享矩阵 Garnet 场景经典案例 5/5、数据流转 5/5、终端冒烟 3/3、UI 业务 2/2 PASS；`JdbcCompatManifestTest` 4/4、`LLMToolsLiveRegressionTest` 9 项 0 失败 2 跳过；静态/GUI 守卫批次 92/92 PASS，合并批次 90 项 0 失败 3 跳过（均为其它协议端点不可达或 live LLM 未开启的既有场景）。
 - [x] 提交前审查与门禁：新增 181 个 Java 文件 `@since` 统一 `2027-01-02`；`java_style_audit.py` 扫描新增 Java 文件 author/since/blank/fqref/override-doc/param/reflect 均为 0；无 `var`/全限定类名，主代码无活动 `System.out`/`printStackTrace()`/硬编码中文（仅保留历史注释）；`git diff --check` 退出码 0；全部改动保持未 commit / 未 push（等待用户明确提交指令）。
+
+### 2.19 KVRocks 专用协议接入验证（2027-01-02）
+
+- [x] KVRocks 以独立协议接入并复用 Redis RESP2 客户端栈：新增 `ShellPrototype.KVROCKS`（值 `"KVRocks"`）、`isKVRocksType()` 及 `cn.oyzh.easyshell.{kvrocks,controller/kvrocks,controller/connect/kvrocks,tabs/kvrocks,trees/kvrocks,terminal/kvrocks,query/kvrocks,data/kvrocks,dto/kvrocks,domain/kvrocks,event/kvrocks,exception/kvrocks,filter/kvrocks,fx/kvrocks,popups/kvrocks,store/kvrocks,util/kvrocks}` 全套实现，连接向导、连接树、Tab、LLM 工具/提示词、驱动清单（默认端口 6666）、连接筛选、SSL/外部类型映射同步接线。
+- [x] KVRocks 2.17.0 协议差异适配：`INFO server` 同时提供 `kvrocks_version` 与 `redis_version`，新增 `getKVRocksVersion()` 展示实际版本 `2.17.0`、`getRedisVersion()` 作为命令门控兼容版本 `7.0.0`，`getServerVersion()` 返回兼容版本；`INFO memory` 缺少 `used_memory` 时回退 `used_memory_rss`/`used_memory_rss_human`；`databases()` 读取 `CONFIG GET redis-databases`（缺省/0 返回 1）；多库 db0 `DBSIZE` 混入其他库键，`dbSize()` 在多库下改用 `SCAN` 精确统计当前库；`OBJECT ENCODING/IDLETIME/REFCOUNT` 不可用时返回 `null` 并在键信息显示 `N/A`；`kvrocks_commands.json` 基于 `redis_commands.json` 生成并按真实 `COMMAND` 能力将 `ACL/MODULE/COMMAND LIST/COMMAND DOCS/OBJECT 子命令` 标为 `99.0.0`，`MOVE` 因实测返回 1 但不迁移键也标记不可用，跨库 `COPY`（KVRocks 不支持 `DB` 选项）按 `copy db` 能力门控拒绝，同库 `COPY` 正常执行。
+- [x] 图标与界面资源：fx-plus `KVRocksSVGGlyph`（`KVRocksSVGGlyph` 使用 `/fx-svg/protol/kvrocks.svg`，原文件为内嵌位图无法被 `SVGLoader` 解析，已重建为可渲染的矢量路径并重新安装 `fx-plus 1.3.8`）；新增 47 个 KVRocks FXML（连接表单、主标签、首页、服务端监控子页、键/数据类型页、查询页、终端页、弹窗）；8 个语言包各新增 150 个 `shell.kvrocks.*` 键；`ShellKVRocksFxmlTest` 全部 FXML 加载与 `fx:id` 注入、图标渲染（非空且非实心块）及真实首页数据绑定通过。
+- [x] LLM 与驱动配置：`ShellKVRocksLLMTools` 8 个 `@Tool` 工具统一 `kvrocks_*` 命名，`llm/kvrocks_tool.txt` 覆盖全部工具（含 `kvrocks_execute_command_in_database`），`internal_protocols.txt`、`drivers.json`（`redis.clients:jedis:8.1.0`）同步登记；About 依赖页复用既有 Redis/Jedis 条目不重复声明。
+- [x] Docker 环境与样例数据：新增 `docker/kvrocks/`（`docker-compose.yml`、`example/kvrocks-example-compose.yml`、`README.md`、`sample-data.txt`、`seed.py`），镜像 `apache/kvrocks:latest`（2.17.0，端口 `16382->6666`，`--requirepass 123456 --redis-databases 16`）；`seed.py` 仅用 Python 标准库经 RESP2 写入并逐项校验 `easyshell:sample:*`（db0/db1 隔离、`COPY` 副本、TTL、UTF-8），真实例连续复跑两次幂等通过；已更新 `docker/README.md`、`README.md`、`README_EN.md`、`docs/regression-runbook.md` 与 `changes/1.3/v1.3.0.md`。
+- [x] 真实环境与矩阵回归：真实 Apache KVRocks `2.17.0`（RocksDB `11.8.1`，Mac `127.0.0.1:16382`）上 `KVRocksProtocolMatrixTest` 9/9 PASS、`KVRocksFullMatrixTest` 21/21 PASS、`KVRocksUiBusinessMatrixTest` 8/8 PASS、`ShellKVRocksFxmlTest` 13/13 PASS；共享矩阵 KVRocks 场景经典案例 5/5、数据流转 5/5、终端冒烟 3/3、UI 业务 2/2 PASS；共享 `ShellDriverFxmlTest`、`ShellAddConnectGuidFxmlTest`、`JdbcCompatManifestTest` 等回归通过。
+- [x] 提交前审查与门禁：KVRocks 新增文件 `@since` 统一 `2027-01-02`、活动代码无 `printStackTrace()/System.out/var/硬编码中文`；新增 Java 文件样式审计 author/since/blank/fqref/override-doc/param 为 0；`git diff --check` 通过，新增文件无 CRLF/行尾空白；所有改动保持未 commit / 未 push。
