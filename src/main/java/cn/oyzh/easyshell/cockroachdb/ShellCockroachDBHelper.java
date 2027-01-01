@@ -19,6 +19,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -660,6 +661,34 @@ public class ShellCockroachDBHelper {
         return definition.replaceAll(
                 "(?im)^([\\t ]*)RETURN[\\t ]+[^;]*;[\\t ]*$",
                 "$1RETURN;");
+    }
+
+    /**
+     * 解析例程创建定义中的安全类型。
+     * <p>CockroachDB 的 pg_proc.prosecdef 对 SECURITY DEFINER 例程也恒为 false（真库 v25.4 实测），
+     * 不能作为判断依据；pg_get_functiondef 的输出会明确给出 SECURITY DEFINER/INVOKER，
+     * 因此优先从创建定义解析，解析不到时才回退目录标志。</p>
+     *
+     * @param createDefinition 例程创建定义（pg_get_functiondef 输出）
+     * @param catalogDefiner   目录安全标志
+     * @return 安全类型（DEFINER/INVOKER）
+     */
+    public static String parseSecurityType(String createDefinition, boolean catalogDefiner) {
+        if (StringUtil.isNotBlank(createDefinition)) {
+            // 只解析函数体（AS $...$/AS '...'）之前的头部，避免函数体文本误命中
+            String header = createDefinition;
+            Matcher bodyMatcher = Pattern.compile("(?is)\\bAS\\s+(?:\\$|')").matcher(header);
+            if (bodyMatcher.find()) {
+                header = header.substring(0, bodyMatcher.start());
+            }
+            Matcher matcher = Pattern
+                    .compile("(?im)^\\s*SECURITY\\s+(DEFINER|INVOKER)\\b")
+                    .matcher(header);
+            if (matcher.find()) {
+                return matcher.group(1).toUpperCase(Locale.ROOT);
+            }
+        }
+        return catalogDefiner ? "DEFINER" : "INVOKER";
     }
 
     /**

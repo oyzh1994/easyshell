@@ -3,7 +3,7 @@
 --   docker exec -i easyshell-cockroachdb ./cockroach sql --insecure --database=defaultdb < init.sql
 -- 脚本可重复执行：先删除 demo 模式再重建，样例数据随表重建。
 -- CockroachDB 为库 + 模式两层结构，默认库 defaultdb、默认模式 public；本脚本创建独立 demo 模式。
--- 注意：CockroachDB 不支持触发器；视图不可自动更新；SERIAL 在 CockroachDB 中为 DEFAULT unique_rowid()；
+-- 注意：CockroachDB 不支持触发器；视图不可自动更新（简单单表投影视图由 EasyShell 映射基表编辑，聚合/连接视图只读）；SERIAL 在 CockroachDB 中为 DEFAULT unique_rowid()；
 -- 普通索引在 pg_am 中为 prefix（DDL 等价 USING BTREE），倒排索引用 CREATE INVERTED INDEX；
 -- TRUNCATE TABLE 不支持 RESTART IDENTITY，需要显式重置身份列序列。
 

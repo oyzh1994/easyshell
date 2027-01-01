@@ -29,6 +29,7 @@ import cn.oyzh.easyshell.cockroachdb.object.CockroachDBRecord;
 import cn.oyzh.easyshell.cockroachdb.object.CockroachDBRecordPrimaryKey;
 import cn.oyzh.easyshell.cockroachdb.object.CockroachDBSequence;
 import cn.oyzh.easyshell.cockroachdb.object.CockroachDBTable;
+import cn.oyzh.easyshell.cockroachdb.object.CockroachDBSchema;
 import cn.oyzh.easyshell.cockroachdb.object.CockroachDBTrigger;
 import cn.oyzh.easyshell.cockroachdb.object.CockroachDBTypeDefinition;
 import cn.oyzh.easyshell.util.cockroachdb.ShellCockroachDBUtil;
@@ -138,6 +139,9 @@ public class ShellCockroachDBDataTransportHandler extends DBDataTransportHandler
     protected void doActionInternal() throws Exception {
         this.message("Transport Starting");
         try {
+            this.ensureTargetSchema();
+            // CockroachDB cannot DROP TYPE ... CASCADE; release type dependencies on target tables first.
+            this.releaseTypeDependents();
             // 类型和独立序列是表结构的依赖，必须先于表传输
             this.transportTypes();
             this.transportSequences();
@@ -190,6 +194,53 @@ public class ShellCockroachDBDataTransportHandler extends DBDataTransportHandler
     }
 
     /**
+     * 目标模式不存在时自动创建，避免传输到新模式下全部对象失败。
+     */
+    private void ensureTargetSchema() {
+        if (StringUtil.isBlank(this.targetSchema) || this.targetClient.existSchema(this.targetDbName, this.targetSchema)) {
+            return;
+        }
+        CockroachDBSchema schema = new CockroachDBSchema();
+        schema.setDbName(this.targetDbName);
+        schema.setName(this.targetSchema);
+        this.targetClient.createSchema(schema);
+    }
+
+    /**
+     * 删除目标模式中本次待传输的视图和表，释放它们对自定义类型的依赖。
+     * CockroachDB 不支持 DROP TYPE ... CASCADE，必须先于类型删除执行。
+     */
+    private void releaseTypeDependents() throws Exception {
+        if (CollectionUtil.isNotEmpty(this.views)) {
+            for (DBDataTransportObject view : this.views) {
+                this.targetClient.dropObjectIfExists(new DBObjectParam(
+                        this.targetDbName, this.targetSchema, view.getName(), "VIEW", true));
+            }
+        }
+        if (CollectionUtil.isNotEmpty(this.tables)) {
+            for (DBDataTransportObject table : this.tables) {
+                this.targetClient.dropObjectIfExists(new DBObjectParam(
+                        this.targetDbName, this.targetSchema, table.getName(), "TABLE", true));
+            }
+        }
+    }
+
+    /**
+     * 重写源对象定义中的数据库与模式限定为目标限定。
+     *
+     * @param sql SQL
+     * @return 重写后的 SQL
+     */
+    private String replaceScope(String sql) {
+        String result = sql;
+        if (StringUtil.isNotBlank(this.sourceDbName) && StringUtil.isNotBlank(this.targetDbName)
+                && !StringUtil.equalsIgnoreCase(this.sourceDbName, this.targetDbName)) {
+            result = ShellCockroachDBUtil.replaceDatabase(result, this.sourceDbName, this.targetDbName);
+        }
+        return ShellCockroachDBUtil.replaceSchema(result, this.sourceSchema, this.targetSchema);
+    }
+
+    /**
      * 传输自定义枚举、域、复合类型和范围类型。
      */
     private void transportTypes() {
@@ -201,15 +252,16 @@ public class ShellCockroachDBDataTransportHandler extends DBDataTransportHandler
             }
             DBType dropType = this.targetClient.type(this.targetDbName, this.targetSchema, type.getName());
             dropType.setObjectType(type.getObjectType());
-            dropType.setCascade(true);
+            // CockroachDB does not support DROP TYPE/DOMAIN ... CASCADE.
+            dropType.setCascade(false);
             this.targetClient.dropTypeIfExists(dropType);
         }
         for (CockroachDBTypeDefinition type : types) {
             if (!this.shouldTransportType(type.getName())) {
                 continue;
             }
-            String sql = ShellCockroachDBUtil.replaceSchema(
-                    type.getCreateDefinition(), this.sourceSchema, this.targetSchema);
+            String sql = this.replaceScope(
+                    type.getCreateDefinition());
             this.targetClient.executeSqlSimple(this.targetDbName, this.targetSchema, sql);
         }
         if (CollectionUtil.isNotEmpty(types)) {
@@ -262,7 +314,7 @@ public class ShellCockroachDBDataTransportHandler extends DBDataTransportHandler
             String createDefinition = this.sourceClient.showCreateTable(tableTarget);
             // 旧实现按特定架构正则处理模式名，已由当前 Schema 处理逻辑取代
 //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
-            createDefinition = ShellCockroachDBUtil.replaceSchema(createDefinition, this.sourceSchema, this.targetSchema);
+            createDefinition = this.replaceScope(createDefinition);
             this.executeDefinition(createDefinition);
             this.message("Create Table " + tableName);
             this.processedIncr();
@@ -344,7 +396,7 @@ public class ShellCockroachDBDataTransportHandler extends DBDataTransportHandler
             String createDefinition = this.sourceClient.showCreateView(viewTarget);
             // 旧实现按特定架构正则处理模式名，已由当前 Schema 处理逻辑取代
 //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
-            createDefinition = ShellCockroachDBUtil.replaceSchema(createDefinition, this.sourceSchema, this.targetSchema);
+            createDefinition = this.replaceScope(createDefinition);
             this.executeDefinition(createDefinition);
             this.message("Create View " + viewName);
             this.processedIncr();
@@ -387,7 +439,7 @@ public class ShellCockroachDBDataTransportHandler extends DBDataTransportHandler
             String createDefinition = this.sourceClient.showCreateFunction(functionTarget);
             // 旧实现按特定架构正则处理模式名，已由当前 Schema 处理逻辑取代
 //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
-            createDefinition = ShellCockroachDBUtil.replaceSchema(createDefinition, this.sourceSchema, this.targetSchema);
+            createDefinition = this.replaceScope(createDefinition);
             this.executeDefinition(createDefinition);
             this.message("Create Function " + functionName);
             this.processedIncr();
@@ -430,7 +482,7 @@ public class ShellCockroachDBDataTransportHandler extends DBDataTransportHandler
             String createDefinition = this.sourceClient.showCreateProcedure(procedureTarget);
             // 旧实现按特定架构正则处理模式名，已由当前 Schema 处理逻辑取代
 //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
-            createDefinition = ShellCockroachDBUtil.replaceSchema(createDefinition, this.sourceSchema, this.targetSchema);
+            createDefinition = this.replaceScope(createDefinition);
             this.executeDefinition(createDefinition);
             this.message("Create Procedure " + procedureName);
             this.processedIncr();
@@ -467,8 +519,8 @@ public class ShellCockroachDBDataTransportHandler extends DBDataTransportHandler
                 for (CockroachDBTrigger sourceTrigger : this.sourceClient.selectTriggers(DBTriggerSelectParam.of(this.sourceDbName, this.sourceSchema, triggerTable))) {
                     if (StringUtil.equals(triggerName, sourceTrigger.getName())
                             && StringUtil.isNotBlank(sourceTrigger.getFunctionDefinition())) {
-                        String functionDefinition = ShellCockroachDBUtil.replaceSchema(
-                                sourceTrigger.getFunctionDefinition(), this.sourceSchema, this.targetSchema);
+                        String functionDefinition = this.replaceScope(
+                                sourceTrigger.getFunctionDefinition());
                         this.executeDefinition(functionDefinition);
                     }
                 }
@@ -480,7 +532,7 @@ public class ShellCockroachDBDataTransportHandler extends DBDataTransportHandler
 
             // 旧实现按特定架构正则处理模式名，已由当前 Schema 处理逻辑取代
 //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
-            createDefinition = ShellCockroachDBUtil.replaceSchema(createDefinition, this.sourceSchema, this.targetSchema);
+            createDefinition = this.replaceScope(createDefinition);
             this.executeDefinition(createDefinition);
             this.message("Create Trigger " + triggerName);
             this.processedIncr();
@@ -517,7 +569,7 @@ public class ShellCockroachDBDataTransportHandler extends DBDataTransportHandler
             String createDefinition = this.sourceClient.showCreateSequence(sequenceTarget);
             // 旧实现按特定架构正则处理模式名，已由当前 Schema 处理逻辑取代
             //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
-            createDefinition = ShellCockroachDBUtil.replaceSchema(createDefinition, this.sourceSchema, this.targetSchema);
+            createDefinition = this.replaceScope(createDefinition);
             this.executeDefinition(createDefinition);
             CockroachDBSequence sourceSequence = this.sourceClient.selectSequence(new DBSequenceSelectParam(this.sourceDbName, this.sourceSchema, sequenceName));
             if (sourceSequence != null && sourceSequence.getCurrentVal() != null) {

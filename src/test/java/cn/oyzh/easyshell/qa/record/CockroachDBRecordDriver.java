@@ -184,8 +184,8 @@ public class CockroachDBRecordDriver implements RecordDriver {
 
     @Override
     public boolean supportsUpdatableView() {
-        // CockroachDB 视图不支持 INSERT/UPDATE，记录页只读
-        return false;
+        // CockroachDB 视图不可直接 DML，简单单表投影视图通过基表更新映射支持增改删
+        return true;
     }
 
     @Override

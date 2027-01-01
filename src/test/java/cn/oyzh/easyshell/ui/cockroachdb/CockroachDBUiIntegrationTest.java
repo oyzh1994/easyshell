@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.ui.cockroachdb;
 import cn.oyzh.easyshell.cockroachdb.ShellCockroachDBClient;
 import cn.oyzh.easyshell.cockroachdb.object.CockroachDBColumn;
 import cn.oyzh.easyshell.cockroachdb.object.CockroachDBIndex;
+import cn.oyzh.easyshell.cockroachdb.object.CockroachDBSequence;
 import cn.oyzh.easyshell.cockroachdb.object.CockroachDBView;
 import cn.oyzh.easyshell.db.ShellDBProviderConfig;
 import cn.oyzh.easyshell.db.query.ShellQueryTargets;
@@ -19,8 +20,11 @@ import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.easyshell.query.cockroachdb.ShellCockroachDBQueryEditor;
 import cn.oyzh.easyshell.tabs.cockroachdb.ShellCockroachDBTabPane;
 import cn.oyzh.easyshell.tabs.cockroachdb.home.ShellCockroachDBHomeTab;
+import cn.oyzh.easyshell.db.sequence.ShellSequenceTarget;
 import cn.oyzh.easyshell.tabs.db.ShellDBIndexDesignTab;
 import cn.oyzh.easyshell.tabs.db.ShellDBIndexDesignTabController;
+import cn.oyzh.easyshell.tabs.db.ShellDBSequenceDesignTab;
+import cn.oyzh.easyshell.tabs.db.ShellDBSequenceDesignTabController;
 import cn.oyzh.easyshell.tabs.db.query.ShellDBQueryMainTab;
 import cn.oyzh.easyshell.tabs.db.query.ShellDBQueryMainTabController;
 import cn.oyzh.easyshell.tabs.db.query.ShellDBQuerySelectTab;
@@ -54,13 +58,16 @@ import cn.oyzh.fx.db.DBFeature;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.param.DBIndexSelectParam;
+import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 import cn.oyzh.fx.db.query.DBQueryResult;
 import cn.oyzh.fx.db.record.DBRecord;
 import cn.oyzh.fx.db.record.DBRecordProperty;
 import cn.oyzh.fx.db.terminal.DBTerminalPane;
 import cn.oyzh.fx.db.ui.DBStatusTableView;
 import cn.oyzh.fx.editor.incubator.Editor;
+import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.CockroachDBSVGGlyph;
+import cn.oyzh.fx.plus.gui.text.field.NumberTextField;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.CrateDBSVGGlyph;
 import cn.oyzh.fx.terminal.execute.TerminalExecuteResult;
 import javafx.application.Platform;
@@ -77,6 +84,7 @@ import org.junit.Test;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.util.ArrayList;
@@ -179,12 +187,14 @@ public class CockroachDBUiIntegrationTest {
                 + "CONSTRAINT \"chk_amount\" CHECK (\"amount\" >= 0))");
         client.executeSqlSimple(null, SCHEMA, "CREATE INDEX \"" + INDEX + "\" ON \"" + SCHEMA + "\".\"" + TABLE
                 + "\" (\"name\")");
+        client.executeSqlSimple(null, SCHEMA, "CREATE SEQUENCE \"" + SCHEMA + "\".\"seq_ui\" "
+                + "START WITH 10 INCREMENT BY 2");
         client.executeSqlSimple(null, SCHEMA, "INSERT INTO \"" + SCHEMA + "\".\"" + TABLE + "\" "
                 + "(\"id\", \"name\", \"amount\", \"parent_id\", \"memo\", \"flag\") VALUES "
                 + "(1, 'alpha', 12.3400, 1, 'memo-a', true), "
                 + "(2, 'beta', 56.7800, 2, NULL, false)");
         client.executeSqlSimple(null, SCHEMA, "CREATE VIEW \"" + SCHEMA + "\".\"" + VIEW + "\" AS "
-                + "SELECT \"id\", \"name\", \"amount\" FROM \"" + SCHEMA + "\".\"" + TABLE + "\"");
+                + "SELECT \"id\", \"name\", \"amount\", \"doubled\" FROM \"" + SCHEMA + "\".\"" + TABLE + "\"");
         client.executeSqlSimple(null, OTHER_SCHEMA, "CREATE TABLE \"" + OTHER_SCHEMA + "\".\"" + TABLE
                 + "\" (\"id\" INT PRIMARY KEY)");
     }
@@ -366,7 +376,7 @@ public class CockroachDBUiIntegrationTest {
     }
 
     @Test
-    public void viewDesignLoadsDefinitionAndSimpleViewStaysReadonly() throws Throwable {
+    public void viewDesignLoadsDefinitionAndSimpleViewSupportsEditing() throws Throwable {
         TreeState state = this.openTree();
         AtomicReference<ShellDBViewDesignTabController> controllerRef = new AtomicReference<>();
         runOnFx(() -> {
@@ -397,10 +407,63 @@ public class CockroachDBUiIntegrationTest {
         });
         ShellCockroachDBViewTreeItem viewItem = runOnFx(() -> state.treeView.findViewItem(state.schemaItem, VIEW));
         assertNotNull(viewItem);
-        assertFalse("CockroachDB 视图不可自动更新，树节点不应声明可编辑", runOnFx(viewItem::isUpdatable));
+        assertTrue("简单单表查询的视图应支持编辑", runOnFx(viewItem::isUpdatable));
         ShellRecordTarget target = ShellRecordTargets.of(viewItem);
         assertNotNull(target);
-        assertFalse("CockroachDB 视图记录页应只读", target.editable());
+        assertTrue("简单视图记录页应可编辑", target.editable());
+
+        AtomicReference<ShellDBRecordTabController> recordRef = new AtomicReference<>();
+        runOnFx(() -> {
+            TestableRecordTab tab = new TestableRecordTab();
+            tab.loadForTest();
+            ShellDBRecordTabController tabController = tab.controllerForTest();
+            setField(tabController, "target", target);
+            recordRef.set(tabController);
+            return null;
+        });
+        ShellDBRecordTabController recordController = recordRef.get();
+        runInBackground(() -> invoke(recordController, "doReload"));
+        runOnFx(() -> {
+            invokeWithArgs(recordController, "initChangeListener", target);
+            List<DBRecord> items = recordItems(recordController);
+            assertEquals("视图记录页应加载 2 行", 2, items.size());
+            DBRecord first = items.stream()
+                    .filter(r -> "1".equals(String.valueOf(r.getValue("id"))))
+                    .findFirst().orElseThrow();
+            DBRecordProperty nameProp = (DBRecordProperty) first.getProperties().get("name");
+            assertNotNull("视图记录缺少 name 属性", nameProp);
+            nameProp.set("alpha-view");
+            nameProp.setChanged(true);
+            invoke(recordController, "apply");
+            return null;
+        });
+        this.waitApplyFinished(recordController);
+        assertEquals("通过简单视图编辑未写回基表", 1L, countWhere("name = 'alpha-view'"));
+
+        runOnFx(() -> {
+            invoke(recordController, "addRecord");
+            DBRecord fresh = recordItems(recordController).getLast();
+            fresh.putValue("id", 3);
+            fresh.putValue("name", "view-new");
+            fresh.putValue("amount", new BigDecimal("20.0000"));
+            invoke(recordController, "apply");
+            return null;
+        });
+        this.waitApplyFinished(recordController);
+        assertEquals("通过简单视图新增未写回基表", 1L, countWhere("id = 3 AND name = 'view-new'"));
+        assertEquals("基表生成列应自动计算", "40.0000", client.queryString(null, SCHEMA,
+                "SELECT \"doubled\"::STRING FROM \"" + SCHEMA + "\".\"" + TABLE + "\" WHERE \"id\" = 3"));
+
+        runOnFx(() -> {
+            DBRecord row = recordItems(recordController).stream()
+                    .filter(r -> "3".equals(String.valueOf(r.getValue("id"))))
+                    .findFirst().orElseThrow();
+            invokeWithArgs(recordController, "deleteRecords", List.of(row));
+            return null;
+        });
+        this.waitApplyFinished(recordController);
+        assertEquals("通过简单视图删除未写回基表", 0L, countWhere("id = 3"));
+        assertEquals("基表剩余行数不正确", 2L, rowCount(TABLE));
     }
 
     @Test
@@ -565,6 +628,64 @@ public class CockroachDBUiIntegrationTest {
         DBIndex created = findIndex("idx_ui_new");
         assertNotNull("新索引未落库", created);
         assertEquals("新建索引不应丢数据", 2L, rowCount(TABLE));
+    }
+
+    @Test
+    public void sequenceDesignDisablesCycleAndSavesWithoutCycleClause() throws Throwable {
+        TreeState state = this.openTree();
+        runOnFx(() -> {
+            assertFalse("CockroachDB 不支持序列循环",
+                    state.schemaItem.supportsSequenceField(null, ShellSequenceTarget.SequenceField.CYCLE));
+            assertTrue("CockroachDB 应支持序列缓存",
+                    state.schemaItem.supportsSequenceField(null, ShellSequenceTarget.SequenceField.CACHE));
+            assertFalse("CockroachDB 不支持序列 ORDER", state.schemaItem.supportsSequenceOrder());
+            return null;
+        });
+
+        AtomicReference<ShellDBSequenceDesignTabController> controllerRef = new AtomicReference<>();
+        runOnFx(() -> {
+            CockroachDBSequence sequence = new CockroachDBSequence();
+            sequence.setDbName(DATABASE);
+            sequence.setSchema(SCHEMA);
+            sequence.setName("seq_ui");
+            TestableSequenceDesignTab tab = new TestableSequenceDesignTab();
+            tab.loadForTest();
+            ShellDBSequenceDesignTabController controller = tab.controllerForTest();
+            setField(controller, "target", state.schemaItem);
+            setField(controller, "sequence", sequence);
+            setField(controller, "newData", false);
+            controllerRef.set(controller);
+            return null;
+        });
+        ShellDBSequenceDesignTabController controller = controllerRef.get();
+        runInBackground(() -> invoke(controller, "doInit"));
+        runOnFx(() -> {
+            FXCheckBox cycle = (FXCheckBox) getField(controller, "cycle");
+            FXCheckBox order = (FXCheckBox) getField(controller, "order");
+            assertTrue("CockroachDB 序列设计页应禁用循环复选框", cycle.isDisable());
+            assertTrue("CockroachDB 序列设计页应禁用顺序复选框", order.isDisable());
+            assertFalse("CockroachDB 序列循环不应被选中", cycle.isSelected());
+            invoke(controller, "initPreview");
+            String preview = ((Editor) getField(controller, "preview")).getTextTrim();
+            assertNotNull("序列修改预览不应为空", preview);
+            assertTrue("序列修改预览应生成 ALTER SEQUENCE: " + preview,
+                    preview.toUpperCase(Locale.ROOT).contains("ALTER SEQUENCE"));
+            assertFalse("序列修改预览不应包含 CYCLE: " + preview,
+                    preview.toUpperCase(Locale.ROOT).contains("CYCLE"));
+            ((NumberTextField) getField(controller, "incrementBy")).setValue(BigInteger.valueOf(4));
+            invoke(controller, "initPreview");
+            return null;
+        });
+        runInBackground(() -> invoke(controller, "doSave"));
+
+        CockroachDBSequence saved = client.selectSequence(
+                new DBSequenceSelectParam(DATABASE, SCHEMA, "seq_ui"));
+        assertNotNull("序列修改后应可回读", saved);
+        assertEquals("序列增量修改未保存", BigInteger.valueOf(4), saved.getIncrementBy());
+        assertFalse("CockroachDB 序列不应回读为循环", saved.isCycle());
+        String createSql = client.showCreateSequence(saved);
+        assertFalse("序列定义不应包含 CYCLE: " + createSql,
+                createSql.toUpperCase(Locale.ROOT).contains("CYCLE"));
     }
 
     // ===== UI 打开与夹具辅助 =====
@@ -884,6 +1005,16 @@ public class CockroachDBUiIntegrationTest {
         }
 
         private ShellDBIndexDesignTabController controllerForTest() {
+            return this.controller();
+        }
+    }
+
+    private static class TestableSequenceDesignTab extends ShellDBSequenceDesignTab {
+        private void loadForTest() {
+            this.loadContent();
+        }
+
+        private ShellDBSequenceDesignTabController controllerForTest() {
             return this.controller();
         }
     }

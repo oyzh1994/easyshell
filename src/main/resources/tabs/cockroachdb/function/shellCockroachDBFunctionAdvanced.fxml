@@ -4,6 +4,7 @@
 <?import cn.oyzh.fx.plus.gui.label.AccentLabel?>
 <?import cn.oyzh.fx.plus.controls.box.FXHBox?>
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>
+<?import cn.oyzh.fx.plus.controls.combo.FXComboBox?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.HBox?>
 <?import cn.oyzh.fx.plus.controls.button.FXCheckBox?>
@@ -21,6 +22,8 @@
         <AccentLabel realWidth="85" realHeight="25" text="%base.characteristic">
             <HBox.margin><Insets left="20" top="10"/></HBox.margin>
         </AccentLabel>
+        <!-- 【已取代】CockroachDB 不支持 PARALLEL SAFE/AGGREGATE/PIPELINED/DETERMINISTIC/RESULT_CACHE 子句，
+             原复选框已从界面移除，改为提供真库支持的易变性（VOLATILE/STABLE/IMMUTABLE）与 STRICT。
         <FXHBox>
             <FXCheckBox fx:id="parallelEnable" text="PARALLEL_ENABLE">
                 <HBox.margin><Insets left="10" top="12"/></HBox.margin>
@@ -36,6 +39,15 @@
             </FXCheckBox>
             <FXCheckBox fx:id="resultCache" text="RESULT_CACHE">
                 <HBox.margin><Insets left="10" top="12"/></HBox.margin>
+            </FXCheckBox>
+        </FXHBox>
+        -->
+        <FXHBox>
+            <FXComboBox fx:id="volatility" realWidth="120" realHeight="26">
+                <HBox.margin><Insets left="10" top="12"/></HBox.margin>
+            </FXComboBox>
+            <FXCheckBox fx:id="strict" text="STRICT">
+                <HBox.margin><Insets left="10" top="15"/></HBox.margin>
             </FXCheckBox>
         </FXHBox>
     </FXHBox>

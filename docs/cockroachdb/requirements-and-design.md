@@ -9,7 +9,7 @@
   `jdbc:postgresql://{host}:{port}/{database}`，默认端口 `26257`，别名 `cockroachdb/cockroach/crdb`，
   本地驱动目录 `~/.easyshell_dev/drivers/cockroachdb-jdbc-remote-42.7.15/`。
 - 非目标：CockroachDB 不支持触发器，不提供触发器树分组、触发器设计页与触发器相关操作；
-  视图不可自动更新，视图记录页保持只读；`SERIAL` 在 CockroachDB 中为 `DEFAULT unique_rowid()`，
+  视图不可自动更新，简单单表字段投影视图通过基表更新映射支持编辑（聚合/连接/表达式/计算主键等视图保持只读）；`SERIAL` 在 CockroachDB 中为 `DEFAULT unique_rowid()`，
   自增列统一按 `GENERATED ... AS IDENTITY` 建模。
 
 ## 2. CockroachDB 特性调研（基于 v25.4.24 真库实测）
@@ -23,11 +23,12 @@
 | 索引 | `pg_am` 仅登记 `prefix`（默认索引，等价 `USING BTREE`）与 `inverted`；`USING BTREE` 可用，`USING HASH` 报 unimplemented；倒排索引 DDL 为 `CREATE INVERTED INDEX`（不带 `USING`）；部分索引用 `WHERE` | `selectIndexes` 将 `prefix` 映射为 BTREE、`inverted` 映射为 INVERTED；索引方法下拉仅保留 `""`/`BTREE`；`showCreateTable` 与建表/改表生成器对 INVERTED 输出 `CREATE INVERTED INDEX`；`selectIndexes` 回填 `dbName`/`schema` 保证 GUI 重建 `DROP INDEX` 全限定 |
 | 约束 | 支持普通/复合主键、唯一、检查、外键；无主键表会生成隐藏 `rowid` 列 | 元数据从 `pg_attribute`/`pg_constraint` 读取；无主键记录页按隐藏 `rowid` 回退 |
 | 触发器 | 不支持 | `isSupportTriggerFeature()` 返回 false，`isSupportFeature` 仅对 CHECK 返回 true；树不显示触发器分组，表设计隐藏触发器页签 |
-| 序列 | 支持独立序列与 `nextval`；`TRUNCATE TABLE` 不支持 `RESTART IDENTITY`，且 TRUNCATE 不会自动重置自增 | `truncateTable` 使用 `TRUNCATE TABLE` 后查 `pg_attribute.attidentity IN ('a','d')` 并 `SELECT SETVAL(PG_CATALOG.PG_GET_SERIAL_SEQUENCE(?, ?), 1, false)` 重置身份序列 |
-| 视图 | `CREATE/ALTER/DROP VIEW` 可用，视图不可自动更新 | 视图设计页与记录页只读；隐藏不适用的注释/高级空白页签 |
+| 序列 | 支持独立序列与 `nextval`；不支持 `CYCLE`（`CREATE/ALTER SEQUENCE ... CYCLE` 报 `unimplemented: CYCLE option is not supported`，`NO CYCLE`/省略该子句可用）；`TRUNCATE TABLE` 不支持 `RESTART IDENTITY`，且 TRUNCATE 不会自动重置自增 | 序列设计页通过 `supportsSequenceField` 禁用循环字段，创建/修改 DDL 生成器与 `showCreateSequence` 不输出 CYCLE，元数据读取固定 `cycle=false`；`truncateTable` 使用 `TRUNCATE TABLE` 后查 `pg_attribute.attidentity IN ('a','d')` 并 `SELECT SETVAL(PG_CATALOG.PG_GET_SERIAL_SEQUENCE(?, ?), 1, false)` 重置身份序列 |
+| 视图 | `CREATE/ALTER/DROP VIEW` 可用，视图不可自动更新；v25.4 的 `pg_get_viewdef(oid, true)` 在跨模式同名视图下会返回错误定义，必须改用 `information_schema.views.view_definition` | 视图设计页隐藏不适用页签；`selectView`/`selectViews`/`showCreateView` 从 `information_schema.views.view_definition` 读取定义；简单单表字段投影视图解析 `view_definition` 映射回基表，支持记录增改删（主键映射、生成列/表达式列只读），聚合/连接/子查询/复合主键等保持只读 |
 | 函数与存储过程 | 支持函数与过程；过程身份签名不包含纯 OUT 参数，但 DROP 签名需保留完整参数列表 | `CockroachDBProcedureParamModeSqlTest` 按 CRDB 语义重写：IN/OUT/INOUT 保留，身份签名不含纯 OUT，DROP 签名包含完整参数 |
 | 表结构修改 | `ALTER TABLE ADD COLUMN` 可用（生成器统一输出 `ADD COLUMN`）；约束/主键类变化走重建表 | 与 PostgreSQL 同构的 DDL 生成器与重建流程 |
 | 其他 DDL | `ALTER SCHEMA ... RENAME TO`、`COMMENT ON TABLE/COLUMN`、`CREATE TYPE ... AS ENUM`、`CREATE DATABASE` 可用 | 全部由专用客户端与生成器直接支持 |
+| 数据转储/运行 SQL 文件 | `DROP TYPE/DOMAIN ... CASCADE`、`DROP ... CASCADE` 等组合在 CockroachDB v25.4 存在差异；身份列 `column_default` 同时显示底层 `nextval`；无主键表存在隐藏 `rowid` 主键；`SERIAL` 在 CRDB 中为 `DEFAULT unique_rowid()`；表克隆列使用归属列的独立序列（`REFOBJSUBID>0` 但非 identity），转储不得误排；跨库恢复时视图/例程定义含 `defaultdb.schema.table` 三段式数据库限定 | 转储类型删除不带 CASCADE；`showCreateTable` 对身份列不再输出 `DEFAULT`，保留显式命名序列的 `DEFAULT nextval('schema.seq'::REGCLASS)` 并重写 REGCLASS 字面量内模式名，不再转成伪 `SERIAL`/`BIGSERIAL`；主键查询过滤 `ATTISHIDDEN` 隐藏列；`selectSequences` 仅排除 `ATTIDENTITY IN ('a','d')` 的身份列内部序列，保留克隆表等归属列的普通 owned 序列；转储头写出 `Source Database`，运行 SQL 文件与数据传输入口先按源/目标库重写数据库限定、再重写模式限定（含 REGCLASS 字面量），兼容剥离旧文件 `DROP TYPE ... CASCADE`，目标库模式不存在时自动 `CREATE SCHEMA`；数据传输入口先释放目标视图/表对类型的依赖再删类型 |
 | SQL 执行 | 多语句与事务可用；默认 raw SQL 需要按当前 schema 设置 search_path 才能解析未限定对象 | `executeSqlRaw(name, sql)` 在 `name` 非空时使用 `connection(name)`，为空才用当前连接 |
 
 ## 3. 分层设计
@@ -70,18 +71,21 @@
 - **截断后显式重置身份序列**：CockroachDB 的 `TRUNCATE TABLE` 既不接受 `RESTART IDENTITY` 也不自动重置 IDENTITY，
   客户端在截断后查询身份列并通过 `SETVAL(PG_GET_SERIAL_SEQUENCE(...), 1, false)` 恢复初始状态。
 - **raw SQL 与 schema**：`executeSqlRaw(name, sql)` 使用 `connection(name)` 设置 search_path，解决 LLM/查询器按 schema 执行未限定 SQL 报 `relation does not exist`。
-- **不支持能力显式降级**：触发器不提供入口；视图只读；不支持的方言选项在表单中隐藏或仅保留 `BTREE`，避免保存后才失败。
+- **不支持能力显式降级**：触发器不提供入口；不可映射视图保持只读；不支持的方言选项在表单中隐藏或仅保留 `BTREE`，避免保存后才失败。
+- **简单视图基表更新映射**：CockroachDB 视图本身不可直接 INSERT/UPDATE/DELETE，客户端通过 `CockroachDBSqlUtil.parseSimpleView` 解析 `information_schema.views.view_definition`（兼容 CockroachDB 输出的 `defaultdb.demo.t_item` 三段式表名、`demo.complex_types.id` 带模式前缀投影、列别名、`WHERE/ORDER/LIMIT`），校验单基表且仅一个非生成主键，生成 `CockroachDBViewUpdateMapping`；`ShellCockroachDBViewTreeItem` 在加载视图列时应用映射并补回主键标记，写操作按映射改写到基表，只能映射单主键的表达式/连接/聚合/去重/子查询/复合主键视图保持只读。
 
 ## 5. 验证方案与结果
 
 - 离线编译：base、fx-base 本地安装后 easyshell `mvn -o -q -DskipTests test-compile` 通过。
 - 专属测试（真实容器 `easyshell-cockroachdb`，v25.4.24）：
-  - `CockroachDBClientContractIntegrationTest`：17/17；
-  - `CockroachDBRecordLiveTest`：56 PASS / 0 FAIL / 3 SKIP；
+  - `CockroachDBClientContractIntegrationTest`：19/19（含简单视图更新映射与复杂视图回退只读）；
+  - `CockroachDBSqlUtilTest`：7/7；
+  - `CockroachDBRecordLiveTest`：57 PASS / 0 FAIL / 2 SKIP；
   - `CockroachDBProcedureParamModeSqlTest`：通过；
   - `CockroachDBLLMToolsIntegrationTest`：5/5；
-  - `CockroachDBProtocolArchitectureTest`：7/7；
-  - `CockroachDBUiIntegrationTest`（真实 JavaFX GUI）：7/7。
+  - `CockroachDBProtocolArchitectureTest`：8/8；
+  - `CockroachDBDumpRunSqlFileTest`：3/3（同库跨模式、跨库+克隆归属序列/视图/过程重写、真实 `demo` 模式跨库完整恢复）；
+  - `CockroachDBUiIntegrationTest`（真实 JavaFX GUI）：8/8（含简单视图记录页增改删写回基表、生成列自动计算、序列设计禁用循环）；`CockroachDBDumpRunSqlFileTest` 3/3（同库跨模式恢复枚举/序列默认值/身份列/生成列/无主键表/视图并继续写入；跨库恢复克隆表归属序列并重写视图/过程中的数据库限定；真实 `demo` 模式跨库完整恢复）。
 - QA live 矩阵：`JdbcProtocolMatrixTest#cockroachdbProtocol` 9 PASS；`DataExtremeLiveMatrixTest#cockroachdbExtremeData` 11 PASS；
   `DataImportExportLiveMatrixTest#cockroachdbImportExport` 23 PASS / 2 SKIP；`DataTransportLiveMatrixTest#cockroachdbTransport` 14 PASS；
   `TableClearTruncateMatrixTest#cockroachdbClearTruncate` 7 PASS。

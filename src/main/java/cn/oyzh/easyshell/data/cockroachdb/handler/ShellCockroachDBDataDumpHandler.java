@@ -174,6 +174,8 @@ public class ShellCockroachDBDataDumpHandler extends DBDataDumpHandler {
         header += "\n";
         header += " Source Host : " + this.dbClient.getShellConnect().getHost();
         header += "\n";
+        header += " Source Database : " + this.dbName;
+        header += "\n";
         header += " Source Schema : " + this.schema;
         header += "\n\n";
         header += " Target Server Type : " + this.dbClient.getDialect().name();
@@ -253,8 +255,9 @@ public class ShellCockroachDBDataDumpHandler extends DBDataDumpHandler {
                 CockroachDBTypeDefinition type = types.get(i);
                 String keyword = CockroachDBTypeDefinition.OBJECT_TYPE_DOMAIN.equals(type.getObjectType())
                         ? "DOMAIN" : "TYPE";
+                // CockroachDB does not support DROP TYPE/DOMAIN ... CASCADE.
                 this.fileWriter.appendLine("DROP " + keyword + " IF EXISTS "
-                        + DBUtil.wrap(this.schema, type.getName(), DBDialect.COCKROACHDB) + " CASCADE;");
+                        + DBUtil.wrap(this.schema, type.getName(), DBDialect.COCKROACHDB) + ";");
             }
             for (CockroachDBTypeDefinition type : types) {
                 String createDefinition = type.getCreateDefinition();

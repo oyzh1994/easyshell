@@ -30,12 +30,39 @@ public class CockroachDBView extends DBObject implements DBView, ObjectCopier<Co
         return new DBColumns<>();
     }
 
+    /**
+     * 获取简单视图到基表的更新映射
+     *
+     * @return 更新映射；非简单视图返回 null
+     */
+    public CockroachDBViewUpdateMapping getUpdateMapping() {
+        Object mapping = this.getData("updateMapping");
+        return mapping instanceof CockroachDBViewUpdateMapping value ? value : null;
+    }
+
+    /**
+     * 设置简单视图到基表的更新映射
+     * <p>
+     * CockroachDB 视图不可直接执行 INSERT/UPDATE/DELETE，只有成功解析出单表基表
+     * 映射的简单投影视图才允许编辑记录并写回基表。
+     *
+     * @param updateMapping 更新映射
+     */
+    public void setUpdateMapping(CockroachDBViewUpdateMapping updateMapping) {
+        this.currentData().put("updateMapping", updateMapping);
+        this.setUpdatable(updateMapping != null);
+    }
+
+    @SuppressWarnings("unchecked")
     @Override
     public void copy(CockroachDBView view) {
         if (view == null) {
             return;
         }
         this.copyView(view);
+        this.setUpdateMapping(view.getUpdateMapping());
+        DBColumns<CockroachDBColumn> columns = (DBColumns<CockroachDBColumn>) view.getColumns();
+        this.setColumns(columns == null ? null : new DBColumns<>(columns));
     }
 
     @Override

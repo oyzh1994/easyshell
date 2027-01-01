@@ -4,6 +4,7 @@ import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.data.ShellDataFileUtil;
 import cn.oyzh.easyshell.cockroachdb.ShellCockroachDBClient;
+import cn.oyzh.easyshell.cockroachdb.object.CockroachDBSchema;
 import cn.oyzh.easyshell.util.cockroachdb.ShellCockroachDBUtil;
 import cn.oyzh.fx.db.data.handler.DBDataRunFileHandler;
 
@@ -24,9 +25,19 @@ public class ShellCockroachDBDataRunSqlFileHandler extends DBDataRunFileHandler<
     private final ShellCockroachDBClient dbClient;
 
     /**
+     * 转储文件头中标识的源库
+     */
+    private String sourceDatabase;
+
+    /**
      * 转储文件头中标识的源模式
      */
     private String sourceSchema;
+
+    /**
+     * 目标模式是否已检查
+     */
+    private boolean targetSchemaChecked;
 
     /**
      * 构造 CockroachDB执行SQL文件处理器
@@ -69,16 +80,12 @@ public class ShellCockroachDBDataRunSqlFileHandler extends DBDataRunFileHandler<
                         break;
                     }
                     String stripped = line.strip();
-                    // 识别 EasyShell 转储文件头中的源模式，执行时自动转换为当前模式
+                    // 识别 EasyShell 转储文件头中的源库与源模式，执行时自动转换为当前库与当前模式
+                    if (this.sourceDatabase == null && stripped.startsWith("Source Database")) {
+                        this.sourceDatabase = this.parseHeaderValue(stripped);
+                    }
                     if (this.sourceSchema == null && stripped.startsWith("Source Schema")) {
-                        int index = stripped.indexOf(':');
-                        if (index >= 0) {
-                            String value = stripped.substring(index + 1).trim();
-                            if (value.length() >= 2 && value.startsWith("\"") && value.endsWith("\"")) {
-                                value = value.substring(1, value.length() - 1);
-                            }
-                            this.sourceSchema = value;
-                        }
+                        this.sourceSchema = this.parseHeaderValue(stripped);
                     }
                     // 语句之间的注释和空行直接忽略
                     if (builder.toString().isBlank()) {
@@ -129,6 +136,42 @@ public class ShellCockroachDBDataRunSqlFileHandler extends DBDataRunFileHandler<
     }
 
     /**
+     * 解析转储文件头中的键值。
+     *
+     * @param line 头部行
+     * @return 值
+     */
+    private String parseHeaderValue(String line) {
+        int index = line.indexOf(':');
+        if (index < 0) {
+            return null;
+        }
+        String value = line.substring(index + 1).trim();
+        if (value.length() >= 2 && value.startsWith("\"") && value.endsWith("\"")) {
+            value = value.substring(1, value.length() - 1);
+        }
+        return value;
+    }
+
+    /**
+     * 转储文件执行到新模式时，若目标模式不存在则自动创建。
+     */
+    private void ensureTargetSchema() {
+        if (this.targetSchemaChecked) {
+            return;
+        }
+        this.targetSchemaChecked = true;
+        if (StringUtil.isBlank(this.sourceSchema) || StringUtil.isBlank(this.schema)
+                || this.dbClient.existSchema(this.dbName, this.schema)) {
+            return;
+        }
+        CockroachDBSchema schema = new CockroachDBSchema();
+        schema.setDbName(this.dbName);
+        schema.setName(this.schema);
+        this.dbClient.createSchema(schema);
+    }
+
+    /**
      * 执行一条sql
      *
      * @param sql sql语句
@@ -137,7 +180,16 @@ public class ShellCockroachDBDataRunSqlFileHandler extends DBDataRunFileHandler<
      */
     private boolean executeStatement(String sql) throws Exception {
         try {
-            // 转储文件的源模式与当前模式不一致时，自动重写模式限定
+            // 旧版转储文件可能带有 CockroachDB 不支持的 DROP TYPE ... CASCADE
+            sql = ShellCockroachDBUtil.removeTypeDropCascade(sql);
+            // 转储文件头存在源模式时，确保目标模式存在（运行到新模式下）
+            this.ensureTargetSchema();
+            // 转储文件的源库/源模式与当前目标不一致时，自动重写限定名（含视图、例程体与 REGCLASS 字面量）
+            if (StringUtil.isNotBlank(this.sourceDatabase)
+                    && StringUtil.isNotBlank(this.dbName)
+                    && !StringUtil.equalsIgnoreCase(this.sourceDatabase, this.dbName)) {
+                sql = ShellCockroachDBUtil.replaceDatabase(sql, this.sourceDatabase, this.dbName);
+            }
             if (StringUtil.isNotBlank(this.sourceSchema)
                     && !StringUtil.equalsIgnoreCase(this.sourceSchema, this.schema)) {
                 sql = ShellCockroachDBUtil.replaceSchema(sql, this.sourceSchema, this.schema);

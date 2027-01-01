@@ -514,7 +514,13 @@ private ShellCockroachDBUtil() {
                     }
                     end++;
                 }
-                result.append(sql, i, Math.min(end, len));
+                if (end <= len && end > i + 1 && sql.charAt(end - 1) == '\''
+                        && isRegclassLiteral(sql, end)) {
+                    String literal = sql.substring(i + 1, end - 1);
+                    result.append('\'').append(replaceSchema(literal, source, target)).append('\'');
+                } else {
+                    result.append(sql, i, Math.min(end, len));
+                }
                 i = Math.min(end, len);
             } else if (c == '-' && i + 1 < len && sql.charAt(i + 1) == '-') {
                 int end = sql.indexOf('\n', i);
@@ -570,6 +576,78 @@ private ShellCockroachDBUtil() {
             }
         }
         return result.toString();
+    }
+
+    /**
+     * 重写SQL中的数据库限定名，规则与模式重写一致（支持双引号标识符与 REGCLASS 字面量）。
+     *
+     * @param sql    SQL
+     * @param source 源数据库
+     * @param target 目标数据库
+     * @return 替换后的SQL
+     */
+    public static String replaceDatabase(String sql, String source, String target) {
+        return replaceSchema(sql, source, target);
+    }
+
+    /**
+     * 判断指定字符串字面量之后是否紧跟 REGCLASS 类型转换。
+     * CockroachDB 的 nextval 默认值以 'schema.sequence'::REGCLASS 存储，
+     * 重写模式时字符串内部的对象限定同样需要转换。
+     *
+     * @param sql      SQL
+     * @param afterEnd 单引号字面量结束位置
+     * @return 是否 REGCLASS 字面量
+     */
+    private static boolean isRegclassLiteral(String sql, int afterEnd) {
+        int len = sql.length();
+        int i = afterEnd;
+        while (i < len && Character.isWhitespace(sql.charAt(i))) {
+            i++;
+        }
+        if (i + 1 >= len || sql.charAt(i) != ':' || sql.charAt(i + 1) != ':') {
+            return false;
+        }
+        i += 2;
+        while (i < len && Character.isWhitespace(sql.charAt(i))) {
+            i++;
+        }
+        if (sql.regionMatches(true, i, "PG_CATALOG.", 0, 11)) {
+            i += 11;
+        }
+        int start = i;
+        while (i < len) {
+            char c = sql.charAt(i);
+            if (!Character.isLetterOrDigit(c) && c != '_' && c != '$') {
+                break;
+            }
+            i++;
+        }
+        return StringUtil.equalsIgnoreCase(sql.substring(start, i), "REGCLASS");
+    }
+
+    /**
+     * 移除 CockroachDB 不支持的 DROP TYPE/DOMAIN ... CASCADE 中的 CASCADE 子句。
+     * 仅处理 DROP TYPE/DOMAIN 语句，其他 SQL 原样返回。
+     *
+     * @param sql SQL
+     * @return 处理后的 SQL
+     */
+    public static String removeTypeDropCascade(String sql) {
+        if (StringUtil.isBlank(sql)) {
+            return sql;
+        }
+        String stripped = sql.stripTrailing();
+        boolean semicolon = stripped.endsWith(";");
+        String body = semicolon ? stripped.substring(0, stripped.length() - 1).stripTrailing() : stripped;
+        if (!Pattern.compile("(?is)^DROP\\s+(?:TYPE|DOMAIN)\\b").matcher(body).find()) {
+            return sql;
+        }
+        if (!Pattern.compile("(?is)\\s+CASCADE\\s*$").matcher(body).find()) {
+            return sql;
+        }
+        body = body.replaceFirst("(?is)\\s+CASCADE\\s*$", "");
+        return body + (semicolon ? ";" : "");
     }
 
     /**

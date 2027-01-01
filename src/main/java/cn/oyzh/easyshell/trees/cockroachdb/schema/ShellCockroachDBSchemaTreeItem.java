@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.trees.cockroachdb.schema;
 
 import cn.oyzh.easyshell.cockroachdb.generator.sequence.CockroachDBSequenceCreateSqlGenerator;
 import cn.oyzh.easyshell.cockroachdb.generator.sequence.CockroachDBSequenceAlertSqlGenerator;
+import cn.oyzh.easyshell.db.sequence.ShellSequenceTarget;
 import cn.oyzh.fx.db.param.DBSequenceAlertParam;
 import cn.oyzh.fx.db.param.DBSequenceCreateParam;
 import cn.oyzh.easyshell.db.data.adapter.CockroachDBDataAdapter;
@@ -960,6 +961,12 @@ public class ShellCockroachDBSchemaTreeItem extends ShellDBSchemaTreeItem<ShellD
     @Override
     public boolean supportsSequenceOrder() {
         return false;
+    }
+
+    @Override
+    public boolean supportsSequenceField(DBSequence sequence, ShellSequenceTarget.SequenceField field) {
+        // CockroachDB does not support the CYCLE option; disable it in the design page.
+        return field != ShellSequenceTarget.SequenceField.CYCLE;
     }
 
     @Override

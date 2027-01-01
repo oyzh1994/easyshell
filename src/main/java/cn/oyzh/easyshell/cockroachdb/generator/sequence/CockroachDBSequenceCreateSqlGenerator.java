@@ -44,11 +44,6 @@ public class CockroachDBSequenceCreateSqlGenerator extends DBSequenceCreateSqlGe
         if (sequence.getCacheSize() != null) {
             this.sqlBuilder.append(" CACHE ").append(sequence.getCacheSize());
         }
-        // CockroachDB无ORDER属性，仅保留CYCLE
-        if (sequence.isCycle()) {
-            this.sqlBuilder.append(" CYCLE");
-        } else {
-            this.sqlBuilder.append(" NO CYCLE");
-        }
+        // CockroachDB does not support CYCLE or ORDER, so no cycle clause is generated.
     }
 }

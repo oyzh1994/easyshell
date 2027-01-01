@@ -99,6 +99,10 @@ public class CockroachDBProtocolArchitectureTest {
             assertTrue(path + " 默认用户应为 root", fxml.contains("text=\"root\""));
             assertFalse(path + " 不应残留 Kingbase 默认端口", fxml.contains("value=\"54321\""));
             assertFalse(path + " 不应残留 Kingbase 默认用户", fxml.contains("text=\"system\""));
+            int passwordIndex = fxml.indexOf("fx:id=\"password\"");
+            assertTrue(path + " 缺少密码输入框", passwordIndex >= 0);
+            String passwordTag = fxml.substring(passwordIndex, fxml.indexOf('>', passwordIndex));
+            assertFalse(path + " 密码为可选，不应设置 require", passwordTag.contains("require=\"true\""));
         }
     }
 
@@ -143,6 +147,30 @@ public class CockroachDBProtocolArchitectureTest {
         assertTrue("CockroachDB 支持检查约束", client.isSupportFeature(DBFeature.CHECK));
         assertFalse("CockroachDB 不支持事件", client.isSupportFeature(DBFeature.EVENT));
         assertFalse("CockroachDB 不支持触发器", client.isSupportFeature(DBFeature.TRIGGER));
+    }
+
+    @Test
+    public void routineAdvancedPanelsHideUnsupportedClauses() throws Exception {
+        String functionFxml = stripXmlComments(readResource("tabs/cockroachdb/function/shellCockroachDBFunctionAdvanced.fxml"));
+        // CockroachDB 不支持 PARALLEL SAFE/AGGREGATE/PIPELINED/DETERMINISTIC/RESULT_CACHE，界面只能保留支持的易变性与 STRICT
+        assertFalse(functionFxml.contains("parallelEnable"));
+        assertFalse(functionFxml.contains("PARALLEL_ENABLE"));
+        assertFalse(functionFxml.contains("AGGREGATE"));
+        assertFalse(functionFxml.contains("PIPELINED"));
+        assertFalse(functionFxml.contains("DETERMINISTIC"));
+        assertFalse(functionFxml.contains("RESULT_CACHE"));
+        assertTrue(functionFxml.contains("fx:id=\"volatility\""));
+        assertTrue(functionFxml.contains("fx:id=\"strict\""));
+        assertTrue(functionFxml.contains("fx:id=\"securityType\""));
+
+        String procedureFxml = stripXmlComments(readResource("tabs/cockroachdb/procedure/shellCockroachDBProcedureAdvanced.fxml"));
+        assertFalse(procedureFxml.contains("parallelEnable"));
+        assertFalse(procedureFxml.contains("PARALLEL_ENABLE"));
+        assertTrue(procedureFxml.contains("fx:id=\"securityType\""));
+    }
+
+    private static String stripXmlComments(String fxml) {
+        return fxml.replaceAll("(?s)<!--.*?-->", "");
     }
 
     private static String readResource(String path) throws Exception {

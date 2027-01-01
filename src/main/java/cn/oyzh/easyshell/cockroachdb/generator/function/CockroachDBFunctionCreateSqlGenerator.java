@@ -80,19 +80,20 @@ public class CockroachDBFunctionCreateSqlGenerator extends DBFunctionCreateSqlGe
                 this.sqlBuilder.append("\nSECURITY INVOKER");
             }
         }
-        // 并行安全
-        if (StringUtil.isNotBlank(characteristic) && StringUtil.containsIgnoreCase(characteristic, "PARALLEL_ENABLE")) {
-            this.sqlBuilder.append("\nPARALLEL SAFE");
-        }
-        // COST/ROWS 原样保留
-        if (StringUtil.isNotBlank(characteristic)) {
-            for (String item : characteristic.split(",")) {
-                String token = item.trim().toUpperCase(Locale.ROOT);
-                if (token.startsWith("COST ") || token.startsWith("ROWS ")) {
-                    this.sqlBuilder.append("\n").append(token);
-                }
-            }
-        }
+        // 【已取代】CockroachDB 不支持 PARALLEL SAFE/COST/ROWS 子句（真库实测报语法未实现），不再输出。
+        // // 并行安全
+        // if (StringUtil.isNotBlank(characteristic) && StringUtil.containsIgnoreCase(characteristic, "PARALLEL_ENABLE")) {
+        //     this.sqlBuilder.append("\nPARALLEL SAFE");
+        // }
+        // // COST/ROWS 原样保留
+        // if (StringUtil.isNotBlank(characteristic)) {
+        //     for (String item : characteristic.split(",")) {
+        //         String token = item.trim().toUpperCase(Locale.ROOT);
+        //         if (token.startsWith("COST ") || token.startsWith("ROWS ")) {
+        //             this.sqlBuilder.append("\n").append(token);
+        //         }
+        //     }
+        // }
         // 函数体
         this.sqlBuilder.append("\nAS $$\n")
                 .append(definition == null ? "" : definition.trim())

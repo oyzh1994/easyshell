@@ -1,13 +1,27 @@
 package cn.oyzh.easyshell.trees.cockroachdb.view;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.easyshell.cockroachdb.ShellCockroachDBClient;
+import cn.oyzh.easyshell.cockroachdb.object.CockroachDBColumn;
+import cn.oyzh.easyshell.cockroachdb.object.CockroachDBRecordPrimaryKey;
 import cn.oyzh.easyshell.cockroachdb.object.CockroachDBView;
+import cn.oyzh.easyshell.cockroachdb.object.CockroachDBViewUpdateMapping;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBViewTreeItemValue;
 import cn.oyzh.easyshell.trees.cockroachdb.schema.ShellCockroachDBSchemaTreeItem;
+import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.column.DBColumns;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
+import cn.oyzh.fx.db.record.DBRecord;
+import cn.oyzh.fx.db.record.DBRecordData;
+import cn.oyzh.fx.db.record.DBRecordPrimaryKey;
 import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
+
+import java.util.List;
+import java.util.Map;
 
 /**
  * CockroachDB数据库树视图节点
@@ -36,6 +50,118 @@ public class ShellCockroachDBViewTreeItem extends ShellDBViewTreeItem<ShellDBVie
     public ShellCockroachDBViewTreeItem(CockroachDBView view, RichTreeView treeView) {
         super(treeView, view);
         this.setValue(new ShellDBViewTreeItemValue(this));
+    }
+
+    @Override
+    public DBColumns<CockroachDBColumn> columns() {
+        return this.viewColumns();
+    }
+
+    @Override
+    public DBColumns<CockroachDBColumn> viewColumns() {
+        DBColumns<CockroachDBColumn> columns = DBColumns.of(super.columns());
+        CockroachDBViewUpdateMapping mapping = this.client().viewUpdateMapping(
+                this.dbName(), this.schema(), this.viewName(), columns);
+        this.value().setColumns(columns);
+        this.value().setUpdateMapping(mapping);
+        if (mapping != null) {
+            mapping.applyTo(columns);
+        }
+        return columns;
+    }
+
+    @Override
+    public boolean isUpdatable() {
+        if (this.value().getUpdateMapping() == null) {
+            this.viewColumns();
+        }
+        return super.isUpdatable();
+    }
+
+    @Override
+    public DBRecord selectRecord(DBRecordPrimaryKey<?> primaryKey) {
+        DBRecordSelectParam<DBColumn, DBRecordPrimaryKey<?>> param =
+                new DBRecordSelectParam<>(this.dbName(), this.schema());
+        // 查询视图记录保持使用视图主键列名，避免字段重命名后仍按基表列名过滤视图
+        param.setPrimaryKey(primaryKey);
+        param.setTableName(this.viewName());
+        this.client().applyScope(param, this.dbName(), this.schema());
+        return this.client().selectRecord(param);
+    }
+
+    @Override
+    protected String writeTableName() {
+        return this.requireUpdateMapping().getTableName();
+    }
+
+    @Override
+    protected DBRecordPrimaryKey<?> mapPrimaryKey(DBRecordPrimaryKey<?> primaryKey) {
+        if (primaryKey == null) {
+            return null;
+        }
+        CockroachDBViewUpdateMapping mapping = this.requireUpdateMapping();
+        String sourceName = mapping.sourceColumn(primaryKey.getColumnName());
+        if (StringUtil.isBlank(sourceName)) {
+            return null;
+        }
+        CockroachDBColumn sourceColumn = this.baseColumns(mapping).stream()
+                .filter(column -> StringUtil.equalsIgnoreCase(column.getName(), sourceName))
+                .findFirst()
+                .orElse(null);
+        CockroachDBRecordPrimaryKey result = new CockroachDBRecordPrimaryKey();
+        result.setColumn(sourceColumn);
+        result.setColumnName(sourceName);
+        result.setData(primaryKey.getData());
+        result.setOriginalData(primaryKey.getOriginalData());
+        result.setReturnData(primaryKey.getReturnData());
+        result.setAutoIncrement(sourceColumn != null && sourceColumn.isAutoIncrement());
+        return result;
+    }
+
+    @Override
+    protected DBRecordData mapRecordData(DBRecordData recordData) {
+        if (recordData == null) {
+            return null;
+        }
+        CockroachDBViewUpdateMapping mapping = this.requireUpdateMapping();
+        List<CockroachDBColumn> sourceColumns = this.baseColumns(mapping);
+        DBRecordData result = new DBRecordData();
+        for (Map.Entry<DBColumn, Object> entry : recordData.entrySet()) {
+            String sourceName = mapping.sourceColumn(entry.getKey().getName());
+            if (StringUtil.isBlank(sourceName)) {
+                continue;
+            }
+            CockroachDBColumn sourceColumn = sourceColumns.stream()
+                    .filter(column -> StringUtil.equalsIgnoreCase(column.getName(), sourceName))
+                    .findFirst()
+                    .orElse(null);
+            if (sourceColumn != null) {
+                result.put(sourceColumn, entry.getValue());
+            }
+        }
+        return result;
+    }
+
+    private CockroachDBViewUpdateMapping requireUpdateMapping() {
+        CockroachDBViewUpdateMapping mapping = this.value().getUpdateMapping();
+        if (mapping == null) {
+            this.viewColumns();
+            mapping = this.value().getUpdateMapping();
+        }
+        if (mapping == null) {
+            throw new IllegalStateException("CockroachDB view is not updatable: " + this.viewName());
+        }
+        return mapping;
+    }
+
+    private List<CockroachDBColumn> baseColumns(CockroachDBViewUpdateMapping mapping) {
+        return this.client().selectColumns(new DBColumnSelectParam(this.dbName(), this.schema(), mapping.getTableName()));
+    }
+
+    @Override
+    protected boolean recordReadonly() {
+        // 简单单表字段投影视图按基表映射编辑，聚合/连接/计算主键等不可映射查询保持只读
+        return !this.isUpdatable();
     }
 
     // 旧实现：已由父类 ShellDBViewTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。

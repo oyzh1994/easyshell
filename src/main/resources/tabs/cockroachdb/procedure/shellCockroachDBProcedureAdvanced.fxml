@@ -17,6 +17,7 @@
             <HBox.margin><Insets left="10" top="10"/></HBox.margin>
         </DBSecurityTypeComboBox>
     </FXHBox>
+    <!-- 【已取代】CockroachDB 不支持 PARALLEL_ENABLE 特征子句，特征整行已从界面移除。
     <FXHBox realHeight="50" flexWidth="100%">
         <AccentLabel realWidth="85" realHeight="25" text="%base.characteristic">
             <HBox.margin><Insets left="20" top="10"/></HBox.margin>
@@ -25,4 +26,5 @@
             <HBox.margin><Insets left="10" top="12"/></HBox.margin>
         </FXCheckBox>
     </FXHBox>
+    -->
 </FXVBox>
