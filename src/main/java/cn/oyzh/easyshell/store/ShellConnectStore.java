@@ -300,6 +300,17 @@ public class ShellConnectStore extends JdbcStandardStore<ShellConnect> {
     }
 
     /**
+     * 加载 Phoenix 类型连接
+     *
+     * @return Phoenix 类型连接
+     */
+    public List<ShellConnect> loadPhoenixType() {
+        SelectParam selectParam = new SelectParam();
+        List<ShellConnect> connects = super.selectList(selectParam);
+        return connects.stream().filter(ShellConnect::isPhoenixType).collect(Collectors.toList());
+    }
+
+    /**
      * 加载通用 JDBC 类型连接
      *
      * @return 通用 JDBC 类型连接
@@ -550,6 +561,7 @@ public class ShellConnectStore extends JdbcStandardStore<ShellConnect> {
                 || connect.isDuckdbType()
                 || connect.isClickhouseType()
                 || connect.isCrateDBType()
+                || connect.isPhoenixType()
                 || connect.isTdengineType();
     }
 

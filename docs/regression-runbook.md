@@ -1,6 +1,6 @@
 # EasyShell 回归测试清单与结果记录
 
-> 更新日期：2026-12-27
+> 更新日期：2027-01-01
 > 适用范围：`easyshell` 活动代码及其依赖的 `base`、`fx-base` 模块。
 > 原则：只跑受影响模块与协议矩阵，不执行全量 `mvn test`；`SKIP` 不算已验证；连接拒绝、容器未启动不得按通过记录。
 
@@ -272,3 +272,17 @@ mvn -o -q surefire:test -Dtest='QuestdbClientIntegrationTest,QuestdbDataWorkflow
 | 2026-12-31 | QuestDB QA 能力矩阵 | `QuestdbQaMatrixTest` | **28 PASS / 0 FAIL / 7 SKIP** | 矩阵覆盖建表、17 种列类型、分区/TTL（7 DAYS 归一化为 1 WEEK）、WAL+DEDUP、DEDUP 同键保留末行、时序校验、DECIMAL 插入/记录页更新/条件比较、列增删改名改类型、SYMBOL 索引切换、WAL 切换与表改名、截断/克隆/SHOW CREATE/DROP、视图生命周期、EXPLAIN；7 个 SKIP 均为数据库能力限制：主键、独立索引对象、CHECK/FK、触发器/例程/序列/事件、表列注释、生成列/自增/默认值、`SET TYPE WAL` 即时回读（延迟转换） |
 | 2026-12-31 | QuestDB 回归基线（共享守卫与静态矩阵） | `QuestdbIntegrationArchitectureTest,I18nResourceIntegrityTest,ShellTreeArchitectureTest,DesignTabCompletionArchitectureTest,JdbcCompatManifestTest,ShellAddConnectGuidFxmlTest,ShellDriverFxmlTest,ShellProtocolDriverTest`；静态方言/组件矩阵 | 全 PASS（exit 0）；`QueryResultTabUiTest` 3 errors 为环境缺 `h2-2.5-or-later` 驱动（`DBDriverNotFoundException`），与 QuestDB 无关 | 12 个静态方言矩阵/核心类批量运行仅该环境错误；`mvn -o -q compile` exit 0；测试后 18812/18813 无监听、无残留 `qd_*` 表 |
 | 2026-12-31 | QuestDB 发现并修复的缺陷 | 探针 + 回归测试 | 2 项修复 | ① `QuestdbDdlUtil.tableSuffix` 关闭 WAL 时未输出 `BYPASS WAL`，服务端默认 `cairo.wal.enabled.default=true` 导致设计页关闭 WAL 仍建出 WAL 表；② DECIMAL 列 SQL 字面量输出裸小数（被 QuestDB 解析为 DOUBLE）报 `inconvertible types: DOUBLE -> DECIMAL`，且 `DECIMAL = '字符串'` 无匹配运算符；`ShellQuestdbDataUtil.literal(value, column)` 对 DECIMAL/NUMERIC 列统一输出 `CAST('值' AS DECIMAL(p,s))` 并接入导入/转储/传输/导出/记录页 SQL |
+
+### 2027-01-01 Phoenix 专用协议接入
+
+真库环境：Docker 容器 `easyshell-phoenix`（镜像 `easyshell/phoenix:5.3.1`，由 `docker/phoenix/Dockerfile` 构建：Eclipse Temurin 11 + HBase 2.6.0 单机模式 + Phoenix 5.3.1 + Phoenix Query Server 6.0.0），宿主机端口 `18765->8765`（Avatica/Thin PROTOBUF），数据卷 `easyshell-phoenix-data`，健康检查探测容器内 `8765`。容器已用最新镜像重建并达到 `healthy`。外置驱动 `org.apache.phoenix:phoenix-queryserver-client:6.0.0`（`org.apache.phoenix.queryserver.client.Driver`，驱动清单 `phoenix-jdbc`，`standard` 专用协议，不进入通用 JDBC），Thin URL `jdbc:phoenix:thin:url=http://127.0.0.1:18765;serialization=PROTOBUF`；驱动文件位于 `~/.easyshell_dev/drivers/phoenix-jdbc-remote-6.0.0/phoenix-queryserver-client-6.0.0.jar`。`docker/phoenix/` 包含 `Dockerfile`、`docker-compose.yml`、`entrypoint.sh`、`hbase-site.xml`、`README.md`。
+
+```powershell
+mvn -o "-Dtest=PhoenixProtocolArchitectureTest,PhoenixClientIntegrationTest,PhoenixDataWorkflowIntegrationTest,PhoenixDesignAndUiIntegrationTest,PhoenixLLMToolsIntegrationTest,PhoenixQueryRecordAndTreeIntegrationTest,ShellAddConnectGuidFxmlTest,ShellDriverFxmlTest,I18nResourceIntegrityTest" test
+```
+
+| 时间 | 范围 | 命令/用例 | 结果 | 备注 |
+| --- | --- | --- | --- | --- |
+| 2027-01-01 | Phoenix 专用协议架构/真库/数据流/GUI/LLM | `PhoenixProtocolArchitectureTest`(5)、`PhoenixClientIntegrationTest`(3)、`PhoenixDataWorkflowIntegrationTest`(6)、`PhoenixDesignAndUiIntegrationTest`(6)、`PhoenixLLMToolsIntegrationTest`(5)、`PhoenixQueryRecordAndTreeIntegrationTest`(5)、`ShellAddConnectGuidFxmlTest`(6)、`ShellDriverFxmlTest`(7)、`I18nResourceIntegrityTest`(12) | **55/55 PASS**（0 失败、0 错误、0 跳过） | 架构守卫覆盖 base/fx-db 方言、专用客户端/配置/管理器不继承通用 JDBC、数据适配器、树/标签页/补全/传输/更新入口、FXML/8 语言 i18n、SVG、LLM 14 个工具与内部协议说明资源；真库覆盖连接与元数据、schema/表设计/CRUD、索引/视图/序列/查询、记录与查询结果主键更新、dump→运行 SQL 文件恢复、全部导入导出格式（CSV/JSON/XML/TXT/HTML/XLS/XLSX/SQL）、跨 schema 表/视图传输、复杂类型（ARRAY/VARBINARY/DATE/TIMESTAMP/DECIMAL）、LLM 工具与 scope、表选项/字段扩展/连接表单/共享 FXML 加载 |
+| 2027-01-01 | 本地静态/架构/矩阵基线 | `TableDesignMatrixTest`、`RecordMatrixTest`、`DatabaseSchemaDialogMatrixTest`、`IndexMethodDialectMatrixTest`、`IndexMethodUniqueMatrixTest`、`CheckDefinitionDialectMatrixTest`、`ForeignKeyFailureDialectMatrixTest`、`TriggerDefinitionDialectMatrixTest`、`TableClearTruncateMatrixTest`、`QaDefaultsDriverIsolationTest`、`ShellDriverFxmlTest` | 40 条执行，**35 通过 / 5 SKIP / 0 FAIL** | `TableClearTruncateMatrixTest` 5 个 SKIP 为数据库能力不支持；`ShellDriverFxmlTest` 计数已同步为 proxyForms 80 / jumpForms 58 |
+| 2027-01-01 | Phoenix 真库缺陷修复记录 | 探针 + 专属集成测试 | 已固化到客户端/查询结果/数据工具/驱动配置 | ① catalog 数组类型码 3000+JDBC 类型解码为 `<BASE> ARRAY`（如 3004→`INTEGER ARRAY`、2995→`BIGINT ARRAY`）；② QPS Thin 默认 `autoCommit=false`，`ShellPhoenixClient` 在非显式事务 SQL 与记录 INSERT/UPDATE/DELETE 后自动提交并在失败时回滚；③ `selectRecord` 无过滤条件改为 `LIMIT 1`；④ `insertBatch` 去除尾部 `;`；⑤ `getDatabaseProductVersion`/`getDriverVersion` 返回 `unknown version` 时回退连接 extra 驱动版本；⑥ 查询结果来源元数据 `SCHEMA.TABLE` 拆分归一化、主键通过 `SYSTEM.CATALOG.KEY_SEQ` 兜底识别；⑦ Dockerfile 补齐 Query Server 类路径依赖 `jcl-over-slf4j-1.7.36.jar` 并补健康检查/数据卷/README |

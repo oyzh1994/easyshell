@@ -56,6 +56,7 @@ final class ShellExternalTypeMapper {
             Map.entry("opengauss", new TypeSpec(ShellPrototype.OPENGAUSS, 5432)),
             Map.entry("firebird", new TypeSpec(ShellPrototype.FIREBIRD, 3050)),
             Map.entry("questdb", new TypeSpec(ShellPrototype.QUESTDB, 8812)),
+            Map.entry("phoenix", new TypeSpec(ShellPrototype.PHOENIX, 8765)),
             Map.entry("db2", new TypeSpec(ShellPrototype.DB2, 50000)),
             Map.entry("oceanbase", new TypeSpec(ShellPrototype.OCEANBASE, 2883)),
             Map.entry("oceanbase-mysql", new TypeSpec(ShellPrototype.OCEANBASE, 2883)),
@@ -210,6 +211,9 @@ final class ShellExternalTypeMapper {
         }
         if (key.contains("cratedb") || key.contains("crate-jdbc")) {
             return TYPES.get("cratedb");
+        }
+        if (key.contains("phoenix")) {
+            return TYPES.get("phoenix");
         }
         if (key.contains("sqlite")) {
             return TYPES.get("sqlite");

@@ -236,6 +236,11 @@ public class ShellPrototype {
     public static final String QUESTDB = "QuestDB";
 
     /**
+     * Apache Phoenix 连接类型（专用协议，Phoenix Query Server 瘦客户端接入）
+     */
+    public static final String PHOENIX = "Phoenix";
+
+    /**
      * MongoDB 连接类型
      */
     public static final String MONGO = "MongoDB";

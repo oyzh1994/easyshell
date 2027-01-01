@@ -238,6 +238,7 @@ public class ShellDBIndexDesignTabController extends RichTabController {
                     this.getDialect() == DBDialect.DUCKDB
                             || this.getDialect() == DBDialect.CLICKHOUSE
                             || this.getDialect() == DBDialect.CRATEDB
+                            || this.getDialect() == DBDialect.PHOENIX
                             || this.getDialect() == DBDialect.TDENGINE
                             || this.getDialect() == DBDialect.DERBY
             )) {

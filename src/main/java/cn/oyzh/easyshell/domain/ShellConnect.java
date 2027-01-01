@@ -1615,6 +1615,16 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
     }
 
     /**
+     * 是否 Apache Phoenix 类型
+     *
+     * @return 结果
+     */
+    @JSONField(serialize = false, deserialize = false)
+    public boolean isPhoenixType() {
+        return StringUtil.equalsAnyIgnoreCase(this.type, ShellPrototype.PHOENIX);
+    }
+
+    /**
      * 是否 HTTP 工作区类型
      *
      * @return 结果

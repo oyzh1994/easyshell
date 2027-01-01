@@ -125,6 +125,14 @@ public final class ShellDataCapabilitiesRegistry {
             ShellDataObjectType.SEQUENCE);
 
     /**
+     * Phoenix传输对象：表、视图、序列（无函数/过程/触发器/事件/自定义类型）
+     */
+    private static final List<ShellDataObjectType> PHOENIX_OBJECTS = List.of(
+            ShellDataObjectType.TABLE,
+            ShellDataObjectType.VIEW,
+            ShellDataObjectType.SEQUENCE);
+
+    /**
      * TDengine传输对象：仅表/超级表，无视图/序列/函数/过程/触发器/事件
      */
     private static final List<ShellDataObjectType> TDENGINE_OBJECTS = List.of(
@@ -216,6 +224,8 @@ public final class ShellDataCapabilitiesRegistry {
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, CLICKHOUSE_OBJECTS, "sql", "sql", true));
         map.put(DBDialect.CRATEDB, new ShellDataCapabilities(DBDialect.CRATEDB,
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, CLICKHOUSE_OBJECTS, "sql", "sql", true));
+        map.put(DBDialect.PHOENIX, new ShellDataCapabilities(DBDialect.PHOENIX,
+                "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, PHOENIX_OBJECTS, "sql", "sql", true));
         map.put(DBDialect.MONGODB, new ShellDataCapabilities(DBDialect.MONGODB,
                 "base.collectionName", MONGO_EXPORT_FORMATS, MONGO_IMPORT_FORMATS, MONGO_OBJECTS, "js", "js", true));
         map.put(DBDialect.JDBC, new ShellDataCapabilities(DBDialect.JDBC,

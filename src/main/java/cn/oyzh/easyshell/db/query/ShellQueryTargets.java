@@ -1,6 +1,15 @@
 package cn.oyzh.easyshell.db.query;
 
 import cn.oyzh.easyshell.cratedb.ShellCrateDBClient;
+import cn.oyzh.easyshell.phoenix.ShellPhoenixClient;
+import cn.oyzh.easyshell.phoenix.object.PhoenixColumn;
+import cn.oyzh.easyshell.phoenix.object.PhoenixRecord;
+import cn.oyzh.easyshell.phoenix.object.PhoenixRecordPrimaryKey;
+import cn.oyzh.easyshell.query.phoenix.ShellPhoenixQueryEditor;
+import cn.oyzh.easyshell.query.phoenix.ShellPhoenixQueryUtil;
+import cn.oyzh.easyshell.trees.phoenix.root.ShellPhoenixRootTreeItem;
+import cn.oyzh.easyshell.trees.phoenix.schema.ShellPhoenixSchemaTreeItem;
+import cn.oyzh.easyshell.util.phoenix.ShellPhoenixViewFactory;
 import cn.oyzh.easyshell.cratedb.object.CrateDBColumn;
 import cn.oyzh.easyshell.cratedb.object.CrateDBRecord;
 import cn.oyzh.easyshell.cratedb.object.CrateDBRecordPrimaryKey;
@@ -1926,6 +1935,12 @@ public final class ShellQueryTargets {
                     });
         }
 
+        if (source instanceof ShellPhoenixSchemaTreeItem item) {
+            return phoenixTarget(item, item.parent(), item.dbName(), item.schema());
+        }
+        if (source instanceof ShellPhoenixRootTreeItem item) {
+            return phoenixTarget(item, item, item.dbName(), item.schema());
+        }
         if (source instanceof ShellCrateDBSchemaTreeItem item) {
             return crateTarget(item, item.parent(), item.dbName(), item.schema());
         }
@@ -2351,6 +2366,127 @@ public final class ShellQueryTargets {
         }
 
         return null;
+    }
+
+    /**
+     * 构造 Phoenix 查询页目标。
+     *
+     * @param source 来源
+     * @param root 根节点
+     * @param dbName 数据库名称
+     * @param schema 模式
+     * @return 目标对象
+     */
+    private static ShellQueryTarget phoenixTarget(ShellDBTreeItem<?, ShellPhoenixClient> source,
+                                                 ShellPhoenixRootTreeItem root,
+                                                 String dbName,
+                                                 String schema) {
+        TargetBuilder target = builder(source, DBDialect.PHOENIX, root.connectName(), schema)
+                .indexScope(null)
+                .editor(ShellPhoenixQueryEditor::new)
+                .executor(sql -> root.executeSql(schema, sql))
+                .explainer(sql -> root.explainSql(schema, sql))
+                .singleExecutor(sql -> root.executeSingleSql(schema, sql))
+                .infoId(() -> root.connect().getId())
+                .indexReady(indexReady(() -> ShellPhoenixQueryUtil.index(root.connect().getId()), null))
+                .index(() -> ShellPhoenixQueryUtil.activateIndex(root.client()))
+                .refreshIndex(() -> ShellPhoenixQueryUtil.refreshIndex(root.client()))
+                .save(query -> {
+                    query.setDbName(dbName);
+                    query.setSchema(schema);
+                    query.setIid(root.connect().getId());
+                    boolean result;
+                    if (query.isNew()) {
+                        result = ShellQueryStore.INSTANCE.insert(query);
+                        if (result) {
+                            if (source instanceof ShellPhoenixSchemaTreeItem item) {
+                                item.upsertQuery(query);
+                            } else {
+                                root.upsertQuery(query);
+                            }
+                        }
+                    } else {
+                        result = ShellQueryStore.INSTANCE.update(query);
+                    }
+                    return result;
+                })
+                .insert((record, result) -> {
+                    PhoenixRecord r = (PhoenixRecord) record;
+                    PhoenixRecordPrimaryKey key = (PhoenixRecordPrimaryKey) primaryKey(result, r);
+                    String targetDb = StringUtil.isNotBlank(result.dbName()) ? result.dbName() : dbName;
+                    String targetSchema = StringUtil.isNotBlank(result.schema()) ? result.schema() : schema;
+                    DBRecordInsertParam<PhoenixRecordPrimaryKey> param = new DBRecordInsertParam<>(targetDb, targetSchema);
+                    param.setRecord(r.getRecordData());
+                    param.setPrimaryKey(key);
+                    param.setDbName(targetDb);
+                    param.setSchema(targetSchema);
+                    param.setTableName(result.tableName());
+                    root.client().insertRecord(param);
+                    if (key != null) {
+                        DBRecordSelectParam<PhoenixColumn, PhoenixRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(targetDb, targetSchema);
+                        selectParam.setPrimaryKey(key);
+                        selectParam.setDbName(targetDb);
+                        selectParam.setSchema(targetSchema);
+                        selectParam.setTableName(result.tableName());
+                        selectParam.setColumns(result.columnList());
+                        ShellRecordUtil.copyValues(r, root.client().selectRecord(selectParam));
+                    }
+                })
+                .update((record, result) -> {
+                    PhoenixRecord r = (PhoenixRecord) record;
+                    PhoenixRecordPrimaryKey key = (PhoenixRecordPrimaryKey) primaryKey(result, r);
+                    String targetDb = StringUtil.isNotBlank(result.dbName()) ? result.dbName() : dbName;
+                    String targetSchema = StringUtil.isNotBlank(result.schema()) ? result.schema() : schema;
+                    DBRecordUpdateParam<PhoenixRecordPrimaryKey> param = new DBRecordUpdateParam<>(targetDb, targetSchema);
+                    param.setDbName(targetDb);
+                    param.setSchema(targetSchema);
+                    param.setTableName(result.tableName());
+                    if (key != null) {
+                        DBRecordData recordData = r.getChangedRecordData();
+                        if (!r.isColumnChanged(key.getColumnName())) {
+                            recordData.remove(key.getColumnName());
+                        }
+                        if (recordData.isEmpty()) {
+                            return;
+                        }
+                        param.setUpdateRecord(recordData);
+                        param.setPrimaryKey(key);
+                        root.client().updateRecord(param);
+                        DBRecordSelectParam<PhoenixColumn, PhoenixRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(targetDb, targetSchema);
+                        selectParam.setPrimaryKey(key);
+                        selectParam.setDbName(targetDb);
+                        selectParam.setSchema(targetSchema);
+                        selectParam.setTableName(result.tableName());
+                        selectParam.setColumns(result.columnList());
+                        ShellRecordUtil.copyValues(r, root.client().selectRecord(selectParam));
+                    } else {
+                        param.setRecord(r.getOriginalRecordData());
+                        param.setUpdateRecord(r.getChangedRecordData());
+                        root.client().updateRecord(param);
+                    }
+                })
+                .delete((record, result) -> {
+                    PhoenixRecord r = (PhoenixRecord) record;
+                    PhoenixRecordPrimaryKey key = (PhoenixRecordPrimaryKey) primaryKey(result, r);
+                    String targetDb = StringUtil.isNotBlank(result.dbName()) ? result.dbName() : dbName;
+                    String targetSchema = StringUtil.isNotBlank(result.schema()) ? result.schema() : schema;
+                    DBRecordDeleteParam<PhoenixRecordPrimaryKey> param = new DBRecordDeleteParam<>(targetDb, targetSchema);
+                    param.setDbName(targetDb);
+                    param.setSchema(targetSchema);
+                    param.setTableName(result.tableName());
+                    param.setPrimaryKey(key);
+                    param.setRecord(r.getOriginalRecordData());
+                    return root.client().deleteRecord(param) == 1;
+                })
+                .export((result, name) -> {
+                    ShellDBDataExportTable exportTable = new ShellDBDataExportTable();
+                    exportTable.setSelected(true);
+                    exportTable.setName(StringUtil.isBlank(name) ? "query_result" : name);
+                    exportTable.columns(result.columnList());
+                    exportTable.setRecords(records(result));
+                    ShellPhoenixViewFactory.exportData(root.client(), schema, null, 1, exportTable);
+                });
+        return target;
     }
 
     /**

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.fx.plus.gui.label.AccentLabel?>
+<?import cn.oyzh.fx.plus.controls.box.FXHBox?>
+<?import cn.oyzh.fx.plus.controls.box.FXVBox?>
+<?import cn.oyzh.fx.plus.controls.text.field.FXTextField?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.layout.HBox?>
+<FXVBox xmlns:fx="http://javafx.com/fxml/1"
+        fx:controller="cn.oyzh.easyshell.tabs.phoenix.table.ShellPhoenixTableOptionsController" flexWidth="100%" flexHeight="100%">
+    <FXHBox flexWidth="100%" realHeight="36">
+        <AccentLabel realHeight="26" realWidth="190" text="%shell.phoenix.immutableRows">
+            <HBox.margin><Insets left="20" top="8"/></HBox.margin>
+        </AccentLabel>
+        <FXTextField fx:id="immutableRows" flexWidth="100% - 240" realHeight="26">
+            <HBox.margin><Insets left="10" top="8"/></HBox.margin>
+        </FXTextField>
+    </FXHBox>
+    <FXHBox flexWidth="100%" realHeight="36">
+        <AccentLabel realHeight="26" realWidth="190" text="%shell.phoenix.saltBuckets">
+            <HBox.margin><Insets left="20" top="8"/></HBox.margin>
+        </AccentLabel>
+        <FXTextField fx:id="saltBuckets" flexWidth="100% - 240" realHeight="26">
+            <HBox.margin><Insets left="10" top="8"/></HBox.margin>
+        </FXTextField>
+    </FXHBox>
+    <FXHBox flexWidth="100%" realHeight="36">
+        <AccentLabel realHeight="26" realWidth="190" text="%shell.phoenix.defaultColumnFamily">
+            <HBox.margin><Insets left="20" top="8"/></HBox.margin>
+        </AccentLabel>
+        <FXTextField fx:id="defaultColumnFamily" flexWidth="100% - 240" realHeight="26">
+            <HBox.margin><Insets left="10" top="8"/></HBox.margin>
+        </FXTextField>
+    </FXHBox>
+    <FXHBox flexWidth="100%" realHeight="36">
+        <AccentLabel realHeight="26" realWidth="190" text="%shell.phoenix.disableWal">
+            <HBox.margin><Insets left="20" top="8"/></HBox.margin>
+        </AccentLabel>
+        <FXTextField fx:id="disableWal" flexWidth="100% - 240" realHeight="26">
+            <HBox.margin><Insets left="10" top="8"/></HBox.margin>
+        </FXTextField>
+    </FXHBox>
+    <FXHBox flexWidth="100%" realHeight="36">
+        <AccentLabel realHeight="26" realWidth="190" text="%shell.phoenix.updateCacheFrequency">
+            <HBox.margin><Insets left="20" top="8"/></HBox.margin>
+        </AccentLabel>
+        <FXTextField fx:id="updateCacheFrequency" flexWidth="100% - 240" realHeight="26">
+            <HBox.margin><Insets left="10" top="8"/></HBox.margin>
+        </FXTextField>
+    </FXHBox>
+</FXVBox>
