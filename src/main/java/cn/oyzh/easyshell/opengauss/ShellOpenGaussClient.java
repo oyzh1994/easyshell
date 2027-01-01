@@ -1269,7 +1269,7 @@ public class ShellOpenGaussClient implements ShellBaseClient, DBClient {
                 JOIN PG_CATALOG.PG_ATTRIBUTE att ON att.attrelid = tbl.oid
                     AND att.attnum = dep.refobjsubid
                 WHERE
-                    seq.relkind = 'S'
+                    seq.relkind IN ('S', 'z')
                 AND
                     tbl_ns.nspname = ?
                 AND
@@ -1411,7 +1411,7 @@ public class ShellOpenGaussClient implements ShellBaseClient, DBClient {
                 JOIN PG_CATALOG.PG_CLASS tbl ON tbl.oid = dep.refobjid
                 JOIN PG_CATALOG.PG_NAMESPACE tbl_ns ON tbl_ns.oid = tbl.relnamespace
                 WHERE
-                    seq.relkind = 'S'
+                    seq.relkind IN ('S', 'z')
                 AND
                     tbl_ns.nspname = ?
                 AND
@@ -4033,7 +4033,7 @@ public class ShellOpenGaussClient implements ShellBaseClient, DBClient {
                     AND
                         C.RELNAME = ?
                     AND
-                        C.RELKIND = 'S'
+                        C.RELKIND IN ('S', 'z')
                     """;
             this.printSql(sql);
             statement = connection.prepareStatement(sql);
@@ -4131,7 +4131,7 @@ public class ShellOpenGaussClient implements ShellBaseClient, DBClient {
                     JOIN
                         PG_CATALOG.PG_NAMESPACE N ON N.OID = C.RELNAMESPACE
                     WHERE
-                        C.RELKIND = 'S'
+                        C.RELKIND IN ('S', 'z')
                     AND
                         N.NSPNAME = ?
                     AND
@@ -4553,7 +4553,7 @@ public class ShellOpenGaussClient implements ShellBaseClient, DBClient {
                 AND
                     C.RELNAME = ?
                 AND
-                    C.RELKIND = 'S'
+                    C.RELKIND IN ('S', 'z')
                 """;
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, schema);
@@ -4680,7 +4680,7 @@ public class ShellOpenGaussClient implements ShellBaseClient, DBClient {
                     AND
                         C.RELNAME = ?
                     AND
-                        C.RELKIND = 'S'
+                        C.RELKIND IN ('S', 'z')
                     """;
             this.printSql(sql);
             PreparedStatement stmt = connection.prepareStatement(sql);
@@ -4742,7 +4742,7 @@ public class ShellOpenGaussClient implements ShellBaseClient, DBClient {
                     WHERE
                         N.NSPNAME = ?
                     AND
-                        C.RELKIND = 'S'
+                        C.RELKIND IN ('S', 'z')
                     AND
                         NOT EXISTS (
                             SELECT 1

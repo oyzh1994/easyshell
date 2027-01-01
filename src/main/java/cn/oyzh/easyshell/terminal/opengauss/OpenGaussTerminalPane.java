@@ -494,7 +494,7 @@ public class OpenGaussTerminalPane extends DBTerminalPane {
                             + " WHEN 'S' THEN 'sequence' WHEN 'f' THEN 'foreign table' ELSE c.relkind::text END AS \"Type\""
                             + " FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace"
                             + " WHERE n.nspname = ANY (current_schemas(false))"
-                            + " AND c.relkind IN ('r', 'p', 'v', 'm', 'S', 'f') ORDER BY n.nspname, c.relname");
+                            + " AND c.relkind IN ('r', 'p', 'v', 'm', 'S', 'z', 'f') ORDER BY n.nspname, c.relname");
                 }
                 return this.evalDescribe(arg);
             case "\\df":
@@ -521,7 +521,7 @@ public class OpenGaussTerminalPane extends DBTerminalPane {
                         + " array_to_string(c.relacl, E'\\n') AS \"Access privileges\""
                         + " FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace"
                         + " WHERE n.nspname = ANY (current_schemas(false))"
-                        + " AND c.relkind IN ('r', 'p', 'v', 'm', 'S', 'f')"
+                        + " AND c.relkind IN ('r', 'p', 'v', 'm', 'S', 'z', 'f')"
                         + (arg == null ? "" : " AND c.relname LIKE " + this.likeLiteral(arg))
                         + " ORDER BY n.nspname, c.relname");
             case "\\c":

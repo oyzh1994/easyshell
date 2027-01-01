@@ -54,8 +54,10 @@ public class ShellDBParamModeUtil {
                 items.add("OUT");
                 items.add("INOUT");
             }
-            // SQL Server/HSQLDB 过程支持 IN/OUT/INOUT，函数只支持 IN（由 inputOnly 控制）
-            case SQLSERVER, HSQLDB -> {
+            // SQL Server 过程仅暴露 IN/OUT（OUT 对应 OUTPUT 参数），函数只支持 IN（由 inputOnly 控制）
+            case SQLSERVER -> items.add("OUT");
+            // HSQLDB 过程支持 IN/OUT/INOUT，函数只支持 IN（由 inputOnly 控制）
+            case HSQLDB -> {
                 items.add("OUT");
                 items.add("INOUT");
             }

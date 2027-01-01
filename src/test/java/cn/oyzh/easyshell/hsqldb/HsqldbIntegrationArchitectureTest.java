@@ -99,8 +99,8 @@ public class HsqldbIntegrationArchitectureTest {
         assertTrue(addController.contains("connect.setPassword(this.password.getPassword());"));
         assertFalse(addController.contains("connect.setUser(null);"));
         assertFalse(addController.contains("connect.setPassword(null);"));
-        assertTrue(updateController.contains("this.user.setText(this.shellConnect.getUser());"));
-        assertTrue(updateController.contains("this.password.setText(this.shellConnect.getPassword());"));
+        assertTrue(updateController.contains("this.user.text(this.shellConnect.getUser());"));
+        assertTrue(updateController.contains("this.password.text(this.shellConnect.getPassword());"));
         assertTrue(updateController.contains("this.shellConnect.setUser(this.user.getTextTrim());"));
         assertTrue(updateController.contains("this.shellConnect.setPassword(this.password.getPassword());"));
         assertFalse(updateController.contains("this.shellConnect.setUser(null);"));

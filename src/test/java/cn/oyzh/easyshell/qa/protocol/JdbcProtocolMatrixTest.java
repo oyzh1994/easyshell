@@ -146,11 +146,17 @@ public class JdbcProtocolMatrixTest {
             }
         }
         ClassLoader oldLoader = Thread.currentThread().getContextClassLoader();
+        Locale oldLocale = Locale.getDefault();
+        // Derby 10.17 客户端异常回退会把 Locale.toString() 写入固定长度字段，JDK 27 的脚本扩展（zh_CN_#Hans）会触发 22001 截断异常
+        Locale normalized = Locale.forLanguageTag(oldLocale.getLanguage()
+                + (oldLocale.getCountry().isEmpty() ? "" : "-" + oldLocale.getCountry()));
+        Locale.setDefault(normalized);
         try (URLClassLoader loader = new URLClassLoader(jars.toArray(new URL[0]), oldLoader)) {
             Thread.currentThread().setContextClassLoader(loader);
             live("DERBY", "derby", "jdbc:derby://%s:%d/%s", "APP", "\"");
         } finally {
             Thread.currentThread().setContextClassLoader(oldLoader);
+            Locale.setDefault(oldLocale);
         }
     }
 

@@ -81,6 +81,7 @@ import org.bouncycastle.crypto.encodings.PKCS1Encoding;
 
 import java.io.File;
 import java.nio.file.Path;
+import java.util.Locale;
 import java.util.concurrent.atomic.AtomicBoolean;
 import cn.oyzh.easyshell.util.iris.ShellIrisColumnUtil;
 import cn.oyzh.easyshell.iris.condition.IrisConditionUtil;
@@ -92,6 +93,32 @@ import cn.oyzh.easyshell.iris.condition.IrisConditionUtil;
  * @since 2023-08-16
  */
 public class EasyShellApp extends FXApplication implements EventListener {
+
+    static {
+        normalizeDefaultLocale();
+    }
+
+    /**
+     * 规范化默认区域设置，移除脚本扩展（如 zh_CN_#Hans）。
+     * JDK 27 起默认 Locale 会携带脚本信息，Derby 客户端在异常回退流程中会把 Locale 字符串写入固定长度的 CHAR 字段，
+     * 脚本扩展会触发 22001 截断异常；同时部分方言判断依赖 Locale.CHINA 等传统区域对象。
+     */
+    private static void normalizeDefaultLocale() {
+        Locale locale = Locale.getDefault();
+        if (!locale.getScript().isEmpty()) {
+            Locale.Builder builder = new Locale.Builder().setLanguage(locale.getLanguage());
+            if (!locale.getCountry().isEmpty()) {
+                builder.setRegion(locale.getCountry());
+            }
+            if (!locale.getVariant().isEmpty()) {
+                builder.setVariant(locale.getVariant());
+            }
+            if (!locale.getExtensionKeys().isEmpty()) {
+                locale.getExtensionKeys().forEach(key -> builder.setExtension(key, locale.getExtension(key)));
+            }
+            Locale.setDefault(builder.build());
+        }
+    }
 
     /**
      * 项目信息
