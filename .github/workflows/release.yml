@@ -33,111 +33,43 @@ jobs:
       matrix:
         include:
           # --- Linux x64 ---
-          - os: ubuntu-22.04
-            pack_arg: linux_image
-            artifact: EasyShell-Linux-x64.tar.gz
-            artifact_glob: 'dist/*.tar.gz'
-          - os: ubuntu-22.04
-            pack_arg: linux_deb
-            artifact: EasyShell-Linux-x64.deb
-            artifact_glob: 'dist/*.deb'
-          - os: ubuntu-22.04
-            pack_arg: linux_AppImage
-            artifact: EasyShell-Linux-x64.AppImage
-            artifact_glob: 'dist/*.AppImage'
+          - name: EasyShell-Linux-x64
+            os: ubuntu-22.04
+            pack_args: linux_image,linux_deb,linux_rpm,linux_AppImage
             appimagetool: true
             appimage_arch: x86_64
-          - os: ubuntu-22.04
-            pack_arg: linux_rpm
-            artifact: EasyShell-Linux-x64.rpm
-            artifact_glob: 'dist/*.rpm'
 
           # --- Linux arm64 ---
-          - os: ubuntu-22.04-arm
-            pack_arg: linux_image
-            artifact: EasyShell-Linux-arm64.tar.gz
-            artifact_glob: 'dist/*.tar.gz'
-          - os: ubuntu-22.04-arm
-            pack_arg: linux_deb
-            artifact: EasyShell-Linux-arm64.deb
-            artifact_glob: 'dist/*.deb'
-          - os: ubuntu-22.04-arm
-            pack_arg: linux_AppImage
-            artifact: EasyShell-Linux-arm64.AppImage
-            artifact_glob: 'dist/*.AppImage'
+          - name: EasyShell-Linux-arm64
+            os: ubuntu-22.04-arm
+            pack_args: linux_image,linux_deb,linux_rpm,linux_AppImage
             appimagetool: true
             appimage_arch: aarch64
-          - os: ubuntu-22.04-arm
-            pack_arg: linux_rpm
-            artifact: EasyShell-Linux-arm64.rpm
-            artifact_glob: 'dist/*.rpm'
 
           # --- macOS x64 ---
-          - os: macos-15-intel
-            pack_arg: macos_dmg
-            artifact: EasyShell-Macos-x64.dmg
-            artifact_glob: 'dist/*.dmg'
-          - os: macos-15-intel
-            pack_arg: macos_pkg
-            artifact: EasyShell-Macos-x64.pkg
-            artifact_glob: 'dist/*.pkg'
-          - os: macos-15-intel
-            pack_arg: macos_image
-            artifact: EasyShell-Macos-x64.zip
-            artifact_glob: 'dist/*.zip'
+          - name: EasyShell-Macos-x64
+            os: macos-15-intel
+            pack_args: macos_dmg,macos_pkg,macos_image
 
           # --- macOS arm64 ---
-          - os: macos-15
-            pack_arg: macos_dmg
-            artifact: EasyShell-Macos-arm64.dmg
-            artifact_glob: 'dist/*.dmg'
-          - os: macos-15
-            pack_arg: macos_pkg
-            artifact: EasyShell-Macos-arm64.pkg
-            artifact_glob: 'dist/*.pkg'
-          - os: macos-15
-            pack_arg: macos_image
-            artifact: EasyShell-Macos-arm64.zip
-            artifact_glob: 'dist/*.zip'
+          - name: EasyShell-Macos-arm64
+            os: macos-15
+            pack_args: macos_dmg,macos_pkg,macos_image
 
           # --- Windows x64 ---
-          - os: windows-latest
-            pack_arg: windows_exe
-            artifact: EasyShell-Win-x64.exe
-            artifact_glob: 'dist/*.exe'
-            is_windows: true
-          - os: windows-latest
-            pack_arg: windows_image
-            artifact: EasyShell-Win-x64.zip
-            artifact_glob: 'dist/*.zip'
-            is_windows: true
-          - os: windows-latest
-            pack_arg: windows_msi
-            artifact: EasyShell-Win-x64.msi
-            artifact_glob: 'dist/*.msi'
+          - name: EasyShell-Win-x64
+            os: windows-latest
+            pack_args: windows_msi,windows_exe,windows_image
             is_windows: true
 
           # --- Windows arm64 ---
-          - os: windows-11-arm
-            pack_arg: windows_exe
-            artifact: EasyShell-Win-arm64.exe
-            artifact_glob: 'dist/*.exe'
-            is_windows: true
-            woa: true
-          - os: windows-11-arm
-            pack_arg: windows_image
-            artifact: EasyShell-Win-arm64.zip
-            artifact_glob: 'dist/*.zip'
-            is_windows: true
-            woa: true
-          - os: windows-11-arm
-            pack_arg: windows_msi
-            artifact: EasyShell-Win-arm64.msi
-            artifact_glob: 'dist/*.msi'
+          - name: EasyShell-Win-arm64
+            os: windows-11-arm
+            pack_args: windows_msi,windows_exe,windows_image
             is_windows: true
             woa: true
 
-    name: ${{ matrix.artifact }}
+    name: 打包 ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
 
     steps:
@@ -189,22 +121,6 @@ jobs:
         run: choco install wixtoolset -y
         shell: cmd
 
-      - name: 执行打包
-        run: |
-          if [ "${{ matrix.woa }}" = "true" ]; then
-            chcp.com 65001 > /dev/null 2>&1 || true
-            export LANG=en_US.UTF-8
-            ./package/pack_woa.bat ${{ matrix.pack_arg }}
-          elif [ "${{ matrix.is_windows }}" = "true" ]; then
-            chcp.com 65001 > /dev/null 2>&1 || true
-            export LANG=en_US.UTF-8
-            ./package/pack.bat ${{ matrix.pack_arg }}
-          else
-            chmod +x ./package/pack.sh
-            ./package/pack.sh ${{ matrix.pack_arg }}
-          fi
-        shell: bash
-
       - name: 安装 tree (macOS)
         if: runner.os == 'macOS'
         run: brew install tree || true
@@ -213,6 +129,22 @@ jobs:
       - name: 安装 tree (Linux)
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y tree || true
+        shell: bash
+
+      - name: 执行打包（同一环境全部格式一次完成）
+        run: |
+          if [ "${{ matrix.woa }}" = "true" ]; then
+            chcp.com 65001 > /dev/null 2>&1 || true
+            export LANG=en_US.UTF-8
+            ./package/pack_woa.bat ${{ matrix.pack_args }}
+          elif [ "${{ matrix.is_windows }}" = "true" ]; then
+            chcp.com 65001 > /dev/null 2>&1 || true
+            export LANG=en_US.UTF-8
+            ./package/pack.bat ${{ matrix.pack_args }}
+          else
+            chmod +x ./package/pack.sh
+            ./package/pack.sh ${{ matrix.pack_args }}
+          fi
         shell: bash
 
       - name: 列举构建物
@@ -224,8 +156,9 @@ jobs:
       - name: 上传构建物
         uses: actions/upload-artifact@main
         with:
-          name: ${{ matrix.artifact }}
-          path: ${{ matrix.artifact_glob }}
+          name: ${{ matrix.name }}
+          path: dist/*
+          if-no-files-found: error
 
   release:
     name: 创建 Release
@@ -324,4 +257,3 @@ jobs:
           target_commitish: ${{ steps.version_info.outputs.branch }}
           files: |
             release_files/*
-
