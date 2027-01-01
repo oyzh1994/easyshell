@@ -1605,6 +1605,16 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
     }
 
     /**
+     * 是否 Hive 类型
+     *
+     * @return 结果
+     */
+    @JSONField(serialize = false, deserialize = false)
+    public boolean isHiveType() {
+        return StringUtil.equalsAnyIgnoreCase(this.type, ShellPrototype.HIVE);
+    }
+
+    /**
      * 是否 ClickHouse 类型
      *
      * @return 结果

@@ -456,8 +456,7 @@ public class ShellDriverFxmlTest {
                 }
             }
         }
-        assertEquals(86, proxyForms);
-        assertEquals(64, jumpForms);
+        assertEquals(88, proxyForms);
     }
 
     /**

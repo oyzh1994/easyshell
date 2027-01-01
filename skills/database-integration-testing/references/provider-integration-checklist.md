@@ -144,3 +144,35 @@ namespace + schema 双层模型的方言时重点检查：
   源/目标连接必须 URL 不同，测试覆盖同连接拒绝。
 - **测试编译限制**：本机安全策略阻止读取 `GreatsqlViewPrimaryKeyLiveTest.java` 时，用
   `mvn -o -q compile` + surefire 报告的 `java.class.path` 对测试源 `javac` + `mvn -o -q surefire:test`。
+
+## 9. Apache Hive engine caveats
+
+详见 `SKILL.md` 的「Apache Hive 专用协议接入与真库矩阵 (2027-01-01)」与 `docs/hive/requirements-and-design.md`。
+接入或审计 Hive 时重点检查：
+
+- **专用协议**：`ShellHiveClient` 独立实现，不使用通用 JDBC 兼容路径；驱动 `org.apache.hive:hive-jdbc:4.0.1@standalone`
+  （`org.apache.hive.jdbc.HiveDriver`）独立 `standard` 条目，URL `jdbc:hive2://{host}:{port}/{database}`。
+  本地开发驱动目录必须有 `meta.json`，`ShellJdbcDriverContext.SUPPORTED_TYPES` 必须包含 `"HIVE"`，否则报
+  `JDBC provider not installed: hive-jdbc`。
+- **库/schema 作用域**：支持库、不支持 schema、按库连接（`supportDatabase=true`、`supportSchema=false`、`connectByDatabase=true`）；
+  树按库分组 Tables/Views/Queries/Terminal，不展示索引/触发器/函数/过程等 Hive 不支持对象。
+- **元数据解析**：`DESCRIBE FORMATTED` 的 `# col_name`、`# Partition Information`、`# Detailed Table Information` 等段/子标记
+  必须区分，子标记不能重置分区段；默认值行是同一行的 `[Column Name:x, Default Value:y]` 两列，需要同时解析；
+  单对象 `selectTable`/`selectView` 非 `full` 也必须加载详情，否则树编辑拿不到视图定义/表存储属性。
+- **分页与批量写入**：Hive 无序读取（ORC 多任务）下无 `ORDER BY` 的 `LIMIT/OFFSET` 跨查询顺序不稳定，`selectRecords`
+  分页时需追加所有基础类型列（跳过 ARRAY/MAP/STRUCT/UNIONTYPE）`ORDER BY ... ASC`；`insertBatch` 必须去掉语句末尾 `;`
+  （Hive JDBC `executeUpdate` 报 `extraneous input ';'`）并跳过空 SQL。
+- **append-only 记录**：非 ACID 表已有记录只读（记录页/查询结果 `HiveRecord`/`HiveRecordProperty` 只读），
+  `updateRecord`/`deleteRecord` 抛 `ShellException`；`ShellRecordTargets` 必须注册 `HIVE -> new HiveRecord(columns)`，
+  否则查询目标 `createRecord` 返回 null。`ShellHiveQueryResult.isUpdatable()=false`。
+- **DDL/选项坑**：Hive 4 管理表默认翻译为 EXTERNAL（`SHOW CREATE TABLE` 返回 `CREATE EXTERNAL TABLE`），显式 EXTERNAL
+  表不支持 `DEFAULT` 约束；`REPLACE COLUMNS` 删列仅原生 SerDe（TEXTFILE）支持，ORC 报 `Replacing columns cannot drop
+  columns ... SerDe may be incompatible`；列类型只能放宽；已有表不能改分区列（扩展面板已有列的分区复选框只读展示）；
+  FXML 控件 `fx:id` 禁止用保留名 `location`（与 FXMLLoader 保留属性冲突，导致控制器字段未注入），用 `storageLocation`；
+  `FXCheckBox` 在 FXML 中使用 `prefHeight` 而非 `realHeight`。
+- **数据工作流**：单表 dump 必须包含 `DROP TABLE IF EXISTS db.table;` 才能恢复（Hive translated external 可 purge 数据）；
+  跨库传输目标表 DDL 前清空源 `location`，避免源/目标共享 warehouse 目录；视图传输按标识符边界重写来源库限定符
+  （跳过字符串字面量），源/目标同连接报 `Source and target Hive connections must be different`。
+- **测试环境**：Docker 容器 `easyshell-hive`（`apache/hive:4.0.1`，`10000:10000`/`10002:10002`，账号 `hive` 空密码，
+  库 `default`，数据卷 `easyshell-hive-data`）；测试属性 `hive.host/port/user/password/database`，启动等待 healthy；
+  GUI 测试 `HiveGuiIntegrationTest` 需覆盖真实树/记录/查询目标/终端与所有 Hive 专用 FXML。

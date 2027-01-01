@@ -24,6 +24,7 @@ import cn.oyzh.easyshell.query.polardbx.ShellPolardbxQueryResult;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlQueryResult;
 import cn.oyzh.easyshell.query.tidb.ShellTidbQueryResult;
 import cn.oyzh.easyshell.query.clickhouse.ShellClickhouseQueryResult;
+import cn.oyzh.easyshell.query.hive.ShellHiveQueryResult;
 import cn.oyzh.easyshell.query.tdengine.ShellTdengineQueryResult;
 import cn.oyzh.easyshell.query.cratedb.ShellCrateDBQueryResult;
 import cn.oyzh.easyshell.query.phoenix.ShellPhoenixQueryResult;
@@ -465,6 +466,11 @@ public final class LLMDBToolsUtil {
                 && greatsqlResult.getRecords() != null
                 && !greatsqlResult.getRecords().isEmpty()) {
             return formatRows(greatsqlResult.columnList(), greatsqlResult.getRecords(), result);
+        }
+        if (result instanceof ShellHiveQueryResult hiveResult
+                && hiveResult.getRecords() != null
+                && !hiveResult.getRecords().isEmpty()) {
+            return formatRows(hiveResult.columnList(), hiveResult.getRecords(), result);
         }
         if (result instanceof ShellClickhouseQueryResult clickhouseResult
                 && clickhouseResult.getRecords() != null

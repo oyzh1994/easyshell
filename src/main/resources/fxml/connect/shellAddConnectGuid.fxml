@@ -28,6 +28,7 @@
 <?import cn.oyzh.fx.plus.gui.svg.glyph.database.FirebirdSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.database.QuestDBSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.database.PhoenixSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.database.HiveSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.database.IrisSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.database.DerbySVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.database.AccessSVGGlyph?>
@@ -735,6 +736,18 @@
                                                 <QuestDBSVGGlyph sizeStr="22,22"/>
                                             </FXStackPane>
                                             <FXLabel text="QuestDB" styleClass="connect-card-name"/>
+                                            <FXLabel text="%base.database" styleClass="connect-card-category"/>
+                                        </FXVBox>
+                                    </graphic>
+                                </FXRadioButton>
+                                <FXRadioButton styleClass="connect-type-card" toggleGroup="$cardGroup"
+                                               userData="hive" onMouseClicked="#onCardClicked">
+                                    <graphic>
+                                        <FXVBox spacing="5" alignment="CENTER_LEFT">
+                                            <FXStackPane styleClass="connect-card-icon">
+                                                <HiveSVGGlyph sizeStr="22,22"/>
+                                            </FXStackPane>
+                                            <FXLabel text="Apache Hive" styleClass="connect-card-name"/>
                                             <FXLabel text="%base.database" styleClass="connect-card-category"/>
                                         </FXVBox>
                                     </graphic>

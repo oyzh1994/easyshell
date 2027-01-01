@@ -83,6 +83,8 @@ import cn.oyzh.easyshell.controller.connect.jdbc.ShellUpdateJdbcConnectControlle
 import cn.oyzh.easyshell.controller.connect.access.ShellAddAccessConnectController;
 import cn.oyzh.easyshell.controller.connect.duckdb.ShellAddDuckdbConnectController;
 import cn.oyzh.easyshell.controller.connect.questdb.ShellAddQuestdbConnectController;
+import cn.oyzh.easyshell.controller.connect.hive.ShellAddHiveConnectController;
+import cn.oyzh.easyshell.controller.connect.hive.ShellUpdateHiveConnectController;
 import cn.oyzh.easyshell.controller.connect.questdb.ShellUpdateQuestdbConnectController;
 import cn.oyzh.easyshell.controller.connect.duckdb.ShellUpdateDuckdbConnectController;
 import cn.oyzh.easyshell.controller.connect.clickhouse.ShellAddClickhouseConnectController;
@@ -798,6 +800,38 @@ public class ShellViewFactory {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellAddPhoenixConnectController.class, StageManager.getPrimaryStage());
             adapter.setProp("group", group);
+            adapter.display();
+        } catch (Exception ex) {
+            JulLog.error("Exception caught", ex);
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
+     * 新增Hive连接
+     *
+     * @param group 分组
+     */
+    public static void addHiveConnect(ShellGroup group) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellAddHiveConnectController.class, StageManager.getPrimaryStage());
+            adapter.setProp("group", group);
+            adapter.display();
+        } catch (Exception ex) {
+            JulLog.error("Exception caught", ex);
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
+     * 修改Hive连接
+     *
+     * @param connect 连接
+     */
+    public static void updateHiveConnect(ShellConnect connect) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellUpdateHiveConnectController.class, StageManager.getPrimaryStage());
+            adapter.setProp("connect", connect);
             adapter.display();
         } catch (Exception ex) {
             JulLog.error("Exception caught", ex);

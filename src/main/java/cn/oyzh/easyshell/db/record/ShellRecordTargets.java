@@ -37,6 +37,7 @@ import cn.oyzh.easyshell.duckdb.object.DuckdbColumn;
 import cn.oyzh.easyshell.duckdb.object.DuckdbRecord;
 import cn.oyzh.easyshell.duckdb.object.DuckdbRecordFilter;
 import cn.oyzh.easyshell.duckdb.object.DuckdbRecordPrimaryKey;
+import cn.oyzh.easyshell.hive.object.HiveRecord;
 import cn.oyzh.easyshell.questdb.object.QuestdbColumn;
 import cn.oyzh.easyshell.questdb.object.QuestdbRecord;
 import cn.oyzh.easyshell.questdb.object.QuestdbRecordFilter;
@@ -292,6 +293,7 @@ public final class ShellRecordTargets {
             case CRATEDB -> new CrateDBRecord(columns(columns));
             case QUESTDB -> new QuestdbRecord(columns(columns));
             case PHOENIX -> new PhoenixRecord(columns(columns));
+            case HIVE -> new HiveRecord(columns(columns));
             default -> null;
         };
     }

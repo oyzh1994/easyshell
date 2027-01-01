@@ -73,6 +73,8 @@ import cn.oyzh.easyshell.firebird.object.FirebirdCheck;
 import cn.oyzh.easyshell.firebird.object.FirebirdColumn;
 import cn.oyzh.easyshell.questdb.object.QuestdbColumn;
 import cn.oyzh.easyshell.questdb.object.QuestdbTable;
+import cn.oyzh.easyshell.hive.object.HiveTable;
+import cn.oyzh.easyshell.hive.object.HiveColumn;
 import cn.oyzh.easyshell.firebird.object.FirebirdForeignKey;
 import cn.oyzh.easyshell.firebird.object.FirebirdIndex;
 import cn.oyzh.easyshell.firebird.object.FirebirdRoutineParam;
@@ -1206,6 +1208,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case ACCESS -> "/tabs/access/table/shellAccessTableOptions.fxml";
             case DUCKDB -> "/tabs/duckdb/table/shellDuckdbTableOptions.fxml";
             case CLICKHOUSE -> "/tabs/clickhouse/table/shellClickhouseTableOptions.fxml";
+            case HIVE -> "/tabs/hive/table/shellHiveTableOptions.fxml";
             case CRATEDB -> "/tabs/cratedb/table/shellCrateDBTableOptions.fxml";
             case TDENGINE -> "/tabs/tdengine/table/shellTdengineTableOptions.fxml";
             case QUESTDB -> "/tabs/questdb/table/shellQuestdbTableOptions.fxml";
@@ -1241,6 +1244,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case ACCESS -> "/tabs/access/table/shellAccessTableColumnExtra.fxml";
             case DUCKDB -> "/tabs/duckdb/table/shellDuckdbTableColumnExtra.fxml";
             case CLICKHOUSE -> "/tabs/clickhouse/table/shellClickhouseTableColumnExtra.fxml";
+            case HIVE -> "/tabs/hive/table/shellHiveTableColumnExtra.fxml";
             case CRATEDB -> "/tabs/cratedb/table/shellCrateDBTableColumnExtra.fxml";
             case TDENGINE -> "/tabs/tdengine/table/shellTdengineTableColumnExtra.fxml";
             case QUESTDB -> "/tabs/questdb/table/shellQuestdbTableColumnExtra.fxml";
@@ -1277,6 +1281,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case DUCKDB -> new DuckdbTable();
             case CRATEDB -> new CrateDBTable();
             case CLICKHOUSE -> new ClickhouseTable();
+            case HIVE -> new HiveTable();
             case TDENGINE -> new TdengineTable();
             case QUESTDB -> new QuestdbTable();
             case PHOENIX -> new PhoenixTable();
@@ -1312,6 +1317,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case DUCKDB -> new DuckdbColumn();
             case CRATEDB -> new CrateDBColumn();
             case CLICKHOUSE -> new ClickhouseColumn();
+            case HIVE -> new HiveColumn();
             case TDENGINE -> new TdengineColumn();
             case QUESTDB -> new QuestdbColumn();
             case PHOENIX -> new PhoenixColumn();
@@ -1347,6 +1353,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case DUCKDB -> new DuckdbIndex();
             case CRATEDB -> new CrateDBIndex();
             case CLICKHOUSE -> new ClickhouseIndex();
+            case HIVE -> new DBIndexBase(DBDialect.HIVE);
             case TDENGINE -> new TdengineIndex();
             case QUESTDB -> new DBIndexBase(DBDialect.QUESTDB);
             case PHOENIX -> new PhoenixIndex();

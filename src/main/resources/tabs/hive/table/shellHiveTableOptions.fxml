@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.fx.plus.gui.label.AccentLabel?>
+<?import cn.oyzh.fx.plus.controls.box.FXHBox?>
+<?import cn.oyzh.fx.plus.controls.box.FXVBox?>
+<?import cn.oyzh.fx.plus.controls.button.FXCheckBox?>
+<?import cn.oyzh.fx.plus.controls.text.field.FXTextField?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.layout.HBox?>
+<FXVBox xmlns:fx="http://javafx.com/fxml/1"
+        fx:controller="cn.oyzh.easyshell.tabs.hive.table.ShellHiveTableOptionsController" flexWidth="100%" flexHeight="100%">
+    <FXHBox flexWidth="100%" realHeight="36">
+        <AccentLabel realHeight="26" realWidth="110" text="%shell.hive.external">
+            <HBox.margin><Insets left="20" top="8"/></HBox.margin>
+        </AccentLabel>
+        <FXCheckBox fx:id="external" text="" prefHeight="26">
+            <HBox.margin><Insets left="10" top="8"/></HBox.margin>
+        </FXCheckBox>
+    </FXHBox>
+    <FXHBox flexWidth="100%" realHeight="36">
+        <AccentLabel realHeight="26" realWidth="110" text="%shell.hive.storedAs">
+            <HBox.margin><Insets left="20" top="8"/></HBox.margin>
+        </AccentLabel>
+        <FXTextField fx:id="storedAs" flexWidth="100% - 160" realHeight="26">
+            <HBox.margin><Insets left="10" top="8"/></HBox.margin>
+        </FXTextField>
+    </FXHBox>
+    <FXHBox flexWidth="100%" realHeight="36">
+        <AccentLabel realHeight="26" realWidth="110" text="%shell.hive.location">
+            <HBox.margin><Insets left="20" top="8"/></HBox.margin>
+        </AccentLabel>
+        <FXTextField fx:id="storageLocation" flexWidth="100% - 160" realHeight="26">
+            <HBox.margin><Insets left="10" top="8"/></HBox.margin>
+        </FXTextField>
+    </FXHBox>
+    <FXHBox flexWidth="100%" realHeight="36">
+        <AccentLabel realHeight="26" realWidth="110" text="%shell.hive.tblProperties">
+            <HBox.margin><Insets left="20" top="8"/></HBox.margin>
+        </AccentLabel>
+        <FXTextField fx:id="tblProperties" flexWidth="100% - 160" realHeight="26">
+            <HBox.margin><Insets left="10" top="8"/></HBox.margin>
+        </FXTextField>
+    </FXHBox>
+</FXVBox>

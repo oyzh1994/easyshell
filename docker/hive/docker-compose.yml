@@ -1,0 +1,31 @@
+name: easyshell-hive
+
+services:
+  hive:
+    # Apache Hive 4.0.1（HiveServer2，内置 Derby 元数据库，单容器即可用于开发与回归）
+    # 国内可经 docker.m.daocloud.io 拉取并重打标签，见 docker.txt
+    image: apache/hive:4.0.1
+    container_name: easyshell-hive
+    hostname: hive
+    environment:
+      SERVICE_NAME: hiveserver2
+      # HiveServer2 以 hive 用户启动；关闭 doAs 便于 JDBC 以任意用户连接
+      HIVE_CUSTOM_CONF_DIR: /opt/hive/conf-custom
+      SERVICE_OPTS: "-Dhive.server2.enable.doAs=false -Dhive.server2.thrift.bind.host=0.0.0.0 -Dhive.server2.webui.host=0.0.0.0"
+    ports:
+      # 10000 为 HiveServer2 二进制（Thrift）端口，JDBC 连接端口；10002 为 Web UI
+      - "10000:10000"
+      - "10002:10002"
+    volumes:
+      - easyshell-hive-data:/opt/hive/data
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/10000' 2>/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 60
+      start_period: 60s
+    restart: unless-stopped
+
+volumes:
+  easyshell-hive-data:
+    name: easyshell-hive-data

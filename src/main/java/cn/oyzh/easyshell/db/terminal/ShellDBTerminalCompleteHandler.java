@@ -115,6 +115,8 @@ import cn.oyzh.easyshell.query.kingbase.ShellKingbaseQueryUtil;
 import cn.oyzh.easyshell.query.cockroachdb.ShellCockroachDBQueryUtil;
 import cn.oyzh.easyshell.query.access.ShellAccessQueryUtil;
 import cn.oyzh.easyshell.query.questdb.ShellQuestdbQueryUtil;
+import cn.oyzh.easyshell.hive.ShellHiveClient;
+import cn.oyzh.easyshell.query.hive.ShellHiveQueryUtil;
 import cn.oyzh.easyshell.query.sqlite.ShellSqliteQueryUtil;
 import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerQueryUtil;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
@@ -221,7 +223,7 @@ public class ShellDBTerminalCompleteHandler implements TerminalCompleteHandler<D
      */
     private String scope(DBTerminalPane terminal) {
         return switch (terminal.terminalName()) {
-case "mysql", "mariadb", "tidb", "dolt", "greatsql", "oceanbase", "polardbx", "clickhouse", "tdengine", "cratedb" -> terminal.getDbName();
+case "mysql", "mariadb", "tidb", "dolt", "greatsql", "oceanbase", "polardbx", "clickhouse", "tdengine", "cratedb", "hive" -> terminal.getDbName();
             case "dameng", "db2", "oracle", "firebird", "phoenix" -> terminal.getSchema();
             case "postgresql" -> PostgresqlDataAdapter.scopeName(terminal.getDbName(), terminal.getSchema());
             case "opengauss" -> OpenGaussDataAdapter.scopeName(terminal.getDbName(), terminal.getSchema());
@@ -399,6 +401,14 @@ case "mysql", "mariadb", "tidb", "dolt", "greatsql", "oceanbase", "polardbx", "c
             case "cratedb" -> ShellCrateDBQueryUtil.updateIndex((ShellCrateDBClient) client);
             case "questdb" -> ShellQuestdbQueryUtil.updateIndex((ShellQuestdbClient) client);
             case "phoenix" -> ShellPhoenixQueryUtil.updateIndex((ShellPhoenixClient) client);
+            case "hive" -> {
+                ShellHiveClient c = (ShellHiveClient) client;
+                if (StringUtil.isBlank(scope)) {
+                    ShellHiveQueryUtil.updateIndex(c);
+                } else {
+                    ShellHiveQueryUtil.useScope(c, scope);
+                }
+            }
             case "clickhouse" -> {
                 ShellClickhouseClient c = (ShellClickhouseClient) client;
                 if (StringUtil.isBlank(scope)) {
@@ -532,6 +542,10 @@ case "mysql", "mariadb", "tidb", "dolt", "greatsql", "oceanbase", "polardbx", "c
                     names(ShellPhoenixQueryUtil.getDatabases(connectId), Function.identity(), DBSqlQueryPromptCategory.DATABASE),
                     names(ShellPhoenixQueryUtil.getTables(connectId), Function.identity(), DBSqlQueryPromptCategory.TABLE),
                     names(ShellPhoenixQueryUtil.getViews(connectId), Function.identity(), DBSqlQueryPromptCategory.VIEW));
+            case "hive" -> combine(
+                    names(ShellHiveQueryUtil.getDatabases(connectId), Function.identity(), DBSqlQueryPromptCategory.DATABASE),
+                    names(ShellHiveQueryUtil.getTables(connectId), Function.identity(), DBSqlQueryPromptCategory.TABLE),
+                    names(ShellHiveQueryUtil.getViews(connectId), Function.identity(), DBSqlQueryPromptCategory.VIEW));
             case "clickhouse" -> combine(
                     names(ShellClickhouseQueryUtil.getDatabases(connectId), Function.identity(), DBSqlQueryPromptCategory.DATABASE),
                     names(ShellClickhouseQueryUtil.getTables(connectId), Function.identity(), DBSqlQueryPromptCategory.TABLE),

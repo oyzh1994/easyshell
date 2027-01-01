@@ -251,6 +251,11 @@ public class ShellPrototype {
     public static final String PHOENIX = "Phoenix";
 
     /**
+     * Hive 连接类型（专有协议，HiveServer2 JDBC 接入）
+     */
+    public static final String HIVE = "Hive";
+
+    /**
      * MongoDB 连接类型
      */
     public static final String MONGO = "MongoDB";

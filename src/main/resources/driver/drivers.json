@@ -696,6 +696,36 @@
 			"autoDownload": true
 		},
 		{
+			"id": "hive-jdbc",
+			"name": "Apache Hive",
+			"type": "HIVE",
+			"protocols": [
+				"jdbc"
+			],
+			"tags": [
+				"standard"
+			],
+			"aliases": [
+				"hive",
+				"hiveserver2",
+				"hs2",
+				"hive-jdbc"
+			],
+			"maven": "org.apache.hive:hive-jdbc:4.0.1@standalone",
+			"latestVersion": "4.0.1",
+			"versionPrefix": "4.",
+			"jarFile": "hive-jdbc-4.0.1-standalone.jar",
+			"driverClass": "org.apache.hive.jdbc.HiveDriver",
+			"urlPatterns": [
+				"jdbc:hive2://{host}:{port}/{database}"
+			],
+			"defaultPort": 10000,
+			"license": "Apache-2.0",
+			"autoDownload": true,
+			"dependencyMode": "declared",
+			"artifacts": []
+		},
+		{
 			"id": "duckdb-jdbc",
 			"name": "DuckDB (JDBC)",
 			"type": "DUCKDB",
