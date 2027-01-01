@@ -68,7 +68,7 @@ public class ShellAddConnectGuidFxmlTest {
         assertTrue(root instanceof FXVBox);
 
         Parent sectionBox = sectionBox(result);
-        assertEquals(59, allCards(sectionBox).size());
+        assertEquals(60, allCards(sectionBox).size());
         assertEquals(6, sectionBox.lookupAll(".connect-guide-section").size());
         assertEquals(7, root.lookupAll(".connect-guide-category").size());
         assertTrue(root.lookup(".connect-guide-search") instanceof FXTextField);
@@ -100,7 +100,7 @@ public class ShellAddConnectGuidFxmlTest {
         assertEquals(ShellI18nHelper.connectGuidSubtitle(), subtitle.text);
         assertNotNull(empty);
         assertEquals(ShellI18nHelper.connectGuidEmpty(), empty.getText());
-        assertTrue(resultCount.text.contains("59"));
+        assertTrue(resultCount.text.contains("60"));
         assertTrue(selection.text.contains("SSH"));
 
         // 默认选中 ssh
@@ -131,23 +131,24 @@ public class ShellAddConnectGuidFxmlTest {
         runOnFx(() -> search.setText("s3"));
         assertEquals(5, visibleCards(sectionBox).size());
 
-        // etcd 必须能被 "et" 搜索到（与 Telnet 并列），不能因分类区块放错而漏掉
+        // etcd 必须能被 "et" 搜索到（与 Telnet、Garnet 并列），不能因分类区块放错而漏掉
         runOnFx(() -> search.setText("et"));
-        assertEquals(2, visibleCards(sectionBox).size());
+        assertEquals(3, visibleCards(sectionBox).size());
         assertTrue(visibleCards(sectionBox).stream().anyMatch(node -> "etcd".equals(node.getUserData())));
+        assertTrue(visibleCards(sectionBox).stream().anyMatch(node -> "garnet".equals(node.getUserData())));
 
         runOnFx(() -> search.setText("zzzz-not-exist"));
         assertEquals(0, visibleCards(sectionBox).size());
         assertTrue(sectionBox.lookup(".connect-guide-empty").isManaged());
 
         runOnFx(search::clear);
-        assertEquals(59, visibleCards(sectionBox).size());
+        assertEquals(60, visibleCards(sectionBox).size());
         assertFalse(sectionBox.lookup(".connect-guide-empty").isManaged());
 
         // etcd 属于「其他」分类，与 Redis/Valkey/Zookeeper/MQTT/HTTP 同组
         FXRadioButton other = category(root, "OTHER");
         runOnFx(other::fire);
-        assertEquals(8, visibleCards(sectionBox).size());
+        assertEquals(9, visibleCards(sectionBox).size());
         assertTrue(visibleCards(sectionBox).stream()
                 .allMatch(node -> "OTHER".equals(node.getParent().getParent().getUserData())));
         assertTrue(visibleCards(sectionBox).stream().anyMatch(node -> "etcd".equals(node.getUserData())));
@@ -159,7 +160,7 @@ public class ShellAddConnectGuidFxmlTest {
                 .allMatch(node -> "DATABASE".equals(node.getParent().getParent().getUserData())));
 
         runOnFx(category(root, "ALL")::fire);
-        assertEquals(59, visibleCards(sectionBox).size());
+        assertEquals(60, visibleCards(sectionBox).size());
     }
 
     /**
@@ -174,7 +175,7 @@ public class ShellAddConnectGuidFxmlTest {
         Parent sectionBox = sectionBox(result);
 
         // 卡片协议 id 契约：新增/删除协议入口时同步维护这里
-        List<String> expectedIds = List.of("access", "clickhouse", "cockroachdb", "cratedb", "dameng", "db2", "derby", "dolt", "duckdb", "etcd", "firebird", "ftp", "greatsql", "h2", "hive",
+        List<String> expectedIds = List.of("access", "clickhouse", "cockroachdb", "cratedb", "dameng", "db2", "derby", "dolt", "duckdb", "etcd", "firebird", "ftp", "garnet", "greatsql", "h2", "hive",
                         "hsqldb", "http", "ipmi", "iris", "jdbc", "kingbase", "local", "mariadb", "memcached", "mongodb", "mosh",
                         "mqtt", "mysql", "oceanbase", "opengauss", "oracle", "phoenix", "polardbx", "postgresql", "questdb", "rdp", "redis",
                         "rlogin", "rsh", "s3", "s3_cos", "s3_minio", "s3_obs", "s3_oss", "serial",

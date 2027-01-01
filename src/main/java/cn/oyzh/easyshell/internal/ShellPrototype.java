@@ -64,6 +64,11 @@ public class ShellPrototype {
     public static final String TENDIS = "Tendis";
 
     /**
+     * Garnet 连接类型
+     */
+    public static final String GARNET = "Garnet";
+
+    /**
      * Telnet 连接类型
      */
    public static final String TELNET = "Telnet";

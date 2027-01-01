@@ -61,6 +61,8 @@ import cn.oyzh.easyshell.controller.connect.redis.ShellUpdateRedisConnectControl
 import cn.oyzh.easyshell.controller.connect.valkey.ShellUpdateValkeyConnectController;
 import cn.oyzh.easyshell.controller.connect.tendis.ShellAddTendisConnectController;
 import cn.oyzh.easyshell.controller.connect.tendis.ShellUpdateTendisConnectController;
+import cn.oyzh.easyshell.controller.connect.garnet.ShellAddGarnetConnectController;
+import cn.oyzh.easyshell.controller.connect.garnet.ShellUpdateGarnetConnectController;
 import cn.oyzh.easyshell.controller.connect.rlogin.ShellAddRLoginConnectController;
 import cn.oyzh.easyshell.controller.connect.rlogin.ShellUpdateRLoginConnectController;
 import cn.oyzh.easyshell.controller.connect.rsh.ShellAddRshConnectController;
@@ -491,6 +493,22 @@ public class ShellViewFactory {
     public static void addTendisConnect(ShellGroup group) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellAddTendisConnectController.class, StageManager.getPrimaryStage());
+            adapter.setProp("group", group);
+            adapter.display();
+        } catch (Exception ex) {
+            JulLog.error("Exception caught", ex);
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
+     * 新增garnet连接
+     *
+     * @param group 分组
+     */
+    public static void addGarnetConnect(ShellGroup group) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellAddGarnetConnectController.class, StageManager.getPrimaryStage());
             adapter.setProp("group", group);
             adapter.display();
         } catch (Exception ex) {
@@ -1394,6 +1412,22 @@ public class ShellViewFactory {
     public static void updateTendisConnect(ShellConnect connect) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellUpdateTendisConnectController.class, StageManager.getPrimaryStage());
+            adapter.setProp("shellConnect", connect);
+            adapter.display();
+        } catch (Exception ex) {
+            JulLog.error("Exception caught", ex);
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
+     * 修改garnet连接
+     *
+     * @param connect 连接
+     */
+    public static void updateGarnetConnect(ShellConnect connect) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellUpdateGarnetConnectController.class, StageManager.getPrimaryStage());
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {

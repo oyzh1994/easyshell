@@ -11,6 +11,8 @@ import cn.oyzh.easyshell.terminal.redis2.RedisTerminalPane;
 import cn.oyzh.easyshell.terminal.valkey.ValkeyTerminalPane;
 import cn.oyzh.easyshell.terminal.tendis.TendisTerminalPane;
 import cn.oyzh.easyshell.tendis.ShellTendisClient;
+import cn.oyzh.easyshell.terminal.garnet.GarnetTerminalPane;
+import cn.oyzh.easyshell.garnet.ShellGarnetClient;
 import cn.oyzh.easyshell.terminal.zk2.ZKTerminalPane;
 import cn.oyzh.easyshell.util.mongo.ShellMongoColumnUtil;
 import cn.oyzh.easyshell.valkey.ShellValkeyClient;
@@ -34,7 +36,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
- * 非 SQL 终端冒烟：Mongo / ZK / Redis / Valkey / Tendis 各自构造真实终端面板、
+ * 非 SQL 终端冒烟：Mongo / ZK / Redis / Valkey / Tendis / Garnet 各自构造真实终端面板、
  * 注入真服务 client、eval 真实命令，断言输出来自真服务。
  *
  * @author oyzh
@@ -182,6 +184,46 @@ public class NoSqlTerminalSmokeTest {
     }
 
     /**
+     * 测试 Garnet 终端
+     */
+    @Test
+    public void garnetTerminal() throws Throwable {
+        String host = System.getProperty("garnet.host", "127.0.0.1:16383");
+        Assume.assumeTrue("Garnet 不可达", NoSqlSupport.reachable(host));
+        ShellConnect connect = garnetConnect(host, "qa-term-garnet");
+        ShellGarnetClient client = new ShellGarnetClient(connect);
+        client.startDatabase(0);
+        String key = "qa:term:garnet:" + UUID.randomUUID().toString().substring(0, 8);
+        try {
+            assertTrue("应已连接", client.isConnected());
+            String out = runOnFx(() -> {
+                GarnetTerminalPane pane = new GarnetTerminalPane();
+                pane.init(client, 0);
+                eval(pane.eval("SET " + key + " garnet-value"));
+                return eval(pane.eval("GET " + key));
+            });
+            NoSqlSupport.checkTerminal("garnet", MATRIX, "term-cmd-crud",
+                    "SET/GET 走真实命令处理器回读真值", () ->
+                            assertTrue("终端应回读 garnet-value: " + out, out.contains("garnet-value")));
+            String ping = runOnFx(() -> {
+                GarnetTerminalPane pane = new GarnetTerminalPane();
+                pane.init(client, 0);
+                return eval(pane.eval("PING"));
+            });
+            NoSqlSupport.checkTerminal("garnet", MATRIX, "term-cmd-ping",
+                    "终端 eval PING 回读 PONG", () ->
+                            assertTrue("终端 PING 应含 PONG: " + ping, ping.toUpperCase().contains("PONG")));
+            String name = runOnFx(() -> new GarnetTerminalPane().terminalName());
+            NoSqlSupport.checkTerminal("garnet", MATRIX, "term-open",
+                    "终端面板可构造且有终端名", () ->
+                            assertTrue("终端名不应为空", name != null && !name.isBlank()));
+        } finally {
+            client.del(0, key);
+            client.close();
+        }
+    }
+
+    /**
      * 测试 ZooKeeper 终端
      */
     @Test
@@ -288,6 +330,21 @@ public class NoSqlTerminalSmokeTest {
         String password = System.getProperty("redis.password", "123456");
         ShellConnect connect = new ShellConnect();
         connect.setName(name);
+        connect.setHost(host);
+        connect.setUser(user);
+        connect.setPassword(password);
+        connect.setConnectTimeOut(5);
+        connect.setExecuteTimeOut(5);
+        connect.setReadonly(false);
+        return connect;
+    }
+
+    private static ShellConnect garnetConnect(String host, String name) {
+        String user = System.getProperty("garnet.user", "");
+        String password = System.getProperty("garnet.password", "123456");
+        ShellConnect connect = new ShellConnect();
+        connect.setName(name);
+        connect.setType(ShellPrototype.GARNET);
         connect.setHost(host);
         connect.setUser(user);
         connect.setPassword(password);
