@@ -157,6 +157,17 @@ public class ShellConnectStore extends JdbcStandardStore<ShellConnect> {
     }
 
     /**
+     * 加载garnet类型
+     *
+     * @return garnet类型连接
+     */
+    public List<ShellConnect> loadGarnetType() {
+        SelectParam selectParam = new SelectParam();
+        List<ShellConnect> connects = super.selectList(selectParam);
+        return connects.stream().filter(ShellConnect::isGarnetType).collect(Collectors.toList());
+    }
+
+    /**
      * 加载zk类型
      *
      * @return zk类型连接
@@ -561,6 +572,7 @@ public class ShellConnectStore extends JdbcStandardStore<ShellConnect> {
                 || connect.isRedisType()
                 || connect.isValkeyType()
                 || connect.isTendisType()
+                || connect.isGarnetType()
                 || connect.isZKType()
                 || connect.isEtcdType()
                 || connect.isMemcachedType()
@@ -629,7 +641,7 @@ public class ShellConnectStore extends JdbcStandardStore<ShellConnect> {
         }
         boolean hasZKType = connects.stream().anyMatch(ShellConnect::isZKType);
         boolean hasSSHType = connects.stream().anyMatch(ShellConnect::isSSHType);
-        boolean hasSSLType = connects.stream().anyMatch(connect -> connect.isRedisType() || connect.isValkeyType() || connect.isTendisType() || connect.isMongoType());
+        boolean hasSSLType = connects.stream().anyMatch(connect -> connect.isRedisType() || connect.isValkeyType() || connect.isTendisType() || connect.isGarnetType() || connect.isMongoType());
         ConfigGroup configGroup = new ConfigGroup();
         List<Runnable> tasks = new ArrayList<>();
         tasks.add(() -> configGroup.jumpConfigMap = this.jumpConfigStore.loadGroupByIid());
@@ -654,7 +666,7 @@ public class ShellConnectStore extends JdbcStandardStore<ShellConnect> {
             if (connect.isSSHType()) {
                 connect.setX11Config(configGroup.x11ConfigMap.get(id));
                 connect.setTunnelingConfigs(configGroup.tunnelingConfigMap.getOrDefault(id, new ArrayList<>()));
-            } else if (connect.isRedisType() || connect.isValkeyType() || connect.isTendisType() || connect.isMongoType()) {
+            } else if (connect.isRedisType() || connect.isValkeyType() || connect.isTendisType() || connect.isGarnetType() || connect.isMongoType()) {
                 connect.setSslConfig(configGroup.sslConfigMap.get(id));
             } else if (connect.isZKType()) {
                 connect.setSaslConfig(configGroup.zkSaslConfigMap.get(id));
@@ -673,7 +685,7 @@ public class ShellConnectStore extends JdbcStandardStore<ShellConnect> {
             if (model.isSSHType()) {
                 this.x11ConfigStore.deleteByIid(model.getId());
                 this.tunnelingConfigStore.deleteByIid(model.getId());
-            } else if (model.isRedisType() || model.isValkeyType() || model.isTendisType() || model.isMongoType()) {
+            } else if (model.isRedisType() || model.isValkeyType() || model.isTendisType() || model.isGarnetType() || model.isMongoType()) {
                 this.sslConfigStore.deleteByIid(model.getId());
             } else if (model.isZKType()) {
                 this.zkAuthStore.deleteByIid(model.getId());
@@ -739,7 +751,7 @@ public class ShellConnectStore extends JdbcStandardStore<ShellConnect> {
                         this.tunnelingConfigStore.replace(tunnelingConfig);
                     }
                 }
-            } else if (model.isRedisType() || model.isValkeyType() || model.isTendisType() || model.isMongoType()) {
+            } else if (model.isRedisType() || model.isValkeyType() || model.isTendisType() || model.isGarnetType() || model.isMongoType()) {
                 // ssl处理
                 ShellSSLConfig sslConfig = model.getSslConfig();
                 if (sslConfig != null) {
@@ -825,7 +837,7 @@ public class ShellConnectStore extends JdbcStandardStore<ShellConnect> {
                         this.tunnelingConfigStore.replace(tunnelingConfig);
                     }
                 }
-            } else if (model.isRedisType() || model.isValkeyType() || model.isTendisType() || model.isMongoType()) {
+            } else if (model.isRedisType() || model.isValkeyType() || model.isTendisType() || model.isGarnetType() || model.isMongoType()) {
                 // ssl处理
                 ShellSSLConfig sslConfig = model.getSslConfig();
                 if (sslConfig != null) {

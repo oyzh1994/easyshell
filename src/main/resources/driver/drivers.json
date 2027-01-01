@@ -1068,6 +1068,20 @@
 			"dependencyMode": "pom"
 		},
 		{
+			"id": "garnet",
+			"name": "Garnet",
+			"protocols": [
+				"garnet"
+			],
+			"tags": [
+				"standard"
+			],
+			"version": "8.1.0",
+			"maven": "redis.clients:jedis:{version}",
+			"driverClass": "redis.clients.jedis.RedisClient",
+			"dependencyMode": "pom"
+		},
+		{
 			"id": "serial",
 			"name": "Serial port",
 			"protocols": [

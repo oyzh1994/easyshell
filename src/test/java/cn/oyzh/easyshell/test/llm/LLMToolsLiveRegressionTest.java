@@ -19,6 +19,7 @@ import cn.oyzh.easyshell.sqlite.ShellSqliteLLMTools;
 import cn.oyzh.easyshell.ssh.ShellSSHLLMTools;
 import cn.oyzh.easyshell.valkey.ShellValkeyLLMTools;
 import cn.oyzh.easyshell.tendis.ShellTendisLLMTools;
+import cn.oyzh.easyshell.garnet.ShellGarnetLLMTools;
 import cn.oyzh.easyshell.zk.ShellZKClient;
 import cn.oyzh.easyshell.zk.ShellZKLLMTools;
 import dev.langchain4j.agent.tool.ToolSpecification;
@@ -120,7 +121,7 @@ public class LLMToolsLiveRegressionTest {
                 new ShellRedisLLMTools(),
                 new ShellValkeyLLMTools(),
                 new ShellTendisLLMTools(),
-                new ShellTendisLLMTools(),
+                new ShellGarnetLLMTools(),
                 new ShellMysqlLLMTools(),
                 new ShellMariadbLLMTools(),
                 new ShellPostgresqlLLMTools(),
@@ -151,7 +152,7 @@ public class LLMToolsLiveRegressionTest {
                 new ShellRedisLLMTools(),
                 new ShellValkeyLLMTools(),
                 new ShellTendisLLMTools(),
-                new ShellTendisLLMTools(),
+                new ShellGarnetLLMTools(),
                 new ShellMysqlLLMTools(),
                 new ShellMariadbLLMTools(),
                 new ShellPostgresqlLLMTools(),
@@ -184,6 +185,7 @@ public class LLMToolsLiveRegressionTest {
                 new ShellRedisLLMTools(),
                 new ShellValkeyLLMTools(),
                 new ShellTendisLLMTools(),
+                new ShellGarnetLLMTools(),
                 new ShellMysqlLLMTools(),
                 new ShellMariadbLLMTools(),
                 new ShellDamengLLMTools(),

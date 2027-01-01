@@ -4,6 +4,7 @@ import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.dto.redis.ShellRedisDBInfo;
 import cn.oyzh.easyshell.dto.valkey.ShellValkeyDBInfo;
 import cn.oyzh.easyshell.dto.tendis.ShellTendisDBInfo;
+import cn.oyzh.easyshell.dto.garnet.ShellGarnetDBInfo;
 import cn.oyzh.easyshell.dto.zk.ShellZKACL;
 import cn.oyzh.easyshell.mongo.column.MongoColumn;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
@@ -13,6 +14,7 @@ import cn.oyzh.easyshell.util.mongo.ShellMongoUtil;
 import cn.oyzh.easyshell.util.redis.ShellRedisCommandUtil;
 import cn.oyzh.easyshell.util.valkey.ShellValkeyCommandUtil;
 import cn.oyzh.easyshell.util.tendis.ShellTendisCommandUtil;
+import cn.oyzh.easyshell.util.garnet.ShellGarnetCommandUtil;
 import cn.oyzh.easyshell.util.zk.ShellZKACLUtil;
 import cn.oyzh.easyshell.zk.ShellZKClient;
 import org.apache.zookeeper.CreateMode;
@@ -35,7 +37,7 @@ import static cn.oyzh.easyshell.qa.nosql.full.NoSqlFullSupport.*;
  *
  * <p>既有四维矩阵覆盖 Client/终端，本矩阵聚焦 UI 层真正调用的工具与 DTO：
  * ZK 权限面板的 ACL 位运算与解析（关联本轮可变 ACL 修复）、
- * Redis/Valkey/Tendis 命令补全面板与服务器信息页、Mongo 记录页字段类型与集合识别。
+ * Redis/Valkey/Tendis/Garnet 命令补全面板与服务器信息页、Mongo 记录页字段类型与集合识别。
  * 纯逻辑场景无需 FX 弹窗，ZK ACL 做真服务端到端回读。</p>
  *
  * @author oyzh
@@ -57,6 +59,7 @@ public class NoSqlUiBusinessMatrixTest {
             "redis.ui.command-meta", "redis.ui.dbinfo-parse",
             "valkey.ui.command-meta", "valkey.ui.dbinfo-parse",
             "tendis.ui.command-meta", "tendis.ui.dbinfo-parse",
+            "garnet.ui.command-meta", "garnet.ui.dbinfo-parse",
             "mongo.ui.value-type", "mongo.ui.collection-bucket", "mongo.ui.id-value",
             "mongo.ui.column-copy"
     };
@@ -259,6 +262,36 @@ public class NoSqlUiBusinessMatrixTest {
             eq(0, info.getIndex(), "db 索引");
             eq(3, info.getKeys(), "keys 数");
             eq(0, info.getExpires(), "expires 数");
+        });
+    }
+
+    // ---------------- Garnet：命令补全面板 + 服务器信息页 ----------------
+
+    @Test
+    public void garnetUiCommandMeta() {
+        check(GARNET, MATRIX, "garnet.ui.command-meta", "命令元数据（补全/说明/参数/可用性）", () -> {
+            org.junit.Assert.assertNotNull("GET 命令存在", ShellGarnetCommandUtil.getCommand("GET"));
+            org.junit.Assert.assertNotNull("get 命令大小写不敏感", ShellGarnetCommandUtil.getCommand("get"));
+            org.junit.Assert.assertFalse("命令总数非空", ShellGarnetCommandUtil.getCommands().isEmpty());
+            org.junit.Assert.assertNull("未知命令返回 null", ShellGarnetCommandUtil.getCommand("__QA_UNKNOWN__"));
+            eq("", ShellGarnetCommandUtil.getCommandArgs("__QA_UNKNOWN__"), "未知命令参数为空串");
+            eq("99.0.0", ShellGarnetCommandUtil.getCommand("MOVE").getAvailable(), "Garnet 不支持 MOVE，标记为不可用");
+            eq("99.0.0", ShellGarnetCommandUtil.getCommand("COPY").getAvailable(), "Garnet 不支持 COPY，标记为不可用");
+            eq("99.0.0", ShellGarnetCommandUtil.getCommand("XADD").getAvailable(), "Garnet 不支持 Stream，XADD 标记为不可用");
+            eq("2.8.9", ShellGarnetCommandUtil.getCommand("PFADD").getAvailable(), "PFADD 可用");
+            eq("3.2.0", ShellGarnetCommandUtil.getCommand("GEOADD").getAvailable(), "GEOADD 可用");
+            eq("2.6.0", ShellGarnetCommandUtil.getCommand("EVAL").getAvailable(), "EVAL 在启用 Lua 的 Garnet 中可用");
+        });
+    }
+
+    @Test
+    public void garnetUiDbInfoParse() {
+        check(GARNET, MATRIX, "garnet.ui.dbinfo-parse", "服务器信息页 db 统计解析", () -> {
+            ShellGarnetDBInfo info = ShellGarnetDBInfo.parse("db0:keys=8,expires=2,avg_ttl=120");
+            eq(0, info.getIndex(), "db 索引");
+            eq(8, info.getKeys(), "keys 数");
+            eq(2, info.getExpires(), "expires 数");
+            org.junit.Assert.assertEquals("avg_ttl", 120.0, info.getAvgTTL(), 0.0001);
         });
     }
 

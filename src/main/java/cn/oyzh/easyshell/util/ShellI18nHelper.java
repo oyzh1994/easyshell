@@ -11985,4 +11985,414 @@ public class ShellI18nHelper {
     public static String shellTendisTitleZSetMemberAdd() {
         return I18nResourceBundle.i18nString("shell.tendis.title.zSetMemberAdd");
     }
+
+    /**
+     * 获取garnet键Tip9
+     *
+     * @return 结果字符串
+     */
+    public static String garnetKeyTip9() {
+        return I18nResourceBundle.i18nString("shell.garnet.key.tip9");
+    }
+
+    /**
+     * 获取garnetTtlTip1
+     *
+     * @return 结果字符串
+     */
+    public static String garnetTtlTip1() {
+        return I18nResourceBundle.i18nString("shell.garnet.ttl.tip1");
+    }
+
+    /**
+     * 获取garnet添加Tip2
+     *
+     * @return 结果字符串
+     */
+    public static String garnetAddTip2() {
+        return I18nResourceBundle.i18nString("shell.garnet.add.tip2");
+    }
+
+    /**
+     * 获取garnet添加Tip3
+     *
+     * @return 结果字符串
+     */
+    public static String garnetAddTip3() {
+        return I18nResourceBundle.i18nString("shell.garnet.add.tip3");
+    }
+
+    /**
+     * 获取garnet添加Tip4
+     *
+     * @return 结果字符串
+     */
+    public static String garnetAddTip4() {
+        return I18nResourceBundle.i18nString("shell.garnet.add.tip4");
+    }
+
+    /**
+     * 获取garnet添加Tip1
+     *
+     * @return 结果字符串
+     */
+    public static String garnetAddTip1() {
+        return I18nResourceBundle.i18nString("shell.garnet.add.tip1");
+    }
+
+    /**
+     * 获取garnet批次Tip1
+     *
+     * @return 结果字符串
+     */
+    public static String garnetBatchTip1() {
+        return I18nResourceBundle.i18nString("shell.garnet.batch.tip1");
+    }
+
+    /**
+     * 获取garnet批次Tip2
+     *
+     * @return 结果字符串
+     */
+    public static String garnetBatchTip2() {
+        return I18nResourceBundle.i18nString("shell.garnet.batch.tip2");
+    }
+
+    /**
+     * 获取garnet批次Tip3
+     *
+     * @return 结果字符串
+     */
+    public static String garnetBatchTip3() {
+        return I18nResourceBundle.i18nString("shell.garnet.batch.tip3");
+    }
+
+    /**
+     * 获取garnet批次Tip4
+     *
+     * @return 结果字符串
+     */
+    public static String garnetBatchTip4() {
+        return I18nResourceBundle.i18nString("shell.garnet.batch.tip4");
+    }
+
+    /**
+     * 获取garnet批次Tip5
+     *
+     * @return 结果字符串
+     */
+    public static String garnetBatchTip5() {
+        return I18nResourceBundle.i18nString("shell.garnet.batch.tip5");
+    }
+
+    /**
+     * 获取garnet批次Tip6
+     *
+     * @return 结果字符串
+     */
+    public static String garnetBatchTip6() {
+        return I18nResourceBundle.i18nString("shell.garnet.batch.tip6");
+    }
+
+    /**
+     * 获取garnet移动Tip1
+     *
+     * @return 结果字符串
+     */
+    public static String garnetMoveTip1() {
+        return I18nResourceBundle.i18nString("shell.garnet.move.tip1");
+    }
+
+    /**
+     * 获取garnet移动Tip2
+     *
+     * @return 结果字符串
+     */
+    public static String garnetMoveTip2() {
+        return I18nResourceBundle.i18nString("shell.garnet.move.tip2");
+    }
+
+    /**
+     * 获取garnet复制Tip1
+     *
+     * @return 结果字符串
+     */
+    public static String garnetCopyTip1() {
+        return I18nResourceBundle.i18nString("shell.garnet.copy.tip1");
+    }
+
+    /**
+     * 获取garnetPubsubTip1
+     *
+     * @return 结果字符串
+     */
+    public static String garnetPubsubTip1() {
+        return I18nResourceBundle.i18nString("shell.garnet.pubsub.tip1");
+    }
+
+    /**
+     * 获取garnetExport后缀
+     *
+     * @param fileType 文件类型
+     * @return 结果字符串
+     */
+    public static String garnetExportSuffix(String fileType) {
+        return text("shell.garnet.exportSuffix", fileType);
+    }
+
+    /**
+     * 获取garnetOpenSubscribe
+     *
+     * @return 结果字符串
+     */
+    public static String garnetOpenSubscribe() {
+        return text("shell.garnet.openSubscribe");
+    }
+
+    /**
+     * 获取garnet键AlreadyExists
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
+    public static String garnetKeyAlreadyExists(String key) {
+        return text("shell.alert.keyAlreadyExists", key);
+    }
+
+    /**
+     * 获取garnetExpired键删除Confirm
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
+    public static String garnetExpiredKeyDeleteConfirm(String key) {
+        return text("shell.garnet.expiredKeyDelete", key);
+    }
+
+    /**
+     * 获取garnet删除键Success
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
+    public static String garnetDeleteKeySuccess(String key) {
+        return text("shell.garnet.deleteKey.success", key);
+    }
+
+    /**
+     * 获取garnet删除键Fail
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
+    public static String garnetDeleteKeyFail(String key) {
+        return text("shell.garnet.deleteKey.fail", key);
+    }
+
+    /**
+     * 获取garnetHandle键Success
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
+    public static String garnetHandleKeySuccess(String key) {
+        return text("shell.garnet.handleKey.success", key);
+    }
+
+    /**
+     * 获取garnetHandle键Fail
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
+    public static String garnetHandleKeyFail(String key) {
+        return text("shell.garnet.handleKey.fail", key);
+    }
+
+    /**
+     * 获取garnet移动键Success
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
+    public static String garnetMoveKeySuccess(String key) {
+        return text("shell.garnet.moveKey.success", key);
+    }
+
+    /**
+     * 获取garnet移动键Fail
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
+    public static String garnetMoveKeyFail(String key) {
+        return text("shell.garnet.moveKey.fail", key);
+    }
+
+    /**
+     * 获取garnet复制键Success
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
+    public static String garnetCopyKeySuccess(String key) {
+        return text("shell.garnet.copyKey.success", key);
+    }
+
+    /**
+     * 获取garnet复制键Fail
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
+    public static String garnetCopyKeyFail(String key) {
+        return text("shell.garnet.copyKey.fail", key);
+    }
+
+    /**
+     * 获取garnet批次Summary
+     *
+     * @param success 参数
+     * @param fail 参数
+     * @return 结果字符串
+     */
+    public static String garnetBatchSummary(Object success, Object fail) {
+        return text("shell.garnet.batchSummary", success, fail);
+    }
+
+    /**
+     * 获取garnetFound
+     *
+     * @param count 数量
+     * @return 结果字符串
+     */
+    public static String garnetFound(Object count) {
+        return text("shell.garnet.found", count);
+    }
+
+    /**
+     * 获取garnetUnsupported命令
+     *
+     * @param command 命令
+     * @return 结果字符串
+     */
+    public static String garnetUnsupportedCommand(String command) {
+        return text("shell.garnet.unsupportedCommand", command);
+    }
+
+    /**
+     * 获取garnetKeysCopied
+     *
+     * @param connect 参数
+     * @param keys 参数
+     * @param sourceDb 来源数据库
+     * @param targetDb 目标数据库
+     * @return 结果字符串
+     */
+    public static String garnetKeysCopied(String connect, Object keys, int sourceDb, int targetDb) {
+        return text("shell.garnet.keysCopied", connect, keys, sourceDb, targetDb);
+    }
+
+    /**
+     * 获取garnetTtlUpdated
+     *
+     * @param connect 参数
+     * @param key 键
+     * @param db 数据库
+     * @param ttl 参数
+     * @return 结果字符串
+     */
+    public static String garnetTtlUpdated(String connect, String key, int db, Long ttl) {
+        return text("shell.garnet.ttlUpdated", connect, key, db, ttl);
+    }
+
+    /**
+     * 获取国际化文本：shell.garnet.title.hashFieldAdd
+     *
+     * @return 文本
+     */
+    public static String shellGarnetTitleHashFieldAdd() {
+        return I18nResourceBundle.i18nString("shell.garnet.title.hashFieldAdd");
+    }
+
+    /**
+     * 获取国际化文本：shell.garnet.title.hyLogElementsAdd
+     *
+     * @return 文本
+     */
+    public static String shellGarnetTitleHyLogElementsAdd() {
+        return I18nResourceBundle.i18nString("shell.garnet.title.hyLogElementsAdd");
+    }
+
+    /**
+     * 获取国际化文本：shell.garnet.title.key.add
+     *
+     * @return 文本
+     */
+    public static String shellGarnetTitleKeyAdd() {
+        return I18nResourceBundle.i18nString("shell.garnet.title.key.add");
+    }
+
+    /**
+     * 获取国际化文本：shell.garnet.title.key.batchOperation
+     *
+     * @return 文本
+     */
+    public static String shellGarnetTitleKeyBatchOperation() {
+        return I18nResourceBundle.i18nString("shell.garnet.title.key.batchOperation");
+    }
+
+    /**
+     * 获取国际化文本：shell.garnet.title.key.ttlUpdate
+     *
+     * @return 文本
+     */
+    public static String shellGarnetTitleKeyTtlUpdate() {
+        return I18nResourceBundle.i18nString("shell.garnet.title.key.ttlUpdate");
+    }
+
+    /**
+     * 获取国际化文本：shell.garnet.title.listRowAdd
+     *
+     * @return 文本
+     */
+    public static String shellGarnetTitleListRowAdd() {
+        return I18nResourceBundle.i18nString("shell.garnet.title.listRowAdd");
+    }
+
+    /**
+     * 获取国际化文本：shell.garnet.title.setMemberAdd
+     *
+     * @return 文本
+     */
+    public static String shellGarnetTitleSetMemberAdd() {
+        return I18nResourceBundle.i18nString("shell.garnet.title.setMemberAdd");
+    }
+
+    /**
+     * 获取国际化文本：shell.garnet.title.streamMessageAdd
+     *
+     * @return 文本
+     */
+    public static String shellGarnetTitleStreamMessageAdd() {
+        return I18nResourceBundle.i18nString("shell.garnet.title.streamMessageAdd");
+    }
+
+    /**
+     * 获取国际化文本：shell.garnet.title.zSetCoordinateAdd
+     *
+     * @return 文本
+     */
+    public static String shellGarnetTitleZSetCoordinateAdd() {
+        return I18nResourceBundle.i18nString("shell.garnet.title.zSetCoordinateAdd");
+    }
+
+    /**
+     * 获取国际化文本：shell.garnet.title.zSetMemberAdd
+     *
+     * @return 文本
+     */
+    public static String shellGarnetTitleZSetMemberAdd() {
+        return I18nResourceBundle.i18nString("shell.garnet.title.zSetMemberAdd");
+    }
 }
