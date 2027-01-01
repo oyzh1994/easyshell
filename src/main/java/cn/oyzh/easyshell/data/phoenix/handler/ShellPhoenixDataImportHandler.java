@@ -77,7 +77,8 @@ public class ShellPhoenixDataImportHandler extends DBDataImportHandler<String> {
      * @throws Exception 异常
      */
     private void importFile(ShellDataImportFile file) throws Exception {
-        String tableName = file.getTargetTableName();
+        // 目标表名可能来自文件名或用户输入，归一化为数据库中的实际名称
+        String tableName = this.client.canonicalObjectName(this.schema, file.getTargetTableName());
         List<PhoenixColumn> columns = this.client.selectColumns(new DBColumnSelectParam(null, this.schema, tableName));
         if (columns.isEmpty()) {
             throw new IllegalArgumentException("Phoenix target table has no columns: " + tableName);

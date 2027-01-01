@@ -68,8 +68,26 @@ public abstract class ShellPhoenixQueryResult extends DBExecuteResult<DBColumn, 
             }
             column.setPosition(index);
             column.setDbName(metaData.getCatalogName(index));
-            column.setTableName(metaData.getTableName(index));
-            column.setSchema(metaData.getSchemaName(index));
+            // Phoenix Thin 驱动的 ResultSetMetaData#getTableName 会返回 "SCHEMA.TABLE" 形式，
+            // 需拆分为模式与表名，否则记录编辑时会被再次拼上模式导致 "SCHEMA"."SCHEMA.TABLE"
+            String schemaName = metaData.getSchemaName(index);
+            String tableName = metaData.getTableName(index);
+            if (StringUtil.isNotBlank(tableName)) {
+                int dot = tableName.indexOf('.');
+                while (dot >= 0) {
+                    if (StringUtil.isBlank(schemaName)) {
+                        schemaName = unquoteIdentifier(tableName.substring(0, dot));
+                    }
+                    tableName = tableName.substring(dot + 1);
+                    dot = tableName.indexOf('.');
+                }
+                tableName = unquoteIdentifier(tableName);
+            }
+            if (StringUtil.isNotBlank(schemaName)) {
+                schemaName = unquoteIdentifier(schemaName);
+            }
+            column.setTableName(tableName);
+            column.setSchema(schemaName);
             column.setNullable(metaData.isNullable(index) != ResultSetMetaData.columnNoNulls);
             column.setAutoIncrement(metaData.isAutoIncrement(index));
             if (jdbcType == Types.BLOB || jdbcType == Types.BINARY || jdbcType == Types.VARBINARY

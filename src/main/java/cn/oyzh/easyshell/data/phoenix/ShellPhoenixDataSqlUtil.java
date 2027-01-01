@@ -447,7 +447,21 @@ public final class ShellPhoenixDataSqlUtil {
         if (value == null) {
             return null;
         }
-        return ShellPhoenixDataUtil.coerceScalar(value, column == null ? null : column.getType());
+        String type = column == null ? null : column.getType();
+        String normalized = ShellPhoenixColumnUtil.normalizeType(type);
+        if (normalized.endsWith(" ARRAY") && value instanceof String text) {
+            String raw = text.trim();
+            if (raw.regionMatches(true, 0, "ARRAY", 0, 5)) {
+                raw = raw.substring(5).trim();
+            }
+            if (raw.startsWith("[") && raw.endsWith("]")) {
+                Object parsed = ShellPhoenixDataUtil.parseLiteral(raw);
+                if (parsed instanceof List<?> list) {
+                    return list;
+                }
+            }
+        }
+        return ShellPhoenixDataUtil.coerceScalar(value, type);
     }
 
     /**

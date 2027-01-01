@@ -6,6 +6,7 @@ import cn.oyzh.easyshell.phoenix.object.PhoenixTable;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
+import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.param.DBTableAlertParam;
 
 import java.util.ArrayList;
@@ -73,7 +74,31 @@ public class PhoenixTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
         if (!added.isEmpty() && !dropped.isEmpty()) {
             throw new UnsupportedOperationException("Phoenix does not support combining column additions and drops in one design change");
         }
-        List<String> statements = new ArrayList<>();
+        // Phoenix 索引独立维护：先删除被删除或修改的旧索引，字段变更后再创建新增或重建的索引
+        List<String> dropIndexes = new ArrayList<>();
+        List<String> createIndexes = new ArrayList<>();
+        if (param.getIndexes() != null) {
+            for (DBIndex index : param.getIndexes()) {
+                if (index == null) {
+                    continue;
+                }
+                boolean changed = !index.isCreated() && (index.isChanged() || index.isChangedDefinition());
+                if (index.isDeleted() || changed) {
+                    String indexName = StringUtil.blankToDefault(index.originalName(), index.getName());
+                    if (StringUtil.isNotBlank(indexName)) {
+                        dropIndexes.add("DROP INDEX " + PhoenixDdlUtil.quote(indexName)
+                                + " ON " + PhoenixDdlUtil.qualified(schema, originalName));
+                    }
+                }
+                if (!index.isDeleted() && (index.isCreated() || changed)) {
+                    String indexSql = PhoenixDdlUtil.indexStatement(index, schema, tableName);
+                    if (StringUtil.isNotBlank(indexSql)) {
+                        createIndexes.add(PhoenixDdlUtil.stripSemicolon(indexSql));
+                    }
+                }
+            }
+        }
+        List<String> statements = new ArrayList<>(dropIndexes);
         if (!added.isEmpty()) {
             List<String> definitions = new ArrayList<>();
             for (DBColumn column : added) {
@@ -87,6 +112,7 @@ public class PhoenixTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
             statements.add("ALTER TABLE " + PhoenixDdlUtil.qualified(schema, originalName)
                     + " DROP COLUMN " + PhoenixDdlUtil.quote(sourceName));
         }
+        statements.addAll(createIndexes);
         this.sqlBuilder.append(String.join(";\n", statements));
         if (!statements.isEmpty()) {
             this.sqlBuilder.append(';');

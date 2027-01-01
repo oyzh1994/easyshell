@@ -7,6 +7,7 @@ import cn.oyzh.easyshell.db.query.ShellQueryTarget;
 import cn.oyzh.easyshell.db.query.ShellQueryTargets;
 import cn.oyzh.easyshell.db.record.ShellRecordTargets;
 import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.phoenix.object.PhoenixColumn;
@@ -67,6 +68,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -184,6 +186,8 @@ public class PhoenixQueryRecordAndTreeIntegrationTest {
         assertTrue("query result must be updatable", result.isUpdatable());
         assertNotNull("query result must expose primary key", result.getPrimaryKey());
         assertEquals("id", result.getPrimaryKey().getName());
+        assertEquals(SCH, result.schema());
+        assertEquals(TABLE, result.tableName());
 
         PhoenixRecord row = result.getRecords().stream()
                 .filter(r -> "1".equals(String.valueOf(r.getValue("id")))).findFirst().orElseThrow();
@@ -192,8 +196,8 @@ public class PhoenixQueryRecordAndTreeIntegrationTest {
         DBRecordData changed = row.getChangedRecordData();
         assertFalse(changed.isEmpty());
         PhoenixRecordPrimaryKey rowKey = (PhoenixRecordPrimaryKey) ShellRecordTargets.createKey(result.getPrimaryKey(), row);
-        DBRecordUpdateParam<PhoenixRecordPrimaryKey> update = new DBRecordUpdateParam<>(null, SCH);
-        update.setTableName(TABLE);
+        DBRecordUpdateParam<PhoenixRecordPrimaryKey> update = new DBRecordUpdateParam<>(null, result.schema());
+        update.setTableName(result.tableName());
         update.setPrimaryKey(rowKey);
         update.setUpdateRecord(changed);
         assertEquals(1L, client.updateRecord(update));
@@ -382,6 +386,81 @@ public class PhoenixQueryRecordAndTreeIntegrationTest {
 
         ShellPhoenixQueryUtil.refreshIndex(client);
         assertNotNull(ShellPhoenixQueryUtil.index(client.getShellConnect().getId()));
+    }
+
+    @Test
+    public void q06ErrorsExposePhoenixServerCause() {
+        // 预编译失败时 Avatica 客户端只返回通用包装信息，实际根因在服务端调用栈中
+        DBQueryResults<? extends DBQueryResult> syntax = client.executeSql(null, SCH, "SELECT FROM WHERE");
+        assertFalse(syntax.isSuccess());
+        String syntaxError = syntax.getErrMsg();
+        assertNotNull(syntaxError);
+        assertTrue("syntax error should expose Phoenix cause: " + syntaxError, syntaxError.contains("ERROR 601"));
+        assertTrue("syntax error should expose cause detail: " + syntaxError, syntaxError.contains("Syntax error"));
+        assertFalse("syntax error should not keep Avatica wrapper only: " + syntaxError,
+                syntaxError.contains("while preparing SQL"));
+
+        // 记录新增缺少主键：Phoenix 在预编译阶段以约束冲突拒绝，需要展示主键非空原因
+        List<PhoenixColumn> columns = client.selectColumns(new DBColumnSelectParam(null, SCH, TABLE));
+        PhoenixRecord record = new PhoenixRecord(new ArrayList<>(columns));
+        record.putValue("tag", "missing-pk");
+        DBRecordInsertParam<PhoenixRecordPrimaryKey> insert = new DBRecordInsertParam<>(null, SCH);
+        insert.setTableName(TABLE);
+        insert.setRecord(record.getRecordData());
+        ShellException insertError = assertThrows(ShellException.class, () -> client.insertRecord(insert));
+        assertNotNull(insertError.getMessage());
+        assertTrue("missing PK error should expose Phoenix cause: " + insertError.getMessage(),
+                insertError.getMessage().contains("ERROR 218"));
+        assertTrue("missing PK error should name the primary key: " + insertError.getMessage(),
+                insertError.getMessage().contains("id"));
+        assertTrue("missing PK error should explain non-null constraint: " + insertError.getMessage(),
+                insertError.getMessage().contains("may not be null"));
+
+        // 表不存在等查询错误同样应展示 Phoenix 原始错误码
+        ShellException queryError = assertThrows(ShellException.class,
+                () -> client.executeSqlSimple(null, SCH, "SELECT * FROM \"" + SCH + "\".\"NO_SUCH_TABLE\""));
+        assertTrue("undefined table error should expose Phoenix cause: " + queryError.getMessage(),
+                queryError.getMessage().contains("ERROR 1012"));
+    }
+
+    @Test
+    public void q07SelectRecordBindsBigIntegerPrimaryKey() {
+        // 记录页单元格输入的数字会以 BigInteger 进入记录，新增后回查主键时 Avatica 无法直接序列化 BigInteger
+        List<PhoenixColumn> columns = client.selectColumns(new DBColumnSelectParam(null, SCH, TABLE));
+        PhoenixColumn idColumn = columns.stream().filter(c -> "id".equalsIgnoreCase(c.getName())).findFirst().orElseThrow();
+        PhoenixRecord record = new PhoenixRecord(new ArrayList<>(columns));
+        record.putValue("id", BigInteger.valueOf(10));
+        record.putValue("tag", "bigint-key");
+        PhoenixRecordPrimaryKey key = new PhoenixRecordPrimaryKey();
+        key.init(idColumn, record);
+        DBRecordInsertParam<PhoenixRecordPrimaryKey> insert = new DBRecordInsertParam<>(null, SCH);
+        insert.setTableName(TABLE);
+        insert.setRecord(record.getRecordData());
+        insert.setPrimaryKey(key);
+        assertEquals(1L, client.insertRecord(insert));
+
+        DBRecordSelectParam<PhoenixColumn, PhoenixRecordPrimaryKey> select = new DBRecordSelectParam<>(null, SCH);
+        select.setTableName(TABLE);
+        select.setPrimaryKey(key);
+        PhoenixRecord loaded = client.selectRecord(select);
+        assertNotNull(loaded);
+        assertEquals("bigint-key", String.valueOf(loaded.getValue("tag")));
+
+        // 仅带主键列名、未携带列对象时，也要按元数据列类型转换 BigInteger
+        PhoenixRecordPrimaryKey nameOnlyKey = new PhoenixRecordPrimaryKey();
+        nameOnlyKey.setColumnName("id");
+        nameOnlyKey.setData(BigInteger.valueOf(10));
+        DBRecordSelectParam<PhoenixColumn, PhoenixRecordPrimaryKey> nameOnlySelect = new DBRecordSelectParam<>(null, SCH);
+        nameOnlySelect.setTableName(TABLE);
+        nameOnlySelect.setPrimaryKey(nameOnlyKey);
+        PhoenixRecord nameOnlyLoaded = client.selectRecord(nameOnlySelect);
+        assertNotNull(nameOnlyLoaded);
+        assertEquals("bigint-key", String.valueOf(nameOnlyLoaded.getValue("tag")));
+
+        DBRecordDeleteParam<PhoenixRecordPrimaryKey> delete = new DBRecordDeleteParam<>(null, SCH);
+        delete.setTableName(TABLE);
+        delete.setPrimaryKey(key);
+        assertEquals(1L, client.deleteRecord(delete));
     }
 
     private static void startJavaFx() throws Exception {

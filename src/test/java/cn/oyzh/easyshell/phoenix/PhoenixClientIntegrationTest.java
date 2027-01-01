@@ -22,6 +22,7 @@ import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBRecordUpdateParam;
+import cn.oyzh.fx.db.param.DBRenameParam;
 import cn.oyzh.fx.db.param.DBSequenceCreateParam;
 import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 import cn.oyzh.fx.db.param.DBTableAlertParam;
@@ -132,6 +133,18 @@ public class PhoenixClientIntegrationTest {
         }
         try {
             client.executeSqlSimple(null, null, "DROP INDEX IF EXISTS \"IDX_TAG\" ON \"" + SCHEMA + "\".\"" + TABLE + "\"");
+        } catch (Exception ignored) {
+        }
+        try {
+            client.executeSqlSimple(null, null, "DROP VIEW IF EXISTS \"" + SCHEMA + "\".\"V_RENAME\" CASCADE");
+        } catch (Exception ignored) {
+        }
+        try {
+            client.executeSqlSimple(null, null, "DROP TABLE IF EXISTS \"" + SCHEMA + "\".\"T_RENAME_SRC\" CASCADE");
+        } catch (Exception ignored) {
+        }
+        try {
+            client.executeSqlSimple(null, null, "DROP TABLE IF EXISTS \"" + SCHEMA + "\".\"T_RENAME_DST\" CASCADE");
         } catch (Exception ignored) {
         }
     }
@@ -361,5 +374,55 @@ public class PhoenixClientIntegrationTest {
         assertFalse(results.getResults().isEmpty());
         assertTrue(client.explainSql(null, SCHEMA, "SELECT * FROM \"" + SCHEMA + "\".\"" + TABLE + "\"").isSuccess());
         client.dropTable(client.selectTable(tableParam(TABLE)));
+    }
+
+    @Test
+    public void tableRenameRebuildsTable() {
+        cleanup();
+        PhoenixTable table = new PhoenixTable("T_RENAME_SRC");
+        table.setSchema(SCHEMA);
+        PhoenixColumn id = new PhoenixColumn("id");
+        id.setType("INTEGER");
+        id.setPrimaryKey(true);
+        PhoenixColumn tag = new PhoenixColumn("tag");
+        tag.setType("VARCHAR");
+        tag.setSize(64);
+        DBColumns<PhoenixColumn> columns = new DBColumns<>(new ArrayList<>(List.of(id, tag)));
+        DBTableCreateParam<PhoenixTable> create = new DBTableCreateParam<>(table);
+        create.setColumns(columns);
+        client.createTable(create);
+        client.executeSqlSimple(null, SCHEMA, "UPSERT INTO \"" + SCHEMA + "\".\"T_RENAME_SRC\" (\"id\",\"tag\") VALUES (1, 'a')");
+        client.executeSqlSimple(null, SCHEMA, "UPSERT INTO \"" + SCHEMA + "\".\"T_RENAME_SRC\" (\"id\",\"tag\") VALUES (2, 'b')");
+        client.executeSqlSimple(null, SCHEMA, "CREATE INDEX \"IDX_RENAME\" ON \"" + SCHEMA + "\".\"T_RENAME_SRC\" (\"tag\")");
+        client.executeSqlSimple(null, SCHEMA, "CREATE VIEW \"" + SCHEMA + "\".\"V_RENAME\" AS SELECT * FROM \""
+                + SCHEMA + "\".\"T_RENAME_SRC\"");
+
+        client.renameTable(new DBRenameParam(null, SCHEMA, "T_RENAME_SRC", "T_RENAME_DST"));
+
+        assertTrue(client.selectTables(tableParam("T_RENAME_SRC")).stream()
+                .noneMatch(t -> "T_RENAME_SRC".equalsIgnoreCase(t.getName())));
+        PhoenixTable renamed = client.selectTable(tableParam("T_RENAME_DST"));
+        assertNotNull(renamed);
+        assertEquals(2L, client.selectRecordCount(new DBRecordSelectParam<>(null, SCHEMA, "T_RENAME_DST")));
+        assertEquals("b", queryString("SELECT \"tag\" FROM \"" + SCHEMA + "\".\"T_RENAME_DST\" WHERE \"id\" = 2"));
+
+        DBIndexSelectParam indexParam = new DBIndexSelectParam(null, SCHEMA, null);
+        indexParam.setTableName("T_RENAME_DST");
+        List<PhoenixIndex> indexes = client.selectIndexes(indexParam);
+        assertTrue("index should be moved: " + indexes, indexes.stream()
+                .anyMatch(i -> "IDX_RENAME".equalsIgnoreCase(i.getName())));
+        PhoenixIndex index = indexes.stream().filter(i -> "IDX_RENAME".equalsIgnoreCase(i.getName())).findFirst().orElseThrow();
+        assertTrue(index.getTableName(), "T_RENAME_DST".equalsIgnoreCase(index.getTableName()));
+        String indexDdl = client.showCreateIndex(index);
+        assertNotNull(indexDdl);
+        assertTrue(indexDdl, indexDdl.contains("T_RENAME_DST"));
+
+        DBViewSelectParam viewParam = new DBViewSelectParam(null, SCHEMA, "V_RENAME");
+        PhoenixView view = client.selectView(viewParam);
+        assertNotNull(view);
+        assertTrue(view.getDefinition(), view.getDefinition().contains("T_RENAME_DST"));
+        assertFalse(view.getDefinition(), view.getDefinition().contains("T_RENAME_SRC"));
+        assertEquals("a", queryString("SELECT \"tag\" FROM \"" + SCHEMA + "\".\"V_RENAME\" WHERE \"id\" = 1"));
+        cleanup();
     }
 }

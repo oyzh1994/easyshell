@@ -238,12 +238,10 @@ public final class PhoenixDdlUtil {
                 return "TINYINT";
             case "BOOL", "BOOLEAN":
                 return "BOOLEAN";
-            case "FLOAT4", "REAL":
-                return "REAL";
+            case "FLOAT", "FLOAT4", "REAL":
+                return "FLOAT";
             case "FLOAT8", "DOUBLE", "DOUBLE PRECISION":
                 return "DOUBLE";
-            case "FLOAT":
-                return "FLOAT";
             case "DECIMAL", "NUMERIC", "NUMBER", "DEC": {
                 Integer size = column.getSize();
                 Integer digits = column.getDigits();
@@ -575,6 +573,9 @@ public final class PhoenixDdlUtil {
             if (upperName.endsWith(" ARRAY") || upperName.startsWith("ARRAY")) {
                 return upperName;
             }
+            if (upperName.equals("REAL") || upperName.equals("FLOAT4")) {
+                return "FLOAT";
+            }
             if (upperName.startsWith("VARCHAR")) {
                 return size != null && size > 0 ? "VARCHAR(" + size + ")" : "VARCHAR";
             }
@@ -610,7 +611,7 @@ public final class PhoenixDdlUtil {
             case Types.SMALLINT -> "SMALLINT";
             case Types.INTEGER -> "INTEGER";
             case Types.BIGINT -> "BIGINT";
-            case Types.FLOAT, Types.REAL -> "REAL";
+            case Types.FLOAT, Types.REAL -> "FLOAT";
             case Types.DOUBLE -> "DOUBLE";
             case Types.NUMERIC, Types.DECIMAL -> size != null && size > 0
                     ? "DECIMAL(" + size + ", " + (scale == null ? 0 : scale) + ")" : "DECIMAL";

@@ -15,7 +15,7 @@ services:
     volumes:
       - easyshell-phoenix-data:/data
     healthcheck:
-      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8765'"]
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8765 && test -f /data/.easyshell-initialized'"]
       interval: 10s
       timeout: 5s
       retries: 30

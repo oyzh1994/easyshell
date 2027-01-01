@@ -126,6 +126,152 @@ public final class PhoenixSqlUtil {
     }
 
     /**
+     * 替换查询 SQL 中指定表的引用名。
+     * <p>
+     * 仅在 FROM / JOIN / FROM 列表关系位置替换表标识符，跳过字符串与注释；
+     * 支持未限定模式以及已限定模式的表引用，保留原模式前缀与其它 SQL 文本。
+     *
+     * @param sql          SQL 语句
+     * @param schema       表所在模式
+     * @param sourceTable  源表名
+     * @param targetTable  目标表名
+     * @return 替换后的 SQL
+     */
+    public static String replaceTableReference(String sql, String schema, String sourceTable, String targetTable) {
+        if (StringUtil.isBlank(sql) || StringUtil.isBlank(sourceTable) || StringUtil.isBlank(targetTable)
+                || StringUtil.equalsIgnoreCase(sourceTable.trim(), targetTable.trim())) {
+            return sql;
+        }
+        List<Token> tokens = tokenize(sql);
+        if (tokens == null || tokens.isEmpty()) {
+            return sql;
+        }
+        String source = sourceTable.trim();
+        String targetToken = quoteIdentifier(targetTable.trim());
+        String normalizedSchema = StringUtil.blankToDefault(schema, "").trim();
+        List<TextReplacement> replacements = new ArrayList<>();
+        boolean[] relationScope = new boolean[tokens.size() + 2];
+        boolean[] inFrom = new boolean[tokens.size() + 2];
+        relationScope[0] = true;
+        int index = 0;
+        while (index < tokens.size()) {
+            Token token = tokens.get(index);
+            int depth = token.depth();
+            if (token.kind() == TokenKind.SYMBOL && "(".equals(token.text())) {
+                Token next = index + 1 < tokens.size() ? tokens.get(index + 1) : null;
+                relationScope[depth + 1] = next != null && next.kind() == TokenKind.WORD
+                        && ("SELECT".equalsIgnoreCase(next.text()) || "WITH".equalsIgnoreCase(next.text()));
+                inFrom[depth + 1] = false;
+                index++;
+                continue;
+            }
+            if (depth >= relationScope.length || !relationScope[depth]) {
+                index++;
+                continue;
+            }
+            if (token.kind() == TokenKind.WORD) {
+                String word = token.text().toUpperCase(Locale.ROOT);
+                if ("FROM".equals(word)) {
+                    inFrom[depth] = true;
+                    index = renameRelation(tokens, index + 1, depth, normalizedSchema,
+                            source, targetToken, replacements);
+                    continue;
+                }
+                if ("JOIN".equals(word)) {
+                    index = renameRelation(tokens, index + 1, depth, normalizedSchema,
+                            source, targetToken, replacements);
+                    continue;
+                }
+                if (END_FROM_KEYWORDS.contains(word)) {
+                    inFrom[depth] = false;
+                }
+            } else if (token.kind() == TokenKind.SYMBOL && ",".equals(token.text()) && inFrom[depth]) {
+                index = renameRelation(tokens, index + 1, depth, normalizedSchema,
+                        source, targetToken, replacements);
+                continue;
+            }
+            index++;
+        }
+        if (replacements.isEmpty()) {
+            return sql;
+        }
+        StringBuilder builder = new StringBuilder(sql);
+        for (int i = replacements.size() - 1; i >= 0; i--) {
+            TextReplacement replacement = replacements.get(i);
+            builder.replace(replacement.start(), replacement.end(), replacement.text());
+        }
+        return builder.toString();
+    }
+
+    /**
+     * 收集关系位置的表引用替换
+     *
+     * @param tokens        词元
+     * @param start         起始位置
+     * @param depth         当前层级
+     * @param schema        表所在模式
+     * @param sourceTable   源表名
+     * @param targetToken   目标表标识符
+     * @param replacements  替换列表
+     * @return 下一个待处理词元位置
+     */
+    private static int renameRelation(List<Token> tokens, int start, int depth, String schema,
+                                      String sourceTable, String targetToken, List<TextReplacement> replacements) {
+        int cursor = start;
+        while (cursor < tokens.size()) {
+            Token token = tokens.get(cursor);
+            if (token.depth() != depth) {
+                return cursor;
+            }
+            if (token.kind() == TokenKind.WORD && "LATERAL".equalsIgnoreCase(token.text())) {
+                cursor++;
+                continue;
+            }
+            break;
+        }
+        if (cursor >= tokens.size()) {
+            return cursor;
+        }
+        Token first = tokens.get(cursor);
+        if (first.depth() != depth || (first.kind() != TokenKind.WORD && first.kind() != TokenKind.QUOTED)) {
+            return cursor;
+        }
+        if (first.kind() == TokenKind.WORD) {
+            String word = first.text().toUpperCase(Locale.ROOT);
+            if ("VALUES".equalsIgnoreCase(word) || "UNNEST".equalsIgnoreCase(word)) {
+                return cursor;
+            }
+        }
+        List<Token> parts = new ArrayList<>();
+        parts.add(first);
+        int end = cursor + 1;
+        while (end + 1 < tokens.size()) {
+            Token dot = tokens.get(end);
+            Token next = tokens.get(end + 1);
+            if (dot.depth() == depth && next.depth() == depth && isSymbol(dot, '.') && isIdentifier(next)) {
+                parts.add(next);
+                end += 2;
+            } else {
+                break;
+            }
+        }
+        if (end < tokens.size() && tokens.get(end).depth() == depth && isSymbol(tokens.get(end), '(')) {
+            return cursor;
+        }
+        Token tableToken = parts.get(parts.size() - 1);
+        if (StringUtil.equalsIgnoreCase(tokenIdentifier(tableToken), sourceTable)) {
+            boolean matched = parts.size() == 1;
+            if (parts.size() >= 2) {
+                matched = StringUtil.equalsIgnoreCase(schema, tokenIdentifier(parts.get(parts.size() - 2)));
+            }
+            if (matched) {
+                replacements.add(new TextReplacement(tableToken.start(), tableToken.end(), targetToken));
+            }
+        }
+        return end;
+    }
+
+    /**
      * 为查询语句中未限定模式的表引用补全模式。
      * <p>
      * 仅处理 FROM / JOIN / FROM 列表中的单表名引用，已限定模式的引用、
@@ -331,6 +477,16 @@ public final class PhoenixSqlUtil {
      * @param projections 各投影列表达式
      */
     public record ViewQuery(String schema, String table, List<String> projections) {
+    }
+
+    /**
+     * SQL 文本替换片段
+     *
+     * @param start 起始位置
+     * @param end   结束位置
+     * @param text  替换文本
+     */
+    private record TextReplacement(int start, int end, String text) {
     }
 
     private enum TokenKind {

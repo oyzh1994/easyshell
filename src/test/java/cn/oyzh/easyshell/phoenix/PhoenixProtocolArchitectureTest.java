@@ -42,6 +42,7 @@ import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.sql.Types;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
@@ -96,6 +97,16 @@ public class PhoenixProtocolArchitectureTest {
         assertEquals("VARCHAR ARRAY", PhoenixDdlUtil.displayType(3012, null, null, null, null));
         assertEquals("VARCHAR(32)", PhoenixDdlUtil.displayType(null, "VARCHAR", 32, null, null));
         assertEquals("DECIMAL(10, 2)", PhoenixDdlUtil.displayType(null, "DECIMAL", 10, 2, null));
+        assertEquals("FLOAT", PhoenixDdlUtil.displayType(null, "REAL", null, null, null));
+        assertEquals("FLOAT", PhoenixDdlUtil.displayType(Types.FLOAT, null, null, null, null));
+        PhoenixColumn floatColumn = new PhoenixColumn("c_float");
+        floatColumn.setType("REAL");
+        assertEquals("FLOAT", PhoenixDdlUtil.ddlType(floatColumn));
+        floatColumn.setType("FLOAT4");
+        assertEquals("FLOAT", PhoenixDdlUtil.ddlType(floatColumn));
+        floatColumn.setType("TINYINT");
+        assertTrue(floatColumn.supportInteger());
+        assertTrue(PhoenixColumn.isIntegerType("TINYINT"));
         assertEquals("\"S\".\"T\"", PhoenixDdlUtil.qualified("S", "T"));
         assertEquals("\"a\"\"b\"", PhoenixDdlUtil.quote("a\"b"));
         assertEquals("a\"b", PhoenixDdlUtil.unquote("\"a\"\"b\""));
@@ -335,6 +346,22 @@ public class PhoenixProtocolArchitectureTest {
         assertTrue(llmTools.contains("phoenixClient.selectVersion()"));
         String llmUtil = this.sourceText("cn/oyzh/easyshell/llm/LLMDBToolsUtil.java");
         assertTrue(llmUtil.contains("result instanceof ShellPhoenixQueryResult"));
+    }
+
+    /**
+     * 数据导入数组列文本值需转换为 ARRAY 字面量
+     */
+    @Test
+    public void testImportArrayColumnTextValue() {
+        PhoenixColumn column = new PhoenixColumn();
+        column.setType("INTEGER ARRAY");
+        Object jsonValue = ShellPhoenixDataSqlUtil.normalizeValue(column, "[1, 2, 3]");
+        assertTrue("JSON 数组文本应解析为列表", jsonValue instanceof List<?>);
+        assertEquals("ARRAY[1, 2, 3]", ShellPhoenixDataSqlUtil.literal(jsonValue, column));
+        Object prefixedValue = ShellPhoenixDataSqlUtil.normalizeValue(column, "ARRAY[4, 5]");
+        assertEquals("ARRAY[4, 5]", ShellPhoenixDataSqlUtil.literal(prefixedValue, column));
+        Object stringValue = ShellPhoenixDataSqlUtil.normalizeValue(column, "[\"a\", \"b\"]");
+        assertEquals("ARRAY['a', 'b']", ShellPhoenixDataSqlUtil.literal(stringValue, column));
     }
 
     private Set<String> phoenixKeys(String resource) throws Exception {

@@ -36,6 +36,7 @@ RUN curl -fsSL "https://archive.apache.org/dist/phoenix/phoenix-queryserver-${PQ
 
 COPY hbase-site.xml /opt/hbase/conf/hbase-site.xml
 COPY entrypoint.sh /opt/entrypoint.sh
+COPY init.sql /opt/easyshell/init.sql
 RUN chmod +x /opt/entrypoint.sh \
     && sed -i 's/^export HBASE_MANAGES_ZK=.*/export HBASE_MANAGES_ZK=true/' /opt/hbase/conf/hbase-env.sh \
     && echo 'export HBASE_MANAGES_ZK=true' >> /opt/hbase/conf/hbase-env.sh

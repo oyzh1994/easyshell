@@ -39,7 +39,20 @@ public class PhoenixTableCreateSqlGenerator extends DBTableCreateSqlGenerator {
     protected void generateInner(DBTableCreateParam<?> param) {
         String schema = param.getSchema();
         String tail = param.getTable() instanceof PhoenixTable table ? table.tableOptionsTail() : null;
-        this.sqlBuilder.append(createTable(schema, param.tableName(), param.getColumns(), null, null, tail)).append(';');
+        StringBuilder sql = new StringBuilder(createTable(schema, param.tableName(), param.getColumns(), null, null, tail)).append(';');
+        // Phoenix 索引不内联在建表语句中，需要在校验并创建表之后追加独立的 CREATE INDEX
+        if (param.getIndexes() != null) {
+            for (DBIndex index : param.getIndexes()) {
+                if (index == null || index.isDeleted()) {
+                    continue;
+                }
+                String indexSql = PhoenixDdlUtil.indexStatement(index, schema, param.tableName());
+                if (StringUtil.isNotBlank(indexSql)) {
+                    sql.append("\n").append(indexSql);
+                }
+            }
+        }
+        this.sqlBuilder.append(sql);
     }
 
     /**

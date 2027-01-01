@@ -103,7 +103,7 @@ public class PhoenixColumn extends ShellDBColumnBase implements DBColumn, Object
     @Override
     public boolean supportInteger() {
         String type = normalize(this.getType());
-        return type.equals("BYTE") || type.equals("SMALLINT") || type.equals("SHORT") || type.equals("INT2")
+        return type.equals("TINYINT") || type.equals("BYTE") || type.equals("SMALLINT") || type.equals("SHORT") || type.equals("INT2")
                 || type.equals("INTEGER") || type.equals("INT") || type.equals("INT4")
                 || type.equals("BIGINT") || type.equals("LONG") || type.equals("INT8");
     }
@@ -157,7 +157,7 @@ public class PhoenixColumn extends ShellDBColumnBase implements DBColumn, Object
      */
     public static boolean isIntegerType(String type) {
         String value = normalize(type);
-        return value.equals("BYTE") || value.equals("SMALLINT") || value.equals("SHORT") || value.equals("INT2")
+        return value.equals("TINYINT") || value.equals("BYTE") || value.equals("SMALLINT") || value.equals("SHORT") || value.equals("INT2")
                 || value.equals("INTEGER") || value.equals("INT") || value.equals("INT4")
                 || value.equals("BIGINT") || value.equals("LONG") || value.equals("INT8");
     }

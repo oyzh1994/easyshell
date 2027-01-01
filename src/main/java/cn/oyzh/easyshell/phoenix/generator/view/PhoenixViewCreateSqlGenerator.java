@@ -48,11 +48,24 @@ public class PhoenixViewCreateSqlGenerator extends DBViewCreateSqlGenerator {
      * @return SQL
      */
     public static String createView(String schema, String name, String definition) {
+        return createView(schema, name, definition, schema);
+    }
+
+    /**
+     * 生成创建视图 SQL
+     *
+     * @param schema           视图所属模式
+     * @param name             视图名称
+     * @param definition       视图定义
+     * @param definitionSchema 视图定义中未限定表引用的解析模式（基表位于默认模式时为默认模式）
+     * @return SQL
+     */
+    public static String createView(String schema, String name, String definition, String definitionSchema) {
         PhoenixDdlUtil.requireName(name);
         if (StringUtil.isBlank(definition)) {
             throw new IllegalArgumentException("Phoenix view definition is empty");
         }
-        String normalized = PhoenixSqlUtil.qualifyRelations(PhoenixDdlUtil.stripSemicolon(definition), schema);
+        String normalized = PhoenixSqlUtil.qualifyRelations(PhoenixDdlUtil.stripSemicolon(definition), definitionSchema);
         return "CREATE VIEW " + PhoenixDdlUtil.qualified(schema, name) + " AS\n"
                 + normalized + ";";
     }
@@ -66,9 +79,22 @@ public class PhoenixViewCreateSqlGenerator extends DBViewCreateSqlGenerator {
      * @return SQL
      */
     public static String createViewPreview(String schema, String name, String definition) {
+        return createViewPreview(schema, name, definition, schema);
+    }
+
+    /**
+     * 生成创建视图预览 SQL，必要信息为空时使用默认值
+     *
+     * @param schema           视图所属模式
+     * @param name             视图名称
+     * @param definition       视图定义
+     * @param definitionSchema 视图定义中未限定表引用的解析模式
+     * @return SQL
+     */
+    public static String createViewPreview(String schema, String name, String definition, String definitionSchema) {
         String viewName = StringUtil.blankToDefault(name, "Unnamed_View");
         String viewDefinition = StringUtil.blankToDefault(PhoenixDdlUtil.stripSemicolon(definition), "SELECT * FROM \"t\"");
-        return createView(schema, viewName, viewDefinition);
+        return createView(schema, viewName, viewDefinition, definitionSchema);
     }
 
     /**

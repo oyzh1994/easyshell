@@ -5,6 +5,7 @@ import cn.oyzh.common.db.SqlDatabase;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
+import cn.oyzh.common.util.ReflectUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.phoenix.generator.PhoenixDdlUtil;
 import cn.oyzh.easyshell.phoenix.generator.table.PhoenixTableAlertSqlGenerator;
@@ -76,6 +77,7 @@ import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.ChangeListener;
 
+import java.lang.reflect.Method;
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
 import java.sql.Date;
@@ -100,6 +102,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.HashSet;
 import java.util.stream.Collectors;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -132,6 +135,16 @@ public class ShellPhoenixClient implements ShellBaseClient, DBClient {
     private static final Pattern INDEX_DESIGN = Pattern.compile(
             "(?is)^CREATE\\s+INDEX\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?(\"(?:[^\"]|\"\")*\"|\\S+)\\s+ON\\s+((?:\"(?:[^\"]|\"\")*\"|\\S+)(?:\\.(?:\"(?:[^\"]|\"\")*\"|\\S+))?)\\s+"
                     + "(?:USING\\s+(FULLTEXT|PLAIN)\\s*)?\\((.*?)\\)\\s*(WITH\\s*\\(.*\\))?$");
+
+    /**
+     * Phoenix 服务端错误信息格式（ERROR 错误码 (SQLState): 描述）
+     */
+    private static final Pattern SERVER_ERROR = Pattern.compile("ERROR \\d+ \\([^)]+\\):");
+
+    /**
+     * 异常类名前缀（用于剥离服务端调用栈首行的包装异常类名）
+     */
+    private static final Pattern EXCEPTION_PREFIX = Pattern.compile("^(?:[A-Za-z_$][\\w.$]*(?:Exception|Error):\\s*)+");
 
     private final ShellConnect shellConnect;
 
@@ -270,7 +283,7 @@ public class ShellPhoenixClient implements ShellBaseClient, DBClient {
             if (ex instanceof ShellException se) {
                 throw se;
             }
-            throw new ShellException(ex);
+            throw new ShellException(cleanErrorMessage(ex), ex);
         }
     }
 
@@ -479,6 +492,51 @@ public class ShellPhoenixClient implements ShellBaseClient, DBClient {
     }
 
     /**
+     * 将用户输入或文件名推导的未限定对象名解析为当前模式中的实际对象名
+     *
+     * @param objectName 对象名称
+     * @return 数据库中实际存储的名称；不存在时原样返回
+     */
+    public String canonicalObjectName(String objectName) {
+        return this.canonicalObjectName(this.schema(), objectName);
+    }
+
+    /**
+     * 在指定模式中解析对象规范名称，兼容未加引号标识符按大写匹配的场景
+     *
+     * @param dbName     模式名称
+     * @param objectName 对象名称
+     * @return 数据库中实际存储的名称；不存在时原样返回
+     */
+    public String canonicalObjectName(String dbName, String objectName) {
+        if (StringUtil.isBlank(objectName)) {
+            return objectName;
+        }
+        String schema = this.schemaName(dbName);
+        String sql = "SELECT TABLE_NAME FROM SYSTEM.CATALOG WHERE " + schemaCondition("TABLE_SCHEM", schema)
+                + " AND UPPER(TABLE_NAME) = ? AND COLUMN_NAME IS NULL AND TABLE_TYPE IN ('u', 'v')";
+        try (PreparedStatement ps = this.connection().prepareStatement(sql)) {
+            int index = bindSchema(ps, 1, schema);
+            ps.setString(index, objectName.trim().toUpperCase(Locale.ROOT));
+            String candidate = null;
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    String name = rs.getString(1);
+                    if (objectName.equals(name)) {
+                        return name;
+                    }
+                    if (candidate == null) {
+                        candidate = name;
+                    }
+                }
+            }
+            return candidate == null ? objectName : candidate;
+        } catch (Exception ignore) {
+            return objectName;
+        }
+    }
+
+    /**
      * 查询模式列表
      *
      * @return 处理结果
@@ -541,7 +599,7 @@ public class ShellPhoenixClient implements ShellBaseClient, DBClient {
                 }
             }
         } catch (Exception ex) {
-            throw new ShellException(ex);
+            throw new ShellException(cleanErrorMessage(ex), ex);
         }
         for (String name : names) {
             PhoenixSchema schema = new PhoenixSchema();
@@ -657,7 +715,7 @@ public class ShellPhoenixClient implements ShellBaseClient, DBClient {
                 }
             }
         } catch (Exception ex) {
-            throw new ShellException(ex);
+            throw new ShellException(cleanErrorMessage(ex), ex);
         }
         return null;
     }
@@ -753,7 +811,7 @@ public class ShellPhoenixClient implements ShellBaseClient, DBClient {
                 }
             }
         } catch (Exception ex) {
-            throw new ShellException(ex);
+            throw new ShellException(cleanErrorMessage(ex), ex);
         }
         return tables;
     }
@@ -848,16 +906,22 @@ public class ShellPhoenixClient implements ShellBaseClient, DBClient {
                 while (rs.next()) {
                     String name = rs.getString("TABLE_NAME");
                     String definition = StringUtil.blankToDefault(rs.getString("VIEW_STATEMENT"), "").trim();
+                    String definitionSchema = schema;
                     if (StringUtil.isBlank(definition)) {
-                        String base = this.selectViewBaseQualified(schema, name);
-                        definition = StringUtil.isBlank(base) ? "" : "SELECT * FROM " + base;
+                        String[] base = this.resolveViewBase(schema, name);
+                        if (base != null && StringUtil.isNotBlank(base[1])) {
+                            definition = "SELECT * FROM " + PhoenixDdlUtil.qualified(base[0], base[1]);
+                            definitionSchema = base[0];
+                        } else {
+                            definition = "";
+                        }
                     }
                     PhoenixView view = new PhoenixView();
                     view.setDbName(dbName);
                     view.setSchema(schema);
                     view.setName(name);
                     view.setDefinition(definition);
-                    view.setCreateDefinition(PhoenixViewCreateSqlGenerator.createViewPreview(schema, name, definition));
+                    view.setCreateDefinition(PhoenixViewCreateSqlGenerator.createViewPreview(schema, name, definition, definitionSchema));
                     view.setUpdatable(false);
                     if (param.isFull()) {
                         try {
@@ -873,7 +937,7 @@ public class ShellPhoenixClient implements ShellBaseClient, DBClient {
                 }
             }
         } catch (Exception ex) {
-            throw new ShellException(ex);
+            throw new ShellException(cleanErrorMessage(ex), ex);
         }
         return views;
     }
@@ -912,6 +976,7 @@ public class ShellPhoenixClient implements ShellBaseClient, DBClient {
         try (PreparedStatement ps = this.connection().prepareStatement(sql)) {
             int index = bindSchema(ps, 1, schema);
             ps.setString(index, name);
+            List<String[]> candidates = new ArrayList<>();
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     String value = rs.getString(1);
@@ -926,30 +991,24 @@ public class ShellPhoenixClient implements ShellBaseClient, DBClient {
                     if (dot > 0) {
                         String baseSchema = PhoenixDdlUtil.unquote(text.substring(0, dot).trim());
                         String baseTable = PhoenixDdlUtil.unquote(text.substring(dot + 1).trim());
-                        return new String[]{baseSchema, baseTable};
+                        candidates.add(new String[]{baseSchema, baseTable});
+                    } else {
+                        // 未限定模式名的基表位于默认模式，不能沿用视图所在模式
+                        candidates.add(new String[]{DEFAULT_SCHEMA, PhoenixDdlUtil.unquote(text)});
                     }
-                    return new String[]{schema, PhoenixDdlUtil.unquote(text)};
                 }
             }
+            // 视图嵌套视图时链接列会同时保留直接基视图与底层物理表，优先取直接基视图
+            for (String[] candidate : candidates) {
+                if ("v".equals(this.objectTableType(candidate[0], candidate[1]))) {
+                    return candidate;
+                }
+            }
+            return candidates.isEmpty() ? null : candidates.getFirst();
         } catch (Exception ex) {
             JulLog.debug("Resolve Phoenix view base table failed: {}", ex.getMessage());
         }
         return null;
-    }
-
-    /**
-     * 查询视图基表限定名
-     *
-     * @param schema 视图模式
-     * @param name   视图名
-     * @return 限定名，未找到返回 null
-     */
-    private String selectViewBaseQualified(String schema, String name) {
-        String[] base = this.resolveViewBase(schema, name);
-        if (base == null || StringUtil.isBlank(base[1])) {
-            return null;
-        }
-        return PhoenixDdlUtil.qualified(base[0], base[1]);
     }
 
     /**
@@ -1126,7 +1185,8 @@ public class ShellPhoenixClient implements ShellBaseClient, DBClient {
         if (StringUtil.isBlank(definition)) {
             return null;
         }
-        return PhoenixViewCreateSqlGenerator.createViewPreview(schema, view.getName(), definition);
+        String definitionSchema = this.viewDefinitionSchema(schema, view.getName());
+        return PhoenixViewCreateSqlGenerator.createViewPreview(schema, view.getName(), definition, definitionSchema);
     }
 
     @Override
@@ -1145,22 +1205,23 @@ public class ShellPhoenixClient implements ShellBaseClient, DBClient {
         String schema = this.schemaName(param.getDbName(), param.getSchema());
         String oldName = StringUtil.blankToDefault(view.originalName(), view.getName());
         String oldDefinition = this.selectViewDefinition(schema, oldName);
+        String definitionSchema = this.viewDefinitionSchema(schema, oldName);
         this.executeSqlSimple(null, schema, "DROP VIEW " + PhoenixDdlUtil.qualified(schema, oldName));
         try {
-            String sql = PhoenixViewCreateSqlGenerator.createView(schema, view.getName(), view.getDefinition());
-            this.executeSqlSimple(null, schema, sql);
+            String sql = PhoenixViewCreateSqlGenerator.createView(schema, view.getName(), view.getDefinition(), definitionSchema);
+            this.executeSqlSimple(null, definitionSchema, sql);
         } catch (Exception ex) {
             if (StringUtil.isNotBlank(oldDefinition)) {
                 try {
-                    String restore = PhoenixViewCreateSqlGenerator.createView(schema, oldName, oldDefinition);
-                    this.executeSqlSimple(null, schema, restore);
+                    String restore = PhoenixViewCreateSqlGenerator.createView(schema, oldName, oldDefinition, definitionSchema);
+                    this.executeSqlSimple(null, definitionSchema, restore);
                 } catch (Exception ignored) {
                 }
             }
             if (ex instanceof ShellException se) {
                 throw se;
             }
-            throw new ShellException(ex);
+            throw new ShellException(cleanErrorMessage(ex), ex);
         }
     }
 
@@ -1170,10 +1231,11 @@ public class ShellPhoenixClient implements ShellBaseClient, DBClient {
         String schema = this.schemaName(param.getDbName(), param.getSchema());
         String definition = this.selectViewDefinition(schema, param.getName());
         if (StringUtil.isBlank(definition)) {
-            throw new ShellException("Phoenix view does not exist: " + param.getName());
+            throw this.viewDefinitionMissing(schema, param.getName());
         }
-        String sql = PhoenixViewCreateSqlGenerator.createView(schema, param.getNewName(), definition);
-        this.executeSqlSimple(null, schema, sql);
+        String definitionSchema = this.viewDefinitionSchema(schema, param.getName());
+        String sql = PhoenixViewCreateSqlGenerator.createView(schema, param.getNewName(), definition, definitionSchema);
+        this.executeSqlSimple(null, definitionSchema, sql);
         try {
             this.executeSqlSimple(null, schema, "DROP VIEW " + PhoenixDdlUtil.qualified(schema, param.getName()));
         } catch (Exception ex) {
@@ -1181,7 +1243,7 @@ public class ShellPhoenixClient implements ShellBaseClient, DBClient {
                 this.executeSqlSimple(null, schema, "DROP VIEW " + PhoenixDdlUtil.qualified(schema, param.getNewName()));
             } catch (Exception ignored) {
             }
-            throw new ShellException(ex);
+            throw new ShellException(cleanErrorMessage(ex), ex);
         }
     }
 
@@ -1191,10 +1253,45 @@ public class ShellPhoenixClient implements ShellBaseClient, DBClient {
         String schema = this.schemaName(param.getDbName(), param.getSchema());
         String definition = this.selectViewDefinition(schema, param.getName());
         if (StringUtil.isBlank(definition)) {
-            throw new ShellException("Phoenix view does not exist: " + param.getName());
+            throw this.viewDefinitionMissing(schema, param.getName());
         }
-        String sql = PhoenixViewCreateSqlGenerator.createView(schema, param.getNewName(), definition);
-        this.executeSqlSimple(null, schema, sql);
+        String definitionSchema = this.viewDefinitionSchema(schema, param.getName());
+        String sql = PhoenixViewCreateSqlGenerator.createView(schema, param.getNewName(), definition, definitionSchema);
+        this.executeSqlSimple(null, definitionSchema, sql);
+    }
+
+    /**
+     * 解析视图定义中未限定表引用的模式
+     * <p>
+     * 基表位于默认模式时，视图定义中的未限定表引用必须在默认模式上下文执行与解析，
+     * 不能套用视图自身所在模式，否则会解析成不存在的「视图模式.基表」。
+     *
+     * @param schema   视图所属模式
+     * @param viewName 视图名称
+     * @return 定义解析模式
+     */
+    private String viewDefinitionSchema(String schema, String viewName) {
+        String[] base = this.resolveViewBase(schema, viewName);
+        if (base != null && PhoenixDdlUtil.isDefaultSchema(base[0])) {
+            return DEFAULT_SCHEMA;
+        }
+        return schema;
+    }
+
+    /**
+     * 构造视图定义缺失异常（区分视图已不存在与定义无法解析）
+     *
+     * @param schema 模式
+     * @param name   视图名称
+     * @return 异常
+     */
+    private ShellException viewDefinitionMissing(String schema, String name) {
+        String type = this.objectTableType(schema, name);
+        String displayName = PhoenixDdlUtil.qualified(schema, name);
+        if ("v".equals(type)) {
+            return new ShellException("Phoenix view definition is unavailable: " + displayName);
+        }
+        return new ShellException("Phoenix view does not exist: " + displayName + " (refresh the view list and try again)");
     }
 
     @Override
@@ -1278,7 +1375,7 @@ public class ShellPhoenixClient implements ShellBaseClient, DBClient {
                 }
             }
         } catch (Exception ex) {
-            throw new ShellException(ex);
+            throw new ShellException(cleanErrorMessage(ex), ex);
         }
         return columns;
     }
@@ -1402,7 +1499,7 @@ public class ShellPhoenixClient implements ShellBaseClient, DBClient {
                 }
             }
         } catch (Exception ex) {
-            throw new ShellException(ex);
+            throw new ShellException(cleanErrorMessage(ex), ex);
         }
         return indexes;
     }
@@ -1621,7 +1718,7 @@ public class ShellPhoenixClient implements ShellBaseClient, DBClient {
             if (ex instanceof ShellException se) {
                 throw se;
             }
-            throw new ShellException(ex);
+            throw new ShellException(cleanErrorMessage(ex), ex);
         }
     }
 
@@ -1643,7 +1740,19 @@ public class ShellPhoenixClient implements ShellBaseClient, DBClient {
         String schema = this.schemaName(param.getDbName(), param.getSchema());
         String tail = param.getTable() instanceof PhoenixTable table ? table.tableOptionsTail() : null;
         String sql = PhoenixTableCreateSqlGenerator.createTable(schema, param.tableName(), param.getColumns(), null, null, tail);
-        this.executeSqlSimple(null, schema, sql);
+        StringBuilder script = new StringBuilder(sql).append(';');
+        if (param.getIndexes() != null) {
+            for (DBIndex index : param.getIndexes()) {
+                if (index == null || index.isDeleted()) {
+                    continue;
+                }
+                String indexSql = PhoenixDdlUtil.indexStatement(index, schema, param.tableName());
+                if (StringUtil.isNotBlank(indexSql)) {
+                    script.append("\n").append(indexSql);
+                }
+            }
+        }
+        this.executeSqlSimple(null, schema, script.toString());
     }
 
     @Override
@@ -1659,7 +1768,190 @@ public class ShellPhoenixClient implements ShellBaseClient, DBClient {
 
     @Override
     public void renameTable(DBRenameParam param) {
-        throw this.unsupported("renaming tables; copy the table to a new name and drop the old one instead");
+        this.checkWritable();
+        if (param == null) {
+            throw new ShellException("Phoenix rename table parameter is empty");
+        }
+        String schema = this.schemaName(param.getDbName(), param.getSchema());
+        String sourceName = param.getName();
+        String targetName = param.getNewName();
+        if (StringUtil.isBlank(sourceName)) {
+            throw new IllegalArgumentException("Phoenix source table name is empty");
+        }
+        if (StringUtil.isBlank(targetName)) {
+            throw new IllegalArgumentException("Phoenix rename table name is empty");
+        }
+        if (StringUtil.equalsIgnoreCase(sourceName, targetName)) {
+            return;
+        }
+        PhoenixTable meta = this.loadTableMeta(schema, sourceName);
+        if (meta == null) {
+            throw new ShellException("Phoenix table does not exist: " + sourceName);
+        }
+        if (this.loadTableMeta(schema, targetName) != null || StringUtil.isNotBlank(this.objectTableType(schema, targetName))) {
+            throw new ShellException("Phoenix object already exists: " + targetName);
+        }
+        List<DBColumn> columns = this.selectColumns(new DBColumnSelectParam(param.getDbName(), schema, sourceName));
+        if (CollectionUtil.isEmpty(columns)) {
+            throw new ShellException("Phoenix table columns are empty: " + sourceName);
+        }
+        DBIndexSelectParam indexParam = new DBIndexSelectParam(param.getDbName(), schema, null);
+        indexParam.setTableName(sourceName);
+        List<PhoenixIndex> movedIndexes = new ArrayList<>();
+        for (PhoenixIndex index : this.<PhoenixIndex>selectIndexes(indexParam)) {
+            if (index == null || StringUtil.isBlank(index.getName())) {
+                continue;
+            }
+            if (StringUtil.isBlank(PhoenixDdlUtil.indexStatement(index, schema, targetName))) {
+                continue;
+            }
+            movedIndexes.add(index);
+        }
+        List<PhoenixView> dependentViews = this.dependentViews(param.getDbName(), schema, sourceName, targetName);
+        boolean targetCreated = false;
+        boolean sourceDropped = false;
+        List<PhoenixIndex> droppedIndexes = new ArrayList<>();
+        List<PhoenixIndex> createdIndexes = new ArrayList<>();
+        List<PhoenixView> droppedViews = new ArrayList<>();
+        try {
+            // Phoenix 不支持原生表重命名，按业务层重建表：新建目标表并复制数据、迁移索引与视图，再删除源表
+            String createSql = buildTableDefinition(schema, targetName, columns, meta.tableOptionsTail());
+            this.executeSqlSimple(null, schema, createSql);
+            targetCreated = true;
+            this.copyTableRecords(schema, sourceName, targetName, columns);
+            for (PhoenixIndex index : movedIndexes) {
+                this.executeSqlSimple(null, schema, "DROP INDEX " + PhoenixDdlUtil.quote(index.getName())
+                        + " ON " + PhoenixDdlUtil.qualified(schema, sourceName));
+                droppedIndexes.add(index);
+            }
+            for (PhoenixIndex index : movedIndexes) {
+                String indexSql = PhoenixDdlUtil.indexStatement(index, schema, targetName);
+                this.executeSqlSimple(null, schema, indexSql);
+                createdIndexes.add(index);
+            }
+            for (PhoenixView view : dependentViews) {
+                this.executeSqlSimple(null, schema, "DROP VIEW " + PhoenixDdlUtil.qualified(schema, view.getName()));
+                droppedViews.add(view);
+            }
+            this.executeSqlSimple(null, schema, "DROP TABLE " + PhoenixDdlUtil.qualified(schema, sourceName) + " CASCADE");
+            sourceDropped = true;
+            for (PhoenixView view : dependentViews) {
+                String definition = PhoenixSqlUtil.replaceTableReference(view.getDefinition(), schema, sourceName, targetName);
+                String viewSql = PhoenixViewCreateSqlGenerator.createView(schema, view.getName(), definition);
+                this.executeSqlSimple(null, schema, viewSql);
+            }
+        } catch (Exception ex) {
+            this.rollbackTableRename(schema, sourceName, targetName, targetCreated, sourceDropped,
+                    droppedIndexes, createdIndexes, droppedViews);
+            if (ex instanceof ShellException shellException) {
+                throw shellException;
+            }
+            throw new ShellException(cleanErrorMessage(ex), ex);
+        }
+    }
+
+    /**
+     * 复制表数据到目标表
+     *
+     * @param schema     模式
+     * @param sourceName 源表名
+     * @param targetName 目标表名
+     * @param columns    表字段
+     */
+    private void copyTableRecords(String schema, String sourceName, String targetName, List<DBColumn> columns) {
+        List<String> names = new ArrayList<>();
+        for (DBColumn column : columns) {
+            if (column != null && !column.isGenerated() && StringUtil.isNotBlank(column.getName())) {
+                names.add(PhoenixDdlUtil.quote(column.getName()));
+            }
+        }
+        if (names.isEmpty()) {
+            return;
+        }
+        String list = String.join(", ", names);
+        this.executeSqlSimple(null, schema, "UPSERT INTO " + PhoenixDdlUtil.qualified(schema, targetName)
+                + " (" + list + ") SELECT " + list + " FROM " + PhoenixDdlUtil.qualified(schema, sourceName));
+    }
+
+    /**
+     * 查询依赖指定表的可迁移视图
+     *
+     * @param dbName     库名
+     * @param schema     模式
+     * @param sourceName 源表名
+     * @param targetName 目标表名
+     * @return 视图列表
+     */
+    private List<PhoenixView> dependentViews(String dbName, String schema, String sourceName, String targetName) {
+        List<PhoenixView> views = new ArrayList<>();
+        DBViewSelectParam viewParam = new DBViewSelectParam(dbName, schema, null);
+        for (PhoenixView view : this.<PhoenixView>selectViews(viewParam)) {
+            if (view == null || StringUtil.isBlank(view.getName()) || StringUtil.isBlank(view.getDefinition())) {
+                continue;
+            }
+            String rewritten = PhoenixSqlUtil.replaceTableReference(view.getDefinition(), schema, sourceName, targetName);
+            if (!StringUtil.equals(rewritten, view.getDefinition())) {
+                views.add(view);
+            }
+        }
+        return views;
+    }
+
+    /**
+     * 回滚表重命名过程中已创建的索引、目标表与已迁移视图
+     *
+     * @param schema         模式
+     * @param sourceName     源表名
+     * @param targetName     目标表名
+     * @param targetCreated  目标表是否已创建
+     * @param sourceDropped  源表是否已删除
+     * @param droppedIndexes 已删除的源表索引
+     * @param createdIndexes 已创建的目标表索引
+     * @param droppedViews   已删除的源表视图
+     */
+    private void rollbackTableRename(String schema, String sourceName, String targetName, boolean targetCreated,
+                                     boolean sourceDropped, List<PhoenixIndex> droppedIndexes,
+                                     List<PhoenixIndex> createdIndexes, List<PhoenixView> droppedViews) {
+        if (sourceDropped) {
+            return;
+        }
+        for (int i = createdIndexes.size() - 1; i >= 0; i--) {
+            PhoenixIndex index = createdIndexes.get(i);
+            try {
+                this.executeSqlSimple(null, schema, "DROP INDEX " + PhoenixDdlUtil.quote(index.getName())
+                        + " ON " + PhoenixDdlUtil.qualified(schema, targetName));
+            } catch (Exception ex) {
+                JulLog.warn("Drop Phoenix renamed index failed: {}", index.getName(), ex);
+            }
+        }
+        if (targetCreated) {
+            try {
+                this.executeSqlSimple(null, schema, "DROP TABLE IF EXISTS "
+                        + PhoenixDdlUtil.qualified(schema, targetName) + " CASCADE");
+            } catch (Exception ex) {
+                JulLog.warn("Drop Phoenix renamed table failed: {}", targetName, ex);
+            }
+        }
+        for (int i = droppedIndexes.size() - 1; i >= 0; i--) {
+            PhoenixIndex index = droppedIndexes.get(i);
+            try {
+                String indexSql = PhoenixDdlUtil.indexStatement(index, schema, sourceName);
+                if (StringUtil.isNotBlank(indexSql)) {
+                    this.executeSqlSimple(null, schema, indexSql);
+                }
+            } catch (Exception ex) {
+                JulLog.warn("Restore Phoenix source index failed: {}", index.getName(), ex);
+            }
+        }
+        for (int i = droppedViews.size() - 1; i >= 0; i--) {
+            PhoenixView view = droppedViews.get(i);
+            try {
+                String viewSql = PhoenixViewCreateSqlGenerator.createView(schema, view.getName(), view.getDefinition());
+                this.executeSqlSimple(null, schema, viewSql);
+            } catch (Exception ex) {
+                JulLog.warn("Restore Phoenix source view failed: {}", view.getName(), ex);
+            }
+        }
     }
 
     @Override
@@ -1758,7 +2050,7 @@ public class ShellPhoenixClient implements ShellBaseClient, DBClient {
             }
             return records;
         } catch (Exception ex) {
-            throw new ShellException(ex);
+            throw new ShellException(cleanErrorMessage(ex), ex);
         }
     }
 
@@ -1773,10 +2065,21 @@ public class ShellPhoenixClient implements ShellBaseClient, DBClient {
         try {
             StringBuilder builder = new StringBuilder("SELECT * FROM ").append(this.tableOf(param));
             Object keyValue = null;
+            DBColumn keyColumn = null;
             boolean useKey = param.getPrimaryKey() != null && StringUtil.isNotBlank(param.getPrimaryKey().getColumnName());
             if (useKey) {
+                String keyColumnName = param.getPrimaryKey().getColumnName();
+                keyColumn = param.getPrimaryKey().getColumn();
+                if (keyColumn == null) {
+                    for (DBColumn column : columns) {
+                        if (column != null && StringUtil.equalsIgnoreCase(column.getName(), keyColumnName)) {
+                            keyColumn = column;
+                            break;
+                        }
+                    }
+                }
                 keyValue = param.getPrimaryKey().data();
-                builder.append(" WHERE ").append(this.quote(param.getPrimaryKey().getColumnName()))
+                builder.append(" WHERE ").append(this.quote(keyColumnName))
                         .append(keyValue == null ? " IS NULL" : " = ?");
             } else {
                 String filter = this.buildCondition(param.getFilters());
@@ -1789,7 +2092,8 @@ public class ShellPhoenixClient implements ShellBaseClient, DBClient {
             this.printSql(sql);
             try (PreparedStatement statement = this.connection(null, schema).prepareStatement(sql)) {
                 if (useKey && keyValue != null) {
-                    statement.setObject(1, keyValue);
+                    // Avatica 不支持 setObject(BigInteger)，按主键列类型转换为驱动可序列化的类型
+                    this.bindValue(statement, 1, keyValue, keyColumn == null ? null : keyColumn.getType());
                 }
                 try (ResultSet rs = statement.executeQuery()) {
                     if (!rs.next()) {
@@ -1805,7 +2109,7 @@ public class ShellPhoenixClient implements ShellBaseClient, DBClient {
                 }
             }
         } catch (Exception ex) {
-            throw new ShellException(ex);
+            throw new ShellException(cleanErrorMessage(ex), ex);
         }
     }
 
@@ -1825,7 +2129,7 @@ public class ShellPhoenixClient implements ShellBaseClient, DBClient {
                 return rs.next() ? rs.getLong(1) : 0L;
             }
         } catch (Exception ex) {
-            throw new ShellException(ex);
+            throw new ShellException(cleanErrorMessage(ex), ex);
         }
     }
 
@@ -1942,12 +2246,20 @@ public class ShellPhoenixClient implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 提取驱动异常的首行信息，去掉服务端附带的调用栈。
+     * 提取驱动异常的可读信息，去掉服务端附带的调用栈。
+     * <p>
+     * Avatica 瘦客户端在预编译失败时只返回 “Error -1 (00000) : while preparing SQL: ...” 这类通用信息，
+     * 真正的 Phoenix 服务端错误（如约束冲突、语法错误、表不存在）仅存在于 {@code getStackTraces()}
+     * 返回的服务端调用栈中，需要从这里提取根因后再展示给用户。
      *
      * @param ex 异常
      * @return 精简后的错误信息
      */
-    private static String cleanErrorMessage(Exception ex) {
+    private static String cleanErrorMessage(Throwable ex) {
+        String serverMessage = serverErrorMessage(ex);
+        if (StringUtil.isNotBlank(serverMessage)) {
+            return serverMessage;
+        }
         String message = ex.getMessage();
         if (StringUtil.isBlank(message)) {
             return ex.getClass().getSimpleName();
@@ -1961,6 +2273,60 @@ public class ShellPhoenixClient implements ShellBaseClient, DBClient {
             normalized = normalized.substring("ERROR: ".length());
         }
         return normalized.trim();
+    }
+
+    /**
+     * 从 Avatica 异常携带的服务端调用栈中提取 Phoenix 服务端根因信息。
+     *
+     * @param ex 异常
+     * @return 服务端错误信息，无法提取时返回 null
+     */
+    private static String serverErrorMessage(Throwable ex) {
+        if (ex == null) {
+            return null;
+        }
+        Object value;
+        try {
+            Method method = ReflectUtil.getMethodAuto(ex.getClass(), "getStackTraces");
+            if (method == null) {
+                return null;
+            }
+            value = ReflectUtil.invokeOnly(ex, method);
+        } catch (Exception ignored) {
+            return null;
+        }
+        if (!(value instanceof List<?> traces)) {
+            return null;
+        }
+        for (Object trace : traces) {
+            if (trace == null) {
+                continue;
+            }
+            String text = String.valueOf(trace).replace("\r\n", "\n").replace('\r', '\n');
+            Matcher matcher = SERVER_ERROR.matcher(text);
+            if (matcher.find()) {
+                String message = text.substring(matcher.start());
+                int frame = message.indexOf("\n\tat ");
+                if (frame > 0) {
+                    message = message.substring(0, frame);
+                }
+                int causedBy = message.indexOf("\nCaused by:");
+                if (causedBy > 0) {
+                    message = message.substring(0, causedBy);
+                }
+                message = message.replaceAll("\\s+", " ").trim();
+                if (StringUtil.isNotBlank(message)) {
+                    return message;
+                }
+            }
+            int lineEnd = text.indexOf('\n');
+            String firstLine = lineEnd > 0 ? text.substring(0, lineEnd) : text;
+            String stripped = EXCEPTION_PREFIX.matcher(firstLine.trim()).replaceFirst("").trim();
+            if (StringUtil.isNotBlank(stripped) && !stripped.startsWith("(")) {
+                return stripped;
+            }
+        }
+        return null;
     }
 
     @Override
@@ -2126,7 +2492,7 @@ public class ShellPhoenixClient implements ShellBaseClient, DBClient {
                 return count;
             }
         } catch (Exception ex) {
-            throw new ShellException(ex);
+            throw new ShellException(cleanErrorMessage(ex), ex);
         }
     }
 
@@ -2171,6 +2537,8 @@ public class ShellPhoenixClient implements ShellBaseClient, DBClient {
             statement.setDouble(index, number);
         } else if (jdbcValue instanceof BigDecimal number) {
             statement.setBigDecimal(index, number);
+        } else if (jdbcValue instanceof BigInteger number) {
+            statement.setBigDecimal(index, new BigDecimal(number));
         } else if (jdbcValue instanceof byte[] bytes) {
             statement.setBytes(index, bytes);
         } else if (jdbcValue instanceof Date date) {
@@ -2376,6 +2744,12 @@ public class ShellPhoenixClient implements ShellBaseClient, DBClient {
                                 result.setUpdateCount(Math.max(0, statement.getUpdateCount()));
                             }
                         }
+                        if (!containsTx) {
+                            // Phoenix Query Server 瘦客户端默认 autoCommit=false；
+                            // 且脚本内部分 DDL（如 CREATE INDEX / CREATE VIEW）会使当前未提交写入丢失，
+                            // 因此无显式事务控制时按语句提交，避免后续 DDL 丢弃前面 UPSERT 的数据
+                            this.commitIfNeeded(connection);
+                        }
                     }
                     result.setSuccess(true);
                 } finally {
@@ -2383,10 +2757,6 @@ public class ShellPhoenixClient implements ShellBaseClient, DBClient {
                 }
                 results.addResult(result);
                 failedSql = null;
-            }
-            if (!containsTx) {
-                // Phoenix Query Server 瘦客户端默认 autoCommit=false，无显式事务时必须提交
-                this.commitIfNeeded(connection);
             }
         } catch (Exception ex) {
             failed = true;
@@ -2396,10 +2766,7 @@ public class ShellPhoenixClient implements ShellBaseClient, DBClient {
                 } catch (Exception ignored) {
                 }
             }
-            String message = ex.getMessage();
-            if (StringUtil.isBlank(message)) {
-                message = ex.getClass().getSimpleName();
-            }
+            String message = cleanErrorMessage(ex);
             if (failedSql != null) {
                 message = message + " [SQL: " + failedSql + "]";
             }
@@ -2479,7 +2846,7 @@ public class ShellPhoenixClient implements ShellBaseClient, DBClient {
                 } catch (Exception ignored) {
                 }
             }
-            throw new ShellException(ex);
+            throw new ShellException(cleanErrorMessage(ex), ex);
         } finally {
             this.restoreAutoCommit(connection, oldAutoCommit);
         }
@@ -2596,7 +2963,7 @@ public class ShellPhoenixClient implements ShellBaseClient, DBClient {
                 }
             }
         } catch (Exception ex) {
-            throw new ShellException(ex);
+            throw new ShellException(cleanErrorMessage(ex), ex);
         }
         this.putProperty("version", version);
         return version;
@@ -2678,7 +3045,7 @@ public class ShellPhoenixClient implements ShellBaseClient, DBClient {
                 }
             }
         } catch (Exception ex) {
-            throw new ShellException(ex);
+            throw new ShellException(cleanErrorMessage(ex), ex);
         }
         return sequences;
     }
@@ -2720,7 +3087,7 @@ public class ShellPhoenixClient implements ShellBaseClient, DBClient {
             if (ex instanceof ShellException se) {
                 throw se;
             }
-            throw new ShellException(ex);
+            throw new ShellException(cleanErrorMessage(ex), ex);
         }
     }
 
