@@ -409,6 +409,17 @@ public class ShellConnectStore extends JdbcStandardStore<ShellConnect> {
     }
 
     /**
+     * 加载CockroachDB类型连接
+     *
+     * @return CockroachDB类型连接
+     */
+    public List<ShellConnect> loadCockroachDBType() {
+        SelectParam selectParam = new SelectParam();
+        List<ShellConnect> connects = super.selectList(selectParam);
+        return connects.stream().filter(ShellConnect::isCockroachDBType).collect(Collectors.toList());
+    }
+
+    /**
      * 加载Kingbase类型
      *
      * @return Kingbase类型连接
@@ -541,6 +552,7 @@ public class ShellConnectStore extends JdbcStandardStore<ShellConnect> {
                 || connect.isPostgresqlType()
                 || connect.isOpenGaussType()
                 || connect.isKingbaseType()
+                || connect.isCockroachDBType()
                 || connect.isSqlServerType()
                 || connect.isIrisType()
                 || connect.isOracleType()

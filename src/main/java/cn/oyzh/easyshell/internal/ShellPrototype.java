@@ -184,6 +184,11 @@ public class ShellPrototype {
     public static final String KINGBASE = "Kingbase";
 
     /**
+     * CockroachDB连接类型（专有协议，PostgreSQL 线协议访问）
+     */
+    public static final String COCKROACHDB = "CockroachDB";
+
+    /**
      * SQL Server连接类型
      */
     public static final String SQLSERVER = "SqlServer";

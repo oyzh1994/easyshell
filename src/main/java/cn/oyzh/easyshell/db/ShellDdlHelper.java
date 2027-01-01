@@ -836,7 +836,7 @@ public class ShellDdlHelper {
         }
         return switch (dialect) {
             case ORACLE -> 30;
-            case POSTGRESQL, OPENGAUSS, KINGBASE -> 63;
+            case POSTGRESQL, OPENGAUSS, KINGBASE, COCKROACHDB -> 63;
             case MYSQL, MARIADB, TIDB, GREATSQL, OCEANBASE, POLARDBX, DOLT -> 64;
             case SQLSERVER, DB2, DAMENG -> 128;
             case FIREBIRD, QUESTDB -> 63;

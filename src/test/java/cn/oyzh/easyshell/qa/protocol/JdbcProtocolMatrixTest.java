@@ -81,6 +81,11 @@ public class JdbcProtocolMatrixTest {
     }
 
     @Test
+    public void cockroachdbProtocol() throws Throwable {
+        live("COCKROACHDB", "cockroachdb", "jdbc:postgresql://%s:%d/%s?sslmode=disable", "public", "\"");
+    }
+
+    @Test
     public void mysqlProtocol() throws Throwable {
         live("MYSQL", "mysql", "jdbc:mysql://%s:%d/%s?useSSL=false&allowPublicKeyRetrieval=true",
                 null, "`", "easyshell_mysql_contract_it");

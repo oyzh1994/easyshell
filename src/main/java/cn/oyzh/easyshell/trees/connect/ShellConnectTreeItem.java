@@ -23,6 +23,7 @@ import cn.oyzh.easyshell.util.oracle.ShellOracleViewFactory;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlViewFactory;
 import cn.oyzh.easyshell.util.opengauss.ShellOpenGaussViewFactory;
 import cn.oyzh.easyshell.util.kingbase.ShellKingbaseViewFactory;
+import cn.oyzh.easyshell.util.cockroachdb.ShellCockroachDBViewFactory;
 import cn.oyzh.easyshell.util.redis.ShellRedisViewFactory;
 import cn.oyzh.easyshell.jdbc.ShellJdbcHelper;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteViewFactory;
@@ -228,6 +229,11 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
         } else if (this.isKingbaseType()) {
             FXMenuItem transportData = MenuItemHelper.transportData(() -> {
                 ShellKingbaseViewFactory.transportData(this.value, null);
+            });
+            items.add(transportData);
+        } else if (this.isCockroachDBType()) {
+            FXMenuItem transportData = MenuItemHelper.transportData(() -> {
+                ShellCockroachDBViewFactory.transportData(this.value, null);
             });
             items.add(transportData);
         } else if (this.isSqlServerType()) {
@@ -601,6 +607,15 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
     }
 
     /**
+     * CockroachDB 类型
+     *
+     * @return 结果
+     */
+    public boolean isCockroachDBType() {
+        return value.isCockroachDBType();
+    }
+
+    /**
      * CrateDB 类型
      *
      * @return 结果
@@ -887,6 +902,8 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
             ShellViewFactory.updateOpenGaussConnect(this.value);
         } else if (this.isKingbaseType()) {
             ShellViewFactory.updateKingbaseConnect(this.value);
+        } else if (this.isCockroachDBType()) {
+            ShellViewFactory.updateCockroachDBConnect(this.value);
         } else if (this.isSqlServerType()) {
             ShellViewFactory.updateSqlServerConnect(this.value);
         } else if (this.isOracleType()) {
@@ -1005,6 +1022,7 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
             if ((this.isPostgresqlType()
                     || this.isOpenGaussType()
                     || this.isKingbaseType()
+                    || this.isCockroachDBType()
                     || this.isSqlServerType())
                     && StringUtil.isNotBlank(this.value.getDatabase())) {
                 builder.append(ShellI18nHelper.label(I18nHelper.database(), this.value.getDatabase())).append("\n");

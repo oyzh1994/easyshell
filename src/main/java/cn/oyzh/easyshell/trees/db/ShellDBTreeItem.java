@@ -81,6 +81,7 @@ import cn.oyzh.easyshell.oracle.object.OracleRoutineParam;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlRoutineParam;
 import cn.oyzh.easyshell.opengauss.object.OpenGaussRoutineParam;
 import cn.oyzh.easyshell.kingbase.object.KingbaseRoutineParam;
+import cn.oyzh.easyshell.cockroachdb.object.CockroachDBRoutineParam;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerRoutineParam;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.routine.DBRoutineParam;
@@ -150,21 +151,27 @@ import cn.oyzh.easyshell.polardbx.object.PolardbxTrigger;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlCheck;
 import cn.oyzh.easyshell.opengauss.object.OpenGaussCheck;
 import cn.oyzh.easyshell.kingbase.object.KingbaseCheck;
+import cn.oyzh.easyshell.cockroachdb.object.CockroachDBCheck;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
 import cn.oyzh.easyshell.opengauss.object.OpenGaussColumn;
 import cn.oyzh.easyshell.kingbase.object.KingbaseColumn;
+import cn.oyzh.easyshell.cockroachdb.object.CockroachDBColumn;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlForeignKey;
 import cn.oyzh.easyshell.opengauss.object.OpenGaussForeignKey;
 import cn.oyzh.easyshell.kingbase.object.KingbaseForeignKey;
+import cn.oyzh.easyshell.cockroachdb.object.CockroachDBForeignKey;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlIndex;
 import cn.oyzh.easyshell.opengauss.object.OpenGaussIndex;
 import cn.oyzh.easyshell.kingbase.object.KingbaseIndex;
+import cn.oyzh.easyshell.cockroachdb.object.CockroachDBIndex;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlTable;
 import cn.oyzh.easyshell.opengauss.object.OpenGaussTable;
 import cn.oyzh.easyshell.kingbase.object.KingbaseTable;
+import cn.oyzh.easyshell.cockroachdb.object.CockroachDBTable;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlTrigger;
 import cn.oyzh.easyshell.opengauss.object.OpenGaussTrigger;
 import cn.oyzh.easyshell.kingbase.object.KingbaseTrigger;
+import cn.oyzh.easyshell.cockroachdb.object.CockroachDBTrigger;
 import cn.oyzh.easyshell.oracle.object.OracleCheck;
 import cn.oyzh.easyshell.oracle.object.OracleColumn;
 import cn.oyzh.easyshell.oracle.object.OracleForeignKey;
@@ -260,6 +267,7 @@ import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.opengauss.ShellOpenGaussClient;
 import cn.oyzh.easyshell.kingbase.ShellKingbaseClient;
+import cn.oyzh.easyshell.cockroachdb.ShellCockroachDBClient;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
@@ -755,6 +763,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case POSTGRESQL -> new PostgresqlRoutineParam();
             case OPENGAUSS -> new OpenGaussRoutineParam();
             case KINGBASE -> new KingbaseRoutineParam();
+            case COCKROACHDB -> new CockroachDBRoutineParam();
             case ORACLE -> new OracleRoutineParam();
             case SQLSERVER -> new SqlServerRoutineParam();
             case DB2 -> new Db2RoutineParam();
@@ -808,6 +817,9 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
         } else if (param instanceof KingbaseRoutineParam p) {
             p.setFunctionParam(functionParam);
             p.setDbClient((ShellKingbaseClient) this.client());
+        } else if (param instanceof CockroachDBRoutineParam p) {
+            p.setFunctionParam(functionParam);
+            p.setDbClient((ShellCockroachDBClient) this.client());
         } else if (param instanceof OracleRoutineParam p) {
             p.setDbClient((ShellOracleClient) this.client());
         } else if (param instanceof DamengRoutineParam p) {
@@ -869,6 +881,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case POSTGRESQL -> "/tabs/postgresql/function/shellPostgresqlFunctionAdvanced.fxml";
             case OPENGAUSS -> "/tabs/opengauss/function/shellOpenGaussFunctionAdvanced.fxml";
             case KINGBASE -> "/tabs/kingbase/function/shellKingbaseFunctionAdvanced.fxml";
+            case COCKROACHDB -> "/tabs/cockroachdb/function/shellCockroachDBFunctionAdvanced.fxml";
             case ORACLE -> "/tabs/oracle/function/shellOracleFunctionAdvanced.fxml";
             case SQLSERVER -> "/tabs/sqlserver/function/shellSqlServerFunctionAdvanced.fxml";
             case DB2 -> "/tabs/db2/function/shellDb2FunctionAdvanced.fxml";
@@ -897,6 +910,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case POSTGRESQL -> "/tabs/postgresql/procedure/shellPostgresqlProcedureAdvanced.fxml";
             case OPENGAUSS -> "/tabs/opengauss/procedure/shellOpenGaussProcedureAdvanced.fxml";
             case KINGBASE -> "/tabs/kingbase/procedure/shellKingbaseProcedureAdvanced.fxml";
+            case COCKROACHDB -> "/tabs/cockroachdb/procedure/shellCockroachDBProcedureAdvanced.fxml";
             case ORACLE -> "/tabs/oracle/procedure/shellOracleProcedureAdvanced.fxml";
             case SQLSERVER -> "/tabs/sqlserver/procedure/shellSqlServerProcedureAdvanced.fxml";
             case DB2 -> "/tabs/db2/procedure/shellDb2ProcedureAdvanced.fxml";
@@ -1171,6 +1185,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case POSTGRESQL -> "/tabs/postgresql/table/shellPostgresqlTableOptions.fxml";
             case OPENGAUSS -> "/tabs/opengauss/table/shellOpenGaussTableOptions.fxml";
             case KINGBASE -> "/tabs/kingbase/table/shellKingbaseTableOptions.fxml";
+            case COCKROACHDB -> "/tabs/cockroachdb/table/shellCockroachDBTableOptions.fxml";
             case ORACLE -> "/tabs/oracle/table/shellOracleTableOptions.fxml";
             case SQLSERVER -> "/tabs/sqlserver/table/shellSqlServerTableOptions.fxml";
             case DB2 -> "/tabs/db2/table/shellDb2TableOptions.fxml";
@@ -1204,6 +1219,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case POSTGRESQL -> "/tabs/postgresql/table/shellPostgresqlTableColumnExtra.fxml";
             case OPENGAUSS -> "/tabs/opengauss/table/shellOpenGaussTableColumnExtra.fxml";
             case KINGBASE -> "/tabs/kingbase/table/shellKingbaseTableColumnExtra.fxml";
+            case COCKROACHDB -> "/tabs/cockroachdb/table/shellCockroachDBTableColumnExtra.fxml";
             case ORACLE -> "/tabs/oracle/table/shellOracleTableColumnExtra.fxml";
             case SQLSERVER -> "/tabs/sqlserver/table/shellSqlServerTableColumnExtra.fxml";
             case DB2 -> "/tabs/db2/table/shellDb2TableColumnExtra.fxml";
@@ -1237,6 +1253,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case POSTGRESQL -> new PostgresqlTable();
             case OPENGAUSS -> new OpenGaussTable();
             case KINGBASE -> new KingbaseTable();
+            case COCKROACHDB -> new CockroachDBTable();
             case ORACLE -> new OracleTable();
             case SQLSERVER -> new SqlServerTable();
             case DB2 -> new Db2Table();
@@ -1270,6 +1287,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case POSTGRESQL -> new PostgresqlColumn();
             case OPENGAUSS -> new OpenGaussColumn();
             case KINGBASE -> new KingbaseColumn();
+            case COCKROACHDB -> new CockroachDBColumn();
             case ORACLE -> new OracleColumn();
             case SQLSERVER -> new SqlServerColumn();
             case DB2 -> new Db2Column();
@@ -1303,6 +1321,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case POSTGRESQL -> new PostgresqlIndex();
             case OPENGAUSS -> new OpenGaussIndex();
             case KINGBASE -> new KingbaseIndex();
+            case COCKROACHDB -> new CockroachDBIndex();
             case ORACLE -> new OracleIndex();
             case SQLSERVER -> new SqlServerIndex();
             case DB2 -> new Db2Index();
@@ -1336,6 +1355,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case POSTGRESQL -> new PostgresqlForeignKey();
             case OPENGAUSS -> new OpenGaussForeignKey();
             case KINGBASE -> new KingbaseForeignKey();
+            case COCKROACHDB -> new CockroachDBForeignKey();
             case ORACLE -> new OracleForeignKey();
             case SQLSERVER -> new SqlServerForeignKey();
             case DB2 -> new Db2ForeignKey();
@@ -1368,6 +1388,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case POSTGRESQL -> new PostgresqlTrigger();
             case OPENGAUSS -> new OpenGaussTrigger();
             case KINGBASE -> new KingbaseTrigger();
+            case COCKROACHDB -> new CockroachDBTrigger();
             case ORACLE -> new OracleTrigger();
             case SQLSERVER -> new SqlServerTrigger();
             case DB2 -> new Db2Trigger();
@@ -1400,6 +1421,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case POSTGRESQL -> new PostgresqlCheck();
             case OPENGAUSS -> new OpenGaussCheck();
             case KINGBASE -> new KingbaseCheck();
+            case COCKROACHDB -> new CockroachDBCheck();
             case ORACLE -> new OracleCheck();
             case SQLSERVER -> new SqlServerCheck();
             case DB2 -> new Db2Check();
@@ -1502,6 +1524,11 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
                 KingbaseForeignKey item = (KingbaseForeignKey) foreignKey;
                 item.setColumnList(columns);
                 item.setDbClient((ShellKingbaseClient) this.client());
+            }
+            case COCKROACHDB -> {
+                CockroachDBForeignKey item = (CockroachDBForeignKey) foreignKey;
+                item.setColumnList(columns);
+                item.setDbClient((ShellCockroachDBClient) this.client());
             }
             case ORACLE -> {
                 OracleForeignKey item = (OracleForeignKey) foreignKey;

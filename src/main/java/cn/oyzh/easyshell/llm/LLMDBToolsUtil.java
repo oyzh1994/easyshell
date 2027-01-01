@@ -15,6 +15,7 @@ import cn.oyzh.easyshell.query.oracle.ShellOracleQueryResult;
 import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryResult;
 import cn.oyzh.easyshell.query.opengauss.ShellOpenGaussQueryResult;
 import cn.oyzh.easyshell.query.kingbase.ShellKingbaseQueryResult;
+import cn.oyzh.easyshell.query.cockroachdb.ShellCockroachDBQueryResult;
 import cn.oyzh.easyshell.query.jdbc.ShellJdbcQueryResult;
 import cn.oyzh.easyshell.query.mongo.ShellMongoQueryResult;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryResult;
@@ -533,6 +534,11 @@ public final class LLMDBToolsUtil {
                 && kingbaseResult.getRecords() != null
                 && !kingbaseResult.getRecords().isEmpty()) {
             return formatRows(kingbaseResult.columnList(), kingbaseResult.getRecords(), result);
+        }
+        if (result instanceof ShellCockroachDBQueryResult cockroachDBResult
+                && cockroachDBResult.getRecords() != null
+                && !cockroachDBResult.getRecords().isEmpty()) {
+            return formatRows(cockroachDBResult.columnList(), cockroachDBResult.getRecords(), result);
         }
         if (result instanceof ShellMongoQueryResult mongoResult
                 && mongoResult.getRecords() != null

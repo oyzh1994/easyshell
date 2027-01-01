@@ -669,6 +669,16 @@
                             <Insets left="30" top="10"/>
                         </VBox.margin>
                     </InfoLabel>
+                    <InfoLabel text="CockroachDB Client">
+                        <VBox.margin>
+                            <Insets left="30" top="10"/>
+                        </VBox.margin>
+                    </InfoLabel>
+                    <FXHyperlink text="https://www.cockroachlabs.com/docs/">
+                        <VBox.margin>
+                            <Insets left="30" top="5"/>
+                        </VBox.margin>
+                    </FXHyperlink>
                     <FXHyperlink text="https://www.kingbase.com.cn/">
                         <VBox.margin>
                             <Insets left="30" top="5"/>

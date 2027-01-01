@@ -272,3 +272,32 @@ mvn -o -q surefire:test -Dtest='QuestdbClientIntegrationTest,QuestdbDataWorkflow
 | 2026-12-31 | QuestDB QA 能力矩阵 | `QuestdbQaMatrixTest` | **28 PASS / 0 FAIL / 7 SKIP** | 矩阵覆盖建表、17 种列类型、分区/TTL（7 DAYS 归一化为 1 WEEK）、WAL+DEDUP、DEDUP 同键保留末行、时序校验、DECIMAL 插入/记录页更新/条件比较、列增删改名改类型、SYMBOL 索引切换、WAL 切换与表改名、截断/克隆/SHOW CREATE/DROP、视图生命周期、EXPLAIN；7 个 SKIP 均为数据库能力限制：主键、独立索引对象、CHECK/FK、触发器/例程/序列/事件、表列注释、生成列/自增/默认值、`SET TYPE WAL` 即时回读（延迟转换） |
 | 2026-12-31 | QuestDB 回归基线（共享守卫与静态矩阵） | `QuestdbIntegrationArchitectureTest,I18nResourceIntegrityTest,ShellTreeArchitectureTest,DesignTabCompletionArchitectureTest,JdbcCompatManifestTest,ShellAddConnectGuidFxmlTest,ShellDriverFxmlTest,ShellProtocolDriverTest`；静态方言/组件矩阵 | 全 PASS（exit 0）；`QueryResultTabUiTest` 3 errors 为环境缺 `h2-2.5-or-later` 驱动（`DBDriverNotFoundException`），与 QuestDB 无关 | 12 个静态方言矩阵/核心类批量运行仅该环境错误；`mvn -o -q compile` exit 0；测试后 18812/18813 无监听、无残留 `qd_*` 表 |
 | 2026-12-31 | QuestDB 发现并修复的缺陷 | 探针 + 回归测试 | 2 项修复 | ① `QuestdbDdlUtil.tableSuffix` 关闭 WAL 时未输出 `BYPASS WAL`，服务端默认 `cairo.wal.enabled.default=true` 导致设计页关闭 WAL 仍建出 WAL 表；② DECIMAL 列 SQL 字面量输出裸小数（被 QuestDB 解析为 DOUBLE）报 `inconvertible types: DOUBLE -> DECIMAL`，且 `DECIMAL = '字符串'` 无匹配运算符；`ShellQuestdbDataUtil.literal(value, column)` 对 DECIMAL/NUMERIC 列统一输出 `CAST('值' AS DECIMAL(p,s))` 并接入导入/转储/传输/导出/记录页 SQL |
+
+### 2027-01-01 CockroachDB 专用协议接入
+
+真库环境：Docker 容器 `easyshell-cockroachdb`（镜像 `cockroachdb/cockroach:latest-v25.4`，实测 **v25.4.24 CCL**），
+宿主机端口 `26257->26257`（PostgreSQL 线协议/JDBC）与 `18080->8080`（DB Console HTTP），insecure 模式用户 `root`（空密码），
+默认库 `defaultdb`、默认模式 `public`，数据卷 `easyshell-cockroachdb-data`；驱动目录
+`~/.easyshell_dev/drivers/cockroachdb-jdbc-remote-42.7.15/{postgresql-42.7.15.jar,meta.json}`，
+驱动清单 `cockroachdb-jdbc`（`org.postgresql:postgresql:42.7.15`，`org.postgresql.Driver`，URL `jdbc:postgresql://{host}:{port}/{database}`，
+默认端口 26257，`standard` 专用协议，不在通用 JDBC 模板）。`docker/cockroachdb/` 包含 `docker-compose.yml`、`docker.txt`、`README.md`、`init.sql`；
+`init.sql` 通过 `docker exec -i easyshell-cockroachdb ./cockroach sql --insecure --database=defaultdb < init.sql` 连续执行两遍均 exit 0，
+`demo.t_item` 4 行、`demo.complex_types` 4 行、`demo.v_item` 3 行、`demo.v_complex_types` 4 行，`demo.fn_double(21)=42`，`demo.p_count_item(NULL)` 返回 4。
+
+专属测试与矩阵命令（Mac，Maven 与 Docker 需补 PATH）：
+
+```bash
+export PATH="$HOME/.m2/wrapper/dists/apache-maven-3.9.10-bin/53h08a94dg6djh6umvruv7q564/apache-maven-3.9.10/bin:$PATH"
+mvn -o -Dtest='CockroachDBClientContractIntegrationTest,CockroachDBRecordLiveTest,CockroachDBProcedureParamModeSqlTest,CockroachDBLLMToolsIntegrationTest,CockroachDBProtocolArchitectureTest,CockroachDBUiIntegrationTest' test
+mvn -o -Dtest='JdbcProtocolMatrixTest#cockroachdbProtocol,DataExtremeLiveMatrixTest#cockroachdbExtremeData,DataImportExportLiveMatrixTest#cockroachdbImportExport,DataTransportLiveMatrixTest#cockroachdbTransport,TableClearTruncateMatrixTest#cockroachdbClearTruncate' test
+```
+
+| 时间 | 范围 | 命令/用例 | 结果 | 备注 |
+| --- | --- | --- | --- | --- |
+| 2027-01-01 | CockroachDB 契约与记录真库 | `CockroachDBClientContractIntegrationTest`、`CockroachDBRecordLiveTest`、`CockroachDBProcedureParamModeSqlTest` | 契约 **17/17 PASS**；记录 **56 PASS / 0 FAIL / 3 SKIP**；参数模式测试 PASS | 契约覆盖连接/版本/多 schema/表视图列/索引/CHECK/FK/CRUD/DDL/克隆/模式改名/例程参数与克隆；记录覆盖分页、过滤、增改删、主键/无主键 rowid、序列、类型与边界值 |
+| 2027-01-01 | CockroachDB LLM 与架构 | `CockroachDBLLMToolsIntegrationTest`、`CockroachDBProtocolArchitectureTest` | LLM **5/5 PASS**；架构 **7/7 PASS** | 架构守卫覆盖专用协议声明不进通用 JDBC、方言/驱动/图标/连接表单/LLM 工具接线 |
+| 2027-01-01 | CockroachDB 真实 JavaFX GUI | `CockroachDBUiIntegrationTest` | **7/7 PASS** | 覆盖 glyph 与主页版本、树分组（无触发器，含 Types/Functions/Procedures/Sequences/Queries，表子分组 FIELD/INDEX/CHECK/FOREIGN_KEY）、表设计（生成列/IDENTITY/索引/检查/外键/隐藏 triggerTab）、记录页增改删（显式 IDENTITY、生成列自动计算、外键）、视图设计隐藏注释页签且记录只读、查询页执行、终端执行、索引设计加载/改名新建/同名 rebuild 部分索引/新建索引 |
+| 2027-01-01 | CockroachDB QA live 矩阵 | `JdbcProtocolMatrixTest#cockroachdbProtocol`、`DataExtremeLiveMatrixTest#cockroachdbExtremeData`、`DataImportExportLiveMatrixTest#cockroachdbImportExport`、`DataTransportLiveMatrixTest#cockroachdbTransport`、`TableClearTruncateMatrixTest#cockroachdbClearTruncate` | 9/0/0、11/0/0、23/2/0、14/0/0、7/0/0（PASS/SKIP/FAIL） | 极端数据含批量分页固定顺序、无主键 rowid、事务回滚；导入导出 2 个 SKIP 为通用限制；清空截断验证 TRUNCATE 后 IDENTITY 序列重置 |
+| 2027-01-01 | CockroachDB 真库修复 | 探针 + 接口/记录/GUI 测试 | 已修复并覆盖 | ① `isSupportFeature` 仅 CHECK 返回 true 且覆写 `isSupportTriggerFeature()` 返回 false；② `selectIndexes` 回填 `dbName`/`schema` 修复 GUI 重建 `DROP INDEX` 未限定 schema；③ `pg_am` `prefix` 映射 BTREE、`inverted` 映射 INVERTED，`showCreateTable` 与建改表输出 `CREATE INVERTED INDEX`（不带 `USING`）；④ `truncateTable` 使用 `TRUNCATE TABLE` 后按 `pg_attribute.attidentity IN ('a','d')` 显式 `SETVAL(PG_GET_SERIAL_SEQUENCE(?, ?), 1, false)`；⑤ `executeSqlRaw(name, sql)` 对非空 `name` 使用 `connection(name)` 修复 raw SQL search_path；⑥ 清理旧 SQLServer/过程告警注释；⑦ fx-db `DBIndexMethodComboBox` COCKROACHDB 仅保留 `""`/`BTREE`，`JdbcDriverUtil.inferType` 增 `crdb` 别名；⑧ 连接表单默认端口 26257、用户 root、库 defaultdb；⑨ `cockroachdb_tool.txt` 移除触发器创建指导 |
+| 2027-01-01 | CockroachDB 共享守卫与计数同步 | `ShellAddConnectGuidFxmlTest`、`QueryIndexScopeTest`、`ShellDriverFxmlTest`、`I18nResourceIntegrityTest` 等 | 全部 PASS | 引导页卡 54→55、DATABASE 28→29 并加入 `cockroachdb`；查询目标索引 26→27；驱动表单 proxy 78→80、jump 56→58；8 语言 i18n 同步 |
+| 2027-01-01 | CockroachDB 文档与容器清理 | `docker/cockroachdb/*`、`docker/README.md`、`docs/cockroachdb/requirements-and-design.md`、样式审计 | 已补齐；脚本两遍 exit 0 | 样式审计对新增 Java 目录 author/since/blank/fqref/override-doc/param 均为 0（新增文件 `@since 2027-01-01`）；容器已删除 `probe_db`，`SHOW SCHEMAS FROM defaultdb` 仅 `demo` 与系统模式；所有仓库改动保持未 commit / 未 push |

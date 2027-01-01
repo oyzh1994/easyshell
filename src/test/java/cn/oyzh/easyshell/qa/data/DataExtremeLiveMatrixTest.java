@@ -7,6 +7,7 @@ import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
+import cn.oyzh.easyshell.cockroachdb.ShellCockroachDBClient;
 import cn.oyzh.easyshell.greatsql.ShellGreatsqlClient;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellPrototype;
@@ -31,6 +32,7 @@ import cn.oyzh.easyshell.util.dolt.ShellDoltColumnUtil;
 import cn.oyzh.easyshell.util.dameng.ShellDamengColumnUtil;
 import cn.oyzh.easyshell.util.oceanbase.ShellOceanbaseColumnUtil;
 import cn.oyzh.easyshell.util.db2.ShellDb2ColumnUtil;
+import cn.oyzh.easyshell.util.cockroachdb.ShellCockroachDBColumnUtil;
 import cn.oyzh.easyshell.util.greatsql.ShellGreatsqlColumnUtil;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbColumnUtil;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlColumnUtil;
@@ -81,6 +83,7 @@ public class DataExtremeLiveMatrixTest {
         ShellIrisColumnUtil.init();
         IrisConditionUtil.ensureRegistered();
         ShellGreatsqlColumnUtil.init();
+        ShellCockroachDBColumnUtil.init();
         ShellSqlServerColumnUtil.init();
         ShellOpenGaussColumnUtil.init();
         ShellDb2ColumnUtil.init();
@@ -118,6 +121,23 @@ public class DataExtremeLiveMatrixTest {
                     "DROP SCHEMA IF EXISTS " + schema + " CASCADE",
                     "CREATE SCHEMA " + schema);
             run(client, new Lane("opengauss-live", DBDialect.OPENGAUSS, ep.database, schema, "\"", false, true));
+        } finally {
+            close(client, ep.database, "DROP SCHEMA IF EXISTS " + schema + " CASCADE");
+        }
+    }
+
+    @Test
+    public void cockroachdbExtremeData() throws Throwable {
+        Endpoint ep = endpoint("COCKROACHDB", "127.0.0.1", 26257, "root", "defaultdb");
+        Assume.assumeTrue("CockroachDB endpoint is not reachable", isReachable(ep.host, ep.port));
+        String schema = "easyshell_crdb_extreme_live";
+        ShellCockroachDBClient client = null;
+        try {
+            client = open(ep, ShellPrototype.COCKROACHDB, ShellCockroachDBClient::new);
+            recreateSchema(client, ep.database,
+                    "DROP SCHEMA IF EXISTS " + schema + " CASCADE",
+                    "CREATE SCHEMA " + schema);
+            run(client, new Lane("cockroachdb-live", DBDialect.COCKROACHDB, ep.database, schema, "\"", false, true));
         } finally {
             close(client, ep.database, "DROP SCHEMA IF EXISTS " + schema + " CASCADE");
         }

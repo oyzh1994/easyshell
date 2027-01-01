@@ -14,6 +14,7 @@ import cn.oyzh.easyshell.mysql.object.MysqlDatabase;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlDatabase;
 import cn.oyzh.easyshell.opengauss.object.OpenGaussDatabase;
 import cn.oyzh.easyshell.kingbase.object.KingbaseDatabase;
+import cn.oyzh.easyshell.cockroachdb.object.CockroachDBDatabase;
 import cn.oyzh.easyshell.sqlite.object.SQLiteDatabase;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerDatabase;
 import cn.oyzh.fx.db.DBDialect;
@@ -78,6 +79,15 @@ public final class ShellDBDatabaseInfoUtil {
             info.owner(kingbase.getOwner())
                     .encoding(kingbase.getEncoding())
                     .comment(kingbase.getComment())
+                    .details(join(details));
+        } else if (object instanceof CockroachDBDatabase cockroachDB) {
+            List<String> details = new ArrayList<>();
+            append(details, "collate", cockroachDB.getCollate());
+            append(details, "ctype", cockroachDB.getCtype());
+            append(details, "template", cockroachDB.isTemplate() ? "true" : null);
+            info.owner(cockroachDB.getOwner())
+                    .encoding(cockroachDB.getEncoding())
+                    .comment(cockroachDB.getComment())
                     .details(join(details));
         } else if (object instanceof SqlServerDatabase sqlServer) {
             info.owner(sqlServer.getOwner())

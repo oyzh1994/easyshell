@@ -49,6 +49,7 @@ import cn.oyzh.easyshell.ssh.ShellSSHClient;
 import cn.oyzh.easyshell.jdbc.ShellJdbcClient;
 import cn.oyzh.easyshell.opengauss.ShellOpenGaussClient;
 import cn.oyzh.easyshell.kingbase.ShellKingbaseClient;
+import cn.oyzh.easyshell.cockroachdb.ShellCockroachDBClient;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.hsqldb.ShellHsqldbClient;
@@ -198,6 +199,8 @@ public class ShellClientUtil {
             client = new ShellOpenGaussClient(connect);
         } else if (connect.isKingbaseType()) {
             client = new ShellKingbaseClient(connect);
+        } else if (connect.isCockroachDBType()) {
+            client = new ShellCockroachDBClient(connect);
         } else if (connect.isSqlServerType()) {
             client = new ShellSqlServerClient(connect);
         } else if (connect.isOracleType()) {

@@ -385,6 +385,8 @@ public class ShellIndexHelper {
             case POSTGRESQL -> StringUtil.equalsAnyIgnoreCase(m, "", "BTREE");
             case OPENGAUSS -> StringUtil.equalsAnyIgnoreCase(m, "", "BTREE");
             case KINGBASE -> StringUtil.equalsAnyIgnoreCase(m, "", "BTREE");
+            // CockroachDB：只有默认 BTREE 访问方法支持唯一索引，其他访问方法一律降级为默认 btree
+            case COCKROACHDB -> StringUtil.equalsAnyIgnoreCase(m, "", "BTREE");
             case SQLSERVER -> !m.contains("COLUMNSTORE");
             default -> true;
         };

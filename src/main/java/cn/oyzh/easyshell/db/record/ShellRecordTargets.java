@@ -105,6 +105,10 @@ import cn.oyzh.easyshell.opengauss.object.OpenGaussRecordFilter;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlRecordPrimaryKey;
 import cn.oyzh.easyshell.opengauss.object.OpenGaussRecordPrimaryKey;
 import cn.oyzh.easyshell.kingbase.object.KingbaseColumn;
+import cn.oyzh.easyshell.cockroachdb.object.CockroachDBColumn;
+import cn.oyzh.easyshell.cockroachdb.object.CockroachDBRecord;
+import cn.oyzh.easyshell.cockroachdb.object.CockroachDBRecordFilter;
+import cn.oyzh.easyshell.cockroachdb.object.CockroachDBRecordPrimaryKey;
 import cn.oyzh.easyshell.kingbase.object.KingbaseRecord;
 import cn.oyzh.easyshell.kingbase.object.KingbaseRecordFilter;
 import cn.oyzh.easyshell.kingbase.object.KingbaseRecordPrimaryKey;
@@ -270,6 +274,7 @@ public final class ShellRecordTargets {
             case POSTGRESQL -> new PostgresqlRecord(columns(columns));
             case OPENGAUSS -> new OpenGaussRecord(columns(columns));
             case KINGBASE -> new KingbaseRecord(columns(columns));
+            case COCKROACHDB -> new CockroachDBRecord(columns(columns));
             case SQLSERVER -> new SqlServerRecord(DBColumns.of(columns));
             case H2 -> new H2Record(columns(columns));
             case HSQLDB -> new HsqldbRecord(columns(columns));
@@ -308,6 +313,7 @@ public final class ShellRecordTargets {
             case POSTGRESQL -> new PostgresqlRecordFilter();
             case OPENGAUSS -> new OpenGaussRecordFilter();
             case KINGBASE -> new KingbaseRecordFilter();
+            case COCKROACHDB -> new CockroachDBRecordFilter();
             case SQLSERVER -> new SqlServerRecordFilter();
             case H2 -> new H2RecordFilter();
             case HSQLDB -> new HsqldbRecordFilter();
@@ -451,6 +457,11 @@ public final class ShellRecordTargets {
             key.init(c, r);
             return key;
         }
+        if (record instanceof CockroachDBRecord r && column instanceof CockroachDBColumn c) {
+            CockroachDBRecordPrimaryKey key = new CockroachDBRecordPrimaryKey();
+            key.init(c, r);
+            return key;
+        }
         if (record instanceof SqlServerRecord r && column instanceof SqlServerColumn c) {
             SqlServerRecordPrimaryKey key = new SqlServerRecordPrimaryKey();
             key.init(c, r);
@@ -558,6 +569,9 @@ public final class ShellRecordTargets {
             return c.getComment();
         }
         if (column instanceof KingbaseColumn c) {
+            return c.getComment();
+        }
+        if (column instanceof CockroachDBColumn c) {
             return c.getComment();
         }
         if (column instanceof SqlServerColumn c) {

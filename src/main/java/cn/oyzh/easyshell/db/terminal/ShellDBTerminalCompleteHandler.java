@@ -32,6 +32,7 @@ import cn.oyzh.easyshell.dameng.object.DamengView;
 import cn.oyzh.easyshell.db.data.adapter.PostgresqlDataAdapter;
 import cn.oyzh.easyshell.db.data.adapter.OpenGaussDataAdapter;
 import cn.oyzh.easyshell.db.data.adapter.KingbaseDataAdapter;
+import cn.oyzh.easyshell.db.data.adapter.CockroachDBDataAdapter;
 import cn.oyzh.easyshell.db.data.adapter.SqlServerDataAdapter;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.object.Db2Schema;
@@ -82,15 +83,19 @@ import cn.oyzh.easyshell.oracle.object.OracleView;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.opengauss.ShellOpenGaussClient;
 import cn.oyzh.easyshell.kingbase.ShellKingbaseClient;
+import cn.oyzh.easyshell.cockroachdb.ShellCockroachDBClient;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlSchema;
 import cn.oyzh.easyshell.opengauss.object.OpenGaussSchema;
 import cn.oyzh.easyshell.kingbase.object.KingbaseSchema;
+import cn.oyzh.easyshell.cockroachdb.object.CockroachDBSchema;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlTable;
 import cn.oyzh.easyshell.opengauss.object.OpenGaussTable;
 import cn.oyzh.easyshell.kingbase.object.KingbaseTable;
+import cn.oyzh.easyshell.cockroachdb.object.CockroachDBTable;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlView;
 import cn.oyzh.easyshell.opengauss.object.OpenGaussView;
 import cn.oyzh.easyshell.kingbase.object.KingbaseView;
+import cn.oyzh.easyshell.cockroachdb.object.CockroachDBView;
 import cn.oyzh.easyshell.query.firebird.ShellFirebirdQueryUtil;
 import cn.oyzh.easyshell.query.dameng.ShellDamengQueryUtil;
 import cn.oyzh.easyshell.query.db2.ShellDb2QueryUtil;
@@ -105,6 +110,7 @@ import cn.oyzh.easyshell.query.oracle.ShellOracleQueryUtil;
 import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryUtil;
 import cn.oyzh.easyshell.query.opengauss.ShellOpenGaussQueryUtil;
 import cn.oyzh.easyshell.query.kingbase.ShellKingbaseQueryUtil;
+import cn.oyzh.easyshell.query.cockroachdb.ShellCockroachDBQueryUtil;
 import cn.oyzh.easyshell.query.access.ShellAccessQueryUtil;
 import cn.oyzh.easyshell.query.questdb.ShellQuestdbQueryUtil;
 import cn.oyzh.easyshell.query.sqlite.ShellSqliteQueryUtil;
@@ -218,6 +224,7 @@ case "mysql", "mariadb", "tidb", "dolt", "greatsql", "oceanbase", "polardbx", "c
             case "postgresql" -> PostgresqlDataAdapter.scopeName(terminal.getDbName(), terminal.getSchema());
             case "opengauss" -> OpenGaussDataAdapter.scopeName(terminal.getDbName(), terminal.getSchema());
             case "kingbase" -> KingbaseDataAdapter.scopeName(terminal.getDbName(), terminal.getSchema());
+            case "cockroachdb" -> CockroachDBDataAdapter.scopeName(terminal.getDbName(), terminal.getSchema());
             case "sqlserver" -> SqlServerDataAdapter.scopeName(terminal.getDbName(), terminal.getSchema());
             case "iris" -> IrisDataAdapter.scopeName(terminal.getDbName(), terminal.getSchema());
             default -> null;
@@ -365,6 +372,14 @@ case "mysql", "mariadb", "tidb", "dolt", "greatsql", "oceanbase", "polardbx", "c
                     ShellKingbaseQueryUtil.useScope(c, scope);
                 }
             }
+            case "cockroachdb" -> {
+                ShellCockroachDBClient c = (ShellCockroachDBClient) client;
+                if (StringUtil.isBlank(scope)) {
+                    ShellCockroachDBQueryUtil.updateIndex(c);
+                } else {
+                    ShellCockroachDBQueryUtil.useScope(c, scope);
+                }
+            }
             case "sqlserver" -> {
                 ShellSqlServerClient c = (ShellSqlServerClient) client;
                 if (StringUtil.isBlank(scope)) {
@@ -474,6 +489,10 @@ case "mysql", "mariadb", "tidb", "dolt", "greatsql", "oceanbase", "polardbx", "c
                     names(ShellKingbaseQueryUtil.getSchemas(connectId), KingbaseSchema::getName, DBSqlQueryPromptCategory.DATABASE),
                     names(ShellKingbaseQueryUtil.getTables(connectId, scope), KingbaseTable::getName, DBSqlQueryPromptCategory.TABLE),
                     names(ShellKingbaseQueryUtil.getViews(connectId, scope), KingbaseView::getName, DBSqlQueryPromptCategory.VIEW));
+            case "cockroachdb" -> combine(
+                    names(ShellCockroachDBQueryUtil.getSchemas(connectId), CockroachDBSchema::getName, DBSqlQueryPromptCategory.DATABASE),
+                    names(ShellCockroachDBQueryUtil.getTables(connectId, scope), CockroachDBTable::getName, DBSqlQueryPromptCategory.TABLE),
+                    names(ShellCockroachDBQueryUtil.getViews(connectId, scope), CockroachDBView::getName, DBSqlQueryPromptCategory.VIEW));
             case "sqlserver" -> combine(
                     names(ShellSqlServerQueryUtil.getSchemas(connectId), SqlServerSchema::getName, DBSqlQueryPromptCategory.DATABASE),
                     names(ShellSqlServerQueryUtil.getTables(connectId, scope), SqlServerTable::getName, DBSqlQueryPromptCategory.TABLE),
