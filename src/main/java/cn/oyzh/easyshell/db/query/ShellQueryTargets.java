@@ -67,6 +67,13 @@ import cn.oyzh.easyshell.dameng.object.DamengRecordPrimaryKey;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.util.access.ShellAccessViewFactory;
 import cn.oyzh.easyshell.util.questdb.ShellQuestdbViewFactory;
+import cn.oyzh.easyshell.hive.object.HiveRecord;
+import cn.oyzh.easyshell.hive.object.HiveRecordPrimaryKey;
+import cn.oyzh.easyshell.query.hive.ShellHiveQueryEditor;
+import cn.oyzh.easyshell.query.hive.ShellHiveQueryUtil;
+import cn.oyzh.easyshell.trees.hive.database.ShellHiveDatabaseTreeItem;
+import cn.oyzh.easyshell.util.hive.ShellHiveViewFactory;
+import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.db.data.adapter.PostgresqlDataAdapter;
 import cn.oyzh.easyshell.db.data.adapter.OpenGaussDataAdapter;
 import cn.oyzh.easyshell.db.data.adapter.KingbaseDataAdapter;
@@ -1207,6 +1214,54 @@ public final class ShellQueryTargets {
                         exportTable.columns(result.columnList());
                         exportTable.setRecords(records(result));
                         ShellMysqlViewFactory.exportData(item.client(), result.dbName(), null, 1, exportTable);
+                    });
+        }
+        if (source instanceof ShellHiveDatabaseTreeItem item) {
+            return builder(item, DBDialect.HIVE, item.connectName(), item.dbName())
+                    .editor(ShellHiveQueryEditor::new)
+                    .executor(item::executeSql)
+                    .explainer(item::explainSql)
+                    .singleExecutor(item::executeSingleSql)
+                    .infoId(() -> item.connect().getId())
+                    .indexReady(indexReady(() -> ShellHiveQueryUtil.index(item.connect().getId()), null))
+                    .index(() -> ShellHiveQueryUtil.activateIndex(item.client()))
+                    .refreshIndex(() -> ShellHiveQueryUtil.refreshIndex(item.client()))
+                    .save(query -> {
+                        query.setDbName(item.dbName());
+                        query.setSchema(null);
+                        query.setIid(item.connect().getId());
+                        boolean result;
+                        if (query.isNew()) {
+                            result = ShellQueryStore.INSTANCE.insert(query);
+                            if (result) {
+                                item.getQueryTypeChild().addQuery(query);
+                            }
+                        } else {
+                            result = ShellQueryStore.INSTANCE.update(query);
+                        }
+                        return result;
+                    })
+                    .insert((record, result) -> {
+                        HiveRecord r = (HiveRecord) record;
+                        DBRecordInsertParam<HiveRecordPrimaryKey> param = new DBRecordInsertParam<>(item.dbName(), null);
+                        param.setRecord(r.getRecordData());
+                        param.setDbName(result.dbName());
+                        param.setTableName(result.tableName());
+                        item.client().insertRecord(param);
+                    })
+                    .update((record, result) -> {
+                        throw new ShellException("Hive does not support updating records");
+                    })
+                    .delete((record, result) -> {
+                        throw new ShellException("Hive does not support deleting records");
+                    })
+                    .export((result, name) -> {
+                        ShellDBDataExportTable exportTable = new ShellDBDataExportTable();
+                        exportTable.setSelected(true);
+                        exportTable.setName(StringUtil.isBlank(name) ? "query_result" : name);
+                        exportTable.columns(result.columnList());
+                        exportTable.setRecords(records(result));
+                        ShellHiveViewFactory.exportData(item.client(), result.dbName(), null, 1, exportTable);
                     });
         }
         if (source instanceof ShellClickhouseDatabaseTreeItem item) {
@@ -3361,7 +3416,7 @@ public final class ShellQueryTargets {
             return this.dialect == DBDialect.MYSQL || this.dialect == DBDialect.MARIADB || this.dialect == DBDialect.TIDB || this.dialect == DBDialect.DOLT
                     || this.dialect == DBDialect.GREATSQL || this.dialect == DBDialect.POLARDBX
                     || this.dialect == DBDialect.H2 || this.dialect == DBDialect.HSQLDB || this.dialect == DBDialect.SQLITE
-                    || this.dialect == DBDialect.JDBC || this.dialect == DBDialect.ACCESS || this.dialect == DBDialect.QUESTDB
+                    || this.dialect == DBDialect.JDBC || this.dialect == DBDialect.ACCESS || this.dialect == DBDialect.QUESTDB || this.dialect == DBDialect.HIVE
                     ? result.dbName() : result.schema();
         }
 

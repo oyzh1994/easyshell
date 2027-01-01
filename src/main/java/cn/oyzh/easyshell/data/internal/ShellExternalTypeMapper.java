@@ -56,6 +56,8 @@ final class ShellExternalTypeMapper {
             Map.entry("opengauss", new TypeSpec(ShellPrototype.OPENGAUSS, 5432)),
             Map.entry("firebird", new TypeSpec(ShellPrototype.FIREBIRD, 3050)),
             Map.entry("questdb", new TypeSpec(ShellPrototype.QUESTDB, 8812)),
+            Map.entry("hive", new TypeSpec(ShellPrototype.HIVE, 10000)),
+            Map.entry("hiveserver2", new TypeSpec(ShellPrototype.HIVE, 10000)),
             Map.entry("db2", new TypeSpec(ShellPrototype.DB2, 50000)),
             Map.entry("oceanbase", new TypeSpec(ShellPrototype.OCEANBASE, 2883)),
             Map.entry("oceanbase-mysql", new TypeSpec(ShellPrototype.OCEANBASE, 2883)),
@@ -207,6 +209,9 @@ final class ShellExternalTypeMapper {
         }
         if (key.contains("clickhouse")) {
             return TYPES.get("clickhouse");
+        }
+        if (key.contains("hive")) {
+            return TYPES.get("hive");
         }
         if (key.contains("cratedb") || key.contains("crate-jdbc")) {
             return TYPES.get("cratedb");

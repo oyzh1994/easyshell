@@ -1,0 +1,69 @@
+# Apache Hive Docker 环境
+
+以下命令在 `docker/hive` 目录执行。
+
+## 1. 拉取镜像
+
+```bash
+docker pull apache/hive:4.0.1
+```
+
+说明：
+
+- 镜像来自 Apache Hive 官方 `apache/hive:4.0.1`（实测 HiveServer2 `4.0.1 r3...`，约 1GB）；国内可经 `docker.m.daocloud.io/apache/hive:4.0.1` 拉取后 `docker tag` 为官方名。
+- 单容器内置 HiveServer2 与 Derby 元数据库（`HIVE_CUSTOM_CONF_DIR` 仅在启动参数中指定，无需挂载本地文件）。
+- HiveServer2 关闭了 `doAs`，JDBC 可用任意用户名连接；内置测试账号为 `hive`（密码空），默认库 `default`。
+- 表数据默认落在容器内 `/opt/hive/data` 对应的命名卷 `easyshell-hive-data`。
+
+## 2. 启动
+
+```bash
+docker compose -f docker-compose.yml up -d
+```
+
+说明：
+
+- 端口映射 `10000:10000`（HiveServer2 Thrift/JDBC）与 `10002:10002`（Web UI）。
+- 健康检查探测容器内 `127.0.0.1:10000` 端口，首次启动需等待约 30~60 秒变为 `healthy`。
+- 容器名 `easyshell-hive`，数据卷 `easyshell-hive-data`。
+
+## 3. 连接
+
+```text
+主机：127.0.0.1
+端口：10000
+数据库：default
+用户：hive
+密码：（空）
+JDBC URL：jdbc:hive2://127.0.0.1:10000/default
+驱动：org.apache.hive:hive-jdbc:4.0.1@standalone（org.apache.hive.jdbc.HiveDriver）
+本地开发驱动目录：~/.easyshell_dev/drivers/hive-jdbc-remote-4.0.1/{hive-jdbc-4.0.1-standalone.jar,meta.json}
+```
+
+- `drivers.json` 的 `hive-jdbc` 为 `standard` 专用协议条目，不进入通用 JDBC 兼容模板。
+- 本地驱动目录缺少 `meta.json` 时驱动注册中心不会识别，客户端连接报 `JDBC provider not installed: hive-jdbc`；测试目录需提供 `id=hive-jdbc`、`type=HIVE`、`protocols=["jdbc"]`、`version=4.0.1`、`driverClass=org.apache.hive.jdbc.HiveDriver`、`jarFile=hive-jdbc-4.0.1-standalone.jar`、`depFiles=[]`。
+
+## 4. 验证
+
+```bash
+docker exec easyshell-hive bash -lc 'beeline -u "jdbc:hive2://127.0.0.1:10000/default" -e "SELECT version();"'
+```
+
+或在 EasyShell 连接后执行：
+
+```sql
+SELECT version();
+SHOW DATABASES;
+SHOW TABLES;
+```
+
+说明：Hive 4 管理表默认翻译为 EXTERNAL（`TRANSLATED_TO_EXTERNAL`），`SHOW CREATE TABLE` 会返回 `CREATE EXTERNAL TABLE` 并带 `LOCATION`/`TBLPROPERTIES`；Hive JDBC 单条 `executeUpdate` 不支持语句末尾分号；无 `ORDER BY` 的 `LIMIT/OFFSET` 跨查询顺序不稳定，EasyShell 记录分页已自动追加稳定排序。
+
+## 5. 清理
+
+```bash
+docker compose -f docker-compose.yml down -v
+```
+
+- `-v` 会同时删除命名卷 `easyshell-hive-data` 及其中所有表/数据库数据。
+- 集成测试会在 `default` 库中自行创建并清理 `hn_*` 临时表/视图，不依赖 `init.sql`。

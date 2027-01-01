@@ -34,6 +34,7 @@ import cn.oyzh.easyshell.mongo.ShellMongoClient;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.tidb.ShellTidbClient;
 import cn.oyzh.easyshell.clickhouse.ShellClickhouseClient;
+import cn.oyzh.easyshell.hive.ShellHiveClient;
 import cn.oyzh.easyshell.tdengine.ShellTdengineClient;
 import cn.oyzh.easyshell.dolt.ShellDoltClient;
 import cn.oyzh.easyshell.greatsql.ShellGreatsqlClient;
@@ -911,7 +912,7 @@ public class ShellLLMTools implements LLMTools {
     @Tool(name = "create_connection",
             value = "Create and persist a new EasyShell connection without connecting to it. Existing connections are never modified or deleted.")
     public String createConnection(
-@P(name = "type", value = "Connection type: ssh, sftp, ftp, s3, webdav, ipmi, smb, local, telnet, serial, rlogin, rsh, mosh, rdp, vnc, mysql, mariadb, tidb, dolt, greatsql, clickhouse, tdengine, oceanbase, polardbx, dameng, firebird, questdb, oracle, sqlite, h2, hsqldb, derby, mongodb, redis, valkey, or zookeeper") String type,
+@P(name = "type", value = "Connection type: ssh, sftp, ftp, s3, webdav, ipmi, smb, local, telnet, serial, rlogin, rsh, mosh, rdp, vnc, mysql, mariadb, tidb, dolt, greatsql, clickhouse, tdengine, oceanbase, polardbx, dameng, firebird, questdb, hive, oracle, sqlite, h2, hsqldb, derby, mongodb, redis, valkey, or zookeeper") String type,
             @P(name = "name", value = "Display name for the new connection") String name,
             @P(name = "host", value = "Host or address. For SQLite use the database file path. Ignored for Local and Serial.") String host,
             @P(name = "port", value = "Port, ignored when the host already contains a port or for Local, Serial, and SQLite", required = false) Integer port,
@@ -2209,6 +2210,7 @@ public class ShellLLMTools implements LLMTools {
             case "dm", "dameng" -> "dameng";
             case "firebird", "fb" -> "firebird";
             case "questdb", "qdb" -> "questdb";
+            case "hive", "hiveserver2", "hs2" -> "hive";
             case "oracle" -> "oracle";
             case "sqlite" -> "sqlite";
             case "h2" -> "h2";
@@ -2411,6 +2413,7 @@ public class ShellLLMTools implements LLMTools {
                 || client instanceof ShellDamengClient
                 || client instanceof ShellFirebirdClient
                 || client instanceof ShellQuestdbClient
+                || client instanceof ShellHiveClient
                 || client instanceof ShellIrisClient
                 || client instanceof ShellDerbyClient
                 || client instanceof ShellOracleClient
@@ -2444,6 +2447,9 @@ public class ShellLLMTools implements LLMTools {
             }
             if (client instanceof ShellGreatsqlClient greatsqlClient) {
                 return greatsqlClient.selectVersion();
+            }
+            if (client instanceof ShellHiveClient hiveClient) {
+                return hiveClient.selectVersion();
             }
             if (client instanceof ShellClickhouseClient clickhouseClient) {
                 return clickhouseClient.selectVersion();

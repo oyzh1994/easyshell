@@ -55,6 +55,7 @@ docker ps --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'
 | Dolt | `docker compose -f docker/dolt/docker-compose.yml up -d`；`docker/dolt/docker.txt` | `127.0.0.1:13309`，`root / Dolt@2026`，库 `demo`（MySQL 协议，初始化脚本 `docker/dolt/init.sql`） |
 | openGauss / Kingbase / 达梦 | `docker/opengauss/docker.txt`、`docker/kingbase/docker.txt`、`docker/dameng/docker.txt` | `15434` / `15433` / `15237` |
 | QuestDB（本地 jar，非 Docker） | `/home/oyzh/.easyshell_dev/questdb-server/{root,root2}`（`questdb-10.4.0.jar`）；启动参数 `--add-exports=java.base/jdk.internal.vm=ALL-UNNAMED --enable-native-access=ALL-UNNAMED -jar questdb-10.4.0.jar -d .`（工作目录为各实例 root） | 源实例 http `19000` / PG `18812`；目标实例 http `19001` / PG `18813`；`easyshell / QuestDB@2026`，库 `qdb`；`root2/conf/server.conf` 需关闭 `line.tcp.enabled=false`、`http.min.enabled=false` |
+| Hive（Docker） | `docker/hive/docker.txt`、`docker/hive/docker-compose.yml` | `127.0.0.1:10000`（HiveServer2/JDBC），Web UI `10002`；账号 `hive` 空密码，库 `default`，容器 `easyshell-hive`，镜像 `apache/hive:4.0.1` |
 | SQL Server / DB2 | `docker/sqlserver/README.md`、`docker/db2/README.md` | `14333` / `15000`（DB2 首次启动约 5~10 分钟） |
 | Oracle | `docker/oracle/README.md` | 23c `31521`，11g `21521`；不提供 compose 时可走 README 的 `docker run` |
 | 文件协议（S3/SFTP/SMB/WebDAV） | `docker/s3/*.txt`、`docker/ssh/docker.txt`、`docker/smb/docker.txt`、`docker/ftp/docker.txt` | 测试端点默认值见 `qa/file/FileEndpoints.java` 或 `-Dfile.connects=<json>` |
@@ -299,3 +300,23 @@ mvn -o -q surefire:test -Dtest='QuestdbClientIntegrationTest,QuestdbDataWorkflow
 5. **工作区 LF 归一**：`core.autocrlf=true` 导致 Iris 源文件以 CRLF 检出无法通过 LF 守卫，已在工作区转换为 LF 并刷新索引 stat（无内容差异、无暂存内容），使 `IrisIntegrationArchitectureTest` 4/4 通过。
 
 环境说明：Docker Hub 及多个镜像源无法拉取 WebDAV/Telnet/VNC 镜像，相关协议改用本机真实协议服务（WsgiDAV Basic/Digest、自建 RFB 3.8/Telnet 服务）完成；WSL 真机 ConPTY 用例受宿主执行环境系统级 ConPTY 限制阻塞，已用原始 `CreatePseudoConsole` P/Invoke 与多 JDK 复现相同 `0x80070006`，并单独验证两台 WSL 发行版与 `ShellWslClient` 命令行路径正常。所有改动保持未提交，需发版负责人审查后提交。
+
+### 2027-01-01 Hive 专用协议接入
+
+真库环境：Docker 容器 `easyshell-hive`（`apache/hive:4.0.1`，HiveServer2 实测 `4.0.1 r3...`），宿主机端口 `10000->10000`（Thrift/JDBC）与 `10002->10002`（Web UI），数据卷 `easyshell-hive-data`；账号 `hive`（空密码），默认库 `default`。驱动 `org.apache.hive:hive-jdbc:4.0.1@standalone`（`org.apache.hive.jdbc.HiveDriver`），本地开发目录 `~/.easyshell_dev/drivers/hive-jdbc-remote-4.0.1/{hive-jdbc-4.0.1-standalone.jar,meta.json}`；`driver/drivers.json` 的 `hive-jdbc` 为 `standard` 专用协议，不在通用 JDBC 模板内。`docker/hive/` 含 `docker-compose.yml`、`docker.txt`；`docs/hive/requirements-and-design.md` 记录调研/设计与真库修正。
+
+```powershell
+docker compose -f docker/hive/docker-compose.yml up -d
+mvn -o -q '-Dtest=HiveIntegrationArchitectureTest,HiveClientIntegrationTest,HiveGuiIntegrationTest' test
+mvn -o -q '-Dtest=HiveQaMatrixTest' test
+mvn -o -q '-Dtest=HiveDataWorkflowIntegrationTest' test
+```
+
+| 时间 | 范围 | 命令/用例 | 结果 | 备注 |
+| --- | --- | --- | --- | --- |
+| 2027-01-01 | Hive 架构与方言接线 | `HiveIntegrationArchitectureTest`（6） | **6/6 PASS** | base `HiveSqlDialect`/词法反斜杠与反引号/无 `#` 注释、`DBDialect.HIVE` 支持库不支持 schema 按库连接、反引号包裹、`jdbc:hive2://` URL 推断、`ShellPrototype.HIVE`/`isHiveType`、`HiveSVGGlyph`+`/fx-svg/database/hive.svg`、`drivers.json` 非通用条目、about/guid/FXML 接线、28 个 Hive 专用类加载、8 语言 i18n 键、LLM 模板、无模板残留 |
+| 2027-01-01 | Hive 真库客户端与表/视图设计 | `HiveClientIntegrationTest`（4） | **4/4 PASS** | 连接/数据库；表设计（PARTITIONED BY、5 存储格式、LOCATION、DEFAULT、注释、ALTER、ORC 删列拒绝）；分区记录 append-only；视图生命周期；暴露并修复 `selectView`/`selectTable` 非 full 不加载详情、`DESCRIBE FORMATTED` 分区段/默认值解析 |
+| 2027-01-01 | Hive 真库数据工作流 | `HiveDataWorkflowIntegrationTest`（4 方法） | **4/4 PASS**（方法级） | 适配器注册/能力元数据；查询/表导出与 CSV/JSON 导入往返（分页 ORDER BY 稳定、insertBatch 去尾分号）；dump 含 DROP TABLE 并二次恢复；跨库表/视图传输（清空目标表 LOCATION、重写来源库限定符、同连接拒绝）；JSON 导入逐条约 40s，整类耗时较长 |
+| 2027-01-01 | Hive 真库 QA 能力矩阵 | `HiveQaMatrixTest` | **39 PASS / 0 FAIL / 8 SKIP** | 表基础/反引号标识符、17 类型覆盖与 ARRAY/MAP/STRUCT 读取、分区+5 存储格式+EXTERNAL+SHOW PARTITIONS、DEFAULT、ALTER 列（add/rename+widen/comment、TEXTFILE REPLACE COLUMNS 删列、ORC 删列拒绝、窄化拒绝）、截断/克隆/改名/SHOW CREATE/DROP、视图生命周期、数据库生命周期、append-only 记录、查询/EXPLAIN/非法 SQL/版本/库列表、不支持能力显式 SKIP；8 个 SKIP 为 Hive 能力限制（分区列 ALTER、ORC 删列、数据库 ALTER、UPDATE/DELETE、索引/约束/枚举、自增、主键强制、UNIONTYPE 空表结果集） |
+| 2027-01-01 | Hive 真实 JavaFX GUI/页面集成 | `HiveGuiIntegrationTest`（6） | **6/6 PASS** | Glyph/SVG 纯 path；主 Tab 契约；引导页 Hive 卡片；新增连接页默认值（端口 10000/用户 hive/库 default/超时 5/驱动代理跳板面板）与 `getHost` 校验；更新连接页加载；6 个 Hive 专用 FXML + 4 个共享设计/记录/查询 FXML 控制器；表选项 EXTERNAL/存储格式/LOCATION/表属性读写（暴露并修复 `fx:id=location` 与 FXMLLoader 保留属性冲突，改名 `storageLocation`；`FXCheckBox` 改 `prefHeight`）；字段扩展面板分区列/默认值（新建可切换、已有列只读展示且不回改）；真实 Hive 树（默认库 4 分组、表菜单≥10、视图菜单≥7、表记录只读+追加、视图记录只读）；查询目标 HIVE 方言/作用域/导出操作/查询结果只读/新增记录（暴露并修复 `ShellRecordTargets` 缺 HIVE 分支）/更新删除拒绝；终端目标 `ShellHiveTerminalPane` 与 token 分析器；补全索引激活包含表与视图 |
+| 2027-01-01 | Hive 代码质量与收尾 | `mvn -o -q -DskipTests test-compile`、`git diff --check`、共享守卫 | 共享守卫 36/36 PASS；`QueryIndexScopeTest` 查询目标硬编码计数 26→27 随 Hive 接入同步 | 全部改动保持未提交；详细约束见 `skills/database-integration-testing` Hive 专节 |

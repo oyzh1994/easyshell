@@ -31,6 +31,7 @@ import cn.oyzh.easyshell.util.tdengine.ShellTdengineViewFactory;
 import cn.oyzh.easyshell.util.cratedb.ShellCrateDBViewFactory;
 import cn.oyzh.easyshell.util.duckdb.ShellDuckdbViewFactory;
 import cn.oyzh.easyshell.util.questdb.ShellQuestdbViewFactory;
+import cn.oyzh.easyshell.util.hive.ShellHiveViewFactory;
 import cn.oyzh.easyshell.util.h2.ShellH2ViewFactory;
 import cn.oyzh.easyshell.util.hsqldb.ShellHsqldbViewFactory;
 import cn.oyzh.easyshell.util.derby.ShellDerbyViewFactory;
@@ -288,6 +289,11 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
         } else if (this.isQuestdbType()) {
             FXMenuItem transportData = MenuItemHelper.transportData(() -> {
                 ShellQuestdbViewFactory.transportData(this.value);
+            });
+            items.add(transportData);
+        } else if (this.isHiveType()) {
+            FXMenuItem transportData = MenuItemHelper.transportData(() -> {
+                ShellHiveViewFactory.transportData(this.value, null);
             });
             items.add(transportData);
         }
@@ -619,6 +625,15 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
     }
 
     /**
+     * Hive 类型
+     *
+     * @return 结果
+     */
+    public boolean isHiveType() {
+        return value.isHiveType();
+    }
+
+    /**
      * 是否MariaDB类型
      *
      * @return 结果
@@ -855,6 +870,8 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
             ShellViewFactory.updateTdengineConnect(this.value);
         } else if (this.isQuestdbType()) {
             ShellViewFactory.updateQuestdbConnect(this.value);
+        } else if (this.isHiveType()) {
+            ShellViewFactory.updateHiveConnect(this.value);
         } else if (this.isJdbcType()) {
             ShellViewFactory.updateJdbcConnect(this.value);
         } else if (this.isH2Type()) {

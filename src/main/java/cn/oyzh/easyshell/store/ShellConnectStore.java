@@ -387,6 +387,17 @@ public class ShellConnectStore extends JdbcStandardStore<ShellConnect> {
     }
 
     /**
+     * 加载hive类型连接
+     *
+     * @return hive类型连接
+     */
+    public List<ShellConnect> loadHiveType() {
+        SelectParam selectParam = new SelectParam();
+        List<ShellConnect> connects = super.selectList(selectParam);
+        return connects.stream().filter(ShellConnect::isHiveType).collect(Collectors.toList());
+    }
+
+    /**
      * 加载PostgreSQL类型
      *
      * @return PostgreSQL类型连接
@@ -550,6 +561,7 @@ public class ShellConnectStore extends JdbcStandardStore<ShellConnect> {
                 || connect.isDuckdbType()
                 || connect.isClickhouseType()
                 || connect.isCrateDBType()
+                || connect.isHiveType()
                 || connect.isTdengineType();
     }
 

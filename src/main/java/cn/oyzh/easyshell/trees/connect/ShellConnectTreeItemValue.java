@@ -192,6 +192,9 @@ public class ShellConnectTreeItemValue extends RichTreeItemValue {
         if (this.item().isQuestdbType()) {
             return Color.valueOf("#E4572E");
         }
+        if (this.item().isHiveType()) {
+            return Color.valueOf("#FDEE21");
+        }
         if (this.item().isJdbcType()) {
             return Color.valueOf("#0E7490");
         }

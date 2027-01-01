@@ -29,6 +29,7 @@ docker build -t rlogin-server -f rlogin.dockerfile .
 - CrateDB：`cratedb/docker.txt`（Compose：`cratedb/docker-compose.yml`，PostgreSQL 线协议端口 `15436`，HTTP 端口 `14200`，初始化脚本：`cratedb/init.sql`）
 - QuestDB：`questdb/docker.txt`（Compose：`questdb/docker-compose.yml`，PostgreSQL 线协议端口 18812，初始化脚本：`questdb/init.sql`）
 - Trino：`trino/docker.txt`（Compose：`trino/docker-compose.yml`，JDBC/HTTP 端口 18080，内置 memory/tpch catalog，初始化脚本：`trino/init.sql`）
+- Apache Hive：`hive/docker.txt`（Compose：`hive/docker-compose.yml`，HiveServer2/JDBC 端口 10000，Web UI 10002，镜像 `apache/hive:4.0.1`，账号 `hive` 空密码，库 `default`）
 - TDengine：`tdengine/docker.txt`（Compose：`tdengine/docker-compose.yml`，镜像 `3.3.6.0`，WebSocket 端口 16041，初始化脚本：`tdengine/init.sql`）
 - Apache Derby：`derby/docker.txt`（纯 Java 嵌入式，无容器，内存库 `jdbc:derby:memory:compat_it;create=true`，初始化脚本：`derby/init.sql`）
 - Microsoft Access：`access/access.txt`（UCanAccess 纯 Java 驱动、单文件库、无容器，初始化脚本：`access/init.sql`）

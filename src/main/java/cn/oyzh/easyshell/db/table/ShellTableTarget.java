@@ -16,6 +16,8 @@ import cn.oyzh.easyshell.db2.generator.table.Db2TableCreateSqlGenerator;
 import cn.oyzh.easyshell.firebird.generator.table.FirebirdTableAlertSqlGenerator;
 import cn.oyzh.easyshell.questdb.generator.table.QuestdbTableAlertSqlGenerator;
 import cn.oyzh.easyshell.questdb.generator.table.QuestdbTableCreateSqlGenerator;
+import cn.oyzh.easyshell.hive.generator.table.HiveTableCreateSqlGenerator;
+import cn.oyzh.easyshell.hive.generator.table.HiveTableAlertSqlGenerator;
 import cn.oyzh.easyshell.firebird.generator.table.FirebirdTableCreateSqlGenerator;
 import cn.oyzh.easyshell.iris.generator.table.IrisTableAlertSqlGenerator;
 import cn.oyzh.easyshell.iris.generator.table.IrisTableCreateSqlGenerator;
@@ -176,6 +178,9 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
         if (dialect == DBDialect.QUESTDB) {
             return "LONG";
         }
+        if (dialect == DBDialect.HIVE) {
+            return "STRING";
+        }
         if (dialect == DBDialect.DERBY) {
             return "VARCHAR(255)";
         }
@@ -334,6 +339,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
             case TDENGINE -> DBTableCreateSqlGenerator.generateSqlSingle(param, TdengineTableCreateSqlGenerator.class);
             case CRATEDB -> DBTableCreateSqlGenerator.generateSqlSingle(param, CrateDBTableCreateSqlGenerator.class);
             case QUESTDB -> DBTableCreateSqlGenerator.generateSqlSingle(param, QuestdbTableCreateSqlGenerator.class);
+            case HIVE -> DBTableCreateSqlGenerator.generateSqlSingle(param, HiveTableCreateSqlGenerator.class);
             default -> throw new UnsupportedOperationException("Unsupported table design dialect: " + this.getDialect());
         };
     }
@@ -372,6 +378,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
             case CRATEDB -> DBTableAlertSqlGenerator.generateSqlSingle(param, CrateDBTableAlertSqlGenerator.class);
             case TDENGINE -> DBTableAlertSqlGenerator.generateSqlSingle(param, TdengineTableAlertSqlGenerator.class);
             case QUESTDB -> DBTableAlertSqlGenerator.generateSqlSingle(param, QuestdbTableAlertSqlGenerator.class);
+            case HIVE -> DBTableAlertSqlGenerator.generateSqlSingle(param, HiveTableAlertSqlGenerator.class);
             default -> throw new UnsupportedOperationException("Unsupported table design dialect: " + this.getDialect());
         };
     }
@@ -504,6 +511,9 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
      * @return 是否支持
      */
     default boolean supportIndex(DBTable table) {
+        if (this.getDialect() == DBDialect.HIVE) {
+            return false;
+        }
         if (this.getDialect() != DBDialect.TDENGINE) {
             return true;
         }
@@ -516,7 +526,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
      * @return 是否支持
      */
     default boolean supportCheck() {
-        if (this.getDialect() == DBDialect.QUESTDB) {
+        if (this.getDialect() == DBDialect.QUESTDB || this.getDialect() == DBDialect.HIVE) {
             return false;
         }
         return this.isSupportCheckFeature();
@@ -531,7 +541,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
      * @return 是否支持
      */
     default boolean supportIndex() {
-        return this.getDialect() != DBDialect.QUESTDB;
+        return this.getDialect() != DBDialect.QUESTDB && this.getDialect() != DBDialect.HIVE;
     }
 
     /**
@@ -547,7 +557,8 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
         return dialect != DBDialect.CLICKHOUSE
                 && dialect != DBDialect.TDENGINE
                 && dialect != DBDialect.CRATEDB
-                && dialect != DBDialect.QUESTDB;
+                && dialect != DBDialect.QUESTDB
+                && dialect != DBDialect.HIVE;
     }
 
     /**
@@ -565,7 +576,8 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
                 || dialect == DBDialect.CLICKHOUSE
                 || dialect == DBDialect.CRATEDB
                 || dialect == DBDialect.TDENGINE
-                || dialect == DBDialect.QUESTDB) {
+                || dialect == DBDialect.QUESTDB
+                || dialect == DBDialect.HIVE) {
             return false;
         }
         if (dialect == DBDialect.DUCKDB) {
