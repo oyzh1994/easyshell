@@ -2,6 +2,8 @@ package cn.oyzh.easyshell.db.terminal;
 
 import cn.oyzh.easyshell.query.cratedb.ShellCrateDBQueryUtil;
 import cn.oyzh.easyshell.cratedb.ShellCrateDBClient;
+import cn.oyzh.easyshell.phoenix.ShellPhoenixClient;
+import cn.oyzh.easyshell.query.phoenix.ShellPhoenixQueryUtil;
 import cn.oyzh.easyshell.iris.ShellIrisClient;
 import cn.oyzh.easyshell.iris.object.IrisSchema;
 import cn.oyzh.easyshell.iris.object.IrisTable;
@@ -220,7 +222,7 @@ public class ShellDBTerminalCompleteHandler implements TerminalCompleteHandler<D
     private String scope(DBTerminalPane terminal) {
         return switch (terminal.terminalName()) {
 case "mysql", "mariadb", "tidb", "dolt", "greatsql", "oceanbase", "polardbx", "clickhouse", "tdengine", "cratedb" -> terminal.getDbName();
-            case "dameng", "db2", "oracle", "firebird" -> terminal.getSchema();
+            case "dameng", "db2", "oracle", "firebird", "phoenix" -> terminal.getSchema();
             case "postgresql" -> PostgresqlDataAdapter.scopeName(terminal.getDbName(), terminal.getSchema());
             case "opengauss" -> OpenGaussDataAdapter.scopeName(terminal.getDbName(), terminal.getSchema());
             case "kingbase" -> KingbaseDataAdapter.scopeName(terminal.getDbName(), terminal.getSchema());
@@ -396,6 +398,7 @@ case "mysql", "mariadb", "tidb", "dolt", "greatsql", "oceanbase", "polardbx", "c
             case "duckdb" -> ShellDuckdbQueryUtil.updateIndex((ShellDuckdbClient) client);
             case "cratedb" -> ShellCrateDBQueryUtil.updateIndex((ShellCrateDBClient) client);
             case "questdb" -> ShellQuestdbQueryUtil.updateIndex((ShellQuestdbClient) client);
+            case "phoenix" -> ShellPhoenixQueryUtil.updateIndex((ShellPhoenixClient) client);
             case "clickhouse" -> {
                 ShellClickhouseClient c = (ShellClickhouseClient) client;
                 if (StringUtil.isBlank(scope)) {
@@ -525,6 +528,10 @@ case "mysql", "mariadb", "tidb", "dolt", "greatsql", "oceanbase", "polardbx", "c
                     names(ShellQuestdbQueryUtil.getDatabases(connectId), Function.identity(), DBSqlQueryPromptCategory.DATABASE),
                     names(ShellQuestdbQueryUtil.getTables(connectId), Function.identity(), DBSqlQueryPromptCategory.TABLE),
                     names(ShellQuestdbQueryUtil.getViews(connectId), Function.identity(), DBSqlQueryPromptCategory.VIEW));
+            case "phoenix" -> combine(
+                    names(ShellPhoenixQueryUtil.getDatabases(connectId), Function.identity(), DBSqlQueryPromptCategory.DATABASE),
+                    names(ShellPhoenixQueryUtil.getTables(connectId), Function.identity(), DBSqlQueryPromptCategory.TABLE),
+                    names(ShellPhoenixQueryUtil.getViews(connectId), Function.identity(), DBSqlQueryPromptCategory.VIEW));
             case "clickhouse" -> combine(
                     names(ShellClickhouseQueryUtil.getDatabases(connectId), Function.identity(), DBSqlQueryPromptCategory.DATABASE),
                     names(ShellClickhouseQueryUtil.getTables(connectId), Function.identity(), DBSqlQueryPromptCategory.TABLE),

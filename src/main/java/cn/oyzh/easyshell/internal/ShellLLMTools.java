@@ -5,6 +5,7 @@ import cn.oyzh.common.dto.Project;
 import cn.oyzh.common.log.JulUtil;
 import cn.oyzh.easyshell.ShellConst;
 import cn.oyzh.easyshell.firebird.ShellFirebirdClient;
+import cn.oyzh.easyshell.phoenix.ShellPhoenixClient;
 import cn.oyzh.easyshell.questdb.ShellQuestdbClient;
 import cn.oyzh.easyshell.iris.ShellIrisClient;
 import cn.oyzh.easyshell.derby.ShellDerbyClient;
@@ -912,7 +913,7 @@ public class ShellLLMTools implements LLMTools {
     @Tool(name = "create_connection",
             value = "Create and persist a new EasyShell connection without connecting to it. Existing connections are never modified or deleted.")
     public String createConnection(
-@P(name = "type", value = "Connection type: ssh, sftp, ftp, s3, webdav, ipmi, smb, local, telnet, serial, rlogin, rsh, mosh, rdp, vnc, mysql, mariadb, tidb, dolt, greatsql, clickhouse, tdengine, oceanbase, polardbx, dameng, firebird, questdb, oracle, sqlite, h2, hsqldb, derby, mongodb, redis, valkey, or zookeeper") String type,
+@P(name = "type", value = "Connection type: ssh, sftp, ftp, s3, webdav, ipmi, smb, local, telnet, serial, rlogin, rsh, mosh, rdp, vnc, mysql, mariadb, tidb, dolt, greatsql, clickhouse, tdengine, oceanbase, polardbx, dameng, firebird, questdb, phoenix, oracle, sqlite, h2, hsqldb, derby, mongodb, redis, valkey, or zookeeper") String type,
             @P(name = "name", value = "Display name for the new connection") String name,
             @P(name = "host", value = "Host or address. For SQLite use the database file path. Ignored for Local and Serial.") String host,
             @P(name = "port", value = "Port, ignored when the host already contains a port or for Local, Serial, and SQLite", required = false) Integer port,
@@ -2210,6 +2211,7 @@ public class ShellLLMTools implements LLMTools {
             case "dm", "dameng" -> "dameng";
             case "firebird", "fb" -> "firebird";
             case "questdb", "qdb" -> "questdb";
+            case "phoenix", "apachephoenix" -> "phoenix";
             case "oracle" -> "oracle";
             case "sqlite" -> "sqlite";
             case "h2" -> "h2";
@@ -2412,6 +2414,7 @@ public class ShellLLMTools implements LLMTools {
                 || client instanceof ShellDamengClient
                 || client instanceof ShellFirebirdClient
                 || client instanceof ShellQuestdbClient
+                || client instanceof ShellPhoenixClient
                 || client instanceof ShellIrisClient
                 || client instanceof ShellDerbyClient
                 || client instanceof ShellOracleClient
@@ -2479,6 +2482,9 @@ public class ShellLLMTools implements LLMTools {
             }
             if (client instanceof ShellQuestdbClient questdbClient) {
                 return questdbClient.selectVersion();
+            }
+            if (client instanceof ShellPhoenixClient phoenixClient) {
+                return phoenixClient.selectVersion();
             }
             if (client instanceof ShellMongoClient mongoClient) {
                 return mongoClient.selectVersion();

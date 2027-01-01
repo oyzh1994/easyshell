@@ -1,7 +1,9 @@
 package cn.oyzh.easyshell.db.terminal;
 
 import cn.oyzh.easyshell.terminal.cratedb.ShellCrateDBTerminalPane;
+import cn.oyzh.easyshell.terminal.phoenix.ShellPhoenixTerminalPane;
 import cn.oyzh.easyshell.cratedb.ShellCrateDBClient;
+import cn.oyzh.easyshell.phoenix.ShellPhoenixClient;
 import cn.oyzh.easyshell.iris.ShellIrisClient;
 import cn.oyzh.easyshell.terminal.iris.IrisTerminalPane;
 import cn.oyzh.easyshell.access.ShellAccessClient;
@@ -294,6 +296,12 @@ public final class ShellTerminalTargets {
                 if (item.getDialect() == DBDialect.ACCESS) {
                     ShellAccessTerminalPane pane = new ShellAccessTerminalPane();
                     pane.init((ShellAccessClient) client, scope);
+                    return finish(pane);
+                }
+                // Phoenix：模式终端
+                if (item.getDialect() == DBDialect.PHOENIX) {
+                    ShellPhoenixTerminalPane pane = new ShellPhoenixTerminalPane();
+                    pane.init((ShellPhoenixClient) client, scope);
                     return finish(pane);
                 }
                 // CrateDB：模式终端

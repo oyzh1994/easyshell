@@ -779,6 +779,33 @@
 			"artifacts": []
 		},
 		{
+			"id": "phoenix-jdbc",
+			"name": "Apache Phoenix",
+			"type": "PHOENIX",
+			"protocols": [
+				"jdbc"
+			],
+			"tags": [
+				"standard"
+			],
+			"aliases": [
+				"phoenix",
+				"apachephoenix"
+			],
+			"maven": "org.apache.phoenix:phoenix-queryserver-client:6.0.0",
+			"latestVersion": "6.0.0",
+			"jarFile": "phoenix-queryserver-client-6.0.0.jar",
+			"driverClass": "org.apache.phoenix.queryserver.client.Driver",
+			"urlPatterns": [
+				"jdbc:phoenix:thin:url=http://{host}:{port};serialization=PROTOBUF"
+			],
+			"defaultPort": 8765,
+			"license": "Apache-2.0",
+			"autoDownload": true,
+			"dependencyMode": "declared",
+			"artifacts": []
+		},
+		{
 			"id": "hsqldb-jdbc",
 			"name": "HSQLDB (JDBC)",
 			"type": "HSQLDB",

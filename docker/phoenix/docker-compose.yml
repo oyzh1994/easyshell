@@ -1,0 +1,27 @@
+name: easyshell-phoenix
+
+services:
+  phoenix:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: easyshell/phoenix:5.3.1
+    container_name: easyshell-phoenix
+    hostname: phoenix
+    ports:
+      - "18765:8765"
+    environment:
+      HBASE_HEAPSIZE: 1024M
+    volumes:
+      - easyshell-phoenix-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8765 && test -f /data/.easyshell-initialized'"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+    restart: unless-stopped
+
+volumes:
+  easyshell-phoenix-data:
+    name: easyshell-phoenix-data

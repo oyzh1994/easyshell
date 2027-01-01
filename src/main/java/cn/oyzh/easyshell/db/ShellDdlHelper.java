@@ -845,7 +845,7 @@ public class ShellDdlHelper {
             // Access/Jet 与 UCanAccess 标识符上限 64，留出历史重命名余量按 60 截断
             case ACCESS -> 60;
             case HSQLDB -> 128;
-            case H2, SQLITE, DUCKDB, CLICKHOUSE, TDENGINE, CRATEDB -> 255;
+            case H2, SQLITE, DUCKDB, CLICKHOUSE, TDENGINE, CRATEDB, PHOENIX -> 255;
             default -> 128;
         };
     }

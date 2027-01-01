@@ -1,6 +1,10 @@
 package cn.oyzh.easyshell.db.record;
 
 import cn.oyzh.easyshell.cratedb.object.CrateDBColumn;
+import cn.oyzh.easyshell.phoenix.object.PhoenixColumn;
+import cn.oyzh.easyshell.phoenix.object.PhoenixRecord;
+import cn.oyzh.easyshell.phoenix.object.PhoenixRecordFilter;
+import cn.oyzh.easyshell.phoenix.object.PhoenixRecordPrimaryKey;
 import cn.oyzh.easyshell.cratedb.object.CrateDBRecord;
 import cn.oyzh.easyshell.cratedb.object.CrateDBRecordFilter;
 import cn.oyzh.easyshell.cratedb.object.CrateDBRecordPrimaryKey;
@@ -287,6 +291,7 @@ public final class ShellRecordTargets {
             case TDENGINE -> new TdengineRecord(columns(columns));
             case CRATEDB -> new CrateDBRecord(columns(columns));
             case QUESTDB -> new QuestdbRecord(columns(columns));
+            case PHOENIX -> new PhoenixRecord(columns(columns));
             default -> null;
         };
     }
@@ -326,6 +331,7 @@ public final class ShellRecordTargets {
             case CRATEDB -> new CrateDBRecordFilter();
             case TDENGINE -> new TdengineRecordFilter();
             case QUESTDB -> new QuestdbRecordFilter();
+            case PHOENIX -> new PhoenixRecordFilter();
             default -> null;
         };
     }
@@ -512,6 +518,11 @@ public final class ShellRecordTargets {
             key.init(column, r);
             return key;
         }
+        if (record instanceof PhoenixRecord r && column != null) {
+            PhoenixRecordPrimaryKey key = new PhoenixRecordPrimaryKey();
+            key.init(column, r);
+            return key;
+        }
         if (record instanceof TdengineRecord r && column instanceof TdengineColumn c) {
             TdengineRecordPrimaryKey key = new TdengineRecordPrimaryKey();
             key.init(c, r);
@@ -587,6 +598,9 @@ public final class ShellRecordTargets {
             return null;
         }
         if (column instanceof IrisColumn c) {
+            return c.getComment();
+        }
+        if (column instanceof PhoenixColumn c) {
             return c.getComment();
         }
         return null;
