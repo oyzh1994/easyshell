@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.controller.docker;
 
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.ssh.docker.ShellDockerExec;
+import cn.oyzh.easyshell.ssh.container.AbstractShellContainerExec;
 import cn.oyzh.easyshell.ssh.docker.ShellDockerResource;
 import cn.oyzh.fx.plus.gui.text.field.DecimalTextField;
 import cn.oyzh.fx.plus.gui.text.field.NumberTextField;
@@ -74,7 +74,7 @@ public class ShellDockerResourceController extends StageController {
     /**
      * exec对象
      */
-    private ShellDockerExec exec = null;
+    private AbstractShellContainerExec exec = null;
 
     /**
      * 容器id
@@ -121,7 +121,7 @@ public class ShellDockerResourceController extends StageController {
             resource.setCpuShares(cpuShares);
             resource.setNanoCpus((long) (nanoCpus * 1000000000L));
             resource.setCpuPeriod((long) cpuPeriod * 1000);
-            String output = this.exec.docker_update(resource, this.containerId);
+            String output = this.exec.update(resource, this.containerId);
             if (JulLog.isInfoEnabled()) {
                 JulLog.info("docker update result: {}", output);
             }

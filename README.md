@@ -23,7 +23,7 @@ EasyShell 将它们织入同一处——连接、洞察、执行，尽在一屏�
 
 <div align="center">
 
-|        36 类协议          |        3 大平台         |  1 个窗口  |
+|        54 类协议          |        3 大平台         |  1 个窗口  |
 |:-------------------------:|:-----------------------:|:----------:|
 | 终端 · 文件 · 数据 · 远端 | Windows · macOS · Linux | 所见即所达 |
 
@@ -31,9 +31,9 @@ EasyShell 将它们织入同一处——连接、洞察、执行，尽在一屏�
 
 ## 所能
 
-**连接**　SSH、Telnet、RLogin、Rsh、Mosh、WSL、串口、IPMI 与本地终端；SFTP、FTP、SMB、WebDAV、S3；RDP 与 VNC。
+**连接**　SSH、Telnet、RLogin、Rsh、Mosh、WSL、串口、IPMI 与本地终端；SFTP、FTP、SMB、WebDAV、S3（含 MinIO、OSS、COS、OBS）；RDP 与 VNC。
 
-**数据**　MySQL、PostgreSQL、Oracle、SQL Server、MongoDB、MariaDB、PolarDB-X、达梦、SQLite、H2；Redis、Valkey、ZooKeeper；HTTP 请求集、密钥与代码片段。
+**数据**　MySQL、MariaDB、TiDB、Dolt、GreatSQL、OceanBase、PolarDB-X、PostgreSQL、OpenGauss、Kingbase、Oracle、SQL Server、DB2、达梦、IRIS、Firebird、Derby、HSQLDB、H2、SQLite、Access、DuckDB、ClickHouse、CrateDB、TDengine、QuestDB、MongoDB 与通用 JDBC；Redis、Valkey、ZooKeeper、etcd、MQTT；HTTP 请求集、密钥与代码片段。
 
 **智能**　AI 原生。Agent 编排、MCP 服务与 Skill 扩展贯通本地与各类协议——以自然语言查询数据、诊断容器、读写文件。
 
@@ -65,7 +65,7 @@ EasyShell 将它们织入同一处——连接、洞察、执行，尽在一屏�
 <td align="center" width="50%"><b>AI 助手 · 交互式确认</b><br><img src="resource/screenshot/llm2.png" width="430"></td>
 </tr>
 <tr>
-<td align="center" colspan="2"><b>新建连接 · 36 类协议，一步到位</b><br><img src="resource/screenshot/connect1.png" width="430"></td>
+<td align="center" colspan="2"><b>新建连接 · 54 类协议，一步到位</b><br><img src="resource/screenshot/connect1.png" width="430"></td>
 </tr>
 </table>
 

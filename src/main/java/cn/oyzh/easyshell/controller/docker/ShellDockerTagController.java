@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.controller.docker;
 
 import cn.oyzh.easyshell.event.ShellEventUtil;
-import cn.oyzh.easyshell.ssh.docker.ShellDockerExec;
+import cn.oyzh.easyshell.ssh.container.AbstractShellContainerExec;
 import cn.oyzh.easyshell.ssh.docker.ShellDockerImage;
 import cn.oyzh.easyshell.ssh.docker.ShellDockerTag;
 import cn.oyzh.fx.plus.gui.text.area.ReadOnlyTextArea;
@@ -51,7 +51,7 @@ public class ShellDockerTagController extends StageController {
     /**
      * exec对象
      */
-    private ShellDockerExec exec;
+    private AbstractShellContainerExec exec;
 
     /**
      * 镜像
@@ -89,7 +89,7 @@ public class ShellDockerTagController extends StageController {
      */
     private void updatePreview() {
         ShellDockerTag tag = this.initParam();
-        String cmd = this.exec.docker_tag_cmd(tag);
+        String cmd = this.exec.tagCmd(tag);
         this.preview.text(cmd);
     }
 
@@ -116,7 +116,7 @@ public class ShellDockerTagController extends StageController {
     private void run() {
         try {
             ShellDockerTag tag = this.initParam();
-            this.exec.docker_tag(tag);
+            this.exec.tag(tag);
             ShellEventUtil.imageTag(this.exec);
             this.closeWindow();
         } catch (Exception ex) {

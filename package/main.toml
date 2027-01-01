@@ -150,6 +150,9 @@ add-modules = [
     # JDBC 驱动可能通过 Charset.forName 动态加载 GB18030、EUC-KR、BIG5；
     # jdeps 无法从字符串常量推断这些编码，必须显式保留 jdk.charsets。
     "jdk.charsets",
+    # macOS 内存模式在运行期通过 HotSpotDiagnosticMXBean 动态收紧堆缩容阈值并触发空闲堆区归还内核，
+    # 该类位于 jdk.management 模块（不属于 java.management），需显式保留。
+    "jdk.management",
     "jdk.unsupported"
 ]
 

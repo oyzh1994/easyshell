@@ -1,14 +1,17 @@
 package cn.oyzh.easyshell.tabs.ssh.docker;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.ssh.ShellSSHClient;
-import cn.oyzh.easyshell.ssh.docker.ShellDockerExec;
-import cn.oyzh.easyshell.tabs.ssh.ShellSSHDockerTabController;
+import cn.oyzh.easyshell.ssh.container.AbstractShellContainerExec;
+import cn.oyzh.easyshell.tabs.ssh.container.ShellSSHContainerEngineTabController;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.ShellViewFactory;
+import cn.oyzh.fx.plus.controls.button.FXButton;
+import cn.oyzh.fx.plus.controls.tab.FXTab;
 import cn.oyzh.fx.plus.gui.tabs.SubTabController;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.window.StageManager;
-import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.fxml.FXML;
 
@@ -20,9 +23,63 @@ import javafx.fxml.FXML;
  */
 public class ShellSSHDockerExtraTabController extends SubTabController {
 
+    /**
+     * 根节点
+     */
+    @FXML
+    private FXTab root;
+
+    /**
+     * 重启按钮
+     */
+    @FXML
+    private FXButton restartButton;
+
+    /**
+     * 查看信息按钮
+     */
+    @FXML
+    private FXButton infoButton;
+
+    /**
+     * 查看版本按钮
+     */
+    @FXML
+    private FXButton versionButton;
+
+    /**
+     * 修剪容器按钮
+     */
+    @FXML
+    private FXButton pruneContainerButton;
+
+    /**
+     * 修剪镜像按钮
+     */
+    @FXML
+    private FXButton pruneImageButton;
+
+    /**
+     * 修剪数据卷按钮
+     */
+    @FXML
+    private FXButton pruneVolumeButton;
+
+    /**
+     * 修剪网络按钮
+     */
+    @FXML
+    private FXButton pruneNetworkButton;
+
+    /**
+     * 查看Compose版本按钮
+     */
+    @FXML
+    private FXButton composeVersionButton;
+
     @Override
-    public ShellSSHDockerTabController parent() {
-        return (ShellSSHDockerTabController) super.parent();
+    public ShellSSHContainerEngineTabController parent() {
+        return (ShellSSHContainerEngineTabController) super.parent();
     }
 
     /**
@@ -34,27 +91,50 @@ public class ShellSSHDockerExtraTabController extends SubTabController {
         return this.parent().getClient();
     }
 
+    @Override
+    public void onTabInit(FXTab tab) {
+        super.onTabInit(tab);
+        this.updateButtonText();
+        this.root.selectedProperty().addListener((observableValue, aBoolean, t1) -> {
+            if (t1 && this.client() != null) {
+                boolean supported = this.parent().getExec().supportsEngineRestart();
+                this.restartButton.visible(supported);
+                this.restartButton.managed(supported);
+            }
+        });
+    }
+
+    /**
+     * 更新按钮文案
+     */
+    private void updateButtonText() {
+        String engine = this.parent().getEngineName();
+        this.infoButton.text(ShellI18nHelper.containerViewInfo(engine));
+        this.versionButton.text(ShellI18nHelper.containerViewVersion(engine));
+        this.pruneContainerButton.text(ShellI18nHelper.containerPruneContainer());
+        this.pruneImageButton.text(ShellI18nHelper.containerPruneImage());
+        this.pruneVolumeButton.text(ShellI18nHelper.containerPruneVolume());
+        this.pruneNetworkButton.text(ShellI18nHelper.containerPruneNetwork());
+        this.composeVersionButton.text(ShellI18nHelper.containerComposeVersion(engine));
+        this.restartButton.text(ShellI18nHelper.containerRestartService(engine));
+    }
+
     /**
      * docker信息
      */
     @FXML
     private void dockerInfo() {
-        ShellDockerExec exec = this.client().dockerExec();
+        AbstractShellContainerExec exec = this.parent().getExec();
         StageManager.showMask(this.getWindow(), () -> {
             try {
-                String output = exec.docker_info();
+                String output = exec.info();
                 if (StringUtil.isBlank(output)) {
                     MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
                 } else {
-//                    FXUtil.runLater(() -> {
-//                        StageAdapter adapter = StageManager.parseStage(ShellDockerInfoController.class);
-//                        adapter.setProp("info", output);
-//                        adapter.display();
-//                    });
                     ShellViewFactory.dockerInfo(output);
                 }
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("container info failed", ex);
                 MessageBox.exception(ex, this.getWindow());
             }
         });
@@ -65,22 +145,17 @@ public class ShellSSHDockerExtraTabController extends SubTabController {
      */
     @FXML
     private void dockerVersion() {
-        ShellDockerExec exec = this.client().dockerExec();
+        AbstractShellContainerExec exec = this.parent().getExec();
         StageManager.showMask(this.getWindow(), () -> {
             try {
-                String output = exec.docker_version();
+                String output = exec.version();
                 if (StringUtil.isBlank(output)) {
                     MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
                 } else {
-//                    FXUtil.runLater(() -> {
-//                        StageAdapter adapter = StageManager.parseStage(ShellDockerVersionController.class, StageManager.getFrontWindow());
-//                        adapter.setProp("version", output);
-//                        adapter.display();
-//                    });
                     ShellViewFactory.dockerVersion(output);
                 }
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("container version failed", ex);
                 MessageBox.exception(ex, this.getWindow());
             }
         });
@@ -91,13 +166,13 @@ public class ShellSSHDockerExtraTabController extends SubTabController {
      */
     @FXML
     private void dockerComposeVersion() {
-        ShellDockerExec exec = this.client().dockerExec();
+        AbstractShellContainerExec exec = this.parent().getExec();
         StageManager.showMask(this.getWindow(), () -> {
             try {
-                String output = exec.docker_compose_version();
+                String output = exec.composeVersion();
                 MessageBox.info(output, this.getWindow());
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("container compose version failed", ex);
                 MessageBox.exception(ex, this.getWindow());
             }
         });
@@ -108,6 +183,10 @@ public class ShellSSHDockerExtraTabController extends SubTabController {
      */
     @FXML
     private void dockerRestart() {
+        if (!this.parent().getExec().supportsEngineRestart()) {
+            MessageBox.warn(I18nHelper.operationNotSupport(), this.getWindow());
+            return;
+        }
         if (this.client().isMacos() || this.client().isWindows()) {
             MessageBox.warn(I18nHelper.operationNotSupport(), this.getWindow());
             return;
@@ -115,15 +194,15 @@ public class ShellSSHDockerExtraTabController extends SubTabController {
         if (!MessageBox.confirm(ShellI18nHelper.confirmRestart(), this.getWindow())) {
             return;
         }
-        ShellDockerExec exec = this.client().dockerExec();
+        AbstractShellContainerExec exec = this.parent().getExec();
         StageManager.showMask(this.getWindow(), () -> {
             try {
-                String output = exec.docker_restart();
+                String output = exec.restartEngine();
                 if (StringUtil.isNotBlank(output)) {
                     MessageBox.warn(output, this.getWindow());
                 }
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("restart container engine failed", ex);
                 MessageBox.exception(ex, this.getWindow());
             }
         });
@@ -134,16 +213,16 @@ public class ShellSSHDockerExtraTabController extends SubTabController {
      */
     @FXML
     private void dockerPruneContainer() {
-        ShellDockerExec exec = this.client().dockerExec();
+        AbstractShellContainerExec exec = this.parent().getExec();
         if (!MessageBox.confirm(I18nHelper.clearContainerData(), I18nHelper.areYouSure(), this.getWindow())) {
             return;
         }
         StageManager.showMask(this.getWindow(), () -> {
             try {
-                exec.docker_container_prune_f();
+                exec.pruneContainers();
                 this.parent().loadContainer();
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("prune containers failed", ex);
                 MessageBox.exception(ex, this.getWindow());
             }
         });
@@ -154,16 +233,16 @@ public class ShellSSHDockerExtraTabController extends SubTabController {
      */
     @FXML
     private void dockerPruneImage() {
-        ShellDockerExec exec = this.client().dockerExec();
+        AbstractShellContainerExec exec = this.parent().getExec();
         if (!MessageBox.confirm(I18nHelper.clearImageData(), I18nHelper.areYouSure(), this.getWindow())) {
             return;
         }
         StageManager.showMask(this.getWindow(), () -> {
             try {
-                exec.docker_image_prune_f();
+                exec.pruneImages();
                 this.parent().loadImage();
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("prune images failed", ex);
                 MessageBox.exception(ex, this.getWindow());
             }
         });
@@ -174,15 +253,15 @@ public class ShellSSHDockerExtraTabController extends SubTabController {
      */
     @FXML
     private void dockerPruneNetwork() {
-        ShellDockerExec exec = this.client().dockerExec();
+        AbstractShellContainerExec exec = this.parent().getExec();
         if (!MessageBox.confirm(I18nHelper.clearNetworkData(), I18nHelper.areYouSure(), this.getWindow())) {
             return;
         }
         StageManager.showMask(this.getWindow(), () -> {
             try {
-                exec.docker_network_prune_f();
+                exec.pruneNetworks();
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("prune networks failed", ex);
                 MessageBox.exception(ex, this.getWindow());
             }
         });
@@ -193,15 +272,15 @@ public class ShellSSHDockerExtraTabController extends SubTabController {
      */
     @FXML
     private void dockerPruneVolume() {
-        ShellDockerExec exec = this.client().dockerExec();
+        AbstractShellContainerExec exec = this.parent().getExec();
         if (!MessageBox.confirm(I18nHelper.clearVolumeData(), I18nHelper.areYouSure(), this.getWindow())) {
             return;
         }
         StageManager.showMask(this.getWindow(), () -> {
             try {
-                exec.docker_volume_prune_f();
+                exec.pruneVolumes();
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("prune volumes failed", ex);
                 MessageBox.exception(ex, this.getWindow());
             }
         });

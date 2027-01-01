@@ -23,7 +23,7 @@ EasyShell weaves them into one place — connect, inspect, and act, all on a sin
 
 <div align="center">
 
-|          36 Protocols           |       3 Platforms       |     1 Window     |
+|          54 Protocols           |       3 Platforms       |     1 Window     |
 |:-------------------------------:|:-----------------------:|:----------------:|
 | Terminal · File · Data · Remote | Windows · macOS · Linux | See it, reach it |
 
@@ -31,9 +31,9 @@ EasyShell weaves them into one place — connect, inspect, and act, all on a sin
 
 ## Capabilities
 
-**Connect**　SSH, Telnet, RLogin, Rsh, Mosh, WSL, serial, IPMI and local terminals; SFTP, FTP, SMB, WebDAV, S3; RDP and VNC.
+**Connect**　SSH, Telnet, RLogin, Rsh, Mosh, WSL, serial, IPMI and local terminals; SFTP, FTP, SMB, WebDAV, S3 (incl. MinIO, OSS, COS, OBS); RDP and VNC.
 
-**Data**　MySQL, PostgreSQL, Oracle, SQL Server, MongoDB, MariaDB, PolarDB-X, Dameng, SQLite, H2; Redis, Valkey, ZooKeeper; HTTP request collections, keys and snippets.
+**Data**　MySQL, MariaDB, TiDB, Dolt, GreatSQL, OceanBase, PolarDB-X, PostgreSQL, OpenGauss, Kingbase, Oracle, SQL Server, DB2, Dameng, IRIS, Firebird, Derby, HSQLDB, H2, SQLite, Access, DuckDB, ClickHouse, CrateDB, TDengine, QuestDB, MongoDB and generic JDBC; Redis, Valkey, ZooKeeper, etcd, MQTT; HTTP request collections, keys and snippets.
 
 **Intelligence**　AI at the core. Agent orchestration, MCP services and Skill extensions span local and remote protocols — query data, diagnose containers, and edit files in natural language.
 
@@ -65,7 +65,7 @@ EasyShell weaves them into one place — connect, inspect, and act, all on a sin
 <td align="center" width="50%"><b>AI Assistant · Interactive Confirmation</b><br><img src="resource/screenshot/llm2.png" width="430"></td>
 </tr>
 <tr>
-<td align="center" colspan="2"><b>New Connection · 36 protocols, one step away</b><br><img src="resource/screenshot/connect1.png" width="430"></td>
+<td align="center" colspan="2"><b>New Connection · 54 protocols, one step away</b><br><img src="resource/screenshot/connect1.png" width="430"></td>
 </tr>
 </table>
 

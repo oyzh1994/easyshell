@@ -54,13 +54,15 @@ public class ShellDBParamModeUtil {
                 items.add("OUT");
                 items.add("INOUT");
             }
+            // SQL Server 过程仅暴露 IN/OUT（OUT 对应 OUTPUT 参数），函数只支持 IN（由 inputOnly 控制）
+            case SQLSERVER -> items.add("OUT");
             // HSQLDB 过程支持 IN/OUT/INOUT，函数只支持 IN（由 inputOnly 控制）
             case HSQLDB -> {
                 items.add("OUT");
                 items.add("INOUT");
             }
-            // SQL Server/Firebird 过程支持 IN/OUT，函数只支持 IN（由 inputOnly 控制）
-            case SQLSERVER, FIREBIRD -> items.add("OUT");
+            // Firebird 过程支持 IN/OUT，函数只支持 IN（由 inputOnly 控制）
+            case FIREBIRD -> items.add("OUT");
             case IRIS -> {
                 if (!functionParam) {
                     items.add("OUT");

@@ -34,7 +34,7 @@ import cn.oyzh.easyshell.event.window.ShellShowTerminalEvent;
 import cn.oyzh.easyshell.etcd.ShellEtcdProtocolVersion;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.mqtt.ShellMqttProtocolVersion;
-import cn.oyzh.easyshell.ssh.docker.ShellDockerExec;
+import cn.oyzh.easyshell.ssh.container.AbstractShellContainerExec;
 import cn.oyzh.event.EventUtil;
 import cn.oyzh.fx.plus.gui.event.Layout1Event;
 import cn.oyzh.fx.plus.gui.event.Layout2Event;
@@ -475,7 +475,7 @@ public class ShellEventUtil {
      *
      * @param exec 执行器
      */
-    public static void containerRun(ShellDockerExec exec) {
+    public static void containerRun(AbstractShellContainerExec exec) {
         ShellContainerRunEvent event = new ShellContainerRunEvent();
         event.data(exec);
         EventUtil.postAsync(event);
@@ -486,7 +486,7 @@ public class ShellEventUtil {
      *
      * @param exec 执行器
      */
-    public static void containerCommit(ShellDockerExec exec) {
+    public static void containerCommit(AbstractShellContainerExec exec) {
         ShellContainerCommitEvent event = new ShellContainerCommitEvent();
         event.data(exec);
         EventUtil.postAsync(event);
@@ -497,7 +497,7 @@ public class ShellEventUtil {
      *
      * @param exec 执行器
      */
-    public static void imageTag(ShellDockerExec exec) {
+    public static void imageTag(AbstractShellContainerExec exec) {
         ShellImageTagEvent event = new ShellImageTagEvent();
         event.data(exec);
         EventUtil.postAsync(event);

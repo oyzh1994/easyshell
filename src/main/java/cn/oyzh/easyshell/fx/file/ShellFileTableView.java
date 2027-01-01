@@ -47,7 +47,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
@@ -241,61 +240,112 @@ public abstract class ShellFileTableView<C extends ShellFileClient<E>, E extends
     protected List<E> files;
 
     /**
-     * 是否执行加载中
+     * 加载状态锁
      */
-    private final AtomicBoolean loading = new AtomicBoolean(false);
+    private final Object loadLock = new Object();
 
     /**
-     * 是否中断加载
+     * 是否执行加载中
      */
-    private final AtomicBoolean interrupt = new AtomicBoolean(false);
+    private boolean loading;
+
+    /**
+     * 加载请求代次，递增表示取消当前加载并重新加载最新位置
+     */
+    private long loadGeneration;
+
+    /**
+     * 是否正在加载文件
+     *
+     * @return 结果
+     */
+    public boolean isLoading() {
+        synchronized (this.loadLock) {
+            return this.loading;
+        }
+    }
+
+    /**
+     * 加载是否已经过期
+     *
+     * @param generation 加载代次
+     * @return 结果
+     */
+    private boolean isLoadCancelled(long generation) {
+        synchronized (this.loadLock) {
+            return generation != this.loadGeneration;
+        }
+    }
 
     /**
      * 加载文件
+     * <p>
+     * 不阻塞调用线程：已有加载任务执行时只递增代次，由当前任务在批次间感知后切换到最新位置。
      */
     public void loadFile() {
-        // 加载中，尝试中断加载
-        if (this.loading.get()) {
-            this.interrupt.set(true);
-        }
-        // 等待中断完成
-        long start = System.currentTimeMillis();
-        while (this.interrupt.get()) {
-            ThreadUtil.sleep(5);
-            // 超时
-            long now = System.currentTimeMillis();
-            if (now - start > this.client.connectTimeout()) {
-                break;
+        synchronized (this.loadLock) {
+            this.loadGeneration++;
+            if (this.loading) {
+                return;
             }
+            this.loading = true;
         }
-        // 等待超时
-        if (this.interrupt.get()) {
-            throw new ShellException("load timeout");
-        }
-        // 设置为加载中
-        this.loading.set(true);
-        // 执行函数
-        Runnable func = () -> {
-            try {
-                this.clearItems();
-                this.loadFileInnerBatch();
-                this.refresh();
-            } catch (Exception ex) {
-                if (!ExceptionUtil.isInterrupt(ex) && !this.client.isClosed()) {
-                    ex.printStackTrace();
-                    MessageBox.exception(ex, this.getWindow());
-                }
-            } finally {
-                this.enable();
-                this.loading.set(false);
-                this.interrupt.set(false);
-            }
-        };
+        // 禁用表格
         this.disable();
-        if (this.enabledLoading) {
-            StageManager.showMask(this.getWindow(), func);
-        } else {
-            ThreadUtil.start(func);
+        // 文件加载可能耗时，统一在后台线程执行，避免阻塞调用线程（尤其是 FX 线程）
+        ThreadUtil.start(this::doLoadFile);
+    }
+
+    /**
+     * 执行文件加载任务
+     */
+    private void doLoadFile() {
+        long generation;
+        synchronized (this.loadLock) {
+            generation = this.loadGeneration;
+        }
+        try {
+            while (true) {
+                long nextGeneration = 0;
+                try {
+                    this.clearItems();
+                    this.loadFileInnerBatch(generation);
+                    this.refresh();
+                } catch (Exception ex) {
+                    if (!this.isLoadCancelled(generation) && !ExceptionUtil.isInterrupt(ex) && !this.client.isClosed()) {
+                        ex.printStackTrace();
+                        MessageBox.exception(ex, this.getWindow());
+                    }
+                }
+                synchronized (this.loadLock) {
+                    if (generation != this.loadGeneration) {
+                        nextGeneration = this.loadGeneration;
+                    }
+                }
+                // 期间收到了新的加载请求，直接按最新位置重新加载
+                if (nextGeneration != 0) {
+                    generation = nextGeneration;
+                    continue;
+                }
+                // 启用表格期间仍保持加载状态，新请求只会递增代次，由本任务继续处理
+                this.enable();
+                synchronized (this.loadLock) {
+                    if (generation == this.loadGeneration) {
+                        this.loading = false;
+                        return;
+                    }
+                    nextGeneration = this.loadGeneration;
+                }
+                // 启用期间收到了新请求，重新禁用后继续加载
+                this.disable();
+                generation = nextGeneration;
+            }
+        } catch (Throwable ex) {
+            JulLog.error("file load error", ex);
+            synchronized (this.loadLock) {
+                this.loading = false;
+            }
+            this.enable();
         }
     }
 
@@ -305,6 +355,20 @@ public abstract class ShellFileTableView<C extends ShellFileClient<E>, E extends
      * @throws Exception 异常
      */
     protected void loadFileInnerBatch() throws Exception {
+        long generation;
+        synchronized (this.loadLock) {
+            generation = this.loadGeneration;
+        }
+        this.loadFileInnerBatch(generation);
+    }
+
+    /**
+     * 批量加载文件，内部实现
+     *
+     * @param generation 加载代次
+     * @throws Exception 异常
+     */
+    protected void loadFileInnerBatch(long generation) throws Exception {
         String currPath = this.getLocation();
         if (currPath == null) {
             if (this.client.isWorkDirSupport()) {
@@ -322,7 +386,7 @@ public abstract class ShellFileTableView<C extends ShellFileClient<E>, E extends
         // 重建列表
         this.files = new ArrayList<>();
         // 批量加载
-        this.client.lsFileBatch(currPath, this::addFile, 10);
+        this.client.lsFileBatch(currPath, list -> this.addFile(generation, list), 10);
     }
 
     /**
@@ -331,20 +395,29 @@ public abstract class ShellFileTableView<C extends ShellFileClient<E>, E extends
      * @param f1 文件
      */
     private void addFile(E f1) {
-        this.addFile(List.of(f1));
+        this.addFiles(List.of(f1));
     }
 
     /**
-     * 添加文件
+     * 添加加载的文件
+     *
+     * @param generation 加载代次
+     * @param list       文件列表
+     */
+    private void addFile(long generation, List<E> list) {
+        // 加载已过期，中断加载
+        if (this.isLoadCancelled(generation)) {
+            throw new ShellException("interrupt");
+        }
+        this.addFiles(list);
+    }
+
+    /**
+     * 添加文件到列表
      *
      * @param list 文件列表
      */
-    private void addFile(List<E> list) {
-        // 打断文件处理过程
-        if (this.interrupt.get()) {
-            this.interrupt.set(false);
-            throw new ShellException("interrupt");
-        }
+    private void addFiles(List<E> list) {
         // 为空
         if (list.isEmpty()) {
             return;
@@ -362,7 +435,7 @@ public abstract class ShellFileTableView<C extends ShellFileClient<E>, E extends
      */
     public void refreshFile() {
         // 防止重复执行
-        if (this.loading.get()) {
+        if (this.isLoading()) {
             return;
         }
         if (this.files == null) {

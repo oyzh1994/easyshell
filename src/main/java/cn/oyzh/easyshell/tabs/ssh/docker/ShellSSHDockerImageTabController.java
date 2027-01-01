@@ -4,8 +4,8 @@ import cn.oyzh.easyshell.event.docker.ShellContainerCommitEvent;
 import cn.oyzh.easyshell.event.docker.ShellImageTagEvent;
 import cn.oyzh.easyshell.fx.docker.ShellDockerImageTableView;
 import cn.oyzh.easyshell.ssh.ShellSSHClient;
-import cn.oyzh.easyshell.ssh.docker.ShellDockerExec;
-import cn.oyzh.easyshell.tabs.ssh.ShellSSHDockerTabController;
+import cn.oyzh.easyshell.ssh.container.AbstractShellContainerExec;
+import cn.oyzh.easyshell.tabs.ssh.container.ShellSSHContainerEngineTabController;
 import cn.oyzh.event.EventSubscribe;
 import cn.oyzh.fx.plus.gui.tabs.SubTabController;
 import cn.oyzh.fx.plus.gui.text.field.ClearableTextField;
@@ -69,7 +69,7 @@ public class ShellSSHDockerImageTabController extends SubTabController {
         }
         this.initialized = true;
         try {
-            ShellDockerExec exec = this.client().dockerExec();
+            AbstractShellContainerExec exec = this.parent().getExec();
             this.imageTable.setExec(exec);
             this.refreshImage();
         } catch (Exception ex) {
@@ -111,8 +111,8 @@ public class ShellSSHDockerImageTabController extends SubTabController {
     }
 
     @Override
-    public ShellSSHDockerTabController parent() {
-        return (ShellSSHDockerTabController) super.parent();
+    public ShellSSHContainerEngineTabController parent() {
+        return (ShellSSHContainerEngineTabController) super.parent();
     }
 
     /**
@@ -129,7 +129,7 @@ public class ShellSSHDockerImageTabController extends SubTabController {
      */
     @FXML
     public void refreshImage() {
-        this.imageTable.setExec(this.client().dockerExec());
+        this.imageTable.setExec(this.parent().getExec());
         StageManager.showMask(this.getWindow(), () -> {
             try {
                 this.imageTable.loadImage();
@@ -162,7 +162,7 @@ public class ShellSSHDockerImageTabController extends SubTabController {
      */
     @EventSubscribe
     private void onImageTag(ShellImageTagEvent event) {
-        if (event.data() == this.client().dockerExec()) {
+        if (event.data() == this.parent().getExec()) {
             this.refreshImage();
         }
     }
@@ -174,7 +174,7 @@ public class ShellSSHDockerImageTabController extends SubTabController {
      */
     @EventSubscribe
     private void onContainerCommit(ShellContainerCommitEvent event) {
-        if (event.data() == this.client().dockerExec()) {
+        if (event.data() == this.parent().getExec()) {
             this.refreshImage();
         }
     }

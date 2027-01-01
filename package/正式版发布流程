@@ -1,8 +1,8 @@
 1. 检查project.properties版本号
 2. 检查project.properties版本类型
 3. 检查project.properties版本更新时间
-4. 检查changelog.json版本更新时间
-5. 检查pom依赖
-6. 检查i18n配置文件
+4. 检查changelog.json内容(要求版本最新内容同步到changelog.json，版本最新内容在项目changes)
+5. 检查pom依赖和驱动版本是否最新
+6. 检查i18n配置文件是否完整(包括本项目的，base-i18n的)
 7. 检查README.md是否最新
-8. 跑覆盖性测试
+8. 跑覆盖性测试(cn.oyzh.easyshell.test.projectcover.EasyShellCoverTest)

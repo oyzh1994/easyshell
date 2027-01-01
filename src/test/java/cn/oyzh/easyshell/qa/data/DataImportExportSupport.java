@@ -522,9 +522,11 @@ public final class DataImportExportSupport {
                     export(adapter, driver.client(), scope, source, file, exportFormat, null);
                     createComplexTable(driver, schema, target, false);
                     importFile(adapter, driver.client(), scope, file, target, current);
+                    // openGauss 默认 A 兼容模式与 Oracle 一样将空串视为 NULL，JSON 往返不能要求空串精确保留
                     assertRows(driver, schema, target, extremeRows,
                             "xml".equalsIgnoreCase(current),
-                            !"json".equalsIgnoreCase(current) || driver.dialect() == DBDialect.ORACLE,
+                            !"json".equalsIgnoreCase(current) || driver.dialect() == DBDialect.ORACLE
+                                    || driver.dialect() == DBDialect.OPENGAUSS,
                             driver.dialect() != DBDialect.SQLITE && !"excel".equalsIgnoreCase(current));
                 } catch (Exception ex) {
                     throw new AssertionError(ex);

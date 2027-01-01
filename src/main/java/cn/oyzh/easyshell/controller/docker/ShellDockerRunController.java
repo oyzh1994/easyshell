@@ -8,7 +8,7 @@ import cn.oyzh.easyshell.fx.docker.ShellDockerRunEnvTableView;
 import cn.oyzh.easyshell.fx.docker.ShellDockerRunLabelTableView;
 import cn.oyzh.easyshell.fx.docker.ShellDockerRunPortTableView;
 import cn.oyzh.easyshell.fx.docker.ShellDockerRunVolumeTableView;
-import cn.oyzh.easyshell.ssh.docker.ShellDockerExec;
+import cn.oyzh.easyshell.ssh.container.AbstractShellContainerExec;
 import cn.oyzh.easyshell.ssh.docker.ShellDockerImage;
 import cn.oyzh.easyshell.ssh.docker.ShellDockerRun;
 import cn.oyzh.fx.plus.gui.text.area.ReadOnlyTextArea;
@@ -146,7 +146,7 @@ public class ShellDockerRunController extends StageController {
     /**
      * exec对象
      */
-    private ShellDockerExec exec;
+    private AbstractShellContainerExec exec;
 
     /**
      * 镜像
@@ -228,7 +228,7 @@ public class ShellDockerRunController extends StageController {
             return;
         }
         ShellDockerRun run = this.initParam();
-        String cmd = this.exec.docker_run_cmd(run);
+        String cmd = this.exec.runCmd(run);
         this.preview.text(cmd);
     }
 
@@ -258,7 +258,7 @@ public class ShellDockerRunController extends StageController {
         // 执行
         StageManager.showMask(this.getWindow(), () -> {
             try {
-                String output = this.exec.docker_run(run);
+                String output = this.exec.run(run);
                 if (JulLog.isInfoEnabled()) {
                     JulLog.info("docker run result: {}", output);
                 }

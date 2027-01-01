@@ -853,7 +853,7 @@ public final class ShellJSchConcurrentRegression {
      * @param client 客户端
      */
     private static void requireDockerCommand(ShellSSHClient client) {
-        String output = client.dockerExec().docker_version();
+        String output = client.dockerExec().version();
         if (output == null) {
             throw new IllegalStateException("docker command output is null");
         }
