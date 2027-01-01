@@ -102,6 +102,9 @@ public class ShellConnectTreeItemValue extends RichTreeItemValue {
         if (this.item().isKVRocksType()) {
             return Color.valueOf("#C2410C");
         }
+        if (this.item().isDragonflyType()) {
+            return Color.valueOf("#0F766E");
+        }
         if (this.item().isRedisType()) {
             return Color.valueOf("#7C3AED");
         }

@@ -45,6 +45,7 @@ import cn.oyzh.easyshell.opengauss.ShellOpenGaussClient;
 import cn.oyzh.easyshell.kingbase.ShellKingbaseClient;
 import cn.oyzh.easyshell.cockroachdb.ShellCockroachDBClient;
 import cn.oyzh.easyshell.redis.ShellRedisClientV2;
+import cn.oyzh.easyshell.dragonfly.ShellDragonflyClient;
 import cn.oyzh.easyshell.valkey.ShellValkeyClient;
 import cn.oyzh.easyshell.tendis.ShellTendisClient;
 import cn.oyzh.easyshell.garnet.ShellGarnetClient;
@@ -917,7 +918,7 @@ public class ShellLLMTools implements LLMTools {
     @Tool(name = "create_connection",
             value = "Create and persist a new EasyShell connection without connecting to it. Existing connections are never modified or deleted.")
     public String createConnection(
-@P(name = "type", value = "Connection type: ssh, sftp, ftp, s3, webdav, ipmi, smb, local, telnet, serial, rlogin, rsh, mosh, rdp, vnc, mysql, mariadb, tidb, dolt, greatsql, clickhouse, tdengine, oceanbase, polardbx, dameng, firebird, questdb, phoenix, hive, oracle, sqlite, h2, hsqldb, derby, mongodb, redis, valkey, tendis, kvrocks, garnet, or zookeeper") String type,
+@P(name = "type", value = "Connection type: ssh, sftp, ftp, s3, webdav, ipmi, smb, local, telnet, serial, rlogin, rsh, mosh, rdp, vnc, mysql, mariadb, tidb, dolt, greatsql, clickhouse, tdengine, oceanbase, polardbx, dameng, firebird, questdb, phoenix, hive, oracle, sqlite, h2, hsqldb, derby, mongodb, redis, valkey, tendis, kvrocks, garnet, dragonfly, or zookeeper") String type,
             @P(name = "name", value = "Display name for the new connection") String name,
             @P(name = "host", value = "Host or address. For SQLite use the database file path. Ignored for Local and Serial.") String host,
             @P(name = "port", value = "Port, ignored when the host already contains a port or for Local, Serial, and SQLite", required = false) Integer port,
@@ -1270,6 +1271,8 @@ public class ShellLLMTools implements LLMTools {
         result.append("mongodb: type=NoSQL | liveVersionAvailable=true | driverVersion=")
                 .append(this.packageVersion("com.mongodb.client.MongoClient")).append('\n');
         result.append("redis: type=NoSQL | liveVersionAvailable=true | driverVersion=")
+                .append(this.packageVersion("redis.clients.jedis.JedisPooled")).append('\n');
+        result.append("dragonfly: type=NoSQL | liveVersionAvailable=true | driverVersion=")
                 .append(this.packageVersion("redis.clients.jedis.JedisPooled")).append('\n');
         result.append("zookeeper: type=Coordination | liveVersionAvailable=false | driverVersion=")
                 .append(this.packageVersion("org.apache.zookeeper.ZooKeeper")).append('\n');
@@ -2228,6 +2231,7 @@ public class ShellLLMTools implements LLMTools {
             case "tendis" -> "tendis";
             case "garnet" -> "garnet";
             case "kvrocks" -> "kvrocks";
+            case "dragonfly" -> "dragonfly";
             case "zk", "zookeeper" -> "zookeeper";
             default -> throw new IllegalArgumentException("Unsupported connection type: " + type);
         };
@@ -2436,7 +2440,8 @@ public class ShellLLMTools implements LLMTools {
                 || client instanceof ShellValkeyClient
                 || client instanceof ShellTendisClient
                 || client instanceof ShellGarnetClient
-                || client instanceof ShellKVRocksClient;
+                || client instanceof ShellKVRocksClient
+                || client instanceof ShellDragonflyClient;
     }
 
     /**
@@ -2532,6 +2537,16 @@ public class ShellLLMTools implements LLMTools {
             }
             if (client instanceof ShellKVRocksClient kvrocksClient) {
                 return kvrocksClient.getServerVersion();
+            }
+            if (client instanceof ShellDragonflyClient dragonflyClient) {
+                String info = dragonflyClient.info("server");
+                if (info != null) {
+                    for (String line : info.split("\\R")) {
+                        if (line.startsWith("dragonfly_version:")) {
+                            return line.substring(line.indexOf(':') + 1).trim();
+                        }
+                    }
+                }
             }
         } catch (Exception exception) {
             return "unavailable (" + this.error(exception) + ")";

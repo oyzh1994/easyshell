@@ -42,6 +42,7 @@ import cn.oyzh.easyshell.util.valkey.ShellValkeyViewFactory;
 import cn.oyzh.easyshell.util.tendis.ShellTendisViewFactory;
 import cn.oyzh.easyshell.util.garnet.ShellGarnetViewFactory;
 import cn.oyzh.easyshell.util.kvrocks.ShellKVRocksViewFactory;
+import cn.oyzh.easyshell.util.dragonfly.ShellDragonflyViewFactory;
 import cn.oyzh.easyshell.util.zk.ShellZKViewFactory;
 import cn.oyzh.easyshell.wsl.ShellWslOptions;
 import cn.oyzh.fx.plus.gui.menu.MenuItemHelper;
@@ -177,6 +178,19 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
             items.add(importData);
             FXMenuItem exportData = MenuItemHelper.exportData(() -> {
                 ShellKVRocksViewFactory.exportData(this.value, null);
+            });
+            items.add(exportData);
+        } else if (this.isDragonflyType()) {
+            FXMenuItem transportData = MenuItemHelper.transportData(() -> {
+                ShellDragonflyViewFactory.transportData(this.value, null);
+            });
+            items.add(transportData);
+            FXMenuItem importData = MenuItemHelper.importData(() -> {
+                ShellDragonflyViewFactory.importData(this.value, null);
+            });
+            items.add(importData);
+            FXMenuItem exportData = MenuItemHelper.exportData(() -> {
+                ShellDragonflyViewFactory.exportData(this.value, null);
             });
             items.add(exportData);
         } else if (this.isRedisType()) {
@@ -598,6 +612,15 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
     }
 
     /**
+     * 是否Dragonfly类型
+     *
+     * @return 结果
+     */
+    public boolean isDragonflyType() {
+        return value.isDragonflyType();
+    }
+
+    /**
      * 是否Mysql类型
      *
      * @return 结果
@@ -949,6 +972,8 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
             ShellViewFactory.updateGarnetConnect(this.value);
         } else if (this.isKVRocksType()) {
             ShellViewFactory.updateKVRocksConnect(this.value);
+        } else if (this.isDragonflyType()) {
+            ShellViewFactory.updateDragonflyConnect(this.value);
         } else if (this.isRedisType()) {
             ShellViewFactory.updateRedisConnect(this.value);
         } else if (this.isZKType()) {

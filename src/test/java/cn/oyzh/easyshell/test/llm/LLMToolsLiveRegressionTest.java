@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.test.llm;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.dragonfly.ShellDragonflyLLMTools;
 import cn.oyzh.easyshell.dameng.ShellDamengLLMTools;
 import cn.oyzh.easyshell.file.ShellFileLLMTools;
 import cn.oyzh.easyshell.internal.ShellPrototype;
@@ -124,6 +125,7 @@ public class LLMToolsLiveRegressionTest {
                 new ShellTendisLLMTools(),
                 new ShellGarnetLLMTools(),
                 new ShellKVRocksLLMTools(),
+                new ShellDragonflyLLMTools(),
                 new ShellMysqlLLMTools(),
                 new ShellMariadbLLMTools(),
                 new ShellPostgresqlLLMTools(),
@@ -156,6 +158,7 @@ public class LLMToolsLiveRegressionTest {
                 new ShellTendisLLMTools(),
                 new ShellGarnetLLMTools(),
                 new ShellKVRocksLLMTools(),
+                new ShellDragonflyLLMTools(),
                 new ShellMysqlLLMTools(),
                 new ShellMariadbLLMTools(),
                 new ShellPostgresqlLLMTools(),
@@ -190,6 +193,7 @@ public class LLMToolsLiveRegressionTest {
                 new ShellTendisLLMTools(),
                 new ShellGarnetLLMTools(),
                 new ShellKVRocksLLMTools(),
+                new ShellDragonflyLLMTools(),
                 new ShellMysqlLLMTools(),
                 new ShellMariadbLLMTools(),
                 new ShellDamengLLMTools(),

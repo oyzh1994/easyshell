@@ -137,7 +137,7 @@ public final class ShellBackgroundManager {
     private final Set<FXTerminalPanel> terminalPanels = Collections.newSetFromMap(new WeakHashMap<>());
 
     /**
-     * 已处理的十六进制视图（Redis/Valkey/ZK/HTTP 的 HEX 子页）
+     * 已处理的十六进制视图（Redis/Valkey/Dragonfly/ZK/HTTP 的 HEX 子页）
      */
     private final Set<HexView> hexViews = Collections.newSetFromMap(new WeakHashMap<>());
 

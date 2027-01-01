@@ -1040,6 +1040,20 @@
 			"dependencyMode": "pom"
 		},
 		{
+			"id": "dragonfly",
+			"name": "Dragonfly",
+			"protocols": [
+				"dragonfly"
+			],
+			"tags": [
+				"standard"
+			],
+			"version": "8.1.0",
+			"maven": "redis.clients:jedis:{version}",
+			"driverClass": "redis.clients.jedis.RedisClient",
+			"dependencyMode": "pom"
+		},
+		{
 			"id": "valkey",
 			"name": "Valkey",
 			"protocols": [

@@ -75,7 +75,7 @@ mvn -o "-Dtest=I18nResourceIntegrityTest,ShellProtocolDriverTest,ShellDriverFxml
 ### 2. NoSQL 协议矩阵（本轮已执行）
 
 ```powershell
-mvn -o "-Dtest=EtcdV3ProtocolMatrixTest,Mqttv3ProtocolMatrixTest,Mqttv5ProtocolMatrixTest,ZookeeperProtocolMatrixTest,RedisProtocolMatrixTest,ValkeyProtocolMatrixTest,TendisProtocolMatrixTest,KVRocksProtocolMatrixTest,GarnetProtocolMatrixTest,MongoProtocolMatrixTest,NoSqlTerminalSmokeTest" test
+mvn -o "-Dtest=EtcdV3ProtocolMatrixTest,Mqttv3ProtocolMatrixTest,Mqttv5ProtocolMatrixTest,ZookeeperProtocolMatrixTest,RedisProtocolMatrixTest,ValkeyProtocolMatrixTest,TendisProtocolMatrixTest,KVRocksProtocolMatrixTest,GarnetProtocolMatrixTest,DragonflyProtocolMatrixTest,MongoProtocolMatrixTest,NoSqlTerminalSmokeTest" test
 ```
 
 按需补跑深入用例：
@@ -88,7 +88,7 @@ mvn -o "-Dtest=ShellEtcdV3ClientIntegrationTest,ShellEtcdV3TreeIntegrationTest,S
 mvn -o "-Dtest=ShellMqttProtocolVersionTest,ShellMqttV3OptionsTest,ShellMqttV5OptionsTest,ShellMqttV5UtilTest,MqttV3ExternalDriverDeclarationTest,MqttV5ExternalDriverDeclarationTest,ShellMqttFxmlTest,ShellMqttV5ClientIntegrationTest,Mqttv3ProtocolMatrixTest,Mqttv5ProtocolMatrixTest" test
 
 # 完整/业务矩阵（依赖对应容器全部就绪）
-mvn -o "-Dtest=ZkFullMatrixTest,RedisFullMatrixTest,ValkeyFullMatrixTest,MongoFullMatrixTest,NoSqlClassicCaseMatrixTest,NoSqlDataFlowMatrixTest,NoSqlUiBusinessMatrixTest" test
+mvn -o "-Dtest=ZkFullMatrixTest,RedisFullMatrixTest,ValkeyFullMatrixTest,DragonflyFullMatrixTest,DragonflyUiBusinessMatrixTest,ShellDragonflyFxmlTest,ShellDragonflyGuiIntegrationTest,MongoFullMatrixTest,NoSqlClassicCaseMatrixTest,NoSqlDataFlowMatrixTest,NoSqlUiBusinessMatrixTest" test
 mvn -o "-Dtest=TendisFullMatrixTest,TendisUiBusinessMatrixTest,ShellTendisFxmlTest,NoSqlClassicCaseMatrixTest#tendis*,NoSqlDataFlowMatrixTest#tendis*,NoSqlUiBusinessMatrixTest" "-Deasyshell.conn=/tmp/qa-tendis-conn.json" test
 mvn -o "-Dtest=GarnetProtocolMatrixTest,GarnetFullMatrixTest,GarnetUiBusinessMatrixTest,ShellGarnetFxmlTest,NoSqlClassicCaseMatrixTest#garnet*,NoSqlDataFlowMatrixTest#garnet*,NoSqlUiBusinessMatrixTest" "-Deasyshell.conn=/tmp/qa-garnet-conn.json" test
 mvn -o "-Dtest=KVRocksFullMatrixTest,KVRocksUiBusinessMatrixTest,ShellKVRocksFxmlTest,NoSqlClassicCaseMatrixTest#kvrocks*,NoSqlDataFlowMatrixTest#kvrocks*,NoSqlUiBusinessMatrixTest" "-Deasyshell.conn=/tmp/qa-kvrocks-conn.json" test
@@ -366,6 +366,18 @@ mvn -o -q '-Dtest=HiveDataWorkflowIntegrationTest' test
 mvn -o -q '-Dtest=HiveInitScriptIntegrationTest' test
 ```
 
+### 2027-01-01 Dragonfly 协议接入
+
+Docker 环境：`docker/dragonfly/docker-compose.yml` + `docker/dragonfly/README.md`；镜像 `dragonflydb/dragonfly:v1.27.1`（协议兼容 Redis 7.4，必须 `--proactor_threads=2`）。本地实例：`easyshell-dragonfly`（`127.0.0.1:16379`，无认证）与 `easyshell-dragonfly-auth`（`127.0.0.1:16381`，`default / 123456`）；回归测试默认使用认证实例（`-Ddragonfly.host=127.0.0.1:16381 -Ddragonfly.user=default -Ddragonfly.password=123456`）。设计与接线说明见 `agents/dragonfly-protocol.md`。
+
+```powershell
+# 全部 Dragonfly 真实服务/矩阵/FXML/真实 Stage GUI 测试
+mvn -o "-Dtest=DragonflyProtocolMatrixTest,DragonflyFullMatrixTest,DragonflyUiBusinessMatrixTest,ShellDragonflyFxmlTest,ShellDragonflyGuiIntegrationTest" test
+
+# 共享接线、驱动声明、引导页、LLM 规格与 i18n 回归
+mvn -o "-Dtest=ShellAddConnectGuidFxmlTest,ShellDriverFxmlTest,LLMToolsLiveRegressionTest,JdbcCompatManifestTest,I18nResourceIntegrityTest,ShellProtocolDriverTest" test
+```
+
 | 时间 | 范围 | 命令/用例 | 结果 | 备注 |
 | --- | --- | --- | --- | --- |
 | 2027-01-01 | Hive 架构与方言接线 | `HiveIntegrationArchitectureTest`（6） | **6/6 PASS** | base `HiveSqlDialect`/词法反斜杠与反引号/无 `#` 注释、`DBDialect.HIVE` 支持库不支持 schema 按库连接、反引号包裹、`jdbc:hive2://` URL 推断、`ShellPrototype.HIVE`/`isHiveType`、`HiveSVGGlyph`+`/fx-svg/database/hive.svg`、`drivers.json` 非通用条目、about/guid/FXML 接线、28 个 Hive 专用类加载、8 语言 i18n 键、LLM 模板、无模板残留 |
@@ -385,3 +397,9 @@ mvn -o -q '-Dtest=HiveInitScriptIntegrationTest' test
 | 2027-01-01 | Hive 复杂类型 INSERT 字面量修复（STRUCT 浮点/空 MAP） | `HiveDataWorkflowIntegrationTest#dumpAndRunSqlFileWithComplexTypes`、非 GUI 全量定向回归（`HiveDdlUtilTest,HiveClientIntegrationTest,HiveDataWorkflowIntegrationTest,HiveQaMatrixTest,HiveInitScriptIntegrationTest,HiveIntegrationArchitectureTest,ShellHiveViewUtilTest`）、`HiveGuiIntegrationTest` | **新增用例 PASS；非 GUI 33/33 PASS（数据工作流 6、客户端 7、DdlUtil 4、初始化 1、架构 6、视图工具 8、QA 矩阵 1 方法 39 PASS / 0 FAIL / 8 SKIP）；GUI 6/6 PASS** | 用户反馈运行 dump 到 `complex_types` 报 `SemanticException Expected 18 columns ... select produces 1 columns. Error encountered near token '1.5'`：根因是 Hive 4 `INSERT ... VALUES` 中 `named_struct` 的 FLOAT/DOUBLE 字段若使用裸数值（如 `1.5`）会被解析成错误类型/列数，必须使用 `CAST(1.5 AS DOUBLE)`；另外空 `map()` 在 `VALUES` 中会被推断为 `map<string,string>`，写入 `map<string,int>` 等强类型列报类型不匹配。`ShellHiveDataUtil.literalToken` 对复杂字面量内的 FLOAT/DOUBLE 统一生成 `CAST(x AS FLOAT/DOUBLE)`，整数走 `numberLiteral` 校验；`arrayLiteral`/`mapLiteral` 对空容器按字段完整类型生成 `CAST(array() AS ...)` / `CAST(map() AS ...)`。新增真库用例覆盖 ARRAY/MAP/STRUCT DOUBLE（正/负浮点、空 MAP、缺失复杂列）转储、断言 CAST 字面量并重放恢复；测后由 `HiveInitScriptIntegrationTest` 重新执行 init.sql 恢复 `complex_types` 等样例表，临时探针表已清理 |
 | 2027-01-01 | Hive 表传输含 DEFAULT 表的 EXTERNAL/DEFAULT 冲突修复 | `HiveDdlUtilTest#createTableDowngradesTranslatedExternalWithDefaults`、`HiveDataWorkflowIntegrationTest#transportTablesAndViews`、非 GUI 全量定向回归、`HiveGuiIntegrationTest` | **新增用例 PASS；非 GUI 34/34 PASS（DdlUtil 5、数据工作流 6、客户端 7、初始化 1、架构 6、视图工具 8、QA 矩阵 1 方法 39 PASS / 0 FAIL / 8 SKIP）；GUI 6/6 PASS** | 用户反馈传输到 `test4.object_test` 报 `SemanticException [Error 10326]: Invalid Constraint syntax Constraints are disallowed with External tables. Only RELY is allowed. [SQL: CREATE EXTERNAL TABLE ... status STRING DEFAULT 'NEW' ... TBLPROPERTIES ('external.table.purge'='TRUE')]`：Hive 4 会把托管表元数据翻译为 `EXTERNAL_TABLE`（`TRANSLATED_TO_EXTERNAL`），`ShellHiveDataTransportHandler` 沿用源表 `isExternal()` 生成 `CREATE EXTERNAL TABLE`，但显式 EXTERNAL 表禁止 DEFAULT 约束，导致含默认值的表传输建表失败。`HiveDdlUtil.createTableSql` 在检测到待建表为 external 且存在非空默认值列时，自动按托管表生成 `CREATE TABLE`，并移除 `TRANSLATED_TO_EXTERNAL`/`external.table.purge` 这两个翻译属性（保留其他表属性）；`HiveDataWorkflowIntegrationTest#transportTablesAndViews` 新增源表 `id/status DEFAULT 'NEW'/amount DECIMAL DEFAULT CAST(0 AS DECIMAL(12,2))/tags ARRAY<STRING>` 传输断言目标表行数及默认值生效；真库验证修复后传输建表与数据写入成功 |
 | 2027-01-01 | Hive CSV 导入空字段修复（DECIMAL/DATE/TIMESTAMP/复杂类型） | `HiveDataWorkflowIntegrationTest#importCsvWithEmptyTypedValues`、非 GUI 全量定向回归、`HiveGuiIntegrationTest` | **新增用例 PASS；非 GUI 35/35 PASS（数据工作流 7、DdlUtil 5、客户端 7、初始化 1、架构 6、视图工具 8、QA 矩阵 1 方法 39 PASS / 0 FAIL / 8 SKIP）；GUI 6/6 PASS** | 用户反馈导入 CSV 报 `ShellException: Invalid decimal value:`（堆栈 `ShellHiveDataUtil.decimalLiteral -> literal -> ShellHiveDataSqlUtil.buildPlainInsert -> ShellHiveDataImportHandler.importFile`）：CSV 空字段被读取为空字符串，非字符类型列未转成 NULL，`decimalLiteral` 对空串做 `new BigDecimal("")` 抛错；DATE/TIMESTAMP 也会生成空字面量。`ShellHiveDataUtil.literal` 对非 STRING/VARCHAR/CHAR 类型的空白字符串统一返回 `NULL`（字符串列保留空串），`decimalLiteral` 增加空串守卫；`isNullComplexValue` 同时将空白字符串视为复杂类型空值，使导入时省略该复杂列而非显式写 NULL（规避 Hive 4 VALUES 复杂列 NULL 限制）。新增真库 CSV 导入用例覆盖空 DECIMAL/空 DATE/空 TIMESTAMP/空 ARRAY 与空字符串列、正常 DECIMAL 及 0.00，验证行数与各列回读语义；测后临时表清理，init.sql 样例数据恢复 |
+| 2027-01-01 | Dragonfly 真库协议矩阵 | `DragonflyProtocolMatrixTest`(14) | **14/14 PASS** | 连接元数据（`redis_version`=7.4.0 / `dragonfly_version`=df-v1.27.1）、string/hash/list/set/zset、键生命周期、多库隔离（0..15）、`COPY` 由 DUMP+PTTL+RESTORE 模拟并保留 TTL、`COMMAND` 元数据解析、bitmap/hll/geo/stream/JSON（`TYPE`=`ReJSON-RL`）、`OBJECT`/`MEMORY USAGE` 等缺失能力 N/A 容错、ACL/CLIENT/ROLE/SLOWLOG/PUBSUB、查询执行、Unicode 与二进制往返 |
+| 2027-01-01 | Dragonfly 完整矩阵 | `DragonflyFullMatrixTest`(25) | **25/25 PASS** | 终端 eval/命令注册树（扁平多词子命令重组）/页签名/多库、全数据类型（含 HINCRBY/APPEND/GETRANGE/BITCOUNT/GEODIST/XINFO/JSON）、查询、业务、键对象 N/A 容错；新增数据导出/导入 JSON/CSV/XML 往返（全类型内容与 TTL 保留）和跨库传输（DB0→DB1）场景全部通过 |
+| 2027-01-01 | Dragonfly UI 业务矩阵/FXML | `DragonflyUiBusinessMatrixTest`(8)、`ShellDragonflyFxmlTest`(5) | **8/8 PASS、5/5 PASS** | 8 语言各 150 个 `shell.dragonfly.*` 键、48 个 FXML `%key`、连接接线、`drivers.json`/`about.fxml`/`internal_protocols.txt`、LLM 提示词覆盖 8 个工具、真实命令注册表单命令帮助、键元数据 N/A、INFO 分区/CLIENT LIST/SLOWLOG；48 个 Dragonfly FXML 全加载且无 Redis 类残留、新增/更新连接页、主页签版本与库数 16、服务页签 init/subControllers |
+| 2027-01-01 | Dragonfly 真实 JavaFX GUI 集成 | `ShellDragonflyGuiIntegrationTest`(3) | **3/3 PASS** | 真实 Stage + `ShellDragonflyTreeView`/`ShellDragonflyTabPane`：16 个 db 节点加载；展开 db0 与键列表扫描 8 种键类型、字符串键内存信息 N/A 降级不抛异常；打开 string/hash 键页、终端页、服务页、查询页、订阅页并验证服务页 5 个子控制器、客户端列表非空、服务版本 `df-v1.27.1` 渲染 |
+| 2027-01-01 | Dragonfly 共享回归 | `ShellAddConnectGuidFxmlTest`(6)、`ShellDriverFxmlTest`(7)、`LLMToolsLiveRegressionTest`(9，2 SKIP)、`JdbcCompatManifestTest`(4)、`I18nResourceIntegrityTest`(12)、`ShellProtocolDriverTest`(19) | **57 个中 55 PASS / 0 FAIL / 2 SKIP** | 引导页计数 57→58、OTHER 7→8 并加入 `dragonfly`；驱动表单 proxy 84→86、jump 62→64；LLM 规格/工具列表加入 `ShellDragonflyLLMTools`；协议清单加入 `dragonfly`；8 语言 i18n 完整；2 个 SKIP 为 `LLMToolsLiveRegressionTest` 的 `zookeeperToolReflectsRealNodeChanges` 与 `mongoToolReflectsRealDatabaseChanges`（需 `-Dllm.live=true` 的外部 ZK/Mongo 联调，与 Dragonfly 无关） |
+| 2027-01-01 | Dragonfly 质量门禁 | `git diff --check`、`mvn -o -q -DskipTests test-compile`、样式扫描 | 0 错误 / 编译通过 | 新文件 `@since 2027-01-01`、`@author oyzh`；清理生成代码 54 个文件 `printStackTrace()` 为 `JulLog.warn`，去除 `var`/全限定符；Dragonfly 新增文件 LF 且无尾随空白 |

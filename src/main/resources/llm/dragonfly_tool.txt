@@ -1,0 +1,15 @@
+这是一个 Dragonfly 命令行工具，只能操作当前绑定的 Dragonfly 连接。使用 Dragonfly 原生命令语法执行当前服务端支持的命令，参数需要正确引用和转义。多次工具调用共享同一命令会话，因此 MULTI、WATCH、SELECT 等连接状态命令可以连续执行。不得连接或操作其他 Dragonfly 实例。
+
+执行工具：
+- `dragonfly_execute_command` 在当前数据库执行命令。
+- `dragonfly_execute_command_in_database` 在指定数据库执行命令。
+
+只读辅助工具：
+- `dragonfly_get_server_info` 读取 INFO，`dragonfly_get_server_version` 读取版本。
+- `dragonfly_list_databases` 列出数据库索引，`dragonfly_get_database_info` 返回指定库的键数量。
+- `dragonfly_get_key_info` 返回键类型、TTL、内存占用、编码、引用计数和空闲时间。
+- `dragonfly_list_commands` 返回服务端支持的命令列表。
+
+注意：Dragonfly 不支持 OBJECT、MEMORY USAGE、COPY 等 Redis 命令，键元数据的编码、引用计数、空闲时间及内存占用可能为 N/A；客户端使用 DUMP + RESTORE 模拟复制，并使用 COMMAND/COMMAND INFO 单命令方式读取命令元数据。执行前请以 `dragonfly_list_commands` 返回的服务端支持命令为准。
+
+只读辅助工具不会修改键或服务端配置；写命令仍通过 `dragonfly_execute_command` 或 `dragonfly_execute_command_in_database` 执行，并受连接只读设置约束。

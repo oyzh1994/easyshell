@@ -84,6 +84,7 @@ import cn.oyzh.easyshell.tabs.valkey.ShellValkeyTab;
 import cn.oyzh.easyshell.tabs.tendis.ShellTendisTab;
 import cn.oyzh.easyshell.tabs.garnet.ShellGarnetTab;
 import cn.oyzh.easyshell.tabs.kvrocks.ShellKVRocksTab;
+import cn.oyzh.easyshell.tabs.dragonfly.ShellDragonflyTab;
 // vnc入口切回jfxvnc 2.x实现（tabs.vnc包），旧的vnc1实现保留源码、仅移除入口引用
 //import cn.oyzh.easyshell.tabs.vnc1.ShellVNCTab;
 import cn.oyzh.easyshell.tabs.vnc.ShellVNCTab;
@@ -447,6 +448,8 @@ public class ShellTabPane extends RichTabPane implements FXEventListener {
                 tab = ShellGarnetTab.of(connect);
             } else if (connect.isKVRocksType()) {
                 tab = ShellKVRocksTab.of(connect);
+            } else if (connect.isDragonflyType()) {
+                tab = ShellDragonflyTab.of(connect);
             } else if (connect.isZKType()) {
                 tab = ShellZKTab.of(connect);
             } else if (connect.isWebdavType()) {

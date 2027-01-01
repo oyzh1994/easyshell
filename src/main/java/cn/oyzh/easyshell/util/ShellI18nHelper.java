@@ -12805,4 +12805,390 @@ public class ShellI18nHelper {
     public static String shellKVRocksTitleZSetMemberAdd() {
         return I18nResourceBundle.i18nString("shell.kvrocks.title.zSetMemberAdd");
     }
+
+    /**
+     * 获取dragonfly添加Tip1
+     *
+     * @return 结果字符串
+     */
+    public static String dragonflyAddTip1() {
+        return I18nResourceBundle.i18nString("shell.dragonfly.add.tip1");
+    }
+
+    /**
+     * 获取dragonfly添加Tip2
+     *
+     * @return 结果字符串
+     */
+    public static String dragonflyAddTip2() {
+        return I18nResourceBundle.i18nString("shell.dragonfly.add.tip2");
+    }
+
+    /**
+     * 获取dragonfly添加Tip3
+     *
+     * @return 结果字符串
+     */
+    public static String dragonflyAddTip3() {
+        return I18nResourceBundle.i18nString("shell.dragonfly.add.tip3");
+    }
+
+    /**
+     * 获取dragonfly添加Tip4
+     *
+     * @return 结果字符串
+     */
+    public static String dragonflyAddTip4() {
+        return I18nResourceBundle.i18nString("shell.dragonfly.add.tip4");
+    }
+
+    /**
+     * 获取dragonfly批次Summary
+     *
+     * @param success 参数
+     * @param fail 参数
+     * @return 结果字符串
+     */
+    public static String dragonflyBatchSummary(Object success, Object fail) {
+        return text("shell.dragonfly.batchSummary", success, fail);
+    }
+
+    /**
+     * 获取dragonfly批次Tip3
+     *
+     * @return 结果字符串
+     */
+    public static String dragonflyBatchTip3() {
+        return I18nResourceBundle.i18nString("shell.dragonfly.batch.tip3");
+    }
+
+    /**
+     * 获取dragonfly批次Tip4
+     *
+     * @return 结果字符串
+     */
+    public static String dragonflyBatchTip4() {
+        return I18nResourceBundle.i18nString("shell.dragonfly.batch.tip4");
+    }
+
+    /**
+     * 获取dragonfly批次Tip5
+     *
+     * @return 结果字符串
+     */
+    public static String dragonflyBatchTip5() {
+        return I18nResourceBundle.i18nString("shell.dragonfly.batch.tip5");
+    }
+
+    /**
+     * 获取dragonfly批次Tip6
+     *
+     * @return 结果字符串
+     */
+    public static String dragonflyBatchTip6() {
+        return I18nResourceBundle.i18nString("shell.dragonfly.batch.tip6");
+    }
+
+    /**
+     * 获取dragonfly复制键Fail
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
+    public static String dragonflyCopyKeyFail(String key) {
+        return text("shell.dragonfly.copyKey.fail", key);
+    }
+
+    /**
+     * 获取dragonfly复制键Success
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
+    public static String dragonflyCopyKeySuccess(String key) {
+        return text("shell.dragonfly.copyKey.success", key);
+    }
+
+    /**
+     * 获取dragonfly复制Tip1
+     *
+     * @return 结果字符串
+     */
+    public static String dragonflyCopyTip1() {
+        return I18nResourceBundle.i18nString("shell.dragonfly.copy.tip1");
+    }
+
+    /**
+     * 获取dragonfly删除键Fail
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
+    public static String dragonflyDeleteKeyFail(String key) {
+        return text("shell.dragonfly.deleteKey.fail", key);
+    }
+
+    /**
+     * 获取dragonfly删除键Success
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
+    public static String dragonflyDeleteKeySuccess(String key) {
+        return text("shell.dragonfly.deleteKey.success", key);
+    }
+
+    /**
+     * 获取dragonflyExpired键删除Confirm
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
+    public static String dragonflyExpiredKeyDeleteConfirm(String key) {
+        return text("shell.dragonfly.expiredKeyDelete", key);
+    }
+
+    /**
+     * 获取dragonflyExport后缀
+     *
+     * @param fileType 文件类型
+     * @return 结果字符串
+     */
+    public static String dragonflyExportSuffix(String fileType) {
+        return text("shell.dragonfly.exportSuffix", fileType);
+    }
+
+    /**
+     * 获取dragonflyFound
+     *
+     * @param count 数量
+     * @return 结果字符串
+     */
+    public static String dragonflyFound(Object count) {
+        return text("shell.dragonfly.found", count);
+    }
+
+    /**
+     * 获取dragonflyHandle键Fail
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
+    public static String dragonflyHandleKeyFail(String key) {
+        return text("shell.dragonfly.handleKey.fail", key);
+    }
+
+    /**
+     * 获取dragonflyHandle键Success
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
+    public static String dragonflyHandleKeySuccess(String key) {
+        return text("shell.dragonfly.handleKey.success", key);
+    }
+
+    /**
+     * 获取dragonfly键AlreadyExists
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
+    public static String dragonflyKeyAlreadyExists(String key) {
+        return text("shell.alert.keyAlreadyExists", key);
+    }
+
+    /**
+     * 获取dragonflyKeysCopied
+     *
+     * @param connect 参数
+     * @param keys 参数
+     * @param sourceDb 来源数据库
+     * @param targetDb 目标数据库
+     * @return 结果字符串
+     */
+    public static String dragonflyKeysCopied(String connect, Object keys, int sourceDb, int targetDb) {
+        return text("shell.dragonfly.keysCopied", connect, keys, sourceDb, targetDb);
+    }
+
+    /**
+     * 获取dragonfly键Tip9
+     *
+     * @return 结果字符串
+     */
+    public static String dragonflyKeyTip9() {
+        return I18nResourceBundle.i18nString("shell.dragonfly.key.tip9");
+    }
+
+    /**
+     * 获取dragonfly移动键Fail
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
+    public static String dragonflyMoveKeyFail(String key) {
+        return text("shell.dragonfly.moveKey.fail", key);
+    }
+
+    /**
+     * 获取dragonfly移动键Success
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
+    public static String dragonflyMoveKeySuccess(String key) {
+        return text("shell.dragonfly.moveKey.success", key);
+    }
+
+    /**
+     * 获取dragonfly移动Tip1
+     *
+     * @return 结果字符串
+     */
+    public static String dragonflyMoveTip1() {
+        return I18nResourceBundle.i18nString("shell.dragonfly.move.tip1");
+    }
+
+    /**
+     * 获取dragonfly移动Tip2
+     *
+     * @return 结果字符串
+     */
+    public static String dragonflyMoveTip2() {
+        return I18nResourceBundle.i18nString("shell.dragonfly.move.tip2");
+    }
+
+    /**
+     * 获取dragonflyOpenSubscribe
+     *
+     * @return 结果字符串
+     */
+    public static String dragonflyOpenSubscribe() {
+        return text("shell.dragonfly.openSubscribe");
+    }
+
+    /**
+     * 获取dragonflyTtlTip1
+     *
+     * @return 结果字符串
+     */
+    public static String dragonflyTtlTip1() {
+        return I18nResourceBundle.i18nString("shell.dragonfly.ttl.tip1");
+    }
+
+    /**
+     * 获取dragonflyTtlUpdated
+     *
+     * @param connect 参数
+     * @param key 键
+     * @param db 数据库
+     * @param ttl 参数
+     * @return 结果字符串
+     */
+    public static String dragonflyTtlUpdated(String connect, String key, int db, Long ttl) {
+        return text("shell.dragonfly.ttlUpdated", connect, key, db, ttl);
+    }
+
+    /**
+     * 获取dragonflyUnsupported命令
+     *
+     * @param command 命令
+     * @return 结果字符串
+     */
+    public static String dragonflyUnsupportedCommand(String command) {
+        return text("shell.dragonfly.unsupportedCommand", command);
+    }
+
+
+    /**
+     * 获取国际化文本：shell.dragonfly.title.hashFieldAdd
+     *
+     * @return 文本
+     */
+    public static String shellDragonflyTitleHashFieldAdd() {
+        return I18nResourceBundle.i18nString("shell.dragonfly.title.hashFieldAdd");
+    }
+
+    /**
+     * 获取国际化文本：shell.dragonfly.title.hyLogElementsAdd
+     *
+     * @return 文本
+     */
+    public static String shellDragonflyTitleHyLogElementsAdd() {
+        return I18nResourceBundle.i18nString("shell.dragonfly.title.hyLogElementsAdd");
+    }
+
+    /**
+     * 获取国际化文本：shell.dragonfly.title.key.add
+     *
+     * @return 文本
+     */
+    public static String shellDragonflyTitleKeyAdd() {
+        return I18nResourceBundle.i18nString("shell.dragonfly.title.key.add");
+    }
+
+    /**
+     * 获取国际化文本：shell.dragonfly.title.key.batchOperation
+     *
+     * @return 文本
+     */
+    public static String shellDragonflyTitleKeyBatchOperation() {
+        return I18nResourceBundle.i18nString("shell.dragonfly.title.key.batchOperation");
+    }
+
+    /**
+     * 获取国际化文本：shell.dragonfly.title.key.ttlUpdate
+     *
+     * @return 文本
+     */
+    public static String shellDragonflyTitleKeyTtlUpdate() {
+        return I18nResourceBundle.i18nString("shell.dragonfly.title.key.ttlUpdate");
+    }
+
+    /**
+     * 获取国际化文本：shell.dragonfly.title.listRowAdd
+     *
+     * @return 文本
+     */
+    public static String shellDragonflyTitleListRowAdd() {
+        return I18nResourceBundle.i18nString("shell.dragonfly.title.listRowAdd");
+    }
+
+    /**
+     * 获取国际化文本：shell.dragonfly.title.setMemberAdd
+     *
+     * @return 文本
+     */
+    public static String shellDragonflyTitleSetMemberAdd() {
+        return I18nResourceBundle.i18nString("shell.dragonfly.title.setMemberAdd");
+    }
+
+    /**
+     * 获取国际化文本：shell.dragonfly.title.streamMessageAdd
+     *
+     * @return 文本
+     */
+    public static String shellDragonflyTitleStreamMessageAdd() {
+        return I18nResourceBundle.i18nString("shell.dragonfly.title.streamMessageAdd");
+    }
+
+    /**
+     * 获取国际化文本：shell.dragonfly.title.zSetCoordinateAdd
+     *
+     * @return 文本
+     */
+    public static String shellDragonflyTitleZSetCoordinateAdd() {
+        return I18nResourceBundle.i18nString("shell.dragonfly.title.zSetCoordinateAdd");
+    }
+
+    /**
+     * 获取国际化文本：shell.dragonfly.title.zSetMemberAdd
+     *
+     * @return 文本
+     */
+    public static String shellDragonflyTitleZSetMemberAdd() {
+        return I18nResourceBundle.i18nString("shell.dragonfly.title.zSetMemberAdd");
+    }
+
+
 }

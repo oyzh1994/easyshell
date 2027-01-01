@@ -139,6 +139,8 @@ public class ShellConnectTextField extends SelectTextFiled<ShellConnect> {
             this.connects = store.loadGarnetType();
         } else if (ShellPrototype.KVROCKS.equalsIgnoreCase(this.filterMode)) {
             this.connects = store.loadKVRocksType();
+        } else if (ShellPrototype.DRAGONFLY.equalsIgnoreCase(this.filterMode)) {
+            this.connects = store.loadDragonflyType();
         } else if (ShellPrototype.ZOOKEEPER.equalsIgnoreCase(this.filterMode)) {
             this.connects = store.loadZKType();
         } else if (ShellPrototype.MYSQL.equalsIgnoreCase(this.filterMode)) {

@@ -20,6 +20,7 @@
 <?import cn.oyzh.fx.plus.gui.svg.glyph.protol.EtcdSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.protol.MemcachedSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.protol.MqttSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.protol.DragonflySVGGlyph?>
 <?import cn.oyzh.easyshell.fx.svg.glyph.zk.ZookeeperSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.button.NextStepButton?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.ConnectionSVGGlyph?>
@@ -881,6 +882,18 @@
                                                 <KVRocksSVGGlyph sizeStr="22,22"/>
                                             </FXStackPane>
                                             <FXLabel text="KVRocks" styleClass="connect-card-name"/>
+                                            <FXLabel text="%base.other" styleClass="connect-card-category"/>
+                                        </FXVBox>
+                                    </graphic>
+                                </FXRadioButton>
+                                <FXRadioButton styleClass="connect-type-card" toggleGroup="$cardGroup"
+                                               userData="dragonfly" onMouseClicked="#onCardClicked">
+                                    <graphic>
+                                        <FXVBox spacing="5" alignment="CENTER_LEFT">
+                                            <FXStackPane styleClass="connect-card-icon">
+                                                <DragonflySVGGlyph sizeStr="22,22"/>
+                                            </FXStackPane>
+                                            <FXLabel text="Dragonfly" styleClass="connect-card-name"/>
                                             <FXLabel text="%base.other" styleClass="connect-card-category"/>
                                         </FXVBox>
                                     </graphic>

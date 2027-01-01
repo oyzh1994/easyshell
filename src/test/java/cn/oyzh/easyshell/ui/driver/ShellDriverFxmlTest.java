@@ -396,6 +396,8 @@ public class ShellDriverFxmlTest {
                 "/fxml/connect/garnet/shellUpdateGarnetConnect.fxml:garnet",
                 "/fxml/connect/kvrocks/shellAddKVRocksConnect.fxml:kvrocks",
                 "/fxml/connect/kvrocks/shellUpdateKVRocksConnect.fxml:kvrocks",
+                "/fxml/connect/dragonfly/shellAddDragonflyConnect.fxml:dragonfly",
+                "/fxml/connect/dragonfly/shellUpdateDragonflyConnect.fxml:dragonfly",
                 "/fxml/connect/serial/shellAddSerialConnect.fxml:serial",
                 "/fxml/connect/serial/shellUpdateSerialConnect.fxml:serial",
                 "/fxml/connect/smb/shellAddSMBConnect.fxml:smb",
@@ -460,8 +462,8 @@ public class ShellDriverFxmlTest {
                 }
             }
         }
-        assertEquals(92, proxyForms);
-        assertEquals(70, jumpForms);
+        assertEquals(94, proxyForms);
+        assertEquals(72, jumpForms);
     }
 
     /**
