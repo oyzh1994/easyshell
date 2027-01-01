@@ -16,7 +16,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 <FXVBox xmlns:fx="http://javafx.com/fxml/1"
-        fx:controller="cn.oyzh.easyshell.controller.memcached.node.ShellMemcachedAddKeyController" realWidth="750" realHeight="620">
+        fx:controller="cn.oyzh.easyshell.controller.memcached.node.ShellMemcachedAddKeyController" realWidth="750" realHeight="720">
     <FXHeaderBar/>
     <InfoLabel text="%base.key">
         <VBox.margin>
@@ -29,26 +29,29 @@
             <Insets left="30" top="5"/>
         </VBox.margin>
     </ClearableTextField>
-    <InfoLabel text="%shell.memcached.server.tab.general">
+    <InfoLabel text="%shell.memcached.query.flags">
         <VBox.margin>
             <Insets left="30" top="10"/>
         </VBox.margin>
     </InfoLabel>
-    <FXHBox flexWidth="100%">
-        <NumberTextField fx:id="flags" realHeight="30" prefWidth="200" tipText="%shell.memcached.query.flags"
-                         value="0" min="0" step="1">
-            <HBox.margin>
-                <Insets left="30" top="5"/>
-            </HBox.margin>
-        </NumberTextField>
-        <NumberTextField fx:id="ttl" realHeight="30" prefWidth="220" tipText="%shell.memcached.key.ttlEditTip"
-                         value="0" min="0" step="60">
-            <HBox.margin>
-                <Insets left="15" top="5"/>
-            </HBox.margin>
-        </NumberTextField>
-    </FXHBox>
-    <FXVBox flexWidth="100%" flexHeight="100% - 400">
+    <NumberTextField fx:id="flags" realHeight="30" flexWidth="100% - 140" tipText="%shell.memcached.query.flags"
+                     value="0" min="0" step="1">
+        <VBox.margin>
+            <Insets left="30" top="5"/>
+        </VBox.margin>
+    </NumberTextField>
+    <InfoLabel text="%shell.memcached.query.ttl">
+        <VBox.margin>
+            <Insets left="30" top="10"/>
+        </VBox.margin>
+    </InfoLabel>
+    <NumberTextField fx:id="ttl" realHeight="30" flexWidth="100% - 140" tipText="%shell.memcached.key.ttlEditTip"
+                     value="0" min="0" step="60">
+        <VBox.margin>
+            <Insets left="30" top="5"/>
+        </VBox.margin>
+    </NumberTextField>
+    <FXVBox flexWidth="100%" flexHeight="100% - 330">
         <InfoLabel text="%base.data">
             <VBox.margin>
                 <Insets left="30" top="10"/>

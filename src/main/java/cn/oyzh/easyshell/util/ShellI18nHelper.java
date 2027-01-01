@@ -11541,6 +11541,24 @@ public class ShellI18nHelper {
     }
 
     /**
+     * 获取国际化文本：memcached内存上限标签
+     *
+     * @return 文本
+     */
+    public static String memcachedServerMemoryLimit() {
+        return text("shell.memcached.server.memoryLimit");
+    }
+
+    /**
+     * 获取国际化文本：memcached服务端监控标签
+     *
+     * @return 文本
+     */
+    public static String memcachedServerTabMonitor() {
+        return text("shell.memcached.server.tab.monitor");
+    }
+
+    /**
      * 获取国际化文本：memcached服务端名称列
      *
      * @return 文本

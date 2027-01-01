@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.trees.memcached.key;
 
-import cn.oyzh.easyshell.memcached.ShellMemcachedUtil;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.key.KeySVGGlyph;
 import cn.oyzh.fx.plus.gui.tree.view.RichTreeItemValue;
@@ -31,15 +30,6 @@ public class ShellMemcachedKeyTreeItemValue extends RichTreeItemValue {
     @Override
     public String name() {
         return this.item().key();
-    }
-
-    @Override
-    public String extra() {
-        Long ttl = this.item().item().getTtlSeconds();
-        if (ttl == null) {
-            return null;
-        }
-        return "(" + ShellMemcachedUtil.formatTtl(ttl) + ")";
     }
 
     @Override

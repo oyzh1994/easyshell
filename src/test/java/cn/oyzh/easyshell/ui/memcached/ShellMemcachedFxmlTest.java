@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.ui.memcached;
 import cn.oyzh.easyshell.controller.connect.memcached.ShellAddMemcachedConnectController;
 import cn.oyzh.easyshell.controller.connect.memcached.ShellUpdateMemcachedConnectController;
 import cn.oyzh.easyshell.controller.memcached.node.ShellMemcachedAddKeyController;
+import cn.oyzh.easyshell.dto.memcached.ShellMemcachedInfo;
 import cn.oyzh.easyshell.controller.memcached.node.ShellMemcachedKeyTTLController;
 import cn.oyzh.easyshell.tabs.memcached.ShellMemcachedTabController;
 import cn.oyzh.easyshell.tabs.memcached.home.ShellMemcachedHomeTabController;
@@ -14,8 +15,10 @@ import cn.oyzh.easyshell.tabs.memcached.query.ShellMemcachedQueryKeysTabControll
 import cn.oyzh.easyshell.tabs.memcached.query.ShellMemcachedQueryMsgTabController;
 import cn.oyzh.easyshell.tabs.memcached.query.ShellMemcachedQueryStatTabController;
 import cn.oyzh.easyshell.tabs.memcached.query.ShellMemcachedQueryTabController;
+import cn.oyzh.easyshell.tabs.memcached.server.ShellMemcachedMonitorTabController;
 import cn.oyzh.easyshell.tabs.memcached.server.ShellMemcachedServerTabController;
 import cn.oyzh.easyshell.tabs.memcached.terminal.ShellMemcachedTerminalTabController;
+import cn.oyzh.fx.plus.controls.chart.FXLineChart;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.protol.MemcachedSVGGlyph;
 import cn.oyzh.fx.plus.ext.FXMLResult;
@@ -111,8 +114,50 @@ public class ShellMemcachedFxmlTest {
     @Test
     public void serverTabLoads() throws Throwable {
         verify("/tabs/memcached/server/shellMemcachedServerTab.fxml", ShellMemcachedServerTabController.class,
-                "refreshBtn", "endpointLabel", "updatedLabel", "generalTable", "settingsTable", "itemsTable",
-                "slabsTable", "sizesTable");
+                "refreshBtn", "endpointLabel", "updatedLabel", "monitorController", "generalTable", "settingsTable",
+                "itemsTable", "slabsTable", "sizesTable");
+        verify("/tabs/memcached/server/shellMemcachedMonitorTab.fxml", ShellMemcachedMonitorTabController.class,
+                "memoryChart", "connectionChart", "itemChart", "hitChart");
+    }
+
+    /**
+     * 校验memcached服务端监控图表可刷新数据
+     *
+     * @throws Throwable 异常
+     */
+    @Test
+    @SuppressWarnings("unchecked")
+    public void serverMonitorTabUpdatesCharts() throws Throwable {
+        FXMLResult result = loadFxml("/tabs/memcached/server/shellMemcachedServerTab.fxml");
+        ShellMemcachedServerTabController controller = (ShellMemcachedServerTabController) result.getController();
+        Field monitorField = findField(ShellMemcachedServerTabController.class, "monitorController");
+        assertNotNull(monitorField);
+        monitorField.setAccessible(true);
+        ShellMemcachedMonitorTabController monitor = (ShellMemcachedMonitorTabController) monitorField.get(controller);
+        assertNotNull(monitor);
+        CountDownLatch latch = new CountDownLatch(1);
+        AtomicReference<Throwable> error = new AtomicReference<>();
+        Platform.runLater(() -> {
+            try {
+                monitor.update(new ShellMemcachedInfo());
+                for (String name : new String[]{"memoryChart", "connectionChart", "itemChart", "hitChart"}) {
+                    Field f = findField(ShellMemcachedMonitorTabController.class, name);
+                    assertNotNull(f);
+                    f.setAccessible(true);
+                    FXLineChart<String, Number> chart = (FXLineChart<String, Number>) f.get(monitor);
+                    assertNotNull("监控图表未初始化: " + name, chart);
+                    assertNotNull("监控图表未生成序列: " + name, chart.getChartData(0));
+                }
+            } catch (Throwable ex) {
+                error.set(ex);
+            } finally {
+                latch.countDown();
+            }
+        });
+        assertTrue(latch.await(10, TimeUnit.SECONDS));
+        if (error.get() != null) {
+            throw error.get();
+        }
     }
 
     /**

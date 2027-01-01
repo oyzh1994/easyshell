@@ -9,7 +9,7 @@ import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.plus.controls.label.FXLabel;
 import cn.oyzh.fx.plus.controls.table.FXTableView;
 import cn.oyzh.fx.plus.controls.tab.FXTab;
-import cn.oyzh.fx.plus.gui.tabs.RichTabController;
+import cn.oyzh.fx.plus.gui.tabs.ParentTabController;
 import cn.oyzh.fx.plus.gui.toggle.SwitchToggleSwitch;
 import cn.oyzh.fx.plus.property.KeyValueProperty;
 import cn.oyzh.fx.plus.thread.BackgroundService;
@@ -34,7 +34,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * @author oyzh
  * @since 2027-01-01
  */
-public class ShellMemcachedServerTabController extends RichTabController {
+public class ShellMemcachedServerTabController extends ParentTabController {
 
     /**
      * 刷新间隔（毫秒）
@@ -63,6 +63,12 @@ public class ShellMemcachedServerTabController extends RichTabController {
      */
     @FXML
     private FXLabel updatedLabel;
+
+    /**
+     * 实时监控子标签页
+     */
+    @FXML
+    private ShellMemcachedMonitorTabController monitorController;
 
     /**
      * 概览表格
@@ -262,6 +268,9 @@ public class ShellMemcachedServerTabController extends RichTabController {
             general.add(KeyValueProperty.of(ShellI18nHelper.memcachedServerEndpoint(), value(this.client.endpoint())));
         }
         render(this.generalTable, general);
+        if (this.monitorController != null && info != null) {
+            this.monitorController.update(info);
+        }
         render(this.settingsTable, toRows(settings));
         render(this.itemsTable, toRows(items));
         render(this.slabsTable, toRows(slabs));

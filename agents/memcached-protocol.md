@@ -22,7 +22,7 @@ cn.oyzh.easyshell.query.memcached
   ShellMemcachedQueryEditor / TokenAnalyzer / PromptPopup / Result
 
 cn.oyzh.easyshell.{trees,tabs,controller,util}.memcached
-  主标签页树（键空间/查询/服务端/终端）、首页、键标签页（数据/十六进制）、查询结果页签（MSG/DATA/STAT/KEYS）、服务端页（5 张统计表）、新增键与 TTL 弹窗
+  主标签页树（键空间/查询/服务端/终端）、首页、键标签页（数据/十六进制）、查询结果页签（MSG/DATA/STAT/KEYS）、服务端页（实时监控图表 + 5 张统计表）、新增键与 TTL 弹窗
 ```
 
 ## 2. 协议与实现约定
@@ -42,7 +42,7 @@ cn.oyzh.easyshell.{trees,tabs,controller,util}.memcached
 - `ShellPrototype.MEMCACHED`、`ShellConnect.isMemcachedType()`、`ShellOsTypeComboBox`、`ShellClientUtil.newClient`
 - 连接表单 `ShellAddMemcachedConnectController` / `ShellUpdateMemcachedConnectController` 与 FXML；引导卡片 `shellAddConnectGuid.fxml`（`userData="memcached"`）
 - `ShellViewFactory.addMemcachedConnect/updateMemcachedConnect`、`ShellConnectTreeItem`、`ShellTabPane`、`ShellExternalTypeMapper`（DBX `memcached` → Memcached/11211）、`ShellConnectTreeItemValue.extraColor`
-- 8 语言 `i18n_*.properties` 各 67 个 `shell.memcached.*` 键，`ShellI18nHelper` 末尾对应 helper 方法
+- 8 语言 `i18n_*.properties` 各 69 个 `shell.memcached.*` 键，`ShellI18nHelper` 末尾对应 helper 方法
 
 ## 4. 测试与回归
 

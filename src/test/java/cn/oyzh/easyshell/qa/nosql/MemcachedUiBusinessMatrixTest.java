@@ -96,7 +96,7 @@ public class MemcachedUiBusinessMatrixTest {
             Properties en = loadProps("i18n_en.properties");
             List<String> enKeys = en.stringPropertyNames().stream()
                     .filter(k -> k.startsWith("shell.memcached.")).sorted().toList();
-            assertEquals("en 应包含 67 个 memcached 键", 67, enKeys.size());
+            assertEquals("en 应包含 69 个 memcached 键", 69, enKeys.size());
             for (String locale : LOCALES) {
                 Properties props = loadProps(locale);
                 List<String> keys = props.stringPropertyNames().stream()
