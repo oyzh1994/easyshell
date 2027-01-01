@@ -133,6 +133,8 @@ public class ShellConnectTextField extends SelectTextFiled<ShellConnect> {
             this.connects = store.loadRedisType();
         } else if (ShellPrototype.VALKEY.equalsIgnoreCase(this.filterMode)) {
             this.connects = store.loadValkeyType();
+        } else if (ShellPrototype.TENDIS.equalsIgnoreCase(this.filterMode)) {
+            this.connects = store.loadTendisType();
         } else if (ShellPrototype.ZOOKEEPER.equalsIgnoreCase(this.filterMode)) {
             this.connects = store.loadZKType();
         } else if (ShellPrototype.MYSQL.equalsIgnoreCase(this.filterMode)) {

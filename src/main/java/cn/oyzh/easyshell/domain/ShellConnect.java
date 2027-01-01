@@ -1305,6 +1305,16 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
     }
 
     /**
+     * 是否Tendis类型
+     *
+     * @return 结果
+     */
+    @JSONField(serialize = false, deserialize = false)
+    public boolean isTendisType() {
+        return ShellPrototype.TENDIS.equalsIgnoreCase(this.type);
+    }
+
+    /**
      * 是否Zookeeper类型
      *
      * @return 结果

@@ -13,6 +13,9 @@ import cn.oyzh.easyshell.data.redis.handler.ShellRedisDataTransportHandler;
 import cn.oyzh.easyshell.data.valkey.handler.ShellValkeyDataExportHandler;
 import cn.oyzh.easyshell.data.valkey.handler.ShellValkeyDataImportHandler;
 import cn.oyzh.easyshell.data.valkey.handler.ShellValkeyDataTransportHandler;
+import cn.oyzh.easyshell.data.tendis.handler.ShellTendisDataExportHandler;
+import cn.oyzh.easyshell.data.tendis.handler.ShellTendisDataImportHandler;
+import cn.oyzh.easyshell.data.tendis.handler.ShellTendisDataTransportHandler;
 import cn.oyzh.easyshell.data.zk.handler.ShellZKDataExportHandler;
 import cn.oyzh.easyshell.data.zk.handler.ShellZKDataImportHandler;
 import cn.oyzh.easyshell.data.zk.handler.ShellZKDataTransportHandler;
@@ -25,6 +28,7 @@ import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import cn.oyzh.easyshell.util.mongo.ShellMongoColumnUtil;
 import cn.oyzh.easyshell.valkey.ShellValkeyClient;
+import cn.oyzh.easyshell.tendis.ShellTendisClient;
 import cn.oyzh.easyshell.zk.ShellZKClient;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
@@ -64,7 +68,7 @@ import static cn.oyzh.easyshell.qa.nosql.full.NoSqlFullSupport.*;
 import static cn.oyzh.easyshell.qa.scenario.ScenarioAssert.isTrue;
 
 /**
- * 非 SQL 四协议（Mongo / Redis / Valkey / ZK）数据流转矩阵：
+ * 非 SQL 协议（Mongo / Redis / Valkey / Tendis / ZK）数据流转矩阵：
  * <b>导入 / 导出 / 传输 / 转储 / 运行</b>五个维度覆盖真服务。
  *
  * <p>连接模板来自真实导出的连接文件，端点指向当前可达的 qa 容器。
@@ -81,7 +85,7 @@ public class NoSqlDataFlowMatrixTest {
 
     private static List<ShellConnect> CONNECTS;
 
-    private static boolean mongoUp, redisUp, valkeyUp, zkUp;
+    private static boolean mongoUp, redisUp, valkeyUp, tendisUp, zkUp;
 
     private static Path WORK;
 
@@ -95,6 +99,9 @@ public class NoSqlDataFlowMatrixTest {
             // Valkey
             "valkey.export-import.json", "valkey.export-import.csv", "valkey.export-import.xml",
             "valkey.transport",
+            // Tendis
+            "tendis.export-import.json", "tendis.export-import.csv", "tendis.export-import.xml",
+            "tendis.export-import.excel", "tendis.transport",
             // ZK
             "zk.export-import.json", "zk.export-import.xml", "zk.export-import.excel",
             "zk.acl", "zk.transport", "zk.binary-text-limit"
@@ -108,6 +115,7 @@ public class NoSqlDataFlowMatrixTest {
         mongoUp = reachable(System.getProperty("mongo.host", "127.0.0.1:27017"));
         redisUp = reachable(System.getProperty("redis.host", "127.0.0.1:16379"));
         valkeyUp = reachable(System.getProperty("valkey.host", "127.0.0.1:16380"));
+        tendisUp = reachable(System.getProperty("tendis.host", "127.0.0.1:16381"));
         zkUp = reachable(System.getProperty("zk.host", "127.0.0.1:2181"));
         for (String s : SCENARIOS) {
             String proto = s.substring(0, s.indexOf('.'));
@@ -115,6 +123,7 @@ public class NoSqlDataFlowMatrixTest {
                 case "mongo" -> mongoUp;
                 case "redis" -> redisUp;
                 case "valkey" -> valkeyUp;
+                case "tendis" -> tendisUp;
                 case "zk" -> zkUp;
                 default -> false;
             };
@@ -666,6 +675,144 @@ public class NoSqlDataFlowMatrixTest {
             transport.setExistsPolicy("overwrite");
             transport.doAction();
             check(VALKEY, MATRIX, "valkey.transport", "跨库传输后目标库键可读", () -> {
+                isTrue(ctx.client.exists(1, ctx.k("tkey")), "目标库应存在传输键");
+                eq("transport-value", ctx.client.get(1, ctx.k("tkey")), "目标库键值");
+            });
+        } finally {
+            ctx.close();
+        }
+    }
+
+    // ==================== Tendis ====================
+
+    private static final class TendisCtx {
+        ShellTendisClient client;
+        String prefix;
+
+        TendisCtx open() {
+            this.client = new ShellTendisClient(tendis(CONNECTS));
+            this.client.startDatabase(0);
+            this.prefix = "qa:dataflow:tendis:" + tag() + ":";
+            return this;
+        }
+
+        String k(String s) {
+            return prefix + s;
+        }
+
+        List<String> seed() {
+            List<String> keys = new ArrayList<>();
+            client.set(0, k("str"), "中文 😀 <tag>&\"'\n第二行\tTab  ");
+            keys.add("str");
+            client.set(0, k("json_as_str"), "{\"中文\":\"值\"}");
+            keys.add("json_as_str");
+            client.lpush(0, k("list"), "a", "中文,逗号", "");
+            keys.add("list");
+            client.sadd(0, k("set"), "s1", "中文", "a,b");
+            keys.add("set");
+            Map<String, String> hash = new LinkedHashMap<>();
+            hash.put("字段", "值<>&\"'");
+            client.hmset(0, k("hash"), hash);
+            keys.add("hash");
+            client.set(0, k("ttl"), "with-ttl");
+            client.expire(0, k("ttl"), 120, null);
+            keys.add("ttl");
+            return keys;
+        }
+
+        String snapshot(String suffix) {
+            String key = k(suffix);
+            String type = client.type(0, key);
+            if (type == null) return null;
+            if ("string".equalsIgnoreCase(type)) return "string|" + client.get(0, key);
+            if ("hash".equalsIgnoreCase(type)) return "hash|" + client.hget(0, key, "字段");
+            return type;
+        }
+
+        void clean() {
+            for (int db : new int[]{0, 1}) {
+                java.util.Set<String> keys = client.allKeys(db, prefix + "*");
+                if (keys != null && !keys.isEmpty()) {
+                    client.del(db, keys);
+                }
+            }
+        }
+
+        void close() {
+            clean();
+            client.close();
+        }
+    }
+
+    @Test
+    public void tendisExportImportAndFormats() throws Throwable {
+        if (!tendisUp) return;
+        TendisCtx ctx = new TendisCtx().open();
+        try {
+            List<String> keys = ctx.seed();
+            Map<String, String> before = new LinkedHashMap<>();
+            for (String s : keys) before.put(s, ctx.snapshot(s));
+            for (String fmt : new String[]{"json", "csv", "xml", "excel"}) {
+                String ext = "excel".equals(fmt) ? "xlsx" : fmt;
+                Path file = WORK.resolve("tendis_" + fmt + "_" + tag() + "." + ext);
+                ShellTendisDataExportHandler export = new ShellTendisDataExportHandler();
+                export.setClient(ctx.client);
+                export.setDatabase(0);
+                export.setPattern(ctx.prefix + "*");
+                export.setKeyTypes(Arrays.asList("string", "list", "set", "zset", "hash"));
+                export.setRetainTTL(true);
+                export.setFileType(fmt);
+                export.charset(StandardCharsets.UTF_8.name());
+                export.includeTitle(true);
+                export.setBatchSize(3);
+                export.filePath(file.toString());
+                final String f = fmt;
+                check(TENDIS, MATRIX, "tendis.export-import." + f, f + " 导出无异常且文件非空", () -> {
+                    export.doAction();
+                    isTrue(file.toFile().exists() && file.toFile().length() > 0, f + " 导出文件应非空");
+                });
+
+                ctx.clean();
+                ShellTendisDataImportHandler importHandler = new ShellTendisDataImportHandler();
+                importHandler.setClient(ctx.client);
+                importHandler.setFileType(fmt);
+                importHandler.charset(StandardCharsets.UTF_8.name());
+                importHandler.setRetainTTL(true);
+                if ("excel".equals(fmt) || "csv".equals(fmt)) {
+                    importHandler.dataRowStarts(2);
+                }
+                importHandler.filePath(file.toString());
+                importHandler.doAction();
+                check(TENDIS, MATRIX, "tendis.export-import." + f,
+                        f + " 往返：全类型键重建且内容一致", () -> {
+                            for (Map.Entry<String, String> e : before.entrySet()) {
+                                isTrue(ctx.client.exists(0, ctx.k(e.getKey())), f + " 键应重建: " + e.getKey());
+                                eq(e.getValue(), ctx.snapshot(e.getKey()), f + " 内容往返不一致: " + e.getKey());
+                            }
+                        });
+                ctx.seed();
+            }
+        } finally {
+            ctx.close();
+        }
+    }
+
+    @Test
+    public void tendisTransport() throws Throwable {
+        if (!tendisUp) return;
+        TendisCtx ctx = new TendisCtx().open();
+        try {
+            ctx.client.set(0, ctx.k("tkey"), "transport-value");
+            ShellTendisDataTransportHandler transport = new ShellTendisDataTransportHandler();
+            transport.setSourceClient(ctx.client);
+            transport.setTargetClient(ctx.client);
+            transport.setSourceDatabase(0);
+            transport.setTargetDatabase(1);
+            transport.setKeyTypes(Arrays.asList("string"));
+            transport.setPattern(ctx.prefix + "*");
+            transport.setExistsPolicy("overwrite");
+            transport.doAction();
+            check(TENDIS, MATRIX, "tendis.transport", "跨库传输后目标库键可读", () -> {
                 isTrue(ctx.client.exists(1, ctx.k("tkey")), "目标库应存在传输键");
                 eq("transport-value", ctx.client.get(1, ctx.k("tkey")), "目标库键值");
             });

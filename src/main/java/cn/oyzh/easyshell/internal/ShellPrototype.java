@@ -59,6 +59,11 @@ public class ShellPrototype {
    public static final String VALKEY = "Valkey";
 
     /**
+     * Tendis 连接类型
+     */
+    public static final String TENDIS = "Tendis";
+
+    /**
      * Telnet 连接类型
      */
    public static final String TELNET = "Telnet";

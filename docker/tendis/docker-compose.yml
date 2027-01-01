@@ -1,0 +1,11 @@
+services:
+  # TendisPlus 单机版：127.0.0.1:16381，密码 123456
+  tendis:
+    image: tencentdbforkv/tendisplus:latest
+    container_name: easyshell-tendis
+    restart: unless-stopped
+    environment:
+      CLUSTER: "no"
+      REDIS_PASSWORD: "123456"
+    ports:
+      - "16381:51002"

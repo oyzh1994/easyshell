@@ -13,9 +13,12 @@ import cn.oyzh.easyshell.query.redis.ShellRedisQueryParam;
 import cn.oyzh.easyshell.query.redis.ShellRedisQueryResult;
 import cn.oyzh.easyshell.query.valkey.ShellValkeyQueryParam;
 import cn.oyzh.easyshell.query.valkey.ShellValkeyQueryResult;
+import cn.oyzh.easyshell.query.tendis.ShellTendisQueryParam;
+import cn.oyzh.easyshell.query.tendis.ShellTendisQueryResult;
 import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import cn.oyzh.easyshell.util.mongo.ShellMongoColumnUtil;
 import cn.oyzh.easyshell.valkey.ShellValkeyClient;
+import cn.oyzh.easyshell.tendis.ShellTendisClient;
 import cn.oyzh.easyshell.zk.ShellZKClient;
 import org.apache.zookeeper.CreateMode;
 import org.apache.zookeeper.KeeperException;
@@ -38,6 +41,7 @@ import static cn.oyzh.easyshell.qa.nosql.full.NoSqlFullSupport.*;
  *   <li>Redis 官方 Tcl {@code tests/unit/type/string.tcl}：空串≠nil、SETNX、
  *       二进制安全（含 \r\n 与伪协议文本）、WRONGTYPE 精确错误码；</li>
  *   <li>Valkey（Redis 协议兼容）同族经典用例；</li>
+ *   <li>Tendis（Redis 协议兼容）同族经典用例与不支持命令错误传播；</li>
  *   <li>ZooKeeper 官方 {@code org.apache.zookeeper.test.ZooKeeperTestClient}：
  *       NODEEXISTS / NOTEMPTY / NOCHILDRENFOREPHEMERALS 精确错误码、null 数据零长度、
  *       getChildren 一致性；</li>
@@ -55,11 +59,13 @@ public class NoSqlClassicCaseMatrixTest {
     private static final CoverageMatrix MATRIX = new CoverageMatrix();
 
     private static List<ShellConnect> CONNECTS;
-    private static boolean redisOk, valkeyOk, zkOk, mongoOk, etcdv3Ok;
+    private static boolean redisOk, valkeyOk, tendisOk, zkOk, mongoOk, etcdv3Ok;
 
     private static final String[] SCENARIOS = {
             "redis.empty-vs-nil", "redis.setnx", "redis.binary-safe", "redis.wrongtype",
             "valkey.empty-vs-nil", "valkey.setnx", "valkey.wrongtype",
+            "tendis.empty-vs-nil", "tendis.setnx", "tendis.binary-safe", "tendis.wrongtype",
+            "tendis.unknown-command",
             "zk.node-exists", "zk.not-empty", "zk.ephemeral-no-children",
             "zk.null-data", "zk.getchildren-consistency",
             "mongo.auto-id", "mongo.duplicate-key", "mongo.unicode-4byte", "mongo.nul-dbname",
@@ -72,11 +78,13 @@ public class NoSqlClassicCaseMatrixTest {
         CONNECTS = loadExports();
         redisOk = reachable(System.getProperty("redis.host", "127.0.0.1:16379"));
         valkeyOk = reachable(System.getProperty("valkey.host", "127.0.0.1:16380"));
+        tendisOk = reachable(System.getProperty("tendis.host", "127.0.0.1:16381"));
         zkOk = reachable(System.getProperty("zk.host", "127.0.0.1:2181"));
         mongoOk = reachable(System.getProperty("mongo.host", "127.0.0.1:27017"));
         etcdv3Ok = reachable(System.getProperty("etcd.host", "127.0.0.1:2379"));
         if (!redisOk) skipGroup(REDIS, "Redis 端点不可达");
         if (!valkeyOk) skipGroup(VALKEY, "Valkey 端点不可达");
+        if (!tendisOk) skipGroup(TENDIS, "Tendis 端点不可达");
         if (!zkOk) skipGroup(ZK, "ZK 端点不可达");
         if (!mongoOk) skipGroup(MONGO, "Mongo 端点不可达");
         if (!etcdv3Ok) skipGroup(ETCDV3, "etcdv3 端点不可达");
@@ -109,6 +117,13 @@ public class NoSqlClassicCaseMatrixTest {
         return c;
     }
 
+    private static ShellTendisClient openTendis() {
+        Assume.assumeTrue("Tendis 不可达", tendisOk);
+        ShellTendisClient c = new ShellTendisClient(tendis(CONNECTS));
+        c.startDatabase(0);
+        return c;
+    }
+
     private static ShellZKClient openZk() throws Throwable {
         Assume.assumeTrue("ZK 不可达", zkOk);
         ShellZKClient c = new ShellZKClient(zk(CONNECTS));
@@ -132,6 +147,10 @@ public class NoSqlClassicCaseMatrixTest {
 
     private static String vkey(String tag) {
         return "qa:classic:valkey:" + suffix() + ":" + tag;
+    }
+
+    private static String tkey(String tag) {
+        return "qa:classic:tendis:" + suffix() + ":" + tag;
     }
 
     private static ShellEtcdV3Client openEtcdV3() {
@@ -310,6 +329,111 @@ public class NoSqlClassicCaseMatrixTest {
 
     private static ShellValkeyQueryResult queryValkey(ShellValkeyClient c, String cmd) {
         ShellValkeyQueryParam p = new ShellValkeyQueryParam();
+        p.setDbIndex(0);
+        p.setContent(cmd);
+        return c.query(p);
+    }
+
+    // ==================== Tendis 经典案例（Redis 协议兼容） ====================
+
+    @Test
+    public void tendisEmptyVsNil() throws Throwable {
+        if (!tendisOk) return;
+        ShellTendisClient c = openTendis();
+        String k = tkey("empty");
+        String missing = tkey("missing");
+        try {
+            check(TENDIS, MATRIX, "tendis.empty-vs-nil", "SET 空串 GET 回读空串（≠null），缺失键 GET=null", () -> {
+                eq("OK", c.set(0, k, ""), "SET 空串");
+                String got = c.get(0, k);
+                org.junit.Assert.assertNotNull("空串不应为 null", got);
+                eq("", got, "空串值");
+                org.junit.Assert.assertNull("缺失键应为 null", c.get(0, missing));
+            });
+        } finally {
+            c.del(0, k, missing);
+            c.close();
+        }
+    }
+
+    @Test
+    public void tendisSetnx() throws Throwable {
+        if (!tendisOk) return;
+        ShellTendisClient c = openTendis();
+        String k = tkey("setnx");
+        try {
+            check(TENDIS, MATRIX, "tendis.setnx", "query SETNX 不存在返回 1、已存在返回 0 且不覆盖", () -> {
+                eq(1L, ((Number) queryTendis(c, "SETNX " + k + " first").getResult()).longValue(), "首次 SETNX=1");
+                eq(0L, ((Number) queryTendis(c, "SETNX " + k + " second").getResult()).longValue(), "重复 SETNX=0");
+                eq("first", c.get(0, k), "SETNX 不覆盖已有值");
+            });
+        } finally {
+            c.del(0, k);
+            c.close();
+        }
+    }
+
+    @Test
+    public void tendisBinarySafe() throws Throwable {
+        if (!tendisOk) return;
+        ShellTendisClient c = openTendis();
+        String k = tkey("binary");
+        byte[] kbytes = k.getBytes(StandardCharsets.UTF_8);
+        byte[] raw = new byte[]{'*', '2', '\r', '\n', '$', '3', '\r', '\n', 'S', 'E', 'T', 0, (byte) 0xFF, '\r', '\n'};
+        try {
+            check(TENDIS, MATRIX, "tendis.binary-safe", "包含伪 RESP 文本/CRLF/NUL/0xFF 的二进制值逐字节往返", () -> {
+                c.set(0, kbytes, raw);
+                org.junit.Assert.assertArrayEquals("二进制值逐字节一致", raw, c.get(0, kbytes));
+                eq("OK", c.set(0, k, "plain"), "字符串 set 正常");
+                eq("plain", c.get(0, k), "字符串 get 正常");
+            });
+        } finally {
+            c.del(0, k);
+            c.close();
+        }
+    }
+
+    @Test
+    public void tendisWrongtype() throws Throwable {
+        if (!tendisOk) return;
+        ShellTendisClient c = openTendis();
+        String k = tkey("wrongtype");
+        try {
+            check(TENDIS, MATRIX, "tendis.wrongtype", "string 键执行 HGET 精确返回 WRONGTYPE", () -> {
+                c.set(0, k, "plain-string");
+                ShellTendisQueryResult r = queryTendis(c, "HGET " + k + " field");
+                org.junit.Assert.assertFalse("HGET 类型错误应失败", r.isSuccess());
+                org.junit.Assert.assertTrue("错误应含 WRONGTYPE: " + r.getMessage(),
+                        str(r.getMessage()).toUpperCase().contains("WRONGTYPE"));
+            });
+        } finally {
+            c.del(0, k);
+            c.close();
+        }
+    }
+
+    @Test
+    public void tendisUnknownCommand() throws Throwable {
+        if (!tendisOk) return;
+        ShellTendisClient c = openTendis();
+        String k = tkey("move");
+        try {
+            check(TENDIS, MATRIX, "tendis.unknown-command", "Tendis 不支持的 MOVE 经 query 透传服务端 unknown command 错误", () -> {
+                c.set(0, k, "v");
+                ShellTendisQueryResult r = queryTendis(c, "MOVE " + k + " 1");
+                org.junit.Assert.assertFalse("服务端不支持的命令应失败", r.isSuccess());
+                org.junit.Assert.assertTrue("错误应含 unknown command: " + r.getMessage(),
+                        str(r.getMessage()).toLowerCase().contains("unknown command"));
+                eq("v", c.get(0, k), "失败后源键保持不变");
+            });
+        } finally {
+            c.del(0, k);
+            c.close();
+        }
+    }
+
+    private static ShellTendisQueryResult queryTendis(ShellTendisClient c, String cmd) {
+        ShellTendisQueryParam p = new ShellTendisQueryParam();
         p.setDbIndex(0);
         p.setContent(cmd);
         return c.query(p);

@@ -1,0 +1,19 @@
+# Tendis 样例数据（seed.py 按行执行，可重复运行）
+# 语法：每条命令一行，参数按 shell 规则分词；# 开头为注释
+SELECT 0
+DEL easyshell:sample:string easyshell:sample:hash easyshell:sample:list easyshell:sample:set easyshell:sample:zset
+SET easyshell:sample:string "hello tendis"
+HSET easyshell:sample:hash field1 value1
+HSET easyshell:sample:hash field2 "值二"
+RPUSH easyshell:sample:list alpha beta gamma
+SADD easyshell:sample:set red green blue
+ZADD easyshell:sample:zset 1 one 2 two 3 three
+EXPIRE easyshell:sample:string 3600
+EXPIRE easyshell:sample:hash 3600
+EXPIRE easyshell:sample:list 3600
+EXPIRE easyshell:sample:set 3600
+EXPIRE easyshell:sample:zset 3600
+SELECT 1
+DEL easyshell:sample:db1
+SET easyshell:sample:db1 "only in db1"
+EXPIRE easyshell:sample:db1 3600

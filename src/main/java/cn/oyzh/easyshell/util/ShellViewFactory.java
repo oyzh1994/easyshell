@@ -59,6 +59,8 @@ import cn.oyzh.easyshell.controller.connect.redis.ShellAddRedisConnectController
 import cn.oyzh.easyshell.controller.connect.valkey.ShellAddValkeyConnectController;
 import cn.oyzh.easyshell.controller.connect.redis.ShellUpdateRedisConnectController;
 import cn.oyzh.easyshell.controller.connect.valkey.ShellUpdateValkeyConnectController;
+import cn.oyzh.easyshell.controller.connect.tendis.ShellAddTendisConnectController;
+import cn.oyzh.easyshell.controller.connect.tendis.ShellUpdateTendisConnectController;
 import cn.oyzh.easyshell.controller.connect.rlogin.ShellAddRLoginConnectController;
 import cn.oyzh.easyshell.controller.connect.rlogin.ShellUpdateRLoginConnectController;
 import cn.oyzh.easyshell.controller.connect.rsh.ShellAddRshConnectController;
@@ -475,6 +477,22 @@ public class ShellViewFactory {
             adapter.display();
         } catch (Exception ex) {
             ex.printStackTrace();
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
+     * 新增tendis连接
+     *
+     * @param group 分组
+     */
+    public static void addTendisConnect(ShellGroup group) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellAddTendisConnectController.class, StageManager.getPrimaryStage());
+            adapter.setProp("group", group);
+            adapter.display();
+        } catch (Exception ex) {
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -1330,6 +1348,22 @@ public class ShellViewFactory {
             adapter.display();
         } catch (Exception ex) {
             ex.printStackTrace();
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
+     * 修改tendis连接
+     *
+     * @param connect 连接
+     */
+    public static void updateTendisConnect(ShellConnect connect) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellUpdateTendisConnectController.class, StageManager.getPrimaryStage());
+            adapter.setProp("shellConnect", connect);
+            adapter.display();
+        } catch (Exception ex) {
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
