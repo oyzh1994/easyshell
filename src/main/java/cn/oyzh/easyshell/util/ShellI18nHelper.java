@@ -10933,4 +10933,628 @@ public class ShellI18nHelper {
     public static String deleteFolderConnectMove() {
         return text("shell.group.deleteConnectMove");
     }
+
+    /**
+     * 获取国际化文本：memcached标题
+     *
+     * @return 文本
+     */
+    public static String memcachedTitle() {
+        return text("shell.memcached.title");
+    }
+
+    /**
+     * 获取国际化文本：memcached键空间
+     *
+     * @return 文本
+     */
+    public static String memcachedKeys() {
+        return text("shell.memcached.keys");
+    }
+
+    /**
+     * 获取国际化文本：memcached服务端
+     *
+     * @return 文本
+     */
+    public static String memcachedServer() {
+        return text("shell.memcached.server");
+    }
+
+    /**
+     * 获取国际化文本：memcached新增键提示
+     *
+     * @return 文本
+     */
+    public static String memcachedAddKeyTip() {
+        return text("shell.memcached.addKeyTip");
+    }
+
+    /**
+     * 获取国际化文本：memcached新增键标题
+     *
+     * @return 文本
+     */
+    public static String memcachedNewKeyTitle() {
+        return text("shell.memcached.newKeyTitle");
+    }
+
+    /**
+     * 获取国际化文本：memcached键名提示
+     *
+     * @return 文本
+     */
+    public static String memcachedKeyPathTip() {
+        return text("shell.memcached.keyPathTip");
+    }
+
+    /**
+     * 获取国际化文本：memcached键名为空提示
+     *
+     * @return 文本
+     */
+    public static String memcachedKeyEmpty() {
+        return text("shell.memcached.keyEmpty");
+    }
+
+    /**
+     * 获取国际化文本：memcached键名非法提示
+     *
+     * @return 文本
+     */
+    public static String memcachedKeyInvalid() {
+        return text("shell.memcached.keyInvalid");
+    }
+
+    /**
+     * 获取国际化文本：memcached键已存在提示
+     *
+     * @param key 键
+     * @return 文本
+     */
+    public static String memcachedKeyExists(Object key) {
+        return text("shell.memcached.keyExists", key);
+    }
+
+    /**
+     * 获取国际化文本：memcached删除键确认
+     *
+     * @param key 键
+     * @return 文本
+     */
+    public static String memcachedDeleteKeyConfirm(Object key) {
+        return text("shell.memcached.deleteKeyConfirm", key);
+    }
+
+    /**
+     * 获取国际化文本：memcached删除键成功
+     *
+     * @param key 键
+     * @return 文本
+     */
+    public static String memcachedDeletedKey(Object key) {
+        return text("shell.memcached.deletedKey", key);
+    }
+
+    /**
+     * 获取国际化文本：memcached删除键失败
+     *
+     * @param key 键
+     * @return 文本
+     */
+    public static String memcachedNotDeleted(Object key) {
+        return text("shell.memcached.notDeleted", key);
+    }
+
+    /**
+     * 获取国际化文本：memcached键不存在提示
+     *
+     * @param key 键
+     * @return 文本
+     */
+    public static String memcachedKeyNotFound(Object key) {
+        return text("shell.memcached.keyNotFound", key);
+    }
+
+    /**
+     * 获取国际化文本：memcached TTL非法提示
+     *
+     * @return 文本
+     */
+    public static String memcachedTtlInvalid() {
+        return text("shell.memcached.ttlInvalid");
+    }
+
+    /**
+     * 获取国际化文本：memcached修改键TTL标题
+     *
+     * @return 文本
+     */
+    public static String memcachedKeyTtlUpdateTitle() {
+        return text("shell.memcached.title.key.ttlUpdate");
+    }
+
+    /**
+     * 获取国际化文本：memcached键TTL展示文本
+     *
+     * @param ttl TTL
+     * @return 文本
+     */
+    public static String memcachedKeyTtlDisplay(Object ttl) {
+        return text("shell.memcached.key.ttlDisplay", ttl);
+    }
+
+    /**
+     * 获取国际化文本：memcached键永不过期文本
+     *
+     * @return 文本
+     */
+    public static String memcachedKeyTtlNever() {
+        return text("shell.memcached.key.ttlNever");
+    }
+
+    /**
+     * 获取国际化文本：memcached键TTL未知文本
+     *
+     * @return 文本
+     */
+    public static String memcachedKeyTtlUnknown() {
+        return text("shell.memcached.key.ttlUnknown");
+    }
+
+    /**
+     * 获取国际化文本：memcached键TTL编辑提示
+     *
+     * @return 文本
+     */
+    public static String memcachedKeyTtlEditTip() {
+        return text("shell.memcached.key.ttlEditTip");
+    }
+
+    /**
+     * 获取国际化文本：memcached TTL设置为0确认提示
+     *
+     * @return 文本
+     */
+    public static String memcachedTtlExpireConfirm() {
+        return text("shell.memcached.ttl.tip1");
+    }
+
+    /**
+     * 获取国际化文本：memcached键标志位文本
+     *
+     * @param flags 标志位
+     * @return 文本
+     */
+    public static String memcachedKeyFlags(Object flags) {
+        return text("shell.memcached.key.flags", flags);
+    }
+
+    /**
+     * 获取国际化文本：memcached键cas文本
+     *
+     * @param cas cas值
+     * @return 文本
+     */
+    public static String memcachedKeyCas(Object cas) {
+        return text("shell.memcached.key.cas", cas);
+    }
+
+    /**
+     * 获取国际化文本：memcached键大小文本
+     *
+     * @param size 大小
+     * @return 文本
+     */
+    public static String memcachedKeySize(Object size) {
+        return text("shell.memcached.key.size", size);
+    }
+
+    /**
+     * 获取国际化文本：memcached加载耗时
+     *
+     * @param time 耗时
+     * @return 文本
+     */
+    public static String memcachedLoadTime(Object time) {
+        return text("shell.memcached.loadTime", time);
+    }
+
+    /**
+     * 获取国际化文本：memcached数据大小
+     *
+     * @param size 大小
+     * @return 文本
+     */
+    public static String memcachedDataSize(Object size) {
+        return text("shell.memcached.dataSize", size);
+    }
+
+    /**
+     * 获取国际化文本：memcached清空全部数据确认
+     *
+     * @return 文本
+     */
+    public static String memcachedFlushAllConfirm() {
+        return text("shell.memcached.flushAllConfirm");
+    }
+
+    /**
+     * 获取国际化文本：memcached清空全部数据标题
+     *
+     * @return 文本
+     */
+    public static String memcachedFlushAllTitle() {
+        return text("shell.memcached.flushAllTitle");
+    }
+
+    /**
+     * 获取国际化文本：memcached清空全部数据成功
+     *
+     * @return 文本
+     */
+    public static String memcachedFlushAllSuccess() {
+        return text("shell.memcached.flushAllSuccess");
+    }
+
+    /**
+     * 获取国际化文本：memcached查询标签标题
+     *
+     * @param name 名称
+     * @param type 类型
+     * @return 文本
+     */
+    public static String memcachedQueryTabTitle(Object name, Object type) {
+        return text("shell.memcached.query.tabTitle", name, type);
+    }
+
+    /**
+     * 获取国际化文本：memcached查询数据标签
+     *
+     * @return 文本
+     */
+    public static String memcachedQueryTabData() {
+        return text("shell.memcached.query.tab.data");
+    }
+
+    /**
+     * 获取国际化文本：memcached查询统计标签
+     *
+     * @return 文本
+     */
+    public static String memcachedQueryTabStats() {
+        return text("shell.memcached.query.tab.stats");
+    }
+
+    /**
+     * 获取国际化文本：memcached查询键列表标签
+     *
+     * @return 文本
+     */
+    public static String memcachedQueryTabKeys() {
+        return text("shell.memcached.query.tab.keys");
+    }
+
+    /**
+     * 获取国际化文本：memcached查询消息标签
+     *
+     * @return 文本
+     */
+    public static String memcachedQueryTabMsg() {
+        return text("shell.memcached.query.tab.msg");
+    }
+
+    /**
+     * 获取国际化文本：memcached查询键列
+     *
+     * @return 文本
+     */
+    public static String memcachedQueryKey() {
+        return text("shell.memcached.query.key");
+    }
+
+    /**
+     * 获取国际化文本：memcached查询标志位列
+     *
+     * @return 文本
+     */
+    public static String memcachedQueryFlags() {
+        return text("shell.memcached.query.flags");
+    }
+
+    /**
+     * 获取国际化文本：memcached查询大小列
+     *
+     * @return 文本
+     */
+    public static String memcachedQuerySize() {
+        return text("shell.memcached.query.size");
+    }
+
+    /**
+     * 获取国际化文本：memcached查询TTL列
+     *
+     * @return 文本
+     */
+    public static String memcachedQueryTtl() {
+        return text("shell.memcached.query.ttl");
+    }
+
+    /**
+     * 获取国际化文本：memcached查询CAS列
+     *
+     * @return 文本
+     */
+    public static String memcachedQueryCas() {
+        return text("shell.memcached.query.cas");
+    }
+
+    /**
+     * 获取国际化文本：memcached查询类别列
+     *
+     * @return 文本
+     */
+    public static String memcachedQueryCls() {
+        return text("shell.memcached.query.cls");
+    }
+
+    /**
+     * 获取国际化文本：memcached查询统计项列
+     *
+     * @return 文本
+     */
+    public static String memcachedQueryStatName() {
+        return text("shell.memcached.query.stat.name");
+    }
+
+    /**
+     * 获取国际化文本：memcached查询统计值列
+     *
+     * @return 文本
+     */
+    public static String memcachedQueryStatValue() {
+        return text("shell.memcached.query.stat.value");
+    }
+
+    /**
+     * 获取国际化文本：memcached服务端版本标签
+     *
+     * @return 文本
+     */
+    public static String memcachedServerVersion() {
+        return text("shell.memcached.server.version");
+    }
+
+    /**
+     * 获取国际化文本：memcached运行时长标签
+     *
+     * @return 文本
+     */
+    public static String memcachedServerUptime() {
+        return text("shell.memcached.server.uptime");
+    }
+
+    /**
+     * 获取国际化文本：memcached当前连接数标签
+     *
+     * @return 文本
+     */
+    public static String memcachedServerCurrConnections() {
+        return text("shell.memcached.server.currConnections");
+    }
+
+    /**
+     * 获取国际化文本：memcached总连接数标签
+     *
+     * @return 文本
+     */
+    public static String memcachedServerTotalConnections() {
+        return text("shell.memcached.server.totalConnections");
+    }
+
+    /**
+     * 获取国际化文本：memcached当前项数标签
+     *
+     * @return 文本
+     */
+    public static String memcachedServerCurrItems() {
+        return text("shell.memcached.server.currItems");
+    }
+
+    /**
+     * 获取国际化文本：memcached总项数标签
+     *
+     * @return 文本
+     */
+    public static String memcachedServerTotalItems() {
+        return text("shell.memcached.server.totalItems");
+    }
+
+    /**
+     * 获取国际化文本：memcached内存使用标签
+     *
+     * @return 文本
+     */
+    public static String memcachedServerMemory() {
+        return text("shell.memcached.server.memory");
+    }
+
+    /**
+     * 获取国际化文本：memcached内存使用文本
+     *
+     * @param used 已用
+     * @param limit 上限
+     * @return 文本
+     */
+    public static String memcachedServerMemoryValue(Object used, Object limit) {
+        return text("shell.memcached.server.memoryValue", used, limit);
+    }
+
+    /**
+     * 获取国际化文本：memcached命中未命中标签
+     *
+     * @return 文本
+     */
+    public static String memcachedServerHitsMisses() {
+        return text("shell.memcached.server.hitsMisses");
+    }
+
+    /**
+     * 获取国际化文本：memcached命中未命中文本
+     *
+     * @param hits 命中
+     * @param misses 未命中
+     * @return 文本
+     */
+    public static String memcachedServerHitsMissesValue(Object hits, Object misses) {
+        return text("shell.memcached.server.hitsMissesValue", hits, misses);
+    }
+
+    /**
+     * 获取国际化文本：memcached命中率标签
+     *
+     * @return 文本
+     */
+    public static String memcachedServerHitRate() {
+        return text("shell.memcached.server.hitRate");
+    }
+
+    /**
+     * 获取国际化文本：memcached命令GET/SET标签
+     *
+     * @return 文本
+     */
+    public static String memcachedServerCmdGetSet() {
+        return text("shell.memcached.server.cmdGetSet");
+    }
+
+    /**
+     * 获取国际化文本：memcached命令GET/SET文本
+     *
+     * @param get get次数
+     * @param set set次数
+     * @return 文本
+     */
+    public static String memcachedServerCmdGetSetValue(Object get, Object set) {
+        return text("shell.memcached.server.cmdGetSetValue", get, set);
+    }
+
+    /**
+     * 获取国际化文本：memcached驱逐数标签
+     *
+     * @return 文本
+     */
+    public static String memcachedServerEvictions() {
+        return text("shell.memcached.server.evictions");
+    }
+
+    /**
+     * 获取国际化文本：memcached线程数标签
+     *
+     * @return 文本
+     */
+    public static String memcachedServerThreads() {
+        return text("shell.memcached.server.threads");
+    }
+
+    /**
+     * 获取国际化文本：memcached刷新文本
+     *
+     * @return 文本
+     */
+    public static String memcachedServerRefresh() {
+        return text("shell.memcached.server.refresh");
+    }
+
+    /**
+     * 获取国际化文本：memcached自动刷新文本
+     *
+     * @return 文本
+     */
+    public static String memcachedServerAutoRefresh() {
+        return text("shell.memcached.server.autoRefresh");
+    }
+
+    /**
+     * 获取国际化文本：memcached服务端更新时间
+     *
+     * @param time 时间
+     * @param cost 耗时
+     * @return 文本
+     */
+    public static String memcachedServerUpdatedAt(Object time, Object cost) {
+        return text("shell.memcached.server.updatedAt", time, cost);
+    }
+
+    /**
+     * 获取国际化文本：memcached端点地址标签
+     *
+     * @return 文本
+     */
+    public static String memcachedServerEndpoint() {
+        return text("shell.memcached.server.endpoint");
+    }
+
+    /**
+     * 获取国际化文本：memcached服务端概览标签
+     *
+     * @return 文本
+     */
+    public static String memcachedServerTabGeneral() {
+        return text("shell.memcached.server.tab.general");
+    }
+
+    /**
+     * 获取国际化文本：memcached服务端设置标签
+     *
+     * @return 文本
+     */
+    public static String memcachedServerTabSettings() {
+        return text("shell.memcached.server.tab.settings");
+    }
+
+    /**
+     * 获取国际化文本：memcached服务端缓存项标签
+     *
+     * @return 文本
+     */
+    public static String memcachedServerTabItems() {
+        return text("shell.memcached.server.tab.items");
+    }
+
+    /**
+     * 获取国际化文本：memcached服务端内存块标签
+     *
+     * @return 文本
+     */
+    public static String memcachedServerTabSlabs() {
+        return text("shell.memcached.server.tab.slabs");
+    }
+
+    /**
+     * 获取国际化文本：memcached服务端尺寸标签
+     *
+     * @return 文本
+     */
+    public static String memcachedServerTabSizes() {
+        return text("shell.memcached.server.tab.sizes");
+    }
+
+    /**
+     * 获取国际化文本：memcached服务端名称列
+     *
+     * @return 文本
+     */
+    public static String memcachedServerName() {
+        return text("shell.memcached.server.name");
+    }
+
+    /**
+     * 获取国际化文本：memcached服务端值列
+     *
+     * @return 文本
+     */
+    public static String memcachedServerValue() {
+        return text("shell.memcached.server.value");
+    }
 }

@@ -106,6 +106,8 @@ import cn.oyzh.easyshell.controller.connect.vnc.ShellUpdateVNCConnectController;
 //import cn.oyzh.easyshell.controller.connect.webdav.ShellAddWebdavConnectController;
 //import cn.oyzh.easyshell.controller.connect.webdav.ShellUpdateWebdavConnectController;
 import cn.oyzh.easyshell.controller.connect.etcd.ShellAddEtcdConnectController;
+import cn.oyzh.easyshell.controller.connect.memcached.ShellAddMemcachedConnectController;
+import cn.oyzh.easyshell.controller.connect.memcached.ShellUpdateMemcachedConnectController;
 import cn.oyzh.easyshell.controller.connect.etcd.ShellUpdateEtcdConnectController;
 import cn.oyzh.easyshell.controller.connect.mqtt.ShellAddMqttConnectController;
 import cn.oyzh.easyshell.controller.connect.mqtt.ShellUpdateMqttConnectController;
@@ -483,6 +485,22 @@ public class ShellViewFactory {
     public static void addEtcdConnect(ShellGroup group) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellAddEtcdConnectController.class, StageManager.getPrimaryStage());
+            adapter.setProp("group", group);
+            adapter.display();
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
+     * 新增memcached连接
+     *
+     * @param group 分组
+     */
+    public static void addMemcachedConnect(ShellGroup group) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellAddMemcachedConnectController.class, StageManager.getPrimaryStage());
             adapter.setProp("group", group);
             adapter.display();
         } catch (Exception ex) {
@@ -1306,6 +1324,22 @@ public class ShellViewFactory {
     public static void updateEtcdConnect(ShellConnect connect) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellUpdateEtcdConnectController.class, StageManager.getPrimaryStage());
+            adapter.setProp("shellConnect", connect);
+            adapter.display();
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
+     * 修改memcached连接
+     *
+     * @param connect 连接
+     */
+    public static void updateMemcachedConnect(ShellConnect connect) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellUpdateMemcachedConnectController.class, StageManager.getPrimaryStage());
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {

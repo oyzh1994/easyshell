@@ -918,6 +918,8 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
             ShellViewFactory.updateHttpConnect(this.value);
         } else if (this.isEtcdType()) {
             ShellViewFactory.updateEtcdConnect(this.value);
+        } else if (this.isMemcachedType()) {
+            ShellViewFactory.updateMemcachedConnect(this.value);
         } else if (this.isMqttType()) {
             ShellViewFactory.updateMqttConnect(this.value);
         } else {
@@ -941,6 +943,15 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
      */
     public boolean isEtcdType() {
         return this.value.isEtcdType();
+    }
+
+    /**
+     * 是否 memcached 类型
+     *
+     * @return 结果
+     */
+    public boolean isMemcachedType() {
+        return this.value.isMemcachedType();
     }
 
     /**

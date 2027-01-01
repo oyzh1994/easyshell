@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.fx.plus.gui.label.InfoLabel?>
+<?import cn.oyzh.fx.plus.controls.box.FXVBox?>
+<?import cn.oyzh.fx.plus.controls.label.FXLabel?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.layout.VBox?>
+<FXVBox flexHeight="100%" flexWidth="100%" xmlns="http://javafx.com/javafx"
+        xmlns:fx="http://javafx.com/fxml"
+        fx:controller="cn.oyzh.easyshell.tabs.memcached.home.ShellMemcachedHomeTabController">
+    <InfoLabel text="%shell.memcached.server.version">
+        <VBox.margin>
+            <Insets left="30" top="20"/>
+        </VBox.margin>
+    </InfoLabel>
+    <FXLabel realHeight="26" fx:id="serverVersion">
+        <VBox.margin>
+            <Insets left="30" top="3"/>
+        </VBox.margin>
+    </FXLabel>
+    <InfoLabel text="%shell.memcached.server.uptime">
+        <VBox.margin>
+            <Insets left="30" top="10"/>
+        </VBox.margin>
+    </InfoLabel>
+    <FXLabel realHeight="26" fx:id="uptime">
+        <VBox.margin>
+            <Insets left="30" top="3"/>
+        </VBox.margin>
+    </FXLabel>
+    <InfoLabel text="%shell.memcached.server.currConnections">
+        <VBox.margin>
+            <Insets left="30" top="10"/>
+        </VBox.margin>
+    </InfoLabel>
+    <FXLabel realHeight="26" fx:id="currConnections">
+        <VBox.margin>
+            <Insets left="30" top="3"/>
+        </VBox.margin>
+    </FXLabel>
+    <InfoLabel text="%shell.memcached.server.currItems">
+        <VBox.margin>
+            <Insets left="30" top="10"/>
+        </VBox.margin>
+    </InfoLabel>
+    <FXLabel realHeight="26" fx:id="currItems">
+        <VBox.margin>
+            <Insets left="30" top="3"/>
+        </VBox.margin>
+    </FXLabel>
+    <InfoLabel text="%shell.memcached.server.memory">
+        <VBox.margin>
+            <Insets left="30" top="10"/>
+        </VBox.margin>
+    </InfoLabel>
+    <FXLabel realHeight="26" fx:id="memory">
+        <VBox.margin>
+            <Insets left="30" top="3"/>
+        </VBox.margin>
+    </FXLabel>
+    <InfoLabel text="%shell.memcached.server.hitsMisses">
+        <VBox.margin>
+            <Insets left="30" top="10"/>
+        </VBox.margin>
+    </InfoLabel>
+    <FXLabel realHeight="26" fx:id="hitsMisses">
+        <VBox.margin>
+            <Insets left="30" top="3" bottom="20"/>
+        </VBox.margin>
+    </FXLabel>
+</FXVBox>

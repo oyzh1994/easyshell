@@ -1,0 +1,18 @@
+services:
+  # 无认证 memcached：127.0.0.1:11211
+  memcached:
+    image: memcached:1.6-alpine
+    container_name: easyshell-memcached
+    restart: unless-stopped
+    command: ["memcached", "-m", "128", "-c", "1024", "-t", "4", "-vv"]
+    ports:
+      - "11211:11211"
+
+  # 开启现代元命令（mg/ms/md）的 memcached：127.0.0.1:11212
+  memcached-meta:
+    image: memcached:1.6-alpine
+    container_name: easyshell-memcached-meta
+    restart: unless-stopped
+    command: ["memcached", "-m", "128", "-c", "1024", "-t", "4"]
+    ports:
+      - "11212:11211"

@@ -15,6 +15,7 @@ import cn.oyzh.easyshell.etcd.ShellEtcdClient;
 import cn.oyzh.easyshell.etcd.ShellEtcdProtocolVersion;
 import cn.oyzh.easyshell.etcdv2.ShellEtcdV2Client;
 import cn.oyzh.easyshell.etcdv3.ShellEtcdV3Client;
+import cn.oyzh.easyshell.memcached.ShellMemcachedClient;
 import cn.oyzh.easyshell.mqtt.ShellMqttProtocolVersion;
 import cn.oyzh.easyshell.mqttv3.ShellMqttV3Client;
 import cn.oyzh.easyshell.mqttv5.ShellMqttV5Client;
@@ -221,6 +222,8 @@ public class ShellClientUtil {
             } else {
                 client = new ShellMqttV5Client(connect);
             }
+        } else if (connect.isMemcachedType()) {
+            client = new ShellMemcachedClient(connect);
         }
         return (T) client;
     }

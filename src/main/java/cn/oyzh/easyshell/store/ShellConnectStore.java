@@ -529,6 +529,7 @@ public class ShellConnectStore extends JdbcStandardStore<ShellConnect> {
                 || connect.isValkeyType()
                 || connect.isZKType()
                 || connect.isEtcdType()
+                || connect.isMemcachedType()
                 || connect.isMqttType()
                 || connect.isMongoType()
                 || connect.isIpmiType()

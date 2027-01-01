@@ -23,7 +23,7 @@ EasyShell weaves them into one place — connect, inspect, and act, all on a sin
 
 <div align="center">
 
-|          54 Protocols           |       3 Platforms       |     1 Window     |
+|          55 Protocols           |       3 Platforms       |     1 Window     |
 |:-------------------------------:|:-----------------------:|:----------------:|
 | Terminal · File · Data · Remote | Windows · macOS · Linux | See it, reach it |
 
@@ -65,7 +65,7 @@ EasyShell weaves them into one place — connect, inspect, and act, all on a sin
 <td align="center" width="50%"><b>AI Assistant · Interactive Confirmation</b><br><img src="resource/screenshot/llm2.png" width="430"></td>
 </tr>
 <tr>
-<td align="center" colspan="2"><b>New Connection · 54 protocols, one step away</b><br><img src="resource/screenshot/connect1.png" width="430"></td>
+<td align="center" colspan="2"><b>New Connection · 55 protocols, one step away</b><br><img src="resource/screenshot/connect1.png" width="430"></td>
 </tr>
 </table>
 

@@ -64,6 +64,7 @@ final class ShellExternalTypeMapper {
             Map.entry("oceanbase-mysql", new TypeSpec(ShellPrototype.OCEANBASE, 2883)),
             Map.entry("oceanbasemysql", new TypeSpec(ShellPrototype.OCEANBASE, 2883)),
             Map.entry("etcd", new TypeSpec(ShellPrototype.ETCD, 2379)),
+            Map.entry("memcached", new TypeSpec(ShellPrototype.MEMCACHED, 11211)),
             Map.entry("zookeeper", new TypeSpec(ShellPrototype.ZOOKEEPER, 2181)),
             Map.entry("mqtt", new TypeSpec(ShellPrototype.MQTT, 1883)),
             Map.entry("h2", new TypeSpec(ShellPrototype.H2, 9092)),
@@ -249,6 +250,9 @@ final class ShellExternalTypeMapper {
         }
         if (key.contains("etcd")) {
             return TYPES.get("etcd");
+        }
+        if (key.contains("memcached")) {
+            return TYPES.get("memcached");
         }
         if (key.contains("mqtt")) {
             return TYPES.get("mqtt");

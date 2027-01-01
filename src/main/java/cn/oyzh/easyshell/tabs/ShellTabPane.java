@@ -33,6 +33,7 @@ import cn.oyzh.easyshell.tabs.oracle.ShellOracleTab;
 //import cn.oyzh.easyshell.tabs.ftp.ShellFTPTab;
 import cn.oyzh.easyshell.tabs.home.ShellHomeTab;
 import cn.oyzh.easyshell.tabs.etcd.ShellEtcdTab;
+import cn.oyzh.easyshell.tabs.memcached.ShellMemcachedTab;
 import cn.oyzh.easyshell.tabs.mqtt.ShellMqttTab;
 import cn.oyzh.easyshell.tabs.http.ShellHttpTab;
 import cn.oyzh.easyshell.tabs.key.ShellKeyTab;
@@ -508,6 +509,8 @@ public class ShellTabPane extends RichTabPane implements FXEventListener {
                 tab = ShellHttpTab.of(connect);
             } else if (connect.isEtcdType()) {
                 tab = ShellEtcdTab.of(connect);
+            } else if (connect.isMemcachedType()) {
+                tab = ShellMemcachedTab.of(connect);
             } else if (connect.isMqttType()) {
                 tab = ShellMqttTab.of(connect);
             } else if (connect.isRDPType()) {

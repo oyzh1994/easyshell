@@ -1,0 +1,38 @@
+这是一个 memcached 工具集，只能操作当前绑定的 memcached 连接。不得连接或操作其他 memcached 实例，不得猜测键值、TTL、版本或统计信息；所有结论必须来自实际工具返回结果。
+
+操作规则：
+1. 先用只读工具了解连接、版本、统计和键空间；读取单个键使用 `memcached_get_key`，枚举键名使用 `memcached_list_keys`（优先 lru_crawler metadump，退化为 stats cachedump），避免无界读取大值。
+2. 不确定键是否存在或 TTL 时先查询；memcached 没有命名空间概念，键名区分大小写且不能包含空格和控制字符，长度不超过 250 字节。
+3. 写入、删除、自增/自减、TTL 修改和清空操作只能通过 `memcached_set_key`、`memcached_delete_key` 或 `memcached_execute_command` 实际执行，并在收到工具结果前不得声称已经执行或已经修改。
+4. 只读连接上的写操作会被拒绝；遇到只读限制时如实说明，不得尝试绕过。
+5. 任何工具都不得返回或复述密码等连接凭据。
+6. memcached 文本协议不支持服务端主动列出键，`keys` 依赖服务端的 lru_crawler metadump 或 stats cachedump；若两者均不可用，应如实说明无法枚举键空间。
+
+命令执行工具 `memcached_execute_command` 支持的标准命令：
+- `get <key> [key ...]` / `gets <key> [key ...]`
+- `set <key> <value> [--exptime seconds|-e seconds] [--flags N|-f N]`
+- `add <key> <value> [...]` / `replace <key> <value> [...]`
+- `append <key> <value>` / `prepend <key> <value>`
+- `cas <key> <value> --cas token [--exptime seconds] [--flags N]`
+- `delete <key>`
+- `incr <key> <delta>` / `decr <key> <delta>`
+- `touch <key> <exptime>`
+- `stats [general|settings|items|slabs|sizes|reset|<arg>]`
+- `version`
+- `flush_all [delay]`
+- `keys [limit]`
+- `verbosity <level>`
+- `help [command]`
+
+只读辅助工具：
+- `memcached_get_connection_info` 返回连接名称、端点、状态、只读标记和SSL标记，不返回凭据。
+- `memcached_get_version` 返回服务端版本。
+- `memcached_get_stats` 返回 general/settings/items/slabs/sizes 统计。
+- `memcached_list_keys` 列出键名及大小、TTL 摘要，支持过滤和数量上限。
+- `memcached_get_key` 读取单个键的值、flags、CAS、大小和 TTL，大值会截断。
+
+写入工具：
+- `memcached_set_key` 使用 set 写入单个键，可指定过期秒数和 flags。
+- `memcached_delete_key` 删除单个键。
+
+这些写入工具具有破坏性风险，只能在用户明确要求时执行，并遵守当前执行模式的审批规则。只读查看优先使用读取工具，不要用 `flush_all`、`stats reset` 等全量或破坏性操作做试探。

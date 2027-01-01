@@ -264,4 +264,9 @@ public class ShellPrototype {
      * MQTT 连接类型
      */
     public static final String MQTT = "Mqtt";
+
+    /**
+     * memcached 连接类型
+     */
+    public static final String MEMCACHED = "Memcached";
 }

@@ -20,6 +20,7 @@ import cn.oyzh.easyshell.fx.svg.glyph.other.HuaweiCloudSVGGlyph;
 import cn.oyzh.easyshell.fx.svg.glyph.other.MinioSVGGlyph;
 import cn.oyzh.easyshell.fx.svg.glyph.other.TencentCloudSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.protol.EtcdSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.protol.MemcachedSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.protol.MqttSVGGlyph;
 import cn.oyzh.easyshell.fx.svg.glyph.protocol.FTPSVGGlyph;
 import cn.oyzh.easyshell.fx.svg.glyph.protocol.MoshSVGGlyph;
@@ -149,6 +150,7 @@ public class ShellOsTypeComboBox extends FXComboBox<String> {
         this.addItem(ShellPrototype.HTTP);
         this.addItem(ShellPrototype.ETCD);
         this.addItem(ShellPrototype.MQTT);
+        this.addItem(ShellPrototype.MEMCACHED);
         this.addItem(ShellPrototype.WSL);
         this.addItem("Alibaba Cloud");
         this.addItem("Tencent Cloud");
@@ -282,6 +284,8 @@ public class ShellOsTypeComboBox extends FXComboBox<String> {
             super.select(ShellPrototype.ETCD);
         } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.MQTT)) {
             super.select(ShellPrototype.MQTT);
+        } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.MEMCACHED)) {
+            super.select(ShellPrototype.MEMCACHED);
         } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.WSL)) {
             super.select(ShellPrototype.WSL);
         } else {
@@ -364,6 +368,7 @@ public class ShellOsTypeComboBox extends FXComboBox<String> {
             case "http" -> new HttpSVGGlyph();
             case "etcd" -> new EtcdSVGGlyph();
             case "mqttv3", "mqttv5", "mqtt" -> new MqttSVGGlyph();
+            case "memcached" -> new MemcachedSVGGlyph();
             case "wsl", "ssh" -> new LinuxSVGGlyph();
             default -> new LinuxSVGGlyph();
         };

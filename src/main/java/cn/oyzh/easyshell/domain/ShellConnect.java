@@ -1655,6 +1655,16 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
     }
 
     /**
+     * 是否memcached类型
+     *
+     * @return 结果
+     */
+    @JSONField(serialize = false, deserialize = false)
+    public boolean isMemcachedType() {
+        return StringUtil.equalsIgnoreCase(this.type, ShellPrototype.MEMCACHED);
+    }
+
+    /**
      * 获取波特率-串口
      */
     public int getSerialBaudRate() {

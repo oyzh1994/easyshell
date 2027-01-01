@@ -102,6 +102,9 @@ public class ShellConnectTreeItemValue extends RichTreeItemValue {
         if (this.item().isEtcdType()) {
             return Color.valueOf("#0EA5E9");
         }
+        if (this.item().isMemcachedType()) {
+            return Color.valueOf("#16A34A");
+        }
         if (this.item().isMqttType()) {
             return Color.valueOf("#7C3AED");
         }

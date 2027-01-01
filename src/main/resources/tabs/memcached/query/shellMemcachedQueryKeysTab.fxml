@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.fx.plus.controls.box.FXVBox?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableColumn?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableView?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.layout.VBox?>
+<FXVBox xmlns:fx="http://javafx.com/fxml/1" flexWidth="100% - 15" flexHeight="100%"
+        fx:controller="cn.oyzh.easyshell.tabs.memcached.query.ShellMemcachedQueryKeysTabController">
+    <FXTableView fx:id="keyTable" flexWidth="100% - 5" flexHeight="100% - 5">
+        <columnResizePolicy>
+            <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+        </columnResizePolicy>
+        <columns>
+            <FXTableColumn valueName="key" flexWidth="34%" text="%shell.memcached.query.key"/>
+            <FXTableColumn valueName="flags" flexWidth="12%" text="%shell.memcached.query.flags"/>
+            <FXTableColumn valueName="size" flexWidth="14%" text="%shell.memcached.query.size"/>
+            <FXTableColumn valueName="ttlSeconds" flexWidth="16%" text="%shell.memcached.query.ttl"/>
+            <FXTableColumn valueName="cas" flexWidth="16%" text="%shell.memcached.query.cas"/>
+            <FXTableColumn valueName="cls" text="%shell.memcached.query.cls"/>
+        </columns>
+        <VBox.margin>
+            <Insets left="10" top="5"/>
+        </VBox.margin>
+    </FXTableView>
+</FXVBox>

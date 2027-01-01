@@ -23,7 +23,7 @@ EasyShell 将它们织入同一处——连接、洞察、执行，尽在一屏�
 
 <div align="center">
 
-|        54 类协议          |        3 大平台         |  1 个窗口  |
+|        55 类协议          |        3 大平台         |  1 个窗口  |
 |:-------------------------:|:-----------------------:|:----------:|
 | 终端 · 文件 · 数据 · 远端 | Windows · macOS · Linux | 所见即所达 |
 
@@ -65,7 +65,7 @@ EasyShell 将它们织入同一处——连接、洞察、执行，尽在一屏�
 <td align="center" width="50%"><b>AI 助手 · 交互式确认</b><br><img src="resource/screenshot/llm2.png" width="430"></td>
 </tr>
 <tr>
-<td align="center" colspan="2"><b>新建连接 · 54 类协议，一步到位</b><br><img src="resource/screenshot/connect1.png" width="430"></td>
+<td align="center" colspan="2"><b>新建连接 · 55 类协议，一步到位</b><br><img src="resource/screenshot/connect1.png" width="430"></td>
 </tr>
 </table>
 
