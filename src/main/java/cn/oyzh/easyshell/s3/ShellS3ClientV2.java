@@ -1211,16 +1211,14 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
             bucketName += "-" + this.getAppId();
             bucket.setName(bucketName);
         }
-        if ((this.connect.isStandardS3Type() || this.connect.isMinioS3Type()) && "us-east-1".equalsIgnoreCase(this.regionId())) {
-            this.createUseEast1Bucket(bucketName, bucket);
-        } else {
-            final String targetBucketName = bucketName;
-            String region = this.regionId();
+        String region = this.regionId();
         if ("us-east-1".equalsIgnoreCase(region)) {
             // AWS S3 规范要求 us-east-1 省略 LocationConstraint；MinIO SDK 9.0.4 会固定写入 us-east-1，
             // RustFS 等严格实现会以 InvalidLocationConstraint 拒绝，因此该场景使用带 SigV4 签名的原始 PUT 创建桶。
-            this.createBucketWithoutLocationConstraint(targetBucketName, region, bucket.isObjectLock());
-        } else {this.withBucketClient(bucketName, client -> {
+            this.createUsEast1Bucket(bucketName, region, bucket);
+        } else {
+            final String targetBucketName = bucketName;
+            this.withBucketClient(bucketName, client -> {
                 client.makeBucket(MakeBucketArgs.builder().bucket(targetBucketName).region(region).objectLock(bucket.isObjectLock()).build());
                 return null;
             });
@@ -1239,111 +1237,18 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
     }
 
     /**
-     * 在 us-east-1 区域创建桶（不发送 LocationConstraint，兼容 RustFS 等严格实现）。
-     *
-     * @param bucketName 桶名
-     * @param region     区域
-     * @param objectLock 是否启用对象锁
-     */
-    private void createBucketWithoutLocationConstraint(String bucketName, String region, boolean objectLock) throws IOException {
-        HttpUrl baseUrl = HttpUrl.get(this.endpointForRegion(region));
-        HttpUrl url = baseUrl.newBuilder().addPathSegment(bucketName).build();
-        String host = url.host() + (url.port() != (url.isHttps() ? 443 : 80) ? ":" + url.port() : "");
-        String amzDate = DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss'Z'", Locale.US)
-                .withZone(ZoneOffset.UTC).format(Instant.now());
-        String dateStamp = amzDate.substring(0, 8);
-        String payloadHash = this.sha256Hex("");
-        String user = this.connect.getUser() == null ? "" : this.connect.getUser();
-        String secret = this.connect.getPassword() == null ? "" : this.connect.getPassword();
-        String credentialScope = dateStamp + "/" + region + "/s3/aws4_request";
-        Map<String, String> canonicalHeaderMap = new java.util.TreeMap<>();
-        canonicalHeaderMap.put("host", host);
-        canonicalHeaderMap.put("x-amz-content-sha256", payloadHash);
-        canonicalHeaderMap.put("x-amz-date", amzDate);
-        if (objectLock) {
-            canonicalHeaderMap.put("x-amz-bucket-object-lock-enabled", "true");
-        }
-        StringBuilder canonicalHeaders = new StringBuilder();
-        for (Map.Entry<String, String> entry : canonicalHeaderMap.entrySet()) {
-            canonicalHeaders.append(entry.getKey()).append(':').append(entry.getValue().trim()).append('\n');
-        }
-        String signedHeaders = String.join(";", canonicalHeaderMap.keySet());
-        String canonicalRequest = "PUT\n" + url.encodedPath() + "\n\n"
-                + canonicalHeaders + "\n" + signedHeaders + "\n" + payloadHash;
-        String stringToSign = "AWS4-HMAC-SHA256\n" + amzDate + "\n" + credentialScope + "\n"
-                + this.sha256Hex(canonicalRequest);
-        byte[] signingKey = this.hmacSha256(("AWS4" + secret).getBytes(StandardCharsets.UTF_8), dateStamp);
-        signingKey = this.hmacSha256(signingKey, region);
-        signingKey = this.hmacSha256(signingKey, "s3");
-        signingKey = this.hmacSha256(signingKey, "aws4_request");
-        String signature = this.bytesToHex(this.hmacSha256(signingKey, stringToSign));
-        String authorization = "AWS4-HMAC-SHA256 Credential=" + user + "/" + credentialScope
-                + ", SignedHeaders=" + signedHeaders + ", Signature=" + signature;
-        Request.Builder requestBuilder = new Request.Builder().url(url)
-                .put(RequestBody.create(new byte[0], null))
-                .header("x-amz-date", amzDate)
-                .header("x-amz-content-sha256", payloadHash)
-                .header("Authorization", authorization);
-        if (objectLock) {
-            requestBuilder.header("x-amz-bucket-object-lock-enabled", "true");
-        }
-        try (Response response = this.httpClient.newCall(requestBuilder.build()).execute()) {
-            if (!response.isSuccessful()) {
-                String body = response.body() == null ? "" : response.body().string();
-                throw new IOException("创建桶失败: HTTP " + response.code() + " " + body);
-            }
-        }
-    }
-
-    /**
-     * 计算SHA-256十六进制摘要。
-     */
-    private String sha256Hex(String text) {
-        try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            return this.bytesToHex(digest.digest(text.getBytes(StandardCharsets.UTF_8)));
-        } catch (Exception ex) {
-            throw new RuntimeException(ex);
-        }
-    }
-
-    /**
-     * 计算HMAC-SHA256。
-     */
-    private byte[] hmacSha256(byte[] key, String text) {
-        try {
-            Mac mac = Mac.getInstance("HmacSHA256");
-            mac.init(new SecretKeySpec(key, "HmacSHA256"));
-            return mac.doFinal(text.getBytes(StandardCharsets.UTF_8));
-        } catch (Exception ex) {
-            throw new RuntimeException(ex);
-        }
-    }
-
-    /**
-     * 字节数组转小写十六进制。
-     */
-    private String bytesToHex(byte[] bytes) {
-        StringBuilder builder = new StringBuilder(bytes.length * 2);
-        for (byte b : bytes) {
-            builder.append(String.format("%02x", b));
-        }
-        return builder.toString();
-    }
-
-    /**
      * 在 us-east-1 创建桶。MinIO SDK 9.x 在该区域仍会发送 LocationConstraint，
      * 而标准 S3 要求 us-east-1 省略该约束（否则返回 InvalidLocationConstraint），
      * 因此这里直接发送不带请求体的 PUT 请求。
      *
      * @param bucketName 桶名称
+     * @param region     区域
      * @param bucket     桶对象
      * @throws Exception 异常
      */
-    private void createUseEast1Bucket(String bucketName, ShellS3Bucket bucket) throws Exception {
-        String region = this.regionId();
-        HttpUrl endpoint = HttpUrl.get(this.endpoint());
-        HttpUrl url = endpoint.newBuilder().encodedPath("/" + bucketName).build();
+    private void createUsEast1Bucket(String bucketName, String region, ShellS3Bucket bucket) throws Exception {
+        HttpUrl endpoint = HttpUrl.get(this.endpointForRegion(region));
+        HttpUrl url = endpoint.newBuilder().addPathSegment(bucketName).build();
         String host = url.host() + (url.port() != HttpUrl.defaultPort(url.scheme()) ? ":" + url.port() : "");
         ZonedDateTime now = ZonedDateTime.now(ZoneOffset.UTC);
         String amzDate = DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss'Z'", Locale.US).format(now);
@@ -1365,15 +1270,17 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
             }
             signedHeaders.append(entry.getKey());
         }
-        String canonicalRequest = "PUT\n/" + bucketName + "\n\n" + canonicalHeaders + "\n" + signedHeaders + "\n" + payloadHash;
+        String canonicalRequest = "PUT\n" + url.encodedPath() + "\n\n" + canonicalHeaders + "\n" + signedHeaders + "\n" + payloadHash;
         String credentialScope = dateStamp + "/" + region + "/s3/aws4_request";
         String stringToSign = "AWS4-HMAC-SHA256\n" + amzDate + "\n" + credentialScope + "\n" + this.sha256Hex(canonicalRequest.getBytes(StandardCharsets.UTF_8));
-        byte[] kDate = this.hmacSha256(("AWS4" + this.connect.getPassword()).getBytes(StandardCharsets.UTF_8), dateStamp.getBytes(StandardCharsets.UTF_8));
+        String user = this.connect.getUser() == null ? "" : this.connect.getUser();
+        String secret = this.connect.getPassword() == null ? "" : this.connect.getPassword();
+        byte[] kDate = this.hmacSha256(("AWS4" + secret).getBytes(StandardCharsets.UTF_8), dateStamp.getBytes(StandardCharsets.UTF_8));
         byte[] kRegion = this.hmacSha256(kDate, region.getBytes(StandardCharsets.UTF_8));
         byte[] kService = this.hmacSha256(kRegion, "s3".getBytes(StandardCharsets.UTF_8));
         byte[] kSigning = this.hmacSha256(kService, "aws4_request".getBytes(StandardCharsets.UTF_8));
         String signature = this.toHex(this.hmacSha256(kSigning, stringToSign.getBytes(StandardCharsets.UTF_8)));
-        String authorization = "AWS4-HMAC-SHA256 Credential=" + this.connect.getUser() + "/" + credentialScope + ", SignedHeaders=" + signedHeaders + ", Signature=" + signature;
+        String authorization = "AWS4-HMAC-SHA256 Credential=" + user + "/" + credentialScope + ", SignedHeaders=" + signedHeaders + ", Signature=" + signature;
         Request.Builder request = new Request.Builder().url(url).header("x-amz-date", amzDate).header("x-amz-content-sha256", payloadHash).header("Authorization", authorization);
         if (bucket.isObjectLock()) {
             request.header("x-amz-bucket-object-lock-enabled", "true");
