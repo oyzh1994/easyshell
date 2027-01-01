@@ -45,6 +45,7 @@ final class ShellExternalTypeMapper {
             Map.entry("access", new TypeSpec(ShellPrototype.ACCESS, 0)),
             Map.entry("redis", new TypeSpec(ShellPrototype.REDIS, 6379)),
             Map.entry("valkey", new TypeSpec(ShellPrototype.VALKEY, 6379)),
+            Map.entry("dragonfly", new TypeSpec(ShellPrototype.DRAGONFLY, 6379)),
             Map.entry("clickhouse", new TypeSpec(ShellPrototype.CLICKHOUSE, 8123)),
             Map.entry("cratedb", new TypeSpec(ShellPrototype.CRATEDB, 5432)),
             Map.entry("sqlserver", new TypeSpec(ShellPrototype.SQLSERVER, 1433)),
@@ -242,6 +243,9 @@ final class ShellExternalTypeMapper {
         }
         if (key.contains("mongodb") || key.contains("mongo")) {
             return TYPES.get("mongodb");
+        }
+        if (key.contains("dragonfly")) {
+            return TYPES.get("dragonfly");
         }
         if (key.contains("valkey")) {
             return TYPES.get("valkey");

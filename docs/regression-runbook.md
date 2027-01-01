@@ -71,7 +71,7 @@ mvn -o "-Dtest=I18nResourceIntegrityTest,ShellProtocolDriverTest,ShellDriverFxml
 ### 2. NoSQL 协议矩阵（本轮已执行）
 
 ```powershell
-mvn -o "-Dtest=EtcdV3ProtocolMatrixTest,Mqttv3ProtocolMatrixTest,Mqttv5ProtocolMatrixTest,ZookeeperProtocolMatrixTest,RedisProtocolMatrixTest,ValkeyProtocolMatrixTest,MongoProtocolMatrixTest,NoSqlTerminalSmokeTest" test
+mvn -o "-Dtest=EtcdV3ProtocolMatrixTest,Mqttv3ProtocolMatrixTest,Mqttv5ProtocolMatrixTest,ZookeeperProtocolMatrixTest,RedisProtocolMatrixTest,ValkeyProtocolMatrixTest,DragonflyProtocolMatrixTest,MongoProtocolMatrixTest,NoSqlTerminalSmokeTest" test
 ```
 
 按需补跑深入用例：
@@ -84,7 +84,7 @@ mvn -o "-Dtest=ShellEtcdV3ClientIntegrationTest,ShellEtcdV3TreeIntegrationTest,S
 mvn -o "-Dtest=ShellMqttProtocolVersionTest,ShellMqttV3OptionsTest,ShellMqttV5OptionsTest,ShellMqttV5UtilTest,MqttV3ExternalDriverDeclarationTest,MqttV5ExternalDriverDeclarationTest,ShellMqttFxmlTest,ShellMqttV5ClientIntegrationTest,Mqttv3ProtocolMatrixTest,Mqttv5ProtocolMatrixTest" test
 
 # 完整/业务矩阵（依赖对应容器全部就绪）
-mvn -o "-Dtest=ZkFullMatrixTest,RedisFullMatrixTest,ValkeyFullMatrixTest,MongoFullMatrixTest,NoSqlClassicCaseMatrixTest,NoSqlDataFlowMatrixTest,NoSqlUiBusinessMatrixTest" test
+mvn -o "-Dtest=ZkFullMatrixTest,RedisFullMatrixTest,ValkeyFullMatrixTest,DragonflyFullMatrixTest,DragonflyUiBusinessMatrixTest,ShellDragonflyFxmlTest,ShellDragonflyGuiIntegrationTest,MongoFullMatrixTest,NoSqlClassicCaseMatrixTest,NoSqlDataFlowMatrixTest,NoSqlUiBusinessMatrixTest" test
 ```
 
 ### 3. JDBC 协议矩阵
@@ -346,3 +346,25 @@ mvn -o "-Dtest=PhoenixProtocolArchitectureTest,PhoenixClientIntegrationTest,Phoe
 | 2027-01-01 | Phoenix 专用协议架构/真库/数据流/GUI/LLM | `PhoenixProtocolArchitectureTest`(5)、`PhoenixClientIntegrationTest`(3)、`PhoenixDataWorkflowIntegrationTest`(6)、`PhoenixDesignAndUiIntegrationTest`(6)、`PhoenixLLMToolsIntegrationTest`(5)、`PhoenixQueryRecordAndTreeIntegrationTest`(5)、`ShellAddConnectGuidFxmlTest`(6)、`ShellDriverFxmlTest`(7)、`I18nResourceIntegrityTest`(12) | **55/55 PASS**（0 失败、0 错误、0 跳过） | 架构守卫覆盖 base/fx-db 方言、专用客户端/配置/管理器不继承通用 JDBC、数据适配器、树/标签页/补全/传输/更新入口、FXML/8 语言 i18n、SVG、LLM 14 个工具与内部协议说明资源；真库覆盖连接与元数据、schema/表设计/CRUD、索引/视图/序列/查询、记录与查询结果主键更新、dump→运行 SQL 文件恢复、全部导入导出格式（CSV/JSON/XML/TXT/HTML/XLS/XLSX/SQL）、跨 schema 表/视图传输、复杂类型（ARRAY/VARBINARY/DATE/TIMESTAMP/DECIMAL）、LLM 工具与 scope、表选项/字段扩展/连接表单/共享 FXML 加载 |
 | 2027-01-01 | 本地静态/架构/矩阵基线 | `TableDesignMatrixTest`、`RecordMatrixTest`、`DatabaseSchemaDialogMatrixTest`、`IndexMethodDialectMatrixTest`、`IndexMethodUniqueMatrixTest`、`CheckDefinitionDialectMatrixTest`、`ForeignKeyFailureDialectMatrixTest`、`TriggerDefinitionDialectMatrixTest`、`TableClearTruncateMatrixTest`、`QaDefaultsDriverIsolationTest`、`ShellDriverFxmlTest` | 40 条执行，**35 通过 / 5 SKIP / 0 FAIL** | `TableClearTruncateMatrixTest` 5 个 SKIP 为数据库能力不支持；`ShellDriverFxmlTest` 计数已同步为 proxyForms 80 / jumpForms 58 |
 | 2027-01-01 | Phoenix 真库缺陷修复记录 | 探针 + 专属集成测试 | 已固化到客户端/查询结果/数据工具/驱动配置 | ① catalog 数组类型码 3000+JDBC 类型解码为 `<BASE> ARRAY`（如 3004→`INTEGER ARRAY`、2995→`BIGINT ARRAY`）；② QPS Thin 默认 `autoCommit=false`，`ShellPhoenixClient` 在非显式事务 SQL 与记录 INSERT/UPDATE/DELETE 后自动提交并在失败时回滚；③ `selectRecord` 无过滤条件改为 `LIMIT 1`；④ `insertBatch` 去除尾部 `;`；⑤ `getDatabaseProductVersion`/`getDriverVersion` 返回 `unknown version` 时回退连接 extra 驱动版本；⑥ 查询结果来源元数据 `SCHEMA.TABLE` 拆分归一化、主键通过 `SYSTEM.CATALOG.KEY_SEQ` 兜底识别；⑦ Dockerfile 补齐 Query Server 类路径依赖 `jcl-over-slf4j-1.7.36.jar` 并补健康检查/数据卷/README |
+
+
+### 2027-01-01 Dragonfly 协议接入
+
+Docker 环境：`docker/dragonfly/docker-compose.yml` + `docker/dragonfly/README.md`；镜像 `dragonflydb/dragonfly:v1.27.1`（协议兼容 Redis 7.4，必须 `--proactor_threads=2`）。本地实例：`easyshell-dragonfly`（`127.0.0.1:16379`，无认证）与 `easyshell-dragonfly-auth`（`127.0.0.1:16381`，`default / 123456`）；回归测试默认使用认证实例（`-Ddragonfly.host=127.0.0.1:16381 -Ddragonfly.user=default -Ddragonfly.password=123456`）。设计与接线说明见 `agents/dragonfly-protocol.md`。
+
+```powershell
+# 全部 Dragonfly 真实服务/矩阵/FXML/真实 Stage GUI 测试
+mvn -o "-Dtest=DragonflyProtocolMatrixTest,DragonflyFullMatrixTest,DragonflyUiBusinessMatrixTest,ShellDragonflyFxmlTest,ShellDragonflyGuiIntegrationTest" test
+
+# 共享接线、驱动声明、引导页、LLM 规格与 i18n 回归
+mvn -o "-Dtest=ShellAddConnectGuidFxmlTest,ShellDriverFxmlTest,LLMToolsLiveRegressionTest,JdbcCompatManifestTest,I18nResourceIntegrityTest,ShellProtocolDriverTest" test
+```
+
+| 时间 | 范围 | 命令/用例 | 结果 | 备注 |
+| --- | --- | --- | --- | --- |
+| 2027-01-01 | Dragonfly 真库协议矩阵 | `DragonflyProtocolMatrixTest`(14) | **14/14 PASS** | 连接元数据（`redis_version`=7.4.0 / `dragonfly_version`=df-v1.27.1）、string/hash/list/set/zset、键生命周期、多库隔离（0..15）、`COPY` 由 DUMP+PTTL+RESTORE 模拟并保留 TTL、`COMMAND` 元数据解析、bitmap/hll/geo/stream/JSON（`TYPE`=`ReJSON-RL`）、`OBJECT`/`MEMORY USAGE` 等缺失能力 N/A 容错、ACL/CLIENT/ROLE/SLOWLOG/PUBSUB、查询执行、Unicode 与二进制往返 |
+| 2027-01-01 | Dragonfly 完整矩阵 | `DragonflyFullMatrixTest`(25) | **25/25 PASS** | 终端 eval/命令注册树（扁平多词子命令重组）/页签名/多库、全数据类型（含 HINCRBY/APPEND/GETRANGE/BITCOUNT/GEODIST/XINFO/JSON）、查询、业务、键对象 N/A 容错；新增数据导出/导入 JSON/CSV/XML 往返（全类型内容与 TTL 保留）和跨库传输（DB0→DB1）场景全部通过 |
+| 2027-01-01 | Dragonfly UI 业务矩阵/FXML | `DragonflyUiBusinessMatrixTest`(8)、`ShellDragonflyFxmlTest`(5) | **8/8 PASS、5/5 PASS** | 8 语言各 150 个 `shell.dragonfly.*` 键、48 个 FXML `%key`、连接接线、`drivers.json`/`about.fxml`/`internal_protocols.txt`、LLM 提示词覆盖 8 个工具、真实命令注册表单命令帮助、键元数据 N/A、INFO 分区/CLIENT LIST/SLOWLOG；48 个 Dragonfly FXML 全加载且无 Redis 类残留、新增/更新连接页、主页签版本与库数 16、服务页签 init/subControllers |
+| 2027-01-01 | Dragonfly 真实 JavaFX GUI 集成 | `ShellDragonflyGuiIntegrationTest`(3) | **3/3 PASS** | 真实 Stage + `ShellDragonflyTreeView`/`ShellDragonflyTabPane`：16 个 db 节点加载；展开 db0 与键列表扫描 8 种键类型、字符串键内存信息 N/A 降级不抛异常；打开 string/hash 键页、终端页、服务页、查询页、订阅页并验证服务页 5 个子控制器、客户端列表非空、服务版本 `df-v1.27.1` 渲染 |
+| 2027-01-01 | Dragonfly 共享回归 | `ShellAddConnectGuidFxmlTest`(6)、`ShellDriverFxmlTest`(7)、`LLMToolsLiveRegressionTest`(9，2 SKIP)、`JdbcCompatManifestTest`(4)、`I18nResourceIntegrityTest`(12)、`ShellProtocolDriverTest`(19) | **57 个中 55 PASS / 0 FAIL / 2 SKIP** | 引导页计数 57→58、OTHER 7→8 并加入 `dragonfly`；驱动表单 proxy 84→86、jump 62→64；LLM 规格/工具列表加入 `ShellDragonflyLLMTools`；协议清单加入 `dragonfly`；8 语言 i18n 完整；2 个 SKIP 为 `LLMToolsLiveRegressionTest` 的 `zookeeperToolReflectsRealNodeChanges` 与 `mongoToolReflectsRealDatabaseChanges`（需 `-Dllm.live=true` 的外部 ZK/Mongo 联调，与 Dragonfly 无关） |
+| 2027-01-01 | Dragonfly 质量门禁 | `git diff --check`、`mvn -o -q -DskipTests test-compile`、样式扫描 | 0 错误 / 编译通过 | 新文件 `@since 2027-01-01`、`@author oyzh`；清理生成代码 54 个文件 `printStackTrace()` 为 `JulLog.warn`，去除 `var`/全限定符；Dragonfly 新增文件 LF 且无尾随空白 |
