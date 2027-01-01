@@ -11575,4 +11575,414 @@ public class ShellI18nHelper {
     public static String memcachedServerValue() {
         return text("shell.memcached.server.value");
     }
+
+    /**
+     * 获取tendis键Tip9
+     *
+     * @return 结果字符串
+     */
+    public static String tendisKeyTip9() {
+        return I18nResourceBundle.i18nString("shell.tendis.key.tip9");
+    }
+
+    /**
+     * 获取tendisTtlTip1
+     *
+     * @return 结果字符串
+     */
+    public static String tendisTtlTip1() {
+        return I18nResourceBundle.i18nString("shell.tendis.ttl.tip1");
+    }
+
+    /**
+     * 获取tendis添加Tip2
+     *
+     * @return 结果字符串
+     */
+    public static String tendisAddTip2() {
+        return I18nResourceBundle.i18nString("shell.tendis.add.tip2");
+    }
+
+    /**
+     * 获取tendis添加Tip3
+     *
+     * @return 结果字符串
+     */
+    public static String tendisAddTip3() {
+        return I18nResourceBundle.i18nString("shell.tendis.add.tip3");
+    }
+
+    /**
+     * 获取tendis添加Tip4
+     *
+     * @return 结果字符串
+     */
+    public static String tendisAddTip4() {
+        return I18nResourceBundle.i18nString("shell.tendis.add.tip4");
+    }
+
+    /**
+     * 获取tendis添加Tip1
+     *
+     * @return 结果字符串
+     */
+    public static String tendisAddTip1() {
+        return I18nResourceBundle.i18nString("shell.tendis.add.tip1");
+    }
+
+    /**
+     * 获取tendis批次Tip1
+     *
+     * @return 结果字符串
+     */
+    public static String tendisBatchTip1() {
+        return I18nResourceBundle.i18nString("shell.tendis.batch.tip1");
+    }
+
+    /**
+     * 获取tendis批次Tip2
+     *
+     * @return 结果字符串
+     */
+    public static String tendisBatchTip2() {
+        return I18nResourceBundle.i18nString("shell.tendis.batch.tip2");
+    }
+
+    /**
+     * 获取tendis批次Tip3
+     *
+     * @return 结果字符串
+     */
+    public static String tendisBatchTip3() {
+        return I18nResourceBundle.i18nString("shell.tendis.batch.tip3");
+    }
+
+    /**
+     * 获取tendis批次Tip4
+     *
+     * @return 结果字符串
+     */
+    public static String tendisBatchTip4() {
+        return I18nResourceBundle.i18nString("shell.tendis.batch.tip4");
+    }
+
+    /**
+     * 获取tendis批次Tip5
+     *
+     * @return 结果字符串
+     */
+    public static String tendisBatchTip5() {
+        return I18nResourceBundle.i18nString("shell.tendis.batch.tip5");
+    }
+
+    /**
+     * 获取tendis批次Tip6
+     *
+     * @return 结果字符串
+     */
+    public static String tendisBatchTip6() {
+        return I18nResourceBundle.i18nString("shell.tendis.batch.tip6");
+    }
+
+    /**
+     * 获取tendis移动Tip1
+     *
+     * @return 结果字符串
+     */
+    public static String tendisMoveTip1() {
+        return I18nResourceBundle.i18nString("shell.tendis.move.tip1");
+    }
+
+    /**
+     * 获取tendis移动Tip2
+     *
+     * @return 结果字符串
+     */
+    public static String tendisMoveTip2() {
+        return I18nResourceBundle.i18nString("shell.tendis.move.tip2");
+    }
+
+    /**
+     * 获取tendis复制Tip1
+     *
+     * @return 结果字符串
+     */
+    public static String tendisCopyTip1() {
+        return I18nResourceBundle.i18nString("shell.tendis.copy.tip1");
+    }
+
+    /**
+     * 获取tendisPubsubTip1
+     *
+     * @return 结果字符串
+     */
+    public static String tendisPubsubTip1() {
+        return I18nResourceBundle.i18nString("shell.tendis.pubsub.tip1");
+    }
+
+    /**
+     * 获取tendisExport后缀
+     *
+     * @param fileType 文件类型
+     * @return 结果字符串
+     */
+    public static String tendisExportSuffix(String fileType) {
+        return text("shell.tendis.exportSuffix", fileType);
+    }
+
+    /**
+     * 获取tendisOpenSubscribe
+     *
+     * @return 结果字符串
+     */
+    public static String tendisOpenSubscribe() {
+        return text("shell.tendis.openSubscribe");
+    }
+
+    /**
+     * 获取tendis键AlreadyExists
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
+    public static String tendisKeyAlreadyExists(String key) {
+        return text("shell.alert.keyAlreadyExists", key);
+    }
+
+    /**
+     * 获取tendisExpired键删除Confirm
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
+    public static String tendisExpiredKeyDeleteConfirm(String key) {
+        return text("shell.tendis.expiredKeyDelete", key);
+    }
+
+    /**
+     * 获取tendis删除键Success
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
+    public static String tendisDeleteKeySuccess(String key) {
+        return text("shell.tendis.deleteKey.success", key);
+    }
+
+    /**
+     * 获取tendis删除键Fail
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
+    public static String tendisDeleteKeyFail(String key) {
+        return text("shell.tendis.deleteKey.fail", key);
+    }
+
+    /**
+     * 获取tendisHandle键Success
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
+    public static String tendisHandleKeySuccess(String key) {
+        return text("shell.tendis.handleKey.success", key);
+    }
+
+    /**
+     * 获取tendisHandle键Fail
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
+    public static String tendisHandleKeyFail(String key) {
+        return text("shell.tendis.handleKey.fail", key);
+    }
+
+    /**
+     * 获取tendis移动键Success
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
+    public static String tendisMoveKeySuccess(String key) {
+        return text("shell.tendis.moveKey.success", key);
+    }
+
+    /**
+     * 获取tendis移动键Fail
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
+    public static String tendisMoveKeyFail(String key) {
+        return text("shell.tendis.moveKey.fail", key);
+    }
+
+    /**
+     * 获取tendis复制键Success
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
+    public static String tendisCopyKeySuccess(String key) {
+        return text("shell.tendis.copyKey.success", key);
+    }
+
+    /**
+     * 获取tendis复制键Fail
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
+    public static String tendisCopyKeyFail(String key) {
+        return text("shell.tendis.copyKey.fail", key);
+    }
+
+    /**
+     * 获取tendis批次Summary
+     *
+     * @param success 参数
+     * @param fail 参数
+     * @return 结果字符串
+     */
+    public static String tendisBatchSummary(Object success, Object fail) {
+        return text("shell.tendis.batchSummary", success, fail);
+    }
+
+    /**
+     * 获取tendisFound
+     *
+     * @param count 数量
+     * @return 结果字符串
+     */
+    public static String tendisFound(Object count) {
+        return text("shell.tendis.found", count);
+    }
+
+    /**
+     * 获取tendisUnsupported命令
+     *
+     * @param command 命令
+     * @return 结果字符串
+     */
+    public static String tendisUnsupportedCommand(String command) {
+        return text("shell.tendis.unsupportedCommand", command);
+    }
+
+    /**
+     * 获取tendisKeysCopied
+     *
+     * @param connect 参数
+     * @param keys 参数
+     * @param sourceDb 来源数据库
+     * @param targetDb 目标数据库
+     * @return 结果字符串
+     */
+    public static String tendisKeysCopied(String connect, Object keys, int sourceDb, int targetDb) {
+        return text("shell.tendis.keysCopied", connect, keys, sourceDb, targetDb);
+    }
+
+    /**
+     * 获取tendisTtlUpdated
+     *
+     * @param connect 参数
+     * @param key 键
+     * @param db 数据库
+     * @param ttl 参数
+     * @return 结果字符串
+     */
+    public static String tendisTtlUpdated(String connect, String key, int db, Long ttl) {
+        return text("shell.tendis.ttlUpdated", connect, key, db, ttl);
+    }
+
+    /**
+     * 获取国际化文本：shell.tendis.title.hashFieldAdd
+     *
+     * @return 文本
+     */
+    public static String shellTendisTitleHashFieldAdd() {
+        return I18nResourceBundle.i18nString("shell.tendis.title.hashFieldAdd");
+    }
+
+    /**
+     * 获取国际化文本：shell.tendis.title.hyLogElementsAdd
+     *
+     * @return 文本
+     */
+    public static String shellTendisTitleHyLogElementsAdd() {
+        return I18nResourceBundle.i18nString("shell.tendis.title.hyLogElementsAdd");
+    }
+
+    /**
+     * 获取国际化文本：shell.tendis.title.key.add
+     *
+     * @return 文本
+     */
+    public static String shellTendisTitleKeyAdd() {
+        return I18nResourceBundle.i18nString("shell.tendis.title.key.add");
+    }
+
+    /**
+     * 获取国际化文本：shell.tendis.title.key.batchOperation
+     *
+     * @return 文本
+     */
+    public static String shellTendisTitleKeyBatchOperation() {
+        return I18nResourceBundle.i18nString("shell.tendis.title.key.batchOperation");
+    }
+
+    /**
+     * 获取国际化文本：shell.tendis.title.key.ttlUpdate
+     *
+     * @return 文本
+     */
+    public static String shellTendisTitleKeyTtlUpdate() {
+        return I18nResourceBundle.i18nString("shell.tendis.title.key.ttlUpdate");
+    }
+
+    /**
+     * 获取国际化文本：shell.tendis.title.listRowAdd
+     *
+     * @return 文本
+     */
+    public static String shellTendisTitleListRowAdd() {
+        return I18nResourceBundle.i18nString("shell.tendis.title.listRowAdd");
+    }
+
+    /**
+     * 获取国际化文本：shell.tendis.title.setMemberAdd
+     *
+     * @return 文本
+     */
+    public static String shellTendisTitleSetMemberAdd() {
+        return I18nResourceBundle.i18nString("shell.tendis.title.setMemberAdd");
+    }
+
+    /**
+     * 获取国际化文本：shell.tendis.title.streamMessageAdd
+     *
+     * @return 文本
+     */
+    public static String shellTendisTitleStreamMessageAdd() {
+        return I18nResourceBundle.i18nString("shell.tendis.title.streamMessageAdd");
+    }
+
+    /**
+     * 获取国际化文本：shell.tendis.title.zSetCoordinateAdd
+     *
+     * @return 文本
+     */
+    public static String shellTendisTitleZSetCoordinateAdd() {
+        return I18nResourceBundle.i18nString("shell.tendis.title.zSetCoordinateAdd");
+    }
+
+    /**
+     * 获取国际化文本：shell.tendis.title.zSetMemberAdd
+     *
+     * @return 文本
+     */
+    public static String shellTendisTitleZSetMemberAdd() {
+        return I18nResourceBundle.i18nString("shell.tendis.title.zSetMemberAdd");
+    }
 }

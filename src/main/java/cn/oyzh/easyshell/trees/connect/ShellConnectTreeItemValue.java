@@ -93,6 +93,9 @@ public class ShellConnectTreeItemValue extends RichTreeItemValue {
         if (this.item().isValkeyType()) {
             return Color.valueOf("#DC2626");
         }
+        if (this.item().isTendisType()) {
+            return Color.valueOf("#B91C1C");
+        }
         if (this.item().isRedisType()) {
             return Color.valueOf("#7C3AED");
         }

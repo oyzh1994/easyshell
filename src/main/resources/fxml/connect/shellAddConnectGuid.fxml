@@ -44,6 +44,7 @@
 <?import cn.oyzh.fx.plus.gui.svg.glyph.protol.IpmiSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.protol.RshSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.protol.ValkeySVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.protol.TendisSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.TerminalSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.text.field.ClearableTextField?>
 <?import cn.oyzh.fx.plus.controls.box.FXHBox?>
@@ -87,6 +88,7 @@
 <?import cn.oyzh.fx.plus.gui.svg.glyph.protol.IpmiSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.protol.RshSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.protol.ValkeySVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.protol.TendisSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.TerminalSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.text.field.ClearableTextField?>
 <?import javafx.geometry.Insets?>
@@ -813,6 +815,18 @@
                                                 <ValkeySVGGlyph sizeStr="22,22"/>
                                             </FXStackPane>
                                             <FXLabel text="Valkey" styleClass="connect-card-name"/>
+                                            <FXLabel text="%base.other" styleClass="connect-card-category"/>
+                                        </FXVBox>
+                                    </graphic>
+                                </FXRadioButton>
+                                <FXRadioButton styleClass="connect-type-card" toggleGroup="$cardGroup"
+                                               userData="tendis" onMouseClicked="#onCardClicked">
+                                    <graphic>
+                                        <FXVBox spacing="5" alignment="CENTER_LEFT">
+                                            <FXStackPane styleClass="connect-card-icon">
+                                                <TendisSVGGlyph sizeStr="22,22"/>
+                                            </FXStackPane>
+                                            <FXLabel text="Tendis" styleClass="connect-card-name"/>
                                             <FXLabel text="%base.other" styleClass="connect-card-category"/>
                                         </FXVBox>
                                     </graphic>

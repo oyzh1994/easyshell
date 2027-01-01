@@ -331,6 +331,8 @@ public class ShellAddConnectGuidController extends StageController {
                 ShellViewFactory.addRedisConnect(group);
             } else if (ShellPrototype.VALKEY.equalsIgnoreCase(userData)) {
                 ShellViewFactory.addValkeyConnect(group);
+            } else if (ShellPrototype.TENDIS.equalsIgnoreCase(userData)) {
+                ShellViewFactory.addTendisConnect(group);
             } else if (ShellPrototype.ZOOKEEPER.equalsIgnoreCase(userData)) {
                 ShellViewFactory.addZKConnect(group);
             } else if (ShellPrototype.ETCD.equalsIgnoreCase(userData)) {

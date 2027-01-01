@@ -44,6 +44,7 @@ import cn.oyzh.easyshell.kingbase.ShellKingbaseClient;
 import cn.oyzh.easyshell.cockroachdb.ShellCockroachDBClient;
 import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import cn.oyzh.easyshell.valkey.ShellValkeyClient;
+import cn.oyzh.easyshell.tendis.ShellTendisClient;
 import cn.oyzh.easyshell.store.ShellConnectStore;
 import cn.oyzh.easyshell.store.ShellFileCollectStore;
 import cn.oyzh.easyshell.store.ShellGroupStore;
@@ -912,7 +913,7 @@ public class ShellLLMTools implements LLMTools {
     @Tool(name = "create_connection",
             value = "Create and persist a new EasyShell connection without connecting to it. Existing connections are never modified or deleted.")
     public String createConnection(
-@P(name = "type", value = "Connection type: ssh, sftp, ftp, s3, webdav, ipmi, smb, local, telnet, serial, rlogin, rsh, mosh, rdp, vnc, mysql, mariadb, tidb, dolt, greatsql, clickhouse, tdengine, oceanbase, polardbx, dameng, firebird, questdb, oracle, sqlite, h2, hsqldb, derby, mongodb, redis, valkey, or zookeeper") String type,
+@P(name = "type", value = "Connection type: ssh, sftp, ftp, s3, webdav, ipmi, smb, local, telnet, serial, rlogin, rsh, mosh, rdp, vnc, mysql, mariadb, tidb, dolt, greatsql, clickhouse, tdengine, oceanbase, polardbx, dameng, firebird, questdb, oracle, sqlite, h2, hsqldb, derby, mongodb, redis, valkey, tendis, or zookeeper") String type,
             @P(name = "name", value = "Display name for the new connection") String name,
             @P(name = "host", value = "Host or address. For SQLite use the database file path. Ignored for Local and Serial.") String host,
             @P(name = "port", value = "Port, ignored when the host already contains a port or for Local, Serial, and SQLite", required = false) Integer port,
@@ -2218,6 +2219,7 @@ public class ShellLLMTools implements LLMTools {
             case "mongo", "mongodb" -> "mongodb";
             case "redis" -> "redis";
             case "valkey" -> "valkey";
+            case "tendis" -> "tendis";
             case "zk", "zookeeper" -> "zookeeper";
             default -> throw new IllegalArgumentException("Unsupported connection type: " + type);
         };
@@ -2421,7 +2423,8 @@ public class ShellLLMTools implements LLMTools {
                 || client instanceof ShellCockroachDBClient
                 || client instanceof ShellMongoClient
                 || client instanceof ShellRedisClientV2
-                || client instanceof ShellValkeyClient;
+                || client instanceof ShellValkeyClient
+                || client instanceof ShellTendisClient;
     }
 
     /**
@@ -2502,6 +2505,9 @@ public class ShellLLMTools implements LLMTools {
                         }
                     }
                 }
+            }
+            if (client instanceof ShellTendisClient tendisClient) {
+                return tendisClient.getServerVersion();
             }
         } catch (Exception exception) {
             return "unavailable (" + this.error(exception) + ")";

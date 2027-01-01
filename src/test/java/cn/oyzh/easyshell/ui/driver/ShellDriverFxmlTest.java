@@ -390,6 +390,8 @@ public class ShellDriverFxmlTest {
                 "/fxml/connect/redis/shellUpdateRedisConnect.fxml:redis",
                 "/fxml/connect/valkey/shellAddValkeyConnect.fxml:valkey",
                 "/fxml/connect/valkey/shellUpdateValkeyConnect.fxml:valkey",
+                "/fxml/connect/tendis/shellAddTendisConnect.fxml:tendis",
+                "/fxml/connect/tendis/shellUpdateTendisConnect.fxml:tendis",
                 "/fxml/connect/serial/shellAddSerialConnect.fxml:serial",
                 "/fxml/connect/serial/shellUpdateSerialConnect.fxml:serial",
                 "/fxml/connect/smb/shellAddSMBConnect.fxml:smb",
@@ -454,8 +456,8 @@ public class ShellDriverFxmlTest {
                 }
             }
         }
-        assertEquals(80, proxyForms);
-        assertEquals(58, jumpForms);
+        assertEquals(84, proxyForms);
+        assertEquals(62, jumpForms);
     }
 
     /**

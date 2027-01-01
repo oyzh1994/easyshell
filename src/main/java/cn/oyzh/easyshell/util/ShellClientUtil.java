@@ -57,6 +57,7 @@ import cn.oyzh.easyshell.hsqldb.ShellHsqldbClient;
 import cn.oyzh.easyshell.derby.ShellDerbyClient;
 import cn.oyzh.easyshell.telnet.ShellTelnetClient;
 import cn.oyzh.easyshell.valkey.ShellValkeyClient;
+import cn.oyzh.easyshell.tendis.ShellTendisClient;
 // vnc入口切回jfxvnc 2.x实现（vnc包），旧的vnc1实现保留源码、仅移除入口引用
 //import cn.oyzh.easyshell.vnc1.ShellVNCClient;
 import cn.oyzh.easyshell.vnc.ShellVNCClient;
@@ -137,6 +138,8 @@ public class ShellClientUtil {
             client = new ShellRDPClient(connect);
         } else if (connect.isValkeyType()) {
             client = new ShellValkeyClient(connect);
+        } else if (connect.isTendisType()) {
+            client = new ShellTendisClient(connect);
         } else if (connect.isRedisType()) {
             client = new ShellRedisClientV2(connect);
         } else if (connect.isZKType()) {

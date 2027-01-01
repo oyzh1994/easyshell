@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.qa.nosql.full;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.dto.redis.ShellRedisDBInfo;
 import cn.oyzh.easyshell.dto.valkey.ShellValkeyDBInfo;
+import cn.oyzh.easyshell.dto.tendis.ShellTendisDBInfo;
 import cn.oyzh.easyshell.dto.zk.ShellZKACL;
 import cn.oyzh.easyshell.mongo.column.MongoColumn;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
@@ -11,6 +12,7 @@ import cn.oyzh.easyshell.util.mongo.ShellMongoRecordUtil;
 import cn.oyzh.easyshell.util.mongo.ShellMongoUtil;
 import cn.oyzh.easyshell.util.redis.ShellRedisCommandUtil;
 import cn.oyzh.easyshell.util.valkey.ShellValkeyCommandUtil;
+import cn.oyzh.easyshell.util.tendis.ShellTendisCommandUtil;
 import cn.oyzh.easyshell.util.zk.ShellZKACLUtil;
 import cn.oyzh.easyshell.zk.ShellZKClient;
 import org.apache.zookeeper.CreateMode;
@@ -33,7 +35,7 @@ import static cn.oyzh.easyshell.qa.nosql.full.NoSqlFullSupport.*;
  *
  * <p>既有四维矩阵覆盖 Client/终端，本矩阵聚焦 UI 层真正调用的工具与 DTO：
  * ZK 权限面板的 ACL 位运算与解析（关联本轮可变 ACL 修复）、
- * Redis/Valkey 命令补全面板与服务器信息页、Mongo 记录页字段类型与集合识别。
+ * Redis/Valkey/Tendis 命令补全面板与服务器信息页、Mongo 记录页字段类型与集合识别。
  * 纯逻辑场景无需 FX 弹窗，ZK ACL 做真服务端到端回读。</p>
  *
  * @author oyzh
@@ -54,6 +56,7 @@ public class NoSqlUiBusinessMatrixTest {
             "zk.ui.acl-check-ip", "zk.ui.query-acl-mutable", "zk.ui.acl-live-create",
             "redis.ui.command-meta", "redis.ui.dbinfo-parse",
             "valkey.ui.command-meta", "valkey.ui.dbinfo-parse",
+            "tendis.ui.command-meta", "tendis.ui.dbinfo-parse",
             "mongo.ui.value-type", "mongo.ui.collection-bucket", "mongo.ui.id-value",
             "mongo.ui.column-copy"
     };
@@ -232,6 +235,30 @@ public class NoSqlUiBusinessMatrixTest {
             eq(2, info.getIndex(), "db 索引");
             eq(7, info.getKeys(), "keys 数");
             eq(1, info.getExpires(), "expires 数");
+        });
+    }
+
+    // ---------------- Tendis：命令补全面板 + 服务器信息页 ----------------
+
+    @Test
+    public void tendisUiCommandMeta() {
+        check(TENDIS, MATRIX, "tendis.ui.command-meta", "命令元数据（补全/说明/参数/可用性）", () -> {
+            org.junit.Assert.assertNotNull("GET 命令存在", ShellTendisCommandUtil.getCommand("GET"));
+            org.junit.Assert.assertFalse("命令总数非空", ShellTendisCommandUtil.getCommands().isEmpty());
+            org.junit.Assert.assertNull("未知命令返回 null", ShellTendisCommandUtil.getCommand("__QA_UNKNOWN__"));
+            eq("", ShellTendisCommandUtil.getCommandArgs("__QA_UNKNOWN__"), "未知命令参数为空串");
+            eq("99.0.0", ShellTendisCommandUtil.getCommand("MOVE").getAvailable(), "MOVE 在 Tendis 中标记为不可用");
+            eq("2.8.0", ShellTendisCommandUtil.getCommand("PFADD").getAvailable(), "PFADD 对 Tendis 2.8.0 可用");
+        });
+    }
+
+    @Test
+    public void tendisUiDbInfoParse() {
+        check(TENDIS, MATRIX, "tendis.ui.dbinfo-parse", "服务器信息页 db 统计解析", () -> {
+            ShellTendisDBInfo info = ShellTendisDBInfo.parse("db0:keys=3,expires=0,avg_ttl=0");
+            eq(0, info.getIndex(), "db 索引");
+            eq(3, info.getKeys(), "keys 数");
+            eq(0, info.getExpires(), "expires 数");
         });
     }
 

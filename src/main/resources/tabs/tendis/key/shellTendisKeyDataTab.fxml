@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.file.t.FileTextSVGGlyph?>
+<?import cn.oyzh.fx.plus.controls.box.FXVBox?>
+<?import cn.oyzh.fx.plus.controls.tab.FixedTab?>
+<FixedTab text="%base.data" xmlns="http://javafx.com/javafx"
+          xmlns:fx="http://javafx.com/fxml"
+          fx:controller="cn.oyzh.easyshell.tabs.tendis.key.ShellTendisKeyDataController" fx:id="dataRoot">
+    <graphic>
+        <FileTextSVGGlyph cursorType="DEFAULT"/>
+    </graphic>
+    <FXVBox flexHeight="100%" flexWidth="100%">
+        <fx:include groupId="key-data" visible="false" fx:id="jsonKey" source="shellTendisJsonKey.fxml"/>
+        <fx:include groupId="key-data" visible="false" fx:id="stringKey" source="shellTendisStringKey.fxml"/>
+        <fx:include groupId="key-data" visible="false" fx:id="hylogKey" source="shellTendisHyLogKey.fxml"/>
+        <fx:include groupId="key-data" visible="false" fx:id="listKey" source="shellTendisListKey.fxml"/>
+        <fx:include groupId="key-data" visible="false" fx:id="hashKey" source="shellTendisHashKey.fxml"/>
+        <fx:include groupId="key-data" visible="false" fx:id="setKey" source="shellTendisSetKey.fxml"/>
+        <fx:include groupId="key-data" visible="false" fx:id="zsetKey" source="shellTendisZSetKey.fxml"/>
+        <fx:include groupId="key-data" visible="false" fx:id="streamKey" source="shellTendisStreamKey.fxml"/>
+        <fx:include groupId="key-data" visible="false" fx:id="coordinateKey" source="shellTendisCoordinateKey.fxml"/>
+        <fx:include fx:id="keyExtra" source="shellTendisKeyExtra.fxml"/>
+    </FXVBox>
+</FixedTab>

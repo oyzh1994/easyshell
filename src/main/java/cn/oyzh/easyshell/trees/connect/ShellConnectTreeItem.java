@@ -37,6 +37,7 @@ import cn.oyzh.easyshell.util.hsqldb.ShellHsqldbViewFactory;
 import cn.oyzh.easyshell.util.derby.ShellDerbyViewFactory;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerViewFactory;
 import cn.oyzh.easyshell.util.valkey.ShellValkeyViewFactory;
+import cn.oyzh.easyshell.util.tendis.ShellTendisViewFactory;
 import cn.oyzh.easyshell.util.zk.ShellZKViewFactory;
 import cn.oyzh.easyshell.wsl.ShellWslOptions;
 import cn.oyzh.fx.plus.gui.menu.MenuItemHelper;
@@ -133,6 +134,19 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
             items.add(importData);
             FXMenuItem exportData = MenuItemHelper.exportData(() -> {
                 ShellValkeyViewFactory.exportData(this.value, null);
+            });
+            items.add(exportData);
+        } else if (this.isTendisType()) {
+            FXMenuItem transportData = MenuItemHelper.transportData(() -> {
+                ShellTendisViewFactory.transportData(this.value, null);
+            });
+            items.add(transportData);
+            FXMenuItem importData = MenuItemHelper.importData(() -> {
+                ShellTendisViewFactory.importData(this.value, null);
+            });
+            items.add(importData);
+            FXMenuItem exportData = MenuItemHelper.exportData(() -> {
+                ShellTendisViewFactory.exportData(this.value, null);
             });
             items.add(exportData);
         } else if (this.isRedisType()) {
@@ -517,6 +531,15 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
     }
 
     /**
+     * 是否Tendis类型
+     *
+     * @return 结果
+     */
+    public boolean isTendisType() {
+        return value.isTendisType();
+    }
+
+    /**
      * 是否Mysql类型
      *
      * @return 结果
@@ -844,6 +867,8 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
             ShellViewFactory.updateSMBConnect(this.value);
         } else if (this.isValkeyType()) {
             ShellViewFactory.updateValkeyConnect(this.value);
+        } else if (this.isTendisType()) {
+            ShellViewFactory.updateTendisConnect(this.value);
         } else if (this.isRedisType()) {
             ShellViewFactory.updateRedisConnect(this.value);
         } else if (this.isZKType()) {
