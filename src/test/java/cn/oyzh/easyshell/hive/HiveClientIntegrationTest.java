@@ -1,7 +1,10 @@
 package cn.oyzh.easyshell.hive;
 
+import cn.oyzh.easyshell.data.hive.ShellHiveDataSqlUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
+import cn.oyzh.easyshell.exception.ShellException;
+import cn.oyzh.easyshell.hive.generator.HiveDdlUtil;
 import cn.oyzh.easyshell.hive.object.HiveColumn;
 import cn.oyzh.easyshell.hive.object.HiveDatabase;
 import cn.oyzh.easyshell.hive.object.HiveRecord;
@@ -9,10 +12,14 @@ import cn.oyzh.easyshell.hive.object.HiveRecordFilter;
 import cn.oyzh.easyshell.hive.object.HiveRecordPrimaryKey;
 import cn.oyzh.easyshell.hive.object.HiveTable;
 import cn.oyzh.easyshell.hive.object.HiveView;
+import cn.oyzh.easyshell.hive.object.HiveViewUpdateMapping;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
+import cn.oyzh.easyshell.query.hive.ShellHiveQueryResult;
 import cn.oyzh.easyshell.util.hive.ShellHiveColumnUtil;
+import cn.oyzh.easyshell.util.hive.ShellHiveDataUtil;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.condition.DBEqCondition;
 import cn.oyzh.fx.db.param.DBCloneParam;
@@ -37,8 +44,10 @@ import org.junit.Test;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -74,6 +83,12 @@ public class HiveClientIntegrationTest {
     private static final String PARTITIONED = "hn_it_part";
 
     private static final String VIEW = "hn_it_view";
+
+    private static final String COMPLEX_VIEW = "hn_it_view_complex";
+
+    private static final String WILDCARD_VIEW = "hn_it_view_all";
+
+    private static final String ALIAS_VIEW = "hn_it_view_alias";
 
     private static final String SOURCE = "hn_it_src";
 
@@ -138,7 +153,7 @@ public class HiveClientIntegrationTest {
     }
 
     private static void cleanup() {
-        for (String view : List.of(VIEW)) {
+        for (String view : List.of(VIEW, COMPLEX_VIEW, WILDCARD_VIEW, ALIAS_VIEW)) {
             try {
                 execute("DROP VIEW IF EXISTS " + view);
             } catch (Exception ignored) {
@@ -382,8 +397,209 @@ public class HiveClientIntegrationTest {
         assertNotNull(showPartitions);
     }
 
+    @Test
+    public void complexColumnNullInsert() {
+        String table = "hn_it_complex_insert";
+        String onlyComplex = "hn_it_complex_only";
+        try {
+            execute("DROP TABLE IF EXISTS " + table);
+            execute("DROP TABLE IF EXISTS " + onlyComplex);
+            execute("CREATE TABLE " + table + " (id BIGINT, code STRING, status STRING DEFAULT 'NEW', "
+                    + "tags ARRAY<STRING>, metadata MAP<STRING,STRING>) STORED AS ORC");
+            List<HiveColumn> columns = client.selectColumns(new DBColumnSelectParam(DATABASE, null, table));
+
+            // 记录页新增：空复杂列不应在 VALUES 中显式写 NULL
+            DBRecordInsertParam<HiveRecordPrimaryKey> insert = new DBRecordInsertParam<>(DATABASE, null);
+            insert.setDbName(DATABASE);
+            insert.setTableName(table);
+            DBRecordData data = new DBRecordData();
+            data.put(column(columns, "id"), 1L);
+            data.put(column(columns, "code"), "aa");
+            data.put(column(columns, "status"), "NEW");
+            data.put(column(columns, "tags"), null);
+            data.put(column(columns, "metadata"), null);
+            insert.setRecord(data);
+            assertEquals(1L, client.insertRecord(insert));
+            assertEquals(1L, count("SELECT COUNT(*) FROM " + table));
+            DBQueryResult row = client.executeSql(DATABASE, null,
+                    "SELECT id, code, status, tags, metadata FROM " + table).getResults().getFirst();
+            assertEquals(1, row.getRecords().size());
+            assertNull(row.getRecords().getFirst().getValue("tags"));
+            assertNull(row.getRecords().getFirst().getValue("metadata"));
+
+            // 导入 SQL 工具：复杂列为空时省略该列
+            Map<String, Object> values = new LinkedHashMap<>();
+            values.put("id", 2L);
+            values.put("code", "bb");
+            values.put("status", "NEW");
+            values.put("tags", null);
+            values.put("metadata", null);
+            List<String> importSql = ShellHiveDataSqlUtil.toInsertSql(DATABASE, table, columns, List.of(values));
+            String importSqlText = importSql.getLast();
+            assertFalse(importSqlText.contains("`tags`"));
+            assertFalse(importSqlText.contains("`metadata`"));
+            client.insertBatch(DATABASE, null, importSql);
+            assertEquals(2L, count("SELECT COUNT(*) FROM " + table));
+
+            // 复制为 INSERT SQL：复杂列为空时同样省略
+            HiveRecord record = new HiveRecord(new ArrayList<DBColumn>(columns));
+            record.putValue("id", 3L);
+            record.putValue("code", "cc");
+            record.putValue("status", "NEW");
+            record.putValue("tags", null);
+            record.putValue("metadata", null);
+            String copySql = ShellHiveDataUtil.toInsertSql(record.getColumns(), record, true);
+            assertFalse(copySql.contains("`tags`"));
+            assertFalse(copySql.contains("`metadata`"));
+            execute(copySql.substring(0, copySql.length() - 1));
+            assertEquals(3L, count("SELECT COUNT(*) FROM " + table));
+
+            // 仅包含复杂类型列且全部为空时走 INSERT ... SELECT CAST(NULL AS ...)
+            execute("CREATE TABLE " + onlyComplex + " (tags ARRAY<STRING>, metadata MAP<STRING,STRING>) STORED AS ORC");
+            List<HiveColumn> onlyColumns = client.selectColumns(new DBColumnSelectParam(DATABASE, null, onlyComplex));
+            DBRecordInsertParam<HiveRecordPrimaryKey> onlyInsert = new DBRecordInsertParam<>(DATABASE, null);
+            onlyInsert.setDbName(DATABASE);
+            onlyInsert.setTableName(onlyComplex);
+            DBRecordData onlyData = new DBRecordData();
+            onlyData.put(column(onlyColumns, "tags"), null);
+            onlyData.put(column(onlyColumns, "metadata"), null);
+            onlyInsert.setRecord(onlyData);
+            assertEquals(1L, client.insertRecord(onlyInsert));
+            assertEquals(1L, count("SELECT COUNT(*) FROM " + onlyComplex));
+            DBQueryResult onlyRow = client.executeSql(DATABASE, null,
+                    "SELECT tags, metadata FROM " + onlyComplex).getResults().getFirst();
+            assertNull(onlyRow.getRecords().getFirst().getValue("tags"));
+            assertNull(onlyRow.getRecords().getFirst().getValue("metadata"));
+        } finally {
+            try {
+                execute("DROP TABLE IF EXISTS " + table);
+            } catch (Exception ignored) {
+            }
+            try {
+                execute("DROP TABLE IF EXISTS " + onlyComplex);
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
     private static HiveColumn column(List<HiveColumn> columns, String name) {
         return columns.stream().filter(c -> name.equalsIgnoreCase(c.getName())).findFirst().orElseThrow();
+    }
+
+    @Test
+    public void alterTableColumnsWithDefaults() {
+        String textTable = "hn_it_alter_default";
+        String orcTable = "hn_it_alter_orc";
+        try {
+            execute("DROP TABLE IF EXISTS " + textTable);
+            execute("DROP TABLE IF EXISTS " + orcTable);
+            execute("CREATE TABLE " + textTable + " (id BIGINT, code STRING COMMENT 'code c', "
+                    + "status STRING DEFAULT 'NEW', amount DECIMAL(12,2) DEFAULT CAST(0 AS DECIMAL(12,2)), "
+                    + "drop_a STRING, drop_b STRING) STORED AS TEXTFILE");
+            List<HiveColumn> columns = client.selectColumns(new DBColumnSelectParam(DATABASE, null, textTable));
+            column(columns, "drop_a").setDeleted(true);
+            column(columns, "drop_b").setDeleted(true);
+            column(columns, "code").setComment("code changed");
+            HiveColumn extra = new HiveColumn("extra");
+            extra.setType("STRING");
+            extra.setCreated(true);
+            columns.add(extra);
+            List<String> statements = HiveDdlUtil.alterTableStatements(DATABASE, textTable, textTable,
+                    columns, null, null);
+            assertEquals(1, statements.size());
+            String replace = statements.getFirst();
+            assertTrue(replace, replace.contains("REPLACE COLUMNS"));
+            assertFalse("Hive REPLACE COLUMNS grammar must not contain DEFAULT: " + replace,
+                    replace.toUpperCase(Locale.ROOT).contains(" DEFAULT "));
+            execute(replace);
+            List<HiveColumn> altered = client.selectColumns(new DBColumnSelectParam(DATABASE, null, textTable));
+            assertEquals(List.of("id", "code", "status", "amount", "extra"),
+                    altered.stream().map(HiveColumn::getName).toList());
+            assertEquals("code changed", column(altered, "code").getComment());
+            // REPLACE COLUMNS 不带 DEFAULT，但 Hive 会保留保留列的默认值约束
+            execute("INSERT INTO " + textTable + " (id, extra) VALUES (1, 'e')");
+            DBQueryResult inserted = client.executeSql(DATABASE, null,
+                    "SELECT id, status, amount, extra FROM " + textTable).getResults().getFirst();
+            assertEquals("NEW", inserted.getRecords().getFirst().getValue("status"));
+            assertEquals("0.00", String.valueOf(inserted.getRecords().getFirst().getValue("amount")));
+            assertEquals("e", inserted.getRecords().getFirst().getValue("extra"));
+
+            // 新增列带 DEFAULT 时，ADD COLUMNS 不能携带 DEFAULT，应追加 CHANGE COLUMN 设置默认值
+            HiveColumn note = new HiveColumn("note");
+            note.setType("STRING");
+            note.setCreated(true);
+            note.setDefaultValue("'x'");
+            note.setComment("note comment");
+            altered.add(note);
+            List<String> addStatements = HiveDdlUtil.alterTableStatements(DATABASE, textTable, textTable,
+                    altered, null, null);
+            assertEquals(2, addStatements.size());
+            String addSql = addStatements.getFirst();
+            assertTrue(addSql, addSql.contains("ADD COLUMNS"));
+            String addedPart = addSql.substring(addSql.indexOf("ADD COLUMNS"));
+            assertFalse("Hive ADD COLUMNS grammar must not contain DEFAULT: " + addSql,
+                    addedPart.toUpperCase(Locale.ROOT).contains(" DEFAULT "));
+            assertTrue(addStatements.get(1), addStatements.get(1)
+                    .contains("CHANGE COLUMN `note` `note` STRING DEFAULT 'x' COMMENT 'note comment'"));
+
+            // ORC/PARQUET 等非原生 SerDe 不支持 REPLACE COLUMNS 删列，应提前给出明确限制错误
+            execute("CREATE TABLE " + orcTable + " (id BIGINT, a STRING, b STRING) STORED AS ORC");
+            List<HiveColumn> orcColumns = client.selectColumns(new DBColumnSelectParam(DATABASE, null, orcTable));
+            column(orcColumns, "b").setDeleted(true);
+            HiveTable orcModel = new HiveTable();
+            orcModel.setName(orcTable);
+            orcModel.setDbName(DATABASE);
+            orcModel.setStoredAs("ORC");
+            ShellException unsupported = assertThrows(ShellException.class,
+                    () -> HiveDdlUtil.alterTableStatements(DATABASE, orcTable, orcTable, orcColumns, orcModel, null));
+            assertTrue(unsupported.getMessage(), unsupported.getMessage().contains("ORC")
+                    && unsupported.getMessage().contains("drop columns"));
+        } finally {
+            try {
+                execute("DROP TABLE IF EXISTS " + textTable);
+            } catch (Exception ignored) {
+            }
+            try {
+                execute("DROP TABLE IF EXISTS " + orcTable);
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
+    @Test
+    public void showCreateTableNormalizesDefaultsForReplay() {
+        String tableName = "hn_it_show_default";
+        try {
+            execute("DROP TABLE IF EXISTS " + tableName);
+            execute("CREATE TABLE " + tableName + " (id BIGINT, status STRING DEFAULT 'NEW' COMMENT '状态', "
+                    + "amount DECIMAL(12,2) DEFAULT CAST(0 AS DECIMAL(12,2)), tags ARRAY<STRING>, "
+                    + "props MAP<STRING,STRING>) STORED AS ORC");
+            DBTableSelectParam full = tableParam(DATABASE, tableName);
+            full.setFull(true);
+            HiveTable table = client.selectTable(full);
+            assertNotNull(table);
+            String create = client.showCreateTable(table);
+            assertNotNull(create);
+            assertTrue("规范化建表语句应使用 CREATE TABLE: " + create,
+                    create.toUpperCase(Locale.ROOT).startsWith("CREATE TABLE "));
+            assertTrue(create, create.contains("`status` string DEFAULT 'NEW' COMMENT '状态'"));
+            assertTrue(create, create.contains("`amount` decimal(12,2) DEFAULT CAST(0 AS DECIMAL(12,2))"));
+            assertFalse("不得包含 Hive 4 默认约束 ALTER: " + create,
+                    create.toUpperCase(Locale.ROOT).contains("ALTER TABLE"));
+            assertFalse("不得包含 CONSTRAINT 默认约束片段: " + create, create.contains("CONSTRAINT"));
+            assertEquals("规范化结果必须是单条语句", create.indexOf(';'), create.lastIndexOf(';'));
+
+            execute("DROP TABLE IF EXISTS " + tableName);
+            execute(create);
+            execute("INSERT INTO " + tableName + " (id) VALUES (1)");
+            assertEquals("NEW", String.valueOf(scalar("SELECT status FROM " + tableName + " WHERE id = 1")));
+            assertEquals("0.00", String.valueOf(scalar("SELECT amount FROM " + tableName + " WHERE id = 1")));
+        } finally {
+            try {
+                execute("DROP TABLE IF EXISTS " + tableName);
+            } catch (Exception ignored) {
+            }
+        }
     }
 
     @Test
@@ -400,7 +616,12 @@ public class HiveClientIntegrationTest {
         assertNotNull(loaded);
         assertTrue(loaded.getDefinition() != null && loaded.getDefinition().contains(SOURCE));
         assertEquals(2, loaded.getColumns() == null ? client.viewColumns(new DBColumnSelectParam(DATABASE, null, VIEW)).size() : loaded.getColumns().size());
-        assertFalse(loaded.isUpdatable());
+        assertTrue("Simple projection view should be updatable", loaded.isUpdatable());
+        HiveViewUpdateMapping mapping = loaded.getUpdateMapping();
+        assertNotNull(mapping);
+        assertEquals(SOURCE, mapping.getTableName());
+        assertEquals("id", mapping.sourceColumn("id"));
+        assertEquals("name", mapping.sourceColumn("name"));
         String create = client.showCreateView(loaded);
         assertNotNull(create);
         assertTrue(create.toUpperCase(Locale.ROOT).contains("CREATE VIEW"));
@@ -408,14 +629,83 @@ public class HiveClientIntegrationTest {
                 .getResults().getFirst();
         assertTrue(viewResult.isSuccess());
         assertEquals(2, viewResult.getRecords().size());
-        assertFalse(viewResult.isUpdatable());
+        assertTrue(viewResult instanceof ShellHiveQueryResult);
+        ShellHiveQueryResult hiveViewResult = (ShellHiveQueryResult) viewResult;
+        assertTrue("Simple view query should support appending", hiveViewResult.isUpdatable());
+        assertEquals(SOURCE, hiveViewResult.getUpdatableTable());
+        assertNotNull(hiveViewResult.getUpdateMapping());
+        DBRecordData viewInsert = new DBRecordData();
+        for (DBColumn column : viewResult.columnList()) {
+            if ("id".equalsIgnoreCase(column.getName())) {
+                viewInsert.put(column, 3);
+            } else if ("name".equalsIgnoreCase(column.getName())) {
+                viewInsert.put(column, "c");
+            }
+        }
+        assertEquals(1L, client.insertQueryRecord(hiveViewResult, viewInsert));
+        assertEquals(3L, count("SELECT COUNT(*) FROM " + SOURCE));
+        assertFalse("Partial column query must not be appendable",
+                client.executeSql(DATABASE, null, "SELECT id FROM " + SOURCE)
+                        .getResults().getFirst().isUpdatable());
         assertThrows(Exception.class, () -> client.updateRecord(null));
+
+        // 聚合等复杂视图不可映射到基表，保持只读
+        execute("CREATE VIEW " + COMPLEX_VIEW + " AS SELECT id, count(*) AS total FROM " + SOURCE + " GROUP BY id");
+        HiveView complex = client.selectView(new DBViewSelectParam(DATABASE, null, COMPLEX_VIEW));
+        assertNotNull(complex);
+        assertFalse("Aggregate view must stay readonly", complex.isUpdatable());
+        DBQueryResult complexResult = client.executeSql(DATABASE, null, "SELECT * FROM " + COMPLEX_VIEW)
+                .getResults().getFirst();
+        assertFalse("Complex view query must stay non-appendable", complexResult.isUpdatable());
+        client.dropView(complex);
+
+        // 通配投影与字段别名视图同样映射到基表
+        execute("CREATE VIEW " + WILDCARD_VIEW + " AS SELECT * FROM " + SOURCE);
+        HiveView wildcard = client.selectView(new DBViewSelectParam(DATABASE, null, WILDCARD_VIEW));
+        assertNotNull(wildcard);
+        assertTrue("Wildcard projection view should be updatable", wildcard.isUpdatable());
+        HiveViewUpdateMapping wildcardMapping = wildcard.getUpdateMapping();
+        assertNotNull(wildcardMapping);
+        assertEquals(SOURCE, wildcardMapping.getTableName());
+        assertEquals("id", wildcardMapping.sourceColumn("id"));
+        assertEquals("name", wildcardMapping.sourceColumn("name"));
+        client.dropView(wildcard);
+
+        execute("CREATE VIEW " + ALIAS_VIEW + " AS SELECT id AS x, name AS y FROM " + SOURCE + " WHERE id > 0");
+        HiveView alias = client.selectView(new DBViewSelectParam(DATABASE, null, ALIAS_VIEW));
+        assertNotNull(alias);
+        assertTrue("Alias projection view should be updatable", alias.isUpdatable());
+        HiveViewUpdateMapping aliasMapping = alias.getUpdateMapping();
+        assertNotNull(aliasMapping);
+        assertEquals("id", aliasMapping.sourceColumn("x"));
+        assertEquals("name", aliasMapping.sourceColumn("y"));
+        DBQueryResult aliasResult = client.executeSql(DATABASE, null, "SELECT * FROM " + ALIAS_VIEW + " ORDER BY x")
+                .getResults().getFirst();
+        assertTrue(aliasResult instanceof ShellHiveQueryResult);
+        ShellHiveQueryResult aliasQuery = (ShellHiveQueryResult) aliasResult;
+        assertTrue("Alias view query should support appending", aliasQuery.isUpdatable());
+        assertEquals(SOURCE, aliasQuery.getUpdatableTable());
+        assertNotNull(aliasQuery.getUpdateMapping());
+        assertEquals("id", aliasQuery.getUpdateMapping().sourceColumn("x"));
+        assertEquals("name", aliasQuery.getUpdateMapping().sourceColumn("y"));
+        DBRecordData aliasInsert = new DBRecordData();
+        for (DBColumn column : aliasResult.columnList()) {
+            if ("x".equalsIgnoreCase(column.getName())) {
+                aliasInsert.put(column, 4);
+            } else if ("y".equalsIgnoreCase(column.getName())) {
+                aliasInsert.put(column, "d");
+            }
+        }
+        assertEquals(1L, client.insertQueryRecord(aliasQuery, aliasInsert));
+        assertEquals(4L, count("SELECT COUNT(*) FROM " + SOURCE));
+        client.dropView(alias);
 
         loaded.setDefinition("SELECT id, name FROM " + SOURCE);
         client.alertView(new DBViewAlertParam<>(loaded));
         HiveView alerted = client.selectView(new DBViewSelectParam(DATABASE, null, VIEW));
         assertNotNull(alerted);
         assertTrue(alerted.getDefinition().contains(SOURCE));
+        assertTrue("Alerted simple view should stay updatable", alerted.isUpdatable());
 
         client.cloneView(new DBCloneParam(DATABASE, null, VIEW, "hn_it_view_clone", false));
         assertNotNull(client.selectView(new DBViewSelectParam(DATABASE, null, "hn_it_view_clone")));

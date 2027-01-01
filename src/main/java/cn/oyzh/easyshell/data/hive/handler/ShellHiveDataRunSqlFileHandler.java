@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.data.hive.handler;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.hive.ShellHiveClient;
+import cn.oyzh.easyshell.hive.generator.HiveDdlUtil;
 import cn.oyzh.easyshell.db.data.ShellDataFileUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.data.handler.DBDataRunFileHandler;
@@ -36,7 +37,8 @@ public class ShellHiveDataRunSqlFileHandler extends DBDataRunFileHandler<String>
         this.message("Run SQL File Starting");
         try {
             String content = ShellDataFileUtil.readUtf8String(this.file);
-            List<String> sqlList = DBSqlParser.parseSql(content, DBDialect.HIVE);
+            List<String> sqlList = HiveDdlUtil.normalizeShowCreateStatements(
+                    DBSqlParser.parseSql(content, DBDialect.HIVE));
             for (String sql : sqlList) {
                 this.checkInterrupt();
                 if (StringUtil.isBlank(sql)) {

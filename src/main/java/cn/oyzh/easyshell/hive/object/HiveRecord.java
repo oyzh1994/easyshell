@@ -182,6 +182,17 @@ public class HiveRecord extends DBObject implements DBRecord, ObjectCopier<HiveR
     }
 
     @Override
+    public void clearStatus() {
+        DBRecord.super.clearStatus();
+        if (this.properties != null) {
+            for (HiveRecordProperty property : this.properties.values()) {
+                property.lock();
+            }
+        }
+        this.editable = false;
+    }
+
+    @Override
     public void copy(HiveRecord record) {
         if (record != null) {
             for (String column : record.columns()) {
@@ -197,7 +208,7 @@ public class HiveRecord extends DBObject implements DBRecord, ObjectCopier<HiveR
 
     @Override
     public void setEditable(boolean editable) {
-        this.editable = editable;
+        this.editable = editable && this.isCreated();
     }
 
     @Override

@@ -370,6 +370,33 @@ public class HiveDataWorkflowIntegrationTest {
     }
 
     @Test
+    public void importCsvWithEmptyTypedValues() throws Throwable {
+        String table = PREFIX + "import_empty";
+        execute(source, "DROP TABLE IF EXISTS " + table);
+        execute(source, "CREATE TABLE " + table + " (id INT, amount DECIMAL(12,2), "
+                + "created_date DATE, created_at TIMESTAMP, note STRING, tags ARRAY<STRING>) STORED AS ORC");
+        ShellDataAdapter adapter = ShellDataAdapters.of(source);
+        String scope = adapter.defaultScope(source);
+        Path csv = workDirectory.resolve("hn_dw_import_empty.csv");
+        String sep = DataImportExportSupport.FIELD_SEPARATOR;
+        String content = String.join(sep, "id", "amount", "created_date", "created_at", "note", "tags") + "\n"
+                + String.join(sep, "1", "", "", "", "note-one", "") + "\n"
+                + String.join(sep, "2", "12.50", "2026-01-02", "2026-01-02 03:04:05", "note-two", "") + "\n"
+                + String.join(sep, "3", "0.00", "", "", "", "") + "\n";
+        Files.writeString(csv, content, StandardCharsets.UTF_8);
+        DataImportExportSupport.importFile(adapter, source, scope, csv, table, "csv");
+        assertEquals(3L, count(source, table));
+        assertEquals("1", text(source, "SELECT COUNT(*) FROM " + table
+                + " WHERE id = 1 AND amount IS NULL AND created_date IS NULL AND created_at IS NULL"
+                + " AND tags IS NULL AND note = 'note-one'"));
+        assertEquals("1", text(source, "SELECT COUNT(*) FROM " + table
+                + " WHERE id = 2 AND amount = CAST(12.50 AS DECIMAL(12,2)) AND note = 'note-two'"));
+        assertEquals("1", text(source, "SELECT COUNT(*) FROM " + table
+                + " WHERE id = 3 AND amount = CAST(0 AS DECIMAL(12,2)) AND created_date IS NULL"
+                + " AND created_at IS NULL AND tags IS NULL AND note = ''"));
+    }
+
+    @Test
     public void dumpAndRunSqlFile() throws Throwable {
         execute(source, "DROP TABLE IF EXISTS " + PREFIX + "dump");
         execute(source, "CREATE TABLE " + PREFIX + "dump (id INT, name STRING) STORED AS ORC");
@@ -407,6 +434,130 @@ public class HiveDataWorkflowIntegrationTest {
         assertEquals("d-three", text(source, "SELECT name FROM " + PREFIX + "dump WHERE id = 3"));
     }
 
+    @Test
+    public void dumpAndRunSqlFileWithComplexTypes() throws Throwable {
+        String table = PREFIX + "dump_complex";
+        execute(source, "DROP TABLE IF EXISTS " + table);
+        execute(source, "CREATE TABLE " + table + " (id INT, tags ARRAY<STRING>, attrs MAP<STRING,INT>, "
+                + "info STRUCT<name:STRING, score:DOUBLE>) STORED AS PARQUET");
+        execute(source, "INSERT INTO " + table + " VALUES (1, array('root', 'seed'), "
+                + "map('level', 1, 'code', 2), named_struct('name', 'alpha', 'score', CAST(1.5 AS DOUBLE)))");
+        execute(source, "INSERT INTO " + table + " VALUES (2, CAST(array() AS ARRAY<STRING>), "
+                + "CAST(map() AS MAP<STRING,INT>), named_struct('name', 'beta', 'score', CAST(-0.5 AS DOUBLE)))");
+        execute(source, "INSERT INTO " + table + " (id) VALUES (3)");
+        assertEquals(3L, count(source, table));
+        assertEquals("alpha", text(source, "SELECT info.name FROM " + table + " WHERE id = 1"));
+
+        ShellDataAdapter adapter = ShellDataAdapters.of(source);
+        String scope = adapter.defaultScope(source);
+        Path dumpFile = workDirectory.resolve("hn_dw_complex_dump.sql");
+        DBDataDumpHandler dumpHandler = (DBDataDumpHandler) adapter.createDumpHandler(source, scope);
+        dumpHandler.dumpFile(dumpFile.toFile())
+                .setTableName(table)
+                .setDumpType((byte) 2)
+                .setDataType((byte) 0);
+        List<String> messages = new ArrayList<>();
+        dumpHandler.setMessageHandler(messages::add);
+        dumpHandler.doAction();
+        assertTrue("dump 文件不存在", Files.isRegularFile(dumpFile));
+        String content = Files.readString(dumpFile, StandardCharsets.UTF_8);
+        assertTrue("STRUCT 浮点字段应使用 CAST 字面量: " + content,
+                content.contains("CAST(1.5 AS DOUBLE)"));
+        assertTrue("STRUCT 负浮点字段应使用 CAST 字面量: " + content,
+                content.contains("CAST(-0.5 AS DOUBLE)"));
+        String upperContent = content.toUpperCase(Locale.ROOT);
+        assertTrue("空 MAP 应带类型转换: " + content, upperContent.contains("CAST(MAP() AS MAP<STRING,INT>)"));
+
+        runDumpSqlFile(adapter, source, dumpFile, "复杂类型表恢复");
+        assertEquals(3L, count(source, table));
+        assertEquals("alpha", text(source, "SELECT info.name FROM " + table + " WHERE id = 1"));
+        String structText = text(source, "SELECT info FROM " + table + " WHERE id = 1");
+        assertTrue("恢复后的 STRUCT 值: " + structText, structText.contains("\"score\":1.5"));
+        assertTrue("恢复后的 ARRAY 值: " + text(source, "SELECT tags FROM " + table + " WHERE id = 1"),
+                text(source, "SELECT tags FROM " + table + " WHERE id = 1").contains("\"root\""));
+        assertTrue("恢复后的 MAP 值: " + text(source, "SELECT attrs FROM " + table + " WHERE id = 1"),
+                text(source, "SELECT attrs FROM " + table + " WHERE id = 1").contains("\"level\":1"));
+        assertEquals("beta", text(source, "SELECT info.name FROM " + table + " WHERE id = 2"));
+        assertTrue("恢复后的负浮点 STRUCT 值: " + text(source, "SELECT info FROM " + table + " WHERE id = 2"),
+                text(source, "SELECT info FROM " + table + " WHERE id = 2").contains("\"score\":-0.5"));
+        assertEquals("3", text(source, "SELECT id FROM " + table + " WHERE id = 3"));
+    }
+
+    @Test
+    public void dumpAndRunSqlFileWithDefaults() throws Throwable {
+        String table = PREFIX + "dump_defaults";
+        String legacyTable = PREFIX + "legacy_defaults";
+        execute(source, "DROP TABLE IF EXISTS " + table);
+        execute(source, "DROP TABLE IF EXISTS " + legacyTable);
+        execute(source, "CREATE TABLE " + table + " (id INT, status STRING DEFAULT 'NEW' COMMENT '状态', "
+                + "amount DECIMAL(12,2) DEFAULT CAST(0 AS DECIMAL(12,2)), tags ARRAY<STRING>, "
+                + "meta MAP<STRING,STRING>) STORED AS ORC");
+        execute(source, "INSERT INTO " + table + " (id, status, amount) VALUES (1, 'OPEN', CAST(1.50 AS DECIMAL(12,2)))");
+        assertEquals(1L, count(source, table));
+        assertEquals("OPEN", text(source, "SELECT status FROM " + table + " WHERE id = 1"));
+        assertEquals("1.50", String.valueOf(text(source, "SELECT amount FROM " + table + " WHERE id = 1")));
+
+        ShellDataAdapter adapter = ShellDataAdapters.of(source);
+        String scope = adapter.defaultScope(source);
+        Path dumpFile = workDirectory.resolve("hn_dw_defaults_dump.sql");
+        DBDataDumpHandler dumpHandler = (DBDataDumpHandler) adapter.createDumpHandler(source, scope);
+        dumpHandler.dumpFile(dumpFile.toFile())
+                .setTableName(table)
+                .setDumpType((byte) 2)
+                .setDataType((byte) 0);
+        List<String> messages = new ArrayList<>();
+        dumpHandler.setMessageHandler(messages::add);
+        dumpHandler.doAction();
+        assertTrue("dump 文件不存在", Files.isRegularFile(dumpFile));
+        String content = Files.readString(dumpFile, StandardCharsets.UTF_8);
+        String upper = content.toUpperCase(Locale.ROOT);
+        assertTrue("dump 建表应还原 CREATE TABLE 且内联默认值: " + content,
+                upper.contains("CREATE TABLE") && !upper.contains("CREATE EXTERNAL TABLE"));
+        assertTrue(content, content.contains("DEFAULT 'NEW' COMMENT '状态'"));
+        assertTrue(content, content.contains("DEFAULT CAST(0 AS DECIMAL(12,2))"));
+        assertFalse("dump 不得包含 Hive SHOW CREATE 尾部默认约束 ALTER: " + content,
+                upper.contains("ALTER TABLE") || content.contains("CONSTRAINT"));
+
+        runDumpSqlFile(adapter, source, dumpFile, "默认值表恢复");
+        assertEquals(1L, count(source, table));
+        assertEquals("OPEN", text(source, "SELECT status FROM " + table + " WHERE id = 1"));
+        assertEquals("1.50", String.valueOf(text(source, "SELECT amount FROM " + table + " WHERE id = 1")));
+        execute(source, "INSERT INTO " + table + " (id) VALUES (2)");
+        assertEquals("NEW", text(source, "SELECT status FROM " + table + " WHERE id = 2"));
+        assertEquals("0.00", String.valueOf(text(source, "SELECT amount FROM " + table + " WHERE id = 2")));
+
+        // 兼容历史转储：CREATE 与尾部默认约束 ALTER 同行或分散为独立语句时也能正确重放
+        Path legacyFile = workDirectory.resolve("hn_dw_legacy_defaults.sql");
+        String legacy = "DROP TABLE IF EXISTS `default`.`" + legacyTable + "`;\n"
+                + "CREATE EXTERNAL TABLE `default`.`" + legacyTable + "`(\n"
+                + "  `id` int,\n"
+                + "  `status` string COMMENT '状态',\n"
+                + "  `amount` decimal(12,2) COMMENT '金额')\n"
+                + "ROW FORMAT SERDE\n"
+                + "  'org.apache.hadoop.hive.serde2.lazy.LazySimpleSerDe'\n"
+                + "STORED AS INPUTFORMAT\n"
+                + "  'org.apache.hadoop.mapred.TextInputFormat'\n"
+                + "OUTPUTFORMAT\n"
+                + "  'org.apache.hadoop.hive.ql.io.HiveIgnoreKeyTextOutputFormat'\n"
+                + "LOCATION\n"
+                + "  'file:/opt/hive/data/warehouse/" + legacyTable + "'\n"
+                + "TBLPROPERTIES (\n"
+                + "  'TRANSLATED_TO_EXTERNAL'='TRUE',\n"
+                + "  'external.table.purge'='TRUE')\n"
+                + "ALTER TABLE `default`.`" + legacyTable + "` CHANGE COLUMN `amount` `amount` decimal(12,2) "
+                + "CONSTRAINT  DEFAULT CAST(0 AS DECIMAL(12,2)) ENABLE NOVALIDATE RELY;\n"
+                + "ALTER TABLE `default`.`" + legacyTable + "` CHANGE COLUMN `status` `status` string "
+                + "CONSTRAINT  DEFAULT 'NEW' ENABLE NOVALIDATE RELY;\n"
+                + "INSERT INTO `default`.`" + legacyTable + "` (`id`, `status`) VALUES (7, 'OLD');\n";
+        Files.writeString(legacyFile, legacy, StandardCharsets.UTF_8);
+        runDumpSqlFile(adapter, source, legacyFile, "历史转储兼容恢复");
+        assertEquals(1L, count(source, legacyTable));
+        assertEquals("OLD", text(source, "SELECT status FROM " + legacyTable + " WHERE id = 7"));
+        execute(source, "INSERT INTO " + legacyTable + " (id) VALUES (8)");
+        assertEquals("NEW", text(source, "SELECT status FROM " + legacyTable + " WHERE id = 8"));
+        assertEquals("0.00", String.valueOf(text(source, "SELECT amount FROM " + legacyTable + " WHERE id = 8")));
+    }
+
     private static void runDumpSqlFile(ShellDataAdapter adapter, ShellHiveClient client, Path dumpFile, String stage) throws Exception {
         DataRunFileHandler runHandler = adapter.createRunFileHandler(client, adapter.defaultScope(client));
         ((DBDataRunFileHandler<?>) runHandler).file(dumpFile.toFile());
@@ -430,6 +581,10 @@ public class HiveDataWorkflowIntegrationTest {
         execute(source, "CREATE TABLE " + PREFIX + "trans (id INT, name STRING) STORED AS ORC");
         execute(source, "INSERT INTO " + PREFIX + "trans VALUES (1, 't-one')");
         execute(source, "INSERT INTO " + PREFIX + "trans VALUES (2, 't-two')");
+        execute(source, "CREATE TABLE " + PREFIX + "trans_default (id BIGINT, "
+                + "status STRING DEFAULT 'NEW', amount DECIMAL(12,2) DEFAULT CAST(0 AS DECIMAL(12,2)), "
+                + "tags ARRAY<STRING>) STORED AS ORC");
+        execute(source, "INSERT INTO " + PREFIX + "trans_default (id) VALUES (1)");
         execute(source, "CREATE VIEW " + PREFIX + "trans_view AS SELECT id, name FROM " + PREFIX + "trans");
         execute(destination, targetDb, "CREATE TABLE " + PREFIX + "trans (id INT, name STRING) STORED AS ORC");
         execute(destination, targetDb, "INSERT INTO " + PREFIX + "trans VALUES (9, 'stale')");
@@ -438,7 +593,8 @@ public class HiveDataWorkflowIntegrationTest {
         DataTransportHandler handler = adapter.createTransportHandler();
         assertTrue(handler instanceof ShellHiveDataTransportHandler);
         Map<ShellDataObjectType, List<DBDataTransportObject>> objects = new EnumMap<>(ShellDataObjectType.class);
-        objects.put(ShellDataObjectType.TABLE, List.of(transportObject(PREFIX + "trans")));
+        objects.put(ShellDataObjectType.TABLE, List.of(transportObject(PREFIX + "trans"),
+                transportObject(PREFIX + "trans_default")));
         objects.put(ShellDataObjectType.VIEW, List.of(transportObject(PREFIX + "trans_view")));
         adapter.applyTransportHandler(handler, source, destination,
                 adapter.defaultScope(source), targetDb, 0, objects);
@@ -450,6 +606,9 @@ public class HiveDataWorkflowIntegrationTest {
 
         assertEquals(2L, count(destination, targetDb, PREFIX + "trans"));
         assertEquals("t-two", text(destination, targetDb, "SELECT name FROM " + PREFIX + "trans WHERE id = 2"));
+        assertEquals(1L, count(destination, targetDb, PREFIX + "trans_default"));
+        assertEquals("NEW", text(destination, targetDb, "SELECT status FROM " + PREFIX + "trans_default WHERE id = 1"));
+        assertEquals("0.00", text(destination, targetDb, "SELECT amount FROM " + PREFIX + "trans_default WHERE id = 1"));
         assertNotNull("目标库应创建视图", destination.selectView(
                 new DBViewSelectParam(targetDb, null, PREFIX + "trans_view")));
         assertEquals(2L, Long.parseLong(text(destination, targetDb, "SELECT COUNT(*) FROM " + PREFIX + "trans_view")));

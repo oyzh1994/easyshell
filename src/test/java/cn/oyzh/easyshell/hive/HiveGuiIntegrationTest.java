@@ -4,6 +4,8 @@ import cn.oyzh.easyshell.controller.connect.hive.ShellAddHiveConnectController;
 import cn.oyzh.easyshell.controller.connect.hive.ShellUpdateHiveConnectController;
 import cn.oyzh.easyshell.db.query.ShellQueryTarget;
 import cn.oyzh.easyshell.db.query.ShellQueryTargets;
+import cn.oyzh.easyshell.db.record.ShellRecordTarget;
+import cn.oyzh.easyshell.db.record.ShellRecordTargets;
 import cn.oyzh.easyshell.db.terminal.ShellTerminalTarget;
 import cn.oyzh.easyshell.db.terminal.ShellTerminalTargets;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -12,6 +14,7 @@ import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.fx.ShellOsTypeComboBox;
 import cn.oyzh.easyshell.hive.object.HiveColumn;
 import cn.oyzh.easyshell.hive.object.HiveRecord;
+import cn.oyzh.easyshell.hive.object.HiveRecordProperty;
 import cn.oyzh.easyshell.hive.object.HiveTable;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.query.hive.ShellHiveQueryResult;
@@ -46,6 +49,7 @@ import cn.oyzh.easyshell.trees.db.group.ShellDBProceduresTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTriggersTreeItem;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.query.DBQueryResult;
 import cn.oyzh.fx.db.record.DBRecord;
 import cn.oyzh.fx.db.record.DBRecordData;
@@ -426,8 +430,6 @@ public class HiveGuiIntegrationTest {
             assertFalse(viewSource.contains("public List<MenuItem> getMenuItems"));
             assertNotNull(ShellDBViewTreeItem.class.getDeclaredMethod("renameObject", String.class, String.class));
             assertNotNull(ShellDBViewTreeItem.class.getDeclaredMethod("dropObject"));
-            assertFalse("Hive views are read-only in record page", viewItem.isUpdatable());
-            assertTrue("Hive views are read-only in record page", (Boolean) call0(viewItem, "recordReadonly"));
 
             // 表记录页：已有记录只读，可追加新记录
             assertEquals(2, tableItem.columns().size());
@@ -437,6 +439,29 @@ public class HiveGuiIntegrationTest {
             assertEquals(2, page.dataList().size());
             HiveRecord first = (HiveRecord) page.dataList().get(0);
             assertTrue("Existing Hive records must be readonly", first.getProperty("name").isReadonly());
+
+            // 新增记录落库后必须去除编辑状态并转为只读展示
+            ShellRecordTarget recordTarget = ShellRecordTargets.of(tableItem);
+            assertNotNull(recordTarget);
+            HiveRecord newRow = (HiveRecord) recordTarget.newRecord();
+            newRow.setCreated(true);
+            for (DBColumn column : tableItem.columns()) {
+                newRow.putValue(column, "name".equalsIgnoreCase(column.getName()) ? "three" : null);
+            }
+            newRow.setEditable(true);
+            HiveRecordProperty newName = (HiveRecordProperty) newRow.getProperty("name");
+            assertFalse("New Hive record cell must start editable", newName.isReadonly());
+            assertTrue(newRow.isEditable());
+            assertTrue("Editable cell should render an editing node", newName.getValue() instanceof Node);
+            newRow.clearStatus();
+            assertTrue("Inserted Hive record cell must become readonly", newName.isReadonly());
+            assertTrue("Inserted Hive record must drop readonly editing node",
+                    newName.getValue() instanceof String);
+            assertEquals("three", newName.getValue());
+            assertFalse("Inserted Hive record must not remain editable", newRow.isEditable());
+            newRow.setEditable(true);
+            assertFalse("Inserted Hive record must never become editable again", newRow.isEditable());
+
             DBRecordData insertData = new DBRecordData();
             for (DBColumn column : tableItem.columns()) {
                 if ("id".equalsIgnoreCase(column.getName())) {
@@ -447,6 +472,26 @@ public class HiveGuiIntegrationTest {
             }
             assertEquals(1L, tableItem.insertRecord(insertData));
             assertEquals(3L, tableItem.recordPage(0, 10, List.of(), tableItem.columns()).count());
+
+            // 视图记录页：简单单表投影视图可追加记录并映射写入基表
+            assertTrue("Hive simple projection view is appendable", viewItem.isUpdatable());
+            assertFalse("Hive simple projection view is not readonly", (Boolean) call0(viewItem, "recordReadonly"));
+            DBColumns<HiveColumn> viewColumns = viewItem.viewColumns();
+            assertEquals(2, viewColumns.size());
+            Paging<? extends DBRecord> viewPage = viewItem.recordPage(0, 10, List.of(), viewColumns);
+            assertEquals(3L, viewPage.count());
+            assertTrue("Existing view records must be readonly",
+                    ((HiveRecord) viewPage.dataList().get(0)).getProperty("name").isReadonly());
+            DBRecordData viewInsertData = new DBRecordData();
+            for (DBColumn column : viewColumns) {
+                if ("id".equalsIgnoreCase(column.getName())) {
+                    viewInsertData.put(column, 4);
+                } else if ("name".equalsIgnoreCase(column.getName())) {
+                    viewInsertData.put(column, "four");
+                }
+            }
+            assertEquals(1L, viewItem.insertRecord(viewInsertData));
+            assertEquals(4L, tableItem.recordPage(0, 10, List.of(), tableItem.columns()).count());
 
             // 查询目标：HIVE 方言、单库作用域、导出操作与 append-only 写入
             ShellQueryTarget queryTarget = ShellQueryTargets.of(dbItem);
@@ -460,13 +505,14 @@ public class HiveGuiIntegrationTest {
             DBQueryResult queryResult =
                     queryTarget.executeSingleSql("SELECT * FROM " + TABLE + " ORDER BY id");
             assertTrue(queryResult instanceof ShellHiveQueryResult);
-            assertFalse("Hive query results are append-only, not updatable", queryResult.isUpdatable());
-            assertEquals(3, queryResult.getRecords().size());
+            assertTrue("Hive full-column single-table query supports appending records", queryResult.isUpdatable());
+            assertEquals(TABLE, ((ShellHiveQueryResult) queryResult).getUpdatableTable());
+            assertEquals(4, queryResult.getRecords().size());
             for (DBRecord record : queryResult.getRecords()) {
                 assertTrue("Hive query result records must be readonly", record.getProperty("name").isReadonly());
             }
             HiveRecord newRecord = (HiveRecord) queryTarget.createRecord(queryResult.columnList());
-            newRecord.putValue("id", 4);
+            newRecord.putValue("id", 5);
             newRecord.putValue("name", "query-insert");
             queryTarget.insertRecord(newRecord, queryResult);
             try {
@@ -481,7 +527,7 @@ public class HiveGuiIntegrationTest {
             } catch (ShellException expected) {
                 assertTrue(expected.getMessage().contains("deleting"));
             }
-            assertEquals(4L, tableItem.recordPage(0, 10, List.of(), tableItem.columns()).count());
+            assertEquals(5L, tableItem.recordPage(0, 10, List.of(), tableItem.columns()).count());
 
             // 终端目标与补全分析器
             ShellTerminalTarget terminalTarget = ShellTerminalTargets.of(dbItem);

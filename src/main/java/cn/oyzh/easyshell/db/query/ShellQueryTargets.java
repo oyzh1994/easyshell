@@ -70,6 +70,7 @@ import cn.oyzh.easyshell.util.questdb.ShellQuestdbViewFactory;
 import cn.oyzh.easyshell.hive.object.HiveRecord;
 import cn.oyzh.easyshell.hive.object.HiveRecordPrimaryKey;
 import cn.oyzh.easyshell.query.hive.ShellHiveQueryEditor;
+import cn.oyzh.easyshell.query.hive.ShellHiveQueryResult;
 import cn.oyzh.easyshell.query.hive.ShellHiveQueryUtil;
 import cn.oyzh.easyshell.trees.hive.database.ShellHiveDatabaseTreeItem;
 import cn.oyzh.easyshell.util.hive.ShellHiveViewFactory;
@@ -1243,11 +1244,15 @@ public final class ShellQueryTargets {
                     })
                     .insert((record, result) -> {
                         HiveRecord r = (HiveRecord) record;
-                        DBRecordInsertParam<HiveRecordPrimaryKey> param = new DBRecordInsertParam<>(item.dbName(), null);
-                        param.setRecord(r.getRecordData());
-                        param.setDbName(result.dbName());
-                        param.setTableName(result.tableName());
-                        item.client().insertRecord(param);
+                        if (result instanceof ShellHiveQueryResult hiveResult) {
+                            item.client().insertQueryRecord(hiveResult, r.getRecordData());
+                        } else {
+                            DBRecordInsertParam<HiveRecordPrimaryKey> param = new DBRecordInsertParam<>(item.dbName(), null);
+                            param.setRecord(r.getRecordData());
+                            param.setDbName(result.dbName());
+                            param.setTableName(result.tableName());
+                            item.client().insertRecord(param);
+                        }
                     })
                     .update((record, result) -> {
                         throw new ShellException("Hive does not support updating records");

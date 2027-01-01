@@ -32,6 +32,11 @@ public class HiveRecordProperty extends DBRecordProperty {
     private HiveRecord record;
 
     /**
+     * 是否已锁定只读（新增记录落库后锁定，Hive 非 ACID 表不支持再编辑）
+     */
+    private boolean locked;
+
+    /**
      * 构造记录属性
      *
      * @param record   记录
@@ -87,13 +92,26 @@ public class HiveRecordProperty extends DBRecordProperty {
 
     @Override
     public boolean isReadonly() {
-        if (super.isReadonly()) {
+        if (super.isReadonly() || this.locked) {
             return true;
         }
         if (this.column == null) {
             return false;
         }
         return this.getColumn().isGenerated();
+    }
+
+    /**
+     * 锁定为只读并通知记录表格刷新单元格。
+     * <p>
+     * 新增记录通过 INSERT 落库后调用：Hive 非 ACID 表不支持行级 UPDATE，
+     * 该记录应立即转为只读展示，避免继续保留可编辑单元格状态。
+     */
+    public void lock() {
+        if (!this.locked) {
+            this.locked = true;
+            this.fireValueChangedEvent();
+        }
     }
 
     @Override

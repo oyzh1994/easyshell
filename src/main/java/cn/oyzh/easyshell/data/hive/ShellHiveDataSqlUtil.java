@@ -76,10 +76,21 @@ public final class ShellHiveDataSqlUtil {
                 }
             }
             if (partitionColumns.isEmpty()) {
-                List<DBColumn> insertColumns = normalColumns.stream()
+                List<DBColumn> presentColumns = normalColumns.stream()
                         .filter(column -> record != null && record.containsKey(column.getName()))
                         .toList();
+                List<DBColumn> insertColumns = presentColumns.stream()
+                        .filter(column -> !ShellHiveDataUtil.isNullComplexValue(normalized.get(column.getName()), column))
+                        .toList();
                 if (insertColumns.isEmpty()) {
+                    List<DBColumn> nullComplexColumns = presentColumns.stream()
+                            .filter(column -> ShellHiveDataUtil.isNullComplexValue(normalized.get(column.getName()), column))
+                            .toList();
+                    if (!nullComplexColumns.isEmpty()) {
+                        sqlList.add(ShellHiveDataUtil.nullComplexSelectInsert(qualified,
+                                nullComplexColumns.getFirst(), null) + ";");
+                        continue;
+                    }
                     throw new IllegalArgumentException("Hive insert has no columns: " + tableName);
                 }
                 sqlList.add(buildPlainInsert(qualified, insertColumns, normalized));
@@ -93,22 +104,35 @@ public final class ShellHiveDataSqlUtil {
                 }
             }
             if (staticPartition) {
-                List<DBColumn> insertColumns = normalColumns.stream()
+                List<DBColumn> presentColumns = normalColumns.stream()
                         .filter(column -> record.containsKey(column.getName()))
                         .toList();
-                if (insertColumns.isEmpty()) {
-                    throw new IllegalArgumentException("Hive insert has no non-partition columns: " + tableName);
-                }
-                StringBuilder sql = new StringBuilder("INSERT INTO ").append(qualified).append(" PARTITION (");
+                List<DBColumn> insertColumns = presentColumns.stream()
+                        .filter(column -> !ShellHiveDataUtil.isNullComplexValue(normalized.get(column.getName()), column))
+                        .toList();
+                StringBuilder partition = new StringBuilder("PARTITION (");
                 for (int i = 0; i < partitionColumns.size(); i++) {
                     if (i > 0) {
-                        sql.append(", ");
+                        partition.append(", ");
                     }
                     DBColumn column = partitionColumns.get(i);
-                    sql.append(ShellHiveHelper.quote(column.getName())).append('=')
+                    partition.append(ShellHiveHelper.quote(column.getName())).append('=')
                             .append(ShellHiveDataUtil.literal(normalized.get(column.getName()), column));
                 }
-                sql.append(") (");
+                partition.append(')');
+                if (insertColumns.isEmpty()) {
+                    List<DBColumn> nullComplexColumns = presentColumns.stream()
+                            .filter(column -> ShellHiveDataUtil.isNullComplexValue(normalized.get(column.getName()), column))
+                            .toList();
+                    if (!nullComplexColumns.isEmpty()) {
+                        sqlList.add(ShellHiveDataUtil.nullComplexSelectInsert(qualified,
+                                nullComplexColumns.getFirst(), partition.toString()) + ";");
+                        continue;
+                    }
+                    throw new IllegalArgumentException("Hive insert has no non-partition columns: " + tableName);
+                }
+                StringBuilder sql = new StringBuilder("INSERT INTO ").append(qualified).append(' ')
+                        .append(partition).append(" (");
                 for (int i = 0; i < insertColumns.size(); i++) {
                     if (i > 0) {
                         sql.append(", ");
@@ -134,7 +158,12 @@ public final class ShellHiveDataSqlUtil {
                     sql.append(ShellHiveHelper.quote(partitionColumns.get(i).getName()));
                 }
                 sql.append(") (");
-                List<DBColumn> allColumns = new ArrayList<>(normalColumns);
+                List<DBColumn> allColumns = new ArrayList<>();
+                for (DBColumn column : normalColumns) {
+                    if (!ShellHiveDataUtil.isNullComplexValue(normalized.get(column.getName()), column)) {
+                        allColumns.add(column);
+                    }
+                }
                 allColumns.addAll(partitionColumns);
                 for (int i = 0; i < allColumns.size(); i++) {
                     if (i > 0) {

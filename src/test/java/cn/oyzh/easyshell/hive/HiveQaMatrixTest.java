@@ -355,7 +355,7 @@ public class HiveQaMatrixTest {
                 execute("CREATE VIEW " + PREFIX + "view AS SELECT id, name FROM " + PREFIX + "body WHERE id > 0");
                 HiveView view = client.selectView(new DBViewSelectParam(DATABASE, null, PREFIX + "view"));
                 assertNotNull("视图应存在", view);
-                assertFalse("Hive 视图只读", view.isUpdatable());
+                assertTrue("Hive 简单单表投影视图可追加记录", view.isUpdatable());
                 ScenarioAssert.isTrue(view.getDefinition() != null && view.getDefinition().contains(PREFIX + "body"), "视图原始定义");
                 ScenarioAssert.equals(2, client.viewColumns(new DBColumnSelectParam(DATABASE, null, PREFIX + "view")).size(), "视图列数");
                 ScenarioAssert.isTrue(client.showCreateView(view).toUpperCase(Locale.ROOT).contains("CREATE VIEW"), "SHOW CREATE VIEW");

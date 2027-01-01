@@ -15,14 +15,18 @@ import cn.oyzh.easyshell.hive.generator.view.HiveViewCreateSqlGenerator;
 import cn.oyzh.easyshell.hive.object.HiveColumn;
 import cn.oyzh.easyshell.hive.object.HiveDatabase;
 import cn.oyzh.easyshell.hive.object.HiveRecord;
+import cn.oyzh.easyshell.hive.object.HiveRecordPrimaryKey;
 import cn.oyzh.easyshell.hive.object.HiveTable;
 import cn.oyzh.easyshell.hive.object.HiveView;
+import cn.oyzh.easyshell.hive.object.HiveViewUpdateMapping;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellClientChecker;
 import cn.oyzh.easyshell.internal.ShellConnState;
 import cn.oyzh.easyshell.query.hive.ShellHiveExecuteResult;
+import cn.oyzh.easyshell.query.hive.ShellHiveQueryResult;
 import cn.oyzh.easyshell.util.hive.ShellHiveColumnUtil;
 import cn.oyzh.easyshell.util.hive.ShellHiveDataUtil;
+import cn.oyzh.easyshell.util.hive.ShellHiveViewUtil;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDatabase;
 import cn.oyzh.fx.db.DBDialect;
@@ -58,10 +62,12 @@ import cn.oyzh.fx.db.param.DBViewCreateParam;
 import cn.oyzh.fx.db.param.DBViewSelectParam;
 import cn.oyzh.fx.db.query.DBQueryResult;
 import cn.oyzh.fx.db.query.DBQueryResults;
+import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.record.DBRecordFilter;
 import cn.oyzh.fx.db.routine.DBFunction;
 import cn.oyzh.fx.db.routine.DBProcedure;
 import cn.oyzh.fx.db.sequence.DBSequence;
+import cn.oyzh.fx.db.sql.DBBaseSqlParser;
 import cn.oyzh.fx.db.sql.DBSqlParser;
 import cn.oyzh.fx.db.table.DBTable;
 import cn.oyzh.fx.db.trigger.DBTrigger;
@@ -807,18 +813,139 @@ public class ShellHiveClient implements ShellBaseClient, DBClient {
         view.setDbName(database);
         List<String[]> rows = this.describeFormatted(database, view.getName());
         DescribeInfo info = this.parseDescribeInfo(rows);
-        if (StringUtil.isNotBlank(info.viewOriginalQuery)) {
-            view.setDefinition(HiveDdlUtil.stripSemicolon(info.viewOriginalQuery));
-        }
-        if (StringUtil.isBlank(view.getDefinition())) {
-            String create = this.showCreate(database, view.getName());
-            if (StringUtil.isNotBlank(create)) {
-                view.setDefinition(this.extractViewQuery(create));
-            }
+        String definition = this.resolveViewDefinition(database, view.getName(), info);
+        if (StringUtil.isNotBlank(definition)) {
+            view.setDefinition(definition);
         }
         List<HiveColumn> columns = this.parseColumnsFromDescribe(database, view.getName(), rows);
-        view.setColumns(new DBColumns<>(columns));
-        view.setUpdatable(false);
+        DBColumns<HiveColumn> columnSet = new DBColumns<>(columns);
+        view.setColumns(columnSet);
+        view.setUpdateMapping(this.resolveViewUpdateMapping(database, view.getDefinition(), columnSet));
+    }
+
+    /**
+     * 解析视图定义
+     *
+     * @param database 数据库
+     * @param viewName 视图名
+     * @param info     DESCRIBE FORMATTED 附加信息
+     * @return 视图定义
+     */
+    private String resolveViewDefinition(String database, String viewName, DescribeInfo info) {
+        if (info != null && StringUtil.isNotBlank(info.viewOriginalQuery)) {
+            return HiveDdlUtil.stripSemicolon(info.viewOriginalQuery);
+        }
+        String create = this.showCreate(database, viewName);
+        if (StringUtil.isBlank(create)) {
+            return null;
+        }
+        return this.extractViewQuery(create);
+    }
+
+    /**
+     * 解析视图到基表的更新映射
+     * <p>
+     * Hive 视图不能直接作为 INSERT 目标，只有单个基表纯字段投影的简单视图可以映射到基表
+     * 追加记录；连接、聚合、去重、子查询、计算列或跨库引用的视图返回 null，记录页保持只读。
+     *
+     * @param dbName   库名
+     * @param viewName 视图名
+     * @param columns  视图字段
+     * @return 更新映射；非简单可更新视图返回 null
+     */
+    public HiveViewUpdateMapping viewUpdateMapping(String dbName, String viewName, DBColumns<?> columns) {
+        try {
+            String database = this.databaseName(dbName);
+            List<String[]> rows = this.describeFormatted(database, viewName);
+            DescribeInfo info = this.parseDescribeInfo(rows);
+            String definition = this.resolveViewDefinition(database, viewName, info);
+            return this.resolveViewUpdateMapping(database, definition, columns);
+        } catch (Exception ex) {
+            JulLog.debug("Resolve Hive view update mapping failed: {}", ex.getMessage());
+            return null;
+        }
+    }
+
+    private HiveViewUpdateMapping resolveViewUpdateMapping(String database, String definition, DBColumns<?> viewColumns) {
+        if (StringUtil.isBlank(database) || StringUtil.isBlank(definition) || CollectionUtil.isEmpty(viewColumns)) {
+            return null;
+        }
+        ShellHiveViewUtil.ViewQuery query = ShellHiveViewUtil.parseSimpleView(definition);
+        if (query == null || StringUtil.isBlank(query.table())) {
+            return null;
+        }
+        String sourceDatabase = StringUtil.blankToDefault(query.database(), database);
+        if (!StringUtil.equalsIgnoreCase(sourceDatabase, database)) {
+            return null;
+        }
+        if (!this.objectExists(database, query.table(), false)) {
+            return null;
+        }
+        List<HiveColumn> sourceColumns = this.<HiveColumn>selectColumns(
+                new DBColumnSelectParam(database, null, query.table()));
+        if (CollectionUtil.isEmpty(sourceColumns)) {
+            return null;
+        }
+        Map<String, String> mappings = new LinkedHashMap<>();
+        List<String> projections = query.projections();
+        if (projections.size() == 1 && ShellHiveViewUtil.isWildcardProjection(projections.get(0))) {
+            if (sourceColumns.size() != viewColumns.size()) {
+                return null;
+            }
+            for (int i = 0; i < sourceColumns.size(); i++) {
+                DBColumn viewColumn = viewColumns.get(i);
+                HiveColumn sourceColumn = sourceColumns.get(i);
+                if (!StringUtil.equalsIgnoreCase(viewColumn.getName(), sourceColumn.getName())) {
+                    return null;
+                }
+                mappings.put(viewColumn.getName(), sourceColumn.getName());
+            }
+        } else {
+            if (projections.size() != viewColumns.size()) {
+                return null;
+            }
+            for (int i = 0; i < projections.size(); i++) {
+                DBColumn viewColumn = viewColumns.get(i);
+                String sourceName = ShellHiveViewUtil.projectionSourceColumn(projections.get(i));
+                HiveColumn sourceColumn = findColumn(sourceColumns, sourceName);
+                if (sourceColumn == null) {
+                    return null;
+                }
+                if (containsKeyIgnoreCase(mappings, viewColumn.getName())
+                        || containsValueIgnoreCase(mappings, sourceColumn.getName())) {
+                    return null;
+                }
+                mappings.put(viewColumn.getName(), sourceColumn.getName());
+            }
+        }
+        if (mappings.size() != viewColumns.size()) {
+            return null;
+        }
+        return new HiveViewUpdateMapping(query.table(), mappings);
+    }
+
+    private static HiveColumn findColumn(List<HiveColumn> columns, String name) {
+        if (StringUtil.isBlank(name)) {
+            return null;
+        }
+        return columns.stream()
+                .filter(column -> StringUtil.equalsIgnoreCase(column.getName(), name))
+                .findFirst()
+                .orElse(null);
+    }
+
+    private static boolean containsKeyIgnoreCase(Map<String, String> values, String key) {
+        if (StringUtil.isBlank(key)) {
+            return false;
+        }
+        return values.keySet().stream().anyMatch(item -> StringUtil.equalsIgnoreCase(item, key));
+    }
+
+    private static boolean containsValueIgnoreCase(Map<String, String> values, String value) {
+        if (StringUtil.isBlank(value)) {
+            return false;
+        }
+        return values.values().stream().anyMatch(item -> StringUtil.equalsIgnoreCase(item, value));
     }
 
     @Override
@@ -1153,6 +1280,55 @@ public class ShellHiveClient implements ShellBaseClient, DBClient {
         return builder.toString();
     }
 
+    /**
+     * 按查询结果的可写入目标追加记录
+     * <p>
+     * 单表查询直接写入来源表；简单视图查询按视图字段到基表字段的映射写入基表。
+     *
+     * @param result     查询结果
+     * @param recordData 记录数据（按查询结果字段）
+     * @return 影响行数
+     */
+    public long insertQueryRecord(ShellHiveQueryResult result, DBRecordData recordData) {
+        if (result == null || recordData == null) {
+            throw new ShellException("Hive query result does not support inserting records");
+        }
+        String database = this.databaseName(result.dbName());
+        String tableName = result.getUpdatableTable();
+        if (StringUtil.isBlank(tableName)) {
+            throw new ShellException("Hive query result does not support inserting records");
+        }
+        DBRecordData data = recordData;
+        HiveViewUpdateMapping mapping = result.getUpdateMapping();
+        if (mapping != null) {
+            tableName = mapping.getTableName();
+            List<HiveColumn> sourceColumns = this.<HiveColumn>selectColumns(
+                    new DBColumnSelectParam(database, null, tableName));
+            data = new DBRecordData();
+            for (Map.Entry<DBColumn, Object> entry : recordData.entrySet()) {
+                if (entry.getKey() == null) {
+                    continue;
+                }
+                String sourceName = mapping.sourceColumn(entry.getKey().getName());
+                if (StringUtil.isBlank(sourceName)) {
+                    continue;
+                }
+                HiveColumn sourceColumn = sourceColumns.stream()
+                        .filter(column -> StringUtil.equalsIgnoreCase(column.getName(), sourceName))
+                        .findFirst()
+                        .orElse(null);
+                if (sourceColumn != null) {
+                    data.put(sourceColumn, entry.getValue());
+                }
+            }
+        }
+        DBRecordInsertParam<HiveRecordPrimaryKey> param = new DBRecordInsertParam<>(database, null);
+        param.setRecord(data);
+        param.setDbName(database);
+        param.setTableName(tableName);
+        return this.insertRecord(param);
+    }
+
     @Override
     public long insertRecord(DBRecordInsertParam<?> param) {
         this.checkWritable();
@@ -1167,9 +1343,15 @@ public class ShellHiveClient implements ShellBaseClient, DBClient {
             Map<String, String> partitionValues = new LinkedHashMap<>();
             List<String> allColumns = new ArrayList<>();
             List<String> allValues = new ArrayList<>();
+            List<DBColumn> skippedNullComplexColumns = new ArrayList<>();
             for (Map.Entry<DBColumn, Object> entry : param.getRecord().entrySet()) {
                 DBColumn column = entry.getKey();
                 Object value = ShellHiveDataUtil.valueStandardization(entry.getValue());
+                // Hive 4 的 VALUES 不接受复杂类型列显式写 NULL，省略这类列由 Hive 按 NULL 填充
+                if (ShellHiveDataUtil.isNullComplexValue(value, column)) {
+                    skippedNullComplexColumns.add(column);
+                    continue;
+                }
                 String literal = ShellHiveDataUtil.literal(value, column);
                 allColumns.add(quote(column.getName()));
                 allValues.add(literal);
@@ -1180,25 +1362,36 @@ public class ShellHiveClient implements ShellBaseClient, DBClient {
                     values.add(literal);
                 }
             }
-            if (allColumns.isEmpty()) {
+            if (allColumns.isEmpty() && skippedNullComplexColumns.isEmpty()) {
                 return 0;
             }
             Connection connection = this.connection(database, null);
-            StringBuilder sql = new StringBuilder("INSERT INTO ")
-                    .append(ShellHiveHelper.qualify(database, tableName));
+            String qualified = ShellHiveHelper.qualify(database, tableName);
             boolean staticPartition = !partitionValues.isEmpty() && !partitionValues.containsValue("NULL");
+            String partitionClause = null;
             if (staticPartition) {
-                if (normalColumns.isEmpty()) {
-                    throw new ShellException("Hive INSERT requires at least one non-partition column");
-                }
-                sql.append(" PARTITION (");
                 List<String> partitions = new ArrayList<>();
                 for (Map.Entry<String, String> entry : partitionValues.entrySet()) {
                     partitions.add(quote(entry.getKey()) + "=" + entry.getValue());
                 }
-                sql.append(String.join(", ", partitions)).append(")");
-                sql.append(" (").append(String.join(", ", normalColumns)).append(") VALUES (")
-                        .append(String.join(", ", values)).append(")");
+                partitionClause = "PARTITION (" + String.join(", ", partitions) + ")";
+            }
+            String execSql;
+            if (staticPartition) {
+                if (normalColumns.isEmpty()) {
+                    if (skippedNullComplexColumns.isEmpty()) {
+                        throw new ShellException("Hive INSERT requires at least one non-partition column");
+                    }
+                    execSql = ShellHiveDataUtil.nullComplexSelectInsert(qualified,
+                            skippedNullComplexColumns.getFirst(), partitionClause);
+                } else {
+                    execSql = "INSERT INTO " + qualified + " " + partitionClause
+                            + " (" + String.join(", ", normalColumns) + ") VALUES ("
+                            + String.join(", ", values) + ")";
+                }
+            } else if (allColumns.isEmpty()) {
+                execSql = ShellHiveDataUtil.nullComplexSelectInsert(qualified,
+                        skippedNullComplexColumns.getFirst(), null);
             } else {
                 if (!partitionValues.isEmpty()) {
                     // 分区列值为 NULL 时走动态分区写入
@@ -1206,10 +1399,10 @@ public class ShellHiveClient implements ShellBaseClient, DBClient {
                         statement.execute("SET hive.exec.dynamic.partition.mode=nonstrict");
                     }
                 }
-                sql.append(" (").append(String.join(", ", allColumns)).append(") VALUES (")
-                        .append(String.join(", ", allValues)).append(")");
+                execSql = "INSERT INTO " + qualified
+                        + " (" + String.join(", ", allColumns) + ") VALUES ("
+                        + String.join(", ", allValues) + ")";
             }
-            String execSql = sql.toString();
             this.printSql(execSql);
             try (Statement statement = connection.createStatement()) {
                 int count = statement.executeUpdate(execSql);
@@ -1282,13 +1475,14 @@ public class ShellHiveClient implements ShellBaseClient, DBClient {
                         if (hasResult) {
                             try (ResultSet rs = statement.getResultSet()) {
                                 result.parseResult(rs, connection, this.isReadonly());
-                                result.setFullColumn(true);
+                                result.setFullColumn(new DBBaseSqlParser(execSql, this.getDialect()).isFullColumn(execSql));
                                 for (DBColumn column : result.getColumns()) {
                                     if (StringUtil.isBlank(column.getDbName())) {
                                         column.setDbName(db);
                                     }
                                 }
                             }
+                            this.resolveQueryWriteTarget(result, db);
                         } else {
                             result.setUpdateCount(Math.max(0, statement.getUpdateCount()));
                         }
@@ -1311,6 +1505,93 @@ public class ShellHiveClient implements ShellBaseClient, DBClient {
             results.parseError(new RuntimeException(message, ex));
         }
         return results;
+    }
+
+    /**
+     * 解析查询结果的可写入目标
+     * <p>
+     * Hive 非 ACID 表 append-only：只有完整字段的单表查询（结果字段与表字段按顺序一致）可以直接追加记录；
+     * 简单单表投影视图查询按视图写入映射追加到基表；连接、聚合、表达式等其他查询保持不可追加。
+     *
+     * @param result    查询结果
+     * @param defaultDb 默认数据库
+     */
+    private void resolveQueryWriteTarget(ShellHiveExecuteResult result, String defaultDb) {
+        if (result == null || result.isReadonly() || !result.isFullColumn() || StringUtil.isBlank(result.tableName())) {
+            return;
+        }
+        String tableName = result.tableName();
+        List<DBColumn> columns = result.columnList();
+        if (CollectionUtil.isEmpty(columns)) {
+            return;
+        }
+        for (DBColumn column : columns) {
+            if (StringUtil.isBlank(column.getTableName())
+                    || !StringUtil.equalsIgnoreCase(column.getTableName(), tableName)) {
+                return;
+            }
+        }
+        String database = this.databaseName(StringUtil.blankToDefault(result.dbName(), defaultDb));
+        if (this.objectExists(database, tableName, false)) {
+            List<String> tableColumns = this.queryColumnNames(database, tableName);
+            if (sameQueryColumns(columns, tableColumns)) {
+                result.setUpdatableTarget(tableName, null);
+            }
+            return;
+        }
+        if (this.objectExists(database, tableName, true)) {
+            HiveViewUpdateMapping mapping = this.viewUpdateMapping(database, tableName, result.getColumns());
+            if (mapping != null) {
+                result.setUpdatableTarget(mapping.getTableName(), mapping);
+            }
+        }
+    }
+
+    /**
+     * 读取表字段名列表
+     *
+     * @param database  数据库
+     * @param tableName 表名
+     * @return 字段名列表
+     */
+    private List<String> queryColumnNames(String database, String tableName) {
+        List<String> names = new ArrayList<>();
+        try {
+            DatabaseMetaData metaData = this.connection(database, null).getMetaData();
+            try (ResultSet rs = metaData.getColumns(null, database, tableName, null)) {
+                while (rs.next()) {
+                    String name = rs.getString("COLUMN_NAME");
+                    if (StringUtil.isNotBlank(name)) {
+                        names.add(name);
+                    }
+                }
+            }
+        } catch (Exception ex) {
+            JulLog.debug("Load Hive table columns failed: {}", ex.getMessage());
+        }
+        if (names.isEmpty()) {
+            List<HiveColumn> tableColumns = this.<HiveColumn>selectColumns(
+                    new DBColumnSelectParam(database, null, tableName));
+            if (CollectionUtil.isNotEmpty(tableColumns)) {
+                for (HiveColumn column : tableColumns) {
+                    names.add(column.getName());
+                }
+            }
+        }
+        return names;
+    }
+
+    private static boolean sameQueryColumns(List<DBColumn> queryColumns, List<String> tableColumns) {
+        if (CollectionUtil.isEmpty(queryColumns) || CollectionUtil.isEmpty(tableColumns)
+                || queryColumns.size() != tableColumns.size()) {
+            return false;
+        }
+        for (int i = 0; i < queryColumns.size(); i++) {
+            if (!StringUtil.equalsIgnoreCase(queryColumns.get(i).getName(), tableColumns.get(i))) {
+                return false;
+            }
+        }
+        return true;
     }
 
     @Override
@@ -1516,6 +1797,7 @@ public class ShellHiveClient implements ShellBaseClient, DBClient {
             if (definition.isEmpty()) {
                 return null;
             }
+            definition = HiveDdlUtil.normalizeShowCreateTable(definition);
             if (!definition.endsWith(";")) {
                 definition = definition + ";";
             }

@@ -127,6 +127,10 @@ public final class ShellHiveDataUtil {
             fullType = column == null ? null : column.getType();
         }
         String base = column == null ? "" : ShellHiveColumnUtil.normalizeType(column.getType());
+        if (StringUtil.isNotBlank(base) && !"STRING".equals(base) && !"VARCHAR".equals(base)
+                && !"CHAR".equals(base) && value instanceof CharSequence text && StringUtil.isBlank(text.toString())) {
+            return "NULL";
+        }
         switch (base) {
             case "ARRAY":
                 return arrayLiteral(String.valueOf(value), fullType);
@@ -156,6 +160,54 @@ public final class ShellHiveDataUtil {
             default:
                 return stringLiteral(value);
         }
+    }
+
+    /**
+     * 是否为空值的复杂类型字段。
+     * <p>
+     * Hive 4 的 {@code INSERT ... VALUES} 不接受 ARRAY/MAP/STRUCT 列显式写入 {@code NULL}
+     * （会报 {@code Expected N columns ... select produces 1 columns}），因此生成插入语句时
+     * 应省略这类列，让 Hive 按默认 NULL 填充。
+     *
+     * @param value  原始值
+     * @param column 字段
+     * @return 结果
+     */
+    public static boolean isNullComplexValue(Object value, DBColumn column) {
+        Object standardized = valueStandardization(value);
+        boolean empty = standardized == null
+                || standardized instanceof CharSequence text && StringUtil.isBlank(text.toString());
+        return empty && column != null
+                && ShellHiveColumnUtil.isComplexType(column.getType());
+    }
+
+    /**
+     * 生成带类型的复杂列 NULL 表达式（用于必须显式写入 NULL 复杂列的 SELECT 插入）。
+     *
+     * @param column 字段
+     * @return SQL 表达式
+     */
+    public static String nullComplexSelectExpression(DBColumn column) {
+        return "CAST(NULL AS " + ShellHiveColumnUtil.toDdlType(column) + ")";
+    }
+
+    /**
+     * 生成仅写入复杂列 NULL 的 INSERT ... SELECT 语句（表只有复杂列且值全为空时使用）。
+     *
+     * @param qualifiedTable  完整表名
+     * @param column          字段
+     * @param partitionClause 分区子句，可为空
+     * @return INSERT SQL
+     */
+    public static String nullComplexSelectInsert(String qualifiedTable, DBColumn column, String partitionClause) {
+        StringBuilder sql = new StringBuilder("INSERT INTO ").append(qualifiedTable);
+        if (StringUtil.isNotBlank(partitionClause)) {
+            sql.append(' ').append(partitionClause);
+        }
+        sql.append(" (").append(ShellHiveHelper.quote(column.getName())).append(") SELECT ")
+                .append(nullComplexSelectExpression(column))
+                .append(" FROM (SELECT 1) t");
+        return sql.toString();
     }
 
     /**
@@ -252,6 +304,9 @@ public final class ShellHiveDataUtil {
             text = new BigDecimal(number.toString()).toPlainString();
         } else {
             text = String.valueOf(value).trim();
+            if (text.isEmpty()) {
+                return "NULL";
+            }
             try {
                 new BigDecimal(text);
             } catch (Exception ex) {
@@ -350,7 +405,7 @@ public final class ShellHiveDataUtil {
     private static String arrayLiteral(String text, String fullType) {
         String body = stripWrapper(text, '[', ']');
         if (StringUtil.isBlank(body)) {
-            return "array()";
+            return emptyComplexLiteral("array", fullType);
         }
         String elementType = typeArgument(fullType);
         List<String> tokens = splitTopLevel(body, ',');
@@ -365,7 +420,7 @@ public final class ShellHiveDataUtil {
     private static String mapLiteral(String text, String fullType) {
         String body = stripWrapper(text, '{', '}');
         if (StringUtil.isBlank(body)) {
-            return "map()";
+            return emptyComplexLiteral("map", fullType);
         }
         String args = typeArgument(fullType);
         String keyType = null;
@@ -489,10 +544,21 @@ public final class ShellHiveDataUtil {
             return "CAST(" + stringLiteral(value) + " AS " + normalizeDecimalType(type) + ")";
         }
         if (base != null && ("TINYINT".equals(base) || "SMALLINT".equals(base) || "INT".equals(base)
-                || "BIGINT".equals(base) || "FLOAT".equals(base) || "DOUBLE".equals(base))) {
-            return text;
+                || "BIGINT".equals(base))) {
+            return numberLiteral(unquote(text), base);
+        }
+        if (base != null && ("FLOAT".equals(base) || "DOUBLE".equals(base))) {
+            return "CAST(" + numberLiteral(unquote(text), base) + " AS " + base + ")";
         }
         return stringLiteral(unquote(text));
+    }
+
+    private static String emptyComplexLiteral(String function, String fullType) {
+        String resolved = ShellHiveColumnUtil.resolveFullType(fullType);
+        if (StringUtil.isBlank(resolved)) {
+            return function + "()";
+        }
+        return "CAST(" + function + "() AS " + resolved + ")";
     }
 
     private static String normalizeDecimalType(String type) {
@@ -645,17 +711,41 @@ public final class ShellHiveDataUtil {
         }
         String tableName = columns.tableName();
         List<DBColumn> columnList = new ArrayList<>();
+        List<DBColumn> nullComplexColumns = new ArrayList<>();
         for (DBColumn column : columns) {
-            if (!column.isGenerated()) {
-                columnList.add(column);
+            if (column.isGenerated()) {
+                continue;
             }
+            if (isNullComplexValue(record.getValue(column.getName()), column)) {
+                nullComplexColumns.add(column);
+                continue;
+            }
+            columnList.add(column);
         }
-        StringBuilder sql = new StringBuilder("INSERT INTO ")
-                .append(DBUtil.wrap(tableName, DBDialect.HIVE));
+        String qualifiedTable = DBUtil.wrap(tableName, DBDialect.HIVE);
         if (columnList.isEmpty()) {
+            if (!nullComplexColumns.isEmpty()) {
+                StringBuilder insert = new StringBuilder("INSERT INTO ").append(qualifiedTable);
+                if (includeFields) {
+                    DBColumn first = nullComplexColumns.getFirst();
+                    insert.append(" (").append(DBUtil.wrap(first.getName(), DBDialect.HIVE)).append(')').append(" SELECT ")
+                            .append(nullComplexSelectExpression(first));
+                } else {
+                    insert.append(" SELECT ");
+                    for (int i = 0; i < nullComplexColumns.size(); i++) {
+                        if (i > 0) {
+                            insert.append(", ");
+                        }
+                        insert.append(nullComplexSelectExpression(nullComplexColumns.get(i)));
+                    }
+                }
+                return insert.append(" FROM (SELECT 1) t;").toString();
+            }
+            StringBuilder sql = new StringBuilder("INSERT INTO ").append(qualifiedTable);
             sql.append(" DEFAULT VALUES;");
             return sql.toString();
         }
+        StringBuilder sql = new StringBuilder("INSERT INTO ").append(qualifiedTable);
         if (includeFields) {
             sql.append(" (");
             for (DBColumn column : columnList) {

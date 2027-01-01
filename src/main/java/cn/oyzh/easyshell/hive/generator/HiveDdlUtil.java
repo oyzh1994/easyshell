@@ -32,12 +32,21 @@ import java.util.regex.Pattern;
  */
 public final class HiveDdlUtil {
 
-    private static final Pattern DEFAULT_PATTERN = Pattern.compile(
-            "(?i)ALTER\\s+TABLE\\s+\\S+\\s+(?:CHANGE|ADD)\\s+(?:COLUMN\\s+)?(.+)$");
+    private static final Pattern CREATE_TABLE_PATTERN = Pattern.compile(
+            "(?is)^\\s*CREATE\\s+(?:EXTERNAL\\s+)?TABLE\\b");
 
-    private static final Pattern CHANGE_DEFAULT_PATTERN = Pattern.compile(
-            "(?i)^`?([^`\\s]+)`?\\s+`?([^`\\s]+)`?\\s+.*?\\bDEFAULT\\b\\s+(.*?)\\s+"
-                    + "(?:ENABLE|DISABLE|RELY|NOVALIDATE|$).*$");
+    private static final Pattern CREATE_EXTERNAL_TABLE_PATTERN = Pattern.compile(
+            "(?is)^CREATE\\s+EXTERNAL\\s+TABLE\\b");
+
+    private static final Pattern SHOW_CREATE_DEFAULT_ALTER_PATTERN = Pattern.compile(
+            "(?is)ALTER\\s+TABLE\\s+\\S+\\s+CHANGE\\s+COLUMN\\s+`?([^`\\s]+)`?\\s+`?([^`\\s]+)`?\\s+"
+                    + "[^;]*?\\bCONSTRAINT\\s+DEFAULT\\s+");
+
+    private static final Pattern COLUMN_DEFINITION_PATTERN = Pattern.compile(
+            "(?s)^(\\s*)`([^`]+)`\\s+(.+?)(\\s*)$");
+
+    private static final Pattern CONSTRAINT_STATE_PATTERN = Pattern.compile(
+            "(?i)\\s+(?:ENABLE|DISABLE|NOVALIDATE|RELY)\\s*$");
 
     /**
      * 私有构造，禁止实例化
@@ -306,15 +315,25 @@ public final class HiveDdlUtil {
         }
         List<String> normalDefinitions = new ArrayList<>();
         List<String> partitionDefinitions = new ArrayList<>();
+        boolean hasDefault = false;
         for (DBColumn column : effective) {
             requireName(column.getName());
             if (isPartitionColumn(column)) {
                 partitionDefinitions.add("    " + columnDefinition(column, false));
             } else {
+                if (column.supportDefaultValue() && StringUtil.isNotBlank(column.getDefaultValueString())) {
+                    hasDefault = true;
+                }
                 normalDefinitions.add("    " + columnDefinition(column, true));
             }
         }
         boolean external = table != null && table.isExternal();
+        // Hive 4 的托管表在元数据中可能被翻译为 EXTERNAL_TABLE（TRANSLATED_TO_EXTERNAL），
+        // 但 Hive 禁止 External 表携带 DEFAULT 约束，因此含默认值的表必须按托管表重建。
+        boolean convertedToManaged = external && hasDefault;
+        if (convertedToManaged) {
+            external = false;
+        }
         StringBuilder sql = new StringBuilder("CREATE ");
         if (external) {
             sql.append("EXTERNAL ");
@@ -338,6 +357,10 @@ public final class HiveDdlUtil {
             }
             Map<String, String> properties = parseTblProperties(table.getTblProperties());
             properties.remove("comment");
+            if (convertedToManaged) {
+                properties.keySet().removeIf(key -> "TRANSLATED_TO_EXTERNAL".equalsIgnoreCase(key)
+                        || "external.table.purge".equalsIgnoreCase(key));
+            }
             String clause = tblPropertiesClause(properties);
             if (StringUtil.isNotBlank(clause)) {
                 sql.append("\n").append(clause);
@@ -410,6 +433,7 @@ public final class HiveDdlUtil {
         List<DBColumn> effective = new ArrayList<>();
         boolean hasDeleted = false;
         boolean hasCreated = false;
+        List<DBColumn> addedColumns = new ArrayList<>();
         List<String> addedDefinitions = new ArrayList<>();
         List<String> changeStatements = new ArrayList<>();
         for (DBColumn column : columns == null ? List.<DBColumn>of() : columns) {
@@ -428,7 +452,9 @@ public final class HiveDdlUtil {
                     throw new ShellException("Hive does not support adding partition columns with ALTER TABLE");
                 }
                 hasCreated = true;
-                addedDefinitions.add("    " + columnDefinition(column, true));
+                addedColumns.add(column);
+                // Hive ADD COLUMNS 语法不接受 DEFAULT，列默认值需在 ADD COLUMNS 后通过 CHANGE COLUMN 设置
+                addedDefinitions.add("    " + columnDefinition(column, false));
                 continue;
             }
             if (isPartitionColumn(column) && ((HiveColumn) column).isPartitionChanged()) {
@@ -464,20 +490,56 @@ public final class HiveDdlUtil {
             }
         }
         if (hasDeleted) {
+            String storedAs = null;
+            if (current != null && StringUtil.isNotBlank(current.getStoredAs())) {
+                storedAs = current.getStoredAs();
+            } else if (original != null && StringUtil.isNotBlank(original.getStoredAs())) {
+                storedAs = original.getStoredAs();
+            }
+            String format = StringUtil.blankToDefault(normalizeStorageFormat(storedAs), "TEXTFILE");
+            if (!"TEXTFILE".equals(format) && !"SEQUENCEFILE".equals(format)) {
+                throw new ShellException("Hive does not support drop columns for " + format
+                        + " tables with ALTER TABLE (SerDe may be incompatible); only TEXTFILE and SEQUENCEFILE tables support REPLACE COLUMNS");
+            }
             List<String> definitions = new ArrayList<>();
             for (DBColumn column : effective) {
                 if (isPartitionColumn(column)) {
                     continue;
                 }
-                definitions.add("    " + columnDefinition(column, true));
+                // Hive REPLACE COLUMNS 语法不接受 DEFAULT；已有同名列的默认值会被 Hive 保留，
+                // 新增列或改默认值的列在 REPLACE 后补充 CHANGE COLUMN ... DEFAULT 设置
+                definitions.add("    " + columnDefinition(column, false));
             }
             statements.add("ALTER TABLE " + table + " REPLACE COLUMNS (\n"
                     + String.join(",\n", definitions) + "\n)");
+            for (DBColumn column : effective) {
+                if (isPartitionColumn(column) || !column.supportDefaultValue()) {
+                    continue;
+                }
+                String defaultValue = column.getDefaultValueString();
+                if (StringUtil.isBlank(defaultValue)) {
+                    continue;
+                }
+                String originalColumn = StringUtil.blankToDefault(column.originalName(), column.getName());
+                boolean renamed = StringUtil.isNotBlank(originalColumn) && !StringUtil.equals(originalColumn, column.getName());
+                if (column.isCreated() || isDefaultValueChanged(column) || renamed) {
+                    statements.add(defaultChangeStatement(table, column));
+                }
+            }
         } else {
             statements.addAll(changeStatements);
             if (hasCreated && !addedDefinitions.isEmpty()) {
                 statements.add("ALTER TABLE " + table + " ADD COLUMNS (\n"
                         + String.join(",\n", addedDefinitions) + "\n)");
+                for (DBColumn column : addedColumns) {
+                    if (!column.supportDefaultValue()) {
+                        continue;
+                    }
+                    String defaultValue = column.getDefaultValueString();
+                    if (StringUtil.isNotBlank(defaultValue)) {
+                        statements.add(defaultChangeStatement(table, column));
+                    }
+                }
             }
         }
         if (current != null) {
@@ -549,6 +611,24 @@ public final class HiveDdlUtil {
                 StringUtil.blankToDefault(column.originalComment(), ""));
     }
 
+    /**
+     * 生成设置列默认值的 CHANGE COLUMN 语句
+     *
+     * @param table  表名
+     * @param column 字段
+     * @return ALTER SQL
+     */
+    private static String defaultChangeStatement(String table, DBColumn column) {
+        StringBuilder change = new StringBuilder("ALTER TABLE ").append(table)
+                .append(" CHANGE COLUMN ").append(quote(column.getName()))
+                .append(" ").append(quote(column.getName())).append(" ").append(ddlType(column))
+                .append(" DEFAULT ").append(column.getDefaultValueString().trim());
+        if (StringUtil.isNotBlank(column.getComment())) {
+            change.append(" COMMENT ").append(literal(column.getComment()));
+        }
+        return change.toString();
+    }
+
     private static boolean isDefaultValueChanged(DBColumn column) {
         return !StringUtil.equals(StringUtil.blankToDefault(column.getDefaultValueString(), ""),
                 StringUtil.blankToDefault(column.getOriginalDataString("defaultValue"), ""));
@@ -585,28 +665,432 @@ public final class HiveDdlUtil {
      */
     public static Map<String, String> parseDefaultsFromShowCreate(String showCreate) {
         Map<String, String> defaults = new LinkedHashMap<>();
+        for (Map.Entry<String, String> entry : parseDefaultExpressionsFromShowCreate(showCreate).entrySet()) {
+            defaults.put(entry.getKey(), unquoteLiteral(entry.getValue()));
+        }
+        return defaults;
+    }
+
+    /**
+     * 从 SHOW CREATE TABLE 语句解析列默认值表达式（保留字面量与函数表达式原样）
+     *
+     * @param showCreate SHOW CREATE TABLE 结果
+     * @return 字段名到默认值表达式的映射
+     */
+    public static Map<String, String> parseDefaultExpressionsFromShowCreate(String showCreate) {
+        Map<String, String> defaults = new LinkedHashMap<>();
         if (StringUtil.isBlank(showCreate)) {
             return defaults;
         }
-        for (String line : showCreate.split("\\r?\\n")) {
-            String item = line.trim();
-            if (item.endsWith(";")) {
-                item = item.substring(0, item.length() - 1).trim();
+        Matcher matcher = SHOW_CREATE_DEFAULT_ALTER_PATTERN.matcher(showCreate);
+        while (matcher.find()) {
+            String columnName = matcher.group(2);
+            int end = findDefaultExpressionEnd(showCreate, matcher.end());
+            String value = stripConstraintState(showCreate.substring(matcher.end(), end));
+            if (StringUtil.isNotBlank(value)) {
+                defaults.put(columnName, value);
             }
-            Matcher matcher = DEFAULT_PATTERN.matcher(item);
-            if (!matcher.matches()) {
-                continue;
-            }
-            Matcher changes = CHANGE_DEFAULT_PATTERN.matcher(matcher.group(1));
-            if (!changes.matches()) {
-                continue;
-            }
-            String columnName = changes.group(2);
-            String value = changes.group(3).trim();
-            String constraintMatcher = value.replaceAll("(?i)\\s+(ENABLE|DISABLE|RELY|NOVALIDATE).*$", "").trim();
-            defaults.put(columnName, unquoteLiteral(constraintMatcher));
         }
         return defaults;
+    }
+
+    /**
+     * 规范化 Hive SHOW CREATE TABLE 输出为单条可执行建表语句
+     * <p>
+     * Hive 4 会在 SHOW CREATE TABLE 末尾追加
+     * {@code ALTER TABLE ... CHANGE COLUMN ... CONSTRAINT DEFAULT ...} 行，且这些行缺少建表语句分隔符，
+     * 直接执行或写入转储脚本会导致 Hive 解析失败。这里剥离尾部默认约束 ALTER，
+     * 将默认值合并回建表列定义（放在 COMMENT 前），并在存在默认约束时把 Hive 翻译出的
+     * {@code CREATE EXTERNAL TABLE} 还原为可携带默认约束的 {@code CREATE TABLE}。
+     *
+     * @param showCreate SHOW CREATE TABLE 结果
+     * @return 单条以分号结尾的可执行建表语句
+     */
+    public static String normalizeShowCreateTable(String showCreate) {
+        if (StringUtil.isBlank(showCreate)) {
+            return showCreate;
+        }
+        String text = showCreate.trim();
+        if (!CREATE_TABLE_PATTERN.matcher(text).find()) {
+            return text;
+        }
+        int alterIndex = findDefaultConstraintAlterIndex(text);
+        String create = alterIndex >= 0 ? text.substring(0, alterIndex).trim() : text;
+        Map<String, String> defaults = parseDefaultExpressionsFromShowCreate(text);
+        create = stripSemicolon(create).trim();
+        if (!defaults.isEmpty()) {
+            Matcher externalMatcher = CREATE_EXTERNAL_TABLE_PATTERN.matcher(create);
+            if (externalMatcher.find()) {
+                create = externalMatcher.replaceFirst("CREATE TABLE");
+            }
+            create = injectColumnDefaults(create, defaults);
+        }
+        return stripSemicolon(create).trim() + ";";
+    }
+
+    /**
+     * 规范化 SQL 文件语句列表，合并历史转储中分散或嵌套的 Hive SHOW CREATE 默认约束 ALTER
+     *
+     * @param sqlList SQL 语句列表
+     * @return 规范化后的 SQL 语句列表
+     */
+    public static List<String> normalizeShowCreateStatements(List<String> sqlList) {
+        List<String> normalized = new ArrayList<>();
+        if (sqlList == null) {
+            return normalized;
+        }
+        int index = 0;
+        while (index < sqlList.size()) {
+            String sql = sqlList.get(index);
+            if (CREATE_TABLE_PATTERN.matcher(sql).find()) {
+                StringBuilder combined = new StringBuilder(sql);
+                int next = index + 1;
+                while (next < sqlList.size() && isShowCreateDefaultAlter(sqlList.get(next))) {
+                    combined.append('\n').append(sqlList.get(next));
+                    next++;
+                }
+                String result = normalizeShowCreateTable(combined.toString());
+                if (StringUtil.isNotBlank(result)) {
+                    normalized.add(result);
+                }
+                index = next;
+                continue;
+            }
+            if (isShowCreateDefaultAlter(sql)) {
+                index++;
+                continue;
+            }
+            normalized.add(sql);
+            index++;
+        }
+        return normalized;
+    }
+
+    private static boolean isShowCreateDefaultAlter(String sql) {
+        if (StringUtil.isBlank(sql)) {
+            return false;
+        }
+        return SHOW_CREATE_DEFAULT_ALTER_PATTERN.matcher(sql.trim()).lookingAt();
+    }
+
+    private static int findDefaultConstraintAlterIndex(String text) {
+        boolean inSingle = false;
+        boolean inDouble = false;
+        boolean inBacktick = false;
+        for (int index = 0; index < text.length(); index++) {
+            char ch = text.charAt(index);
+            if (inSingle) {
+                if (ch == '\\' && index + 1 < text.length()) {
+                    index++;
+                } else if (ch == '\'') {
+                    if (index + 1 < text.length() && text.charAt(index + 1) == '\'') {
+                        index++;
+                    } else {
+                        inSingle = false;
+                    }
+                }
+                continue;
+            }
+            if (inDouble) {
+                if (ch == '\\' && index + 1 < text.length()) {
+                    index++;
+                } else if (ch == '"') {
+                    inDouble = false;
+                }
+                continue;
+            }
+            if (inBacktick) {
+                if (ch == '`') {
+                    inBacktick = false;
+                }
+                continue;
+            }
+            if (ch == '\'') {
+                inSingle = true;
+            } else if (ch == '"') {
+                inDouble = true;
+            } else if (ch == '`') {
+                inBacktick = true;
+            } else if (matchesKeywordAt(text, index, "ALTER")) {
+                Matcher matcher = SHOW_CREATE_DEFAULT_ALTER_PATTERN.matcher(text);
+                matcher.region(index, text.length());
+                if (matcher.lookingAt()) {
+                    return index;
+                }
+            }
+        }
+        return -1;
+    }
+
+    private static int findDefaultExpressionEnd(String text, int start) {
+        boolean inSingle = false;
+        for (int index = start; index < text.length(); index++) {
+            char ch = text.charAt(index);
+            if (inSingle) {
+                if (ch == '\\' && index + 1 < text.length()) {
+                    index++;
+                } else if (ch == '\'') {
+                    if (index + 1 < text.length() && text.charAt(index + 1) == '\'') {
+                        index++;
+                    } else {
+                        inSingle = false;
+                    }
+                }
+                continue;
+            }
+            if (ch == '\'') {
+                inSingle = true;
+            } else if (ch == ';' || ch == '\n' || ch == '\r') {
+                return index;
+            } else if (Character.isWhitespace(ch)) {
+                int cursor = index;
+                while (cursor < text.length() && Character.isWhitespace(text.charAt(cursor))) {
+                    cursor++;
+                }
+                if (matchesKeywordAt(text, cursor, "ALTER")) {
+                    int tableIndex = cursor + "ALTER".length();
+                    while (tableIndex < text.length() && Character.isWhitespace(text.charAt(tableIndex))) {
+                        tableIndex++;
+                    }
+                    if (matchesKeywordAt(text, tableIndex, "TABLE")) {
+                        return index;
+                    }
+                }
+            }
+        }
+        return text.length();
+    }
+
+    private static String stripConstraintState(String value) {
+        String text = value.trim();
+        while (true) {
+            Matcher matcher = CONSTRAINT_STATE_PATTERN.matcher(text);
+            if (!matcher.find()) {
+                break;
+            }
+            text = text.substring(0, matcher.start()).trim();
+        }
+        return text;
+    }
+
+    private static String injectColumnDefaults(String create, Map<String, String> defaults) {
+        Map<String, String> lowerDefaults = new LinkedHashMap<>();
+        for (Map.Entry<String, String> entry : defaults.entrySet()) {
+            lowerDefaults.put(entry.getKey().toLowerCase(Locale.ROOT), entry.getValue());
+        }
+        int open = findFirstOpenParen(create);
+        int close = open < 0 ? -1 : findMatchingParen(create, open);
+        if (open < 0 || close < 0) {
+            return create;
+        }
+        String columnsBlock = create.substring(open + 1, close);
+        List<String> columns = splitTopLevel(columnsBlock);
+        List<String> updated = new ArrayList<>();
+        for (String column : columns) {
+            updated.add(injectSingleColumnDefault(column, lowerDefaults));
+        }
+        return create.substring(0, open + 1) + String.join(",", updated) + create.substring(close);
+    }
+
+    private static String injectSingleColumnDefault(String column, Map<String, String> defaults) {
+        Matcher matcher = COLUMN_DEFINITION_PATTERN.matcher(column);
+        if (!matcher.matches()) {
+            return column;
+        }
+        String indent = matcher.group(1);
+        String name = matcher.group(2);
+        String rest = matcher.group(3);
+        String trailing = matcher.group(4);
+        String defaultValue = defaults.get(name.toLowerCase(Locale.ROOT));
+        if (StringUtil.isBlank(defaultValue) || findTopLevelKeyword(rest, "DEFAULT") >= 0) {
+            return column;
+        }
+        int commentIndex = findTopLevelKeyword(rest, "COMMENT");
+        if (commentIndex >= 0) {
+            String before = rest.substring(0, commentIndex).stripTrailing();
+            String after = rest.substring(commentIndex);
+            rest = before + " DEFAULT " + defaultValue + " " + after;
+        } else {
+            rest = rest.stripTrailing() + " DEFAULT " + defaultValue;
+        }
+        return indent + "`" + name + "` " + rest + trailing;
+    }
+
+    private static int findFirstOpenParen(String text) {
+        boolean inSingle = false;
+        boolean inBacktick = false;
+        for (int index = 0; index < text.length(); index++) {
+            char ch = text.charAt(index);
+            if (inSingle) {
+                if (ch == '\\' && index + 1 < text.length()) {
+                    index++;
+                } else if (ch == '\'') {
+                    inSingle = false;
+                }
+                continue;
+            }
+            if (inBacktick) {
+                if (ch == '`') {
+                    inBacktick = false;
+                }
+                continue;
+            }
+            if (ch == '\'') {
+                inSingle = true;
+            } else if (ch == '`') {
+                inBacktick = true;
+            } else if (ch == '(') {
+                return index;
+            }
+        }
+        return -1;
+    }
+
+    private static int findMatchingParen(String text, int open) {
+        int depth = 1;
+        boolean inSingle = false;
+        boolean inBacktick = false;
+        for (int index = open + 1; index < text.length(); index++) {
+            char ch = text.charAt(index);
+            if (inSingle) {
+                if (ch == '\\' && index + 1 < text.length()) {
+                    index++;
+                } else if (ch == '\'') {
+                    inSingle = false;
+                }
+                continue;
+            }
+            if (inBacktick) {
+                if (ch == '`') {
+                    inBacktick = false;
+                }
+                continue;
+            }
+            if (ch == '\'') {
+                inSingle = true;
+            } else if (ch == '`') {
+                inBacktick = true;
+            } else if (ch == '(') {
+                depth++;
+            } else if (ch == ')') {
+                depth--;
+                if (depth == 0) {
+                    return index;
+                }
+            }
+        }
+        return -1;
+    }
+
+    private static List<String> splitTopLevel(String text) {
+        List<String> parts = new ArrayList<>();
+        int start = 0;
+        int parenDepth = 0;
+        int angleDepth = 0;
+        boolean inSingle = false;
+        boolean inBacktick = false;
+        for (int index = 0; index < text.length(); index++) {
+            char ch = text.charAt(index);
+            if (inSingle) {
+                if (ch == '\\' && index + 1 < text.length()) {
+                    index++;
+                } else if (ch == '\'') {
+                    inSingle = false;
+                }
+                continue;
+            }
+            if (inBacktick) {
+                if (ch == '`') {
+                    inBacktick = false;
+                }
+                continue;
+            }
+            if (ch == '\'') {
+                inSingle = true;
+            } else if (ch == '`') {
+                inBacktick = true;
+            } else if (ch == '(') {
+                parenDepth++;
+            } else if (ch == ')') {
+                parenDepth--;
+            } else if (ch == '<') {
+                angleDepth++;
+            } else if (ch == '>') {
+                if (angleDepth > 0) {
+                    angleDepth--;
+                }
+            } else if (ch == ',' && parenDepth == 0 && angleDepth == 0) {
+                parts.add(text.substring(start, index));
+                start = index + 1;
+            }
+        }
+        parts.add(text.substring(start));
+        return parts;
+    }
+
+    private static int findTopLevelKeyword(String text, String keyword) {
+        int parenDepth = 0;
+        int angleDepth = 0;
+        boolean inSingle = false;
+        boolean inBacktick = false;
+        for (int index = 0; index < text.length(); index++) {
+            char ch = text.charAt(index);
+            if (inSingle) {
+                if (ch == '\\' && index + 1 < text.length()) {
+                    index++;
+                } else if (ch == '\'') {
+                    if (index + 1 < text.length() && text.charAt(index + 1) == '\'') {
+                        index++;
+                    } else {
+                        inSingle = false;
+                    }
+                }
+                continue;
+            }
+            if (inBacktick) {
+                if (ch == '`') {
+                    inBacktick = false;
+                }
+                continue;
+            }
+            if (ch == '\'') {
+                inSingle = true;
+            } else if (ch == '`') {
+                inBacktick = true;
+            } else if (ch == '(') {
+                parenDepth++;
+            } else if (ch == ')') {
+                if (parenDepth > 0) {
+                    parenDepth--;
+                }
+            } else if (ch == '<') {
+                angleDepth++;
+            } else if (ch == '>') {
+                if (angleDepth > 0) {
+                    angleDepth--;
+                }
+            } else if (parenDepth == 0 && angleDepth == 0 && matchesKeywordAt(text, index, keyword)) {
+                return index;
+            }
+        }
+        return -1;
+    }
+
+    private static boolean matchesKeywordAt(String text, int index, String keyword) {
+        if (index < 0 || index + keyword.length() > text.length()) {
+            return false;
+        }
+        if (!text.regionMatches(true, index, keyword, 0, keyword.length())) {
+            return false;
+        }
+        boolean startOk = index == 0 || !isIdentifierChar(text.charAt(index - 1));
+        int end = index + keyword.length();
+        boolean endOk = end >= text.length() || !isIdentifierChar(text.charAt(end));
+        return startOk && endOk;
+    }
+
+    private static boolean isIdentifierChar(char ch) {
+        return Character.isLetterOrDigit(ch) || ch == '_';
     }
 
     /**
