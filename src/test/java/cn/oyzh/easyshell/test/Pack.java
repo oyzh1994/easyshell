@@ -284,6 +284,8 @@ public class Pack {
         pack.githubAction = SystemUtil.isCIEnv();
         String[] types = packTypes.split(",");
         for (String packType : types) {
+            // 每次都按当前打包类型重置标记，避免多类型连续打包时状态残留
+            pack.appImage = StringUtil.equalsIgnoreCase(packType, "linux_AppImage");
             if (StringUtil.equalsIgnoreCase(packType, "macos_pkg")) {
                 pack.macos_pkg();
             } else if (StringUtil.equalsIgnoreCase(packType, "macos_dmg")) {
