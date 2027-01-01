@@ -125,7 +125,7 @@
                 </InfoLabel>
                 <FXHBox>
                     <NumberTextField realHeight="30" flexWidth="100% - 180" min="3" max="30" fx:id="executeTimOut"
-                                     tipText="%shell.redis.info.executeTimoutTip" value="5" require="true">
+                                     tipText="%shell.resp.info.executeTimoutTip" value="5" require="true">
                         <HBox.margin>
                             <Insets left="30" top="5"/>
                         </HBox.margin>

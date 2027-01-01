@@ -55,18 +55,8 @@ import cn.oyzh.easyshell.controller.connect.sqlserver.ShellAddSqlServerConnectCo
 import cn.oyzh.easyshell.controller.connect.sqlserver.ShellUpdateSqlServerConnectController;
 import cn.oyzh.easyshell.controller.connect.rdp.ShellAddRDPConnectController;
 import cn.oyzh.easyshell.controller.connect.rdp.ShellUpdateRDPConnectController;
-import cn.oyzh.easyshell.controller.connect.redis.ShellAddRedisConnectController;
-import cn.oyzh.easyshell.controller.connect.valkey.ShellAddValkeyConnectController;
-import cn.oyzh.easyshell.controller.connect.redis.ShellUpdateRedisConnectController;
-import cn.oyzh.easyshell.controller.connect.valkey.ShellUpdateValkeyConnectController;
-import cn.oyzh.easyshell.controller.connect.tendis.ShellAddTendisConnectController;
-import cn.oyzh.easyshell.controller.connect.tendis.ShellUpdateTendisConnectController;
-import cn.oyzh.easyshell.controller.connect.garnet.ShellAddGarnetConnectController;
-import cn.oyzh.easyshell.controller.connect.garnet.ShellUpdateGarnetConnectController;
-import cn.oyzh.easyshell.controller.connect.kvrocks.ShellAddKVRocksConnectController;
-import cn.oyzh.easyshell.controller.connect.kvrocks.ShellUpdateKVRocksConnectController;
-import cn.oyzh.easyshell.controller.connect.dragonfly.ShellAddDragonflyConnectController;
-import cn.oyzh.easyshell.controller.connect.dragonfly.ShellUpdateDragonflyConnectController;
+import cn.oyzh.easyshell.controller.connect.resp.ShellAddRespConnectController;
+import cn.oyzh.easyshell.controller.connect.resp.ShellUpdateRespConnectController;
 import cn.oyzh.easyshell.controller.connect.rlogin.ShellAddRLoginConnectController;
 import cn.oyzh.easyshell.controller.connect.rlogin.ShellUpdateRLoginConnectController;
 import cn.oyzh.easyshell.controller.connect.rsh.ShellAddRshConnectController;
@@ -464,8 +454,9 @@ public class ShellViewFactory {
      */
     public static void addRedisConnect(ShellGroup group) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellAddRedisConnectController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellAddRespConnectController.class, StageManager.getPrimaryStage());
             adapter.setProp("group", group);
+            adapter.setProp("prototype", ShellPrototype.REDIS);
             adapter.display();
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -480,8 +471,9 @@ public class ShellViewFactory {
      */
     public static void addValkeyConnect(ShellGroup group) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellAddValkeyConnectController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellAddRespConnectController.class, StageManager.getPrimaryStage());
             adapter.setProp("group", group);
+            adapter.setProp("prototype", ShellPrototype.VALKEY);
             adapter.display();
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -496,8 +488,9 @@ public class ShellViewFactory {
      */
     public static void addTendisConnect(ShellGroup group) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellAddTendisConnectController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellAddRespConnectController.class, StageManager.getPrimaryStage());
             adapter.setProp("group", group);
+            adapter.setProp("prototype", ShellPrototype.TENDIS);
             adapter.display();
         } catch (Exception ex) {
             JulLog.error("Exception caught", ex);
@@ -512,8 +505,9 @@ public class ShellViewFactory {
      */
     public static void addGarnetConnect(ShellGroup group) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellAddGarnetConnectController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellAddRespConnectController.class, StageManager.getPrimaryStage());
             adapter.setProp("group", group);
+            adapter.setProp("prototype", ShellPrototype.GARNET);
             adapter.display();
         } catch (Exception ex) {
             JulLog.error("Exception caught", ex);
@@ -528,8 +522,9 @@ public class ShellViewFactory {
      */
     public static void addKVRocksConnect(ShellGroup group) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellAddKVRocksConnectController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellAddRespConnectController.class, StageManager.getPrimaryStage());
             adapter.setProp("group", group);
+            adapter.setProp("prototype", ShellPrototype.KVROCKS);
             adapter.display();
         } catch (Exception ex) {
             JulLog.error("Exception caught", ex);
@@ -544,8 +539,9 @@ public class ShellViewFactory {
      */
     public static void addDragonflyConnect(ShellGroup group) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellAddDragonflyConnectController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellAddRespConnectController.class, StageManager.getPrimaryStage());
             adapter.setProp("group", group);
+            adapter.setProp("prototype", ShellPrototype.DRAGONFLY);
             adapter.display();
         } catch (Exception ex) {
             JulLog.error("Exception caught", ex);
@@ -1415,7 +1411,7 @@ public class ShellViewFactory {
      */
     public static void updateRedisConnect(ShellConnect connect) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellUpdateRedisConnectController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellUpdateRespConnectController.class, StageManager.getPrimaryStage());
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {
@@ -1431,7 +1427,7 @@ public class ShellViewFactory {
      */
     public static void updateValkeyConnect(ShellConnect connect) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellUpdateValkeyConnectController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellUpdateRespConnectController.class, StageManager.getPrimaryStage());
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {
@@ -1447,7 +1443,7 @@ public class ShellViewFactory {
      */
     public static void updateTendisConnect(ShellConnect connect) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellUpdateTendisConnectController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellUpdateRespConnectController.class, StageManager.getPrimaryStage());
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {
@@ -1463,7 +1459,7 @@ public class ShellViewFactory {
      */
     public static void updateGarnetConnect(ShellConnect connect) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellUpdateGarnetConnectController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellUpdateRespConnectController.class, StageManager.getPrimaryStage());
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {
@@ -1479,7 +1475,7 @@ public class ShellViewFactory {
      */
     public static void updateKVRocksConnect(ShellConnect connect) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellUpdateKVRocksConnectController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellUpdateRespConnectController.class, StageManager.getPrimaryStage());
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {
@@ -1495,7 +1491,7 @@ public class ShellViewFactory {
      */
     public static void updateDragonflyConnect(ShellConnect connect) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellUpdateDragonflyConnectController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellUpdateRespConnectController.class, StageManager.getPrimaryStage());
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {

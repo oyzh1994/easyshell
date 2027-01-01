@@ -440,150 +440,6 @@ public class ShellI18nHelper {
     }
 
     /**
-     * 获取redis键Tip9
-     *
-     * @return 结果字符串
-     */
-    public static String redisKeyTip9() {
-        return I18nResourceBundle.i18nString("shell.redis.key.tip9");
-    }
-
-    /**
-     * 获取redisTtlTip1
-     *
-     * @return 结果字符串
-     */
-    public static String redisTtlTip1() {
-        return I18nResourceBundle.i18nString("shell.redis.ttl.tip1");
-    }
-
-    /**
-     * 获取redis添加Tip2
-     *
-     * @return 结果字符串
-     */
-    public static String redisAddTip2() {
-        return I18nResourceBundle.i18nString("shell.redis.add.tip2");
-    }
-
-    /**
-     * 获取redis添加Tip3
-     *
-     * @return 结果字符串
-     */
-    public static String redisAddTip3() {
-        return I18nResourceBundle.i18nString("shell.redis.add.tip3");
-    }
-
-    /**
-     * 获取redis添加Tip4
-     *
-     * @return 结果字符串
-     */
-    public static String redisAddTip4() {
-        return I18nResourceBundle.i18nString("shell.redis.add.tip4");
-    }
-
-    /**
-     * 获取redis添加Tip1
-     *
-     * @return 结果字符串
-     */
-    public static String redisAddTip1() {
-        return I18nResourceBundle.i18nString("shell.redis.add.tip1");
-    }
-
-    /**
-     * 获取redis批次Tip1
-     *
-     * @return 结果字符串
-     */
-    public static String redisBatchTip1() {
-        return I18nResourceBundle.i18nString("shell.redis.batch.tip1");
-    }
-
-    /**
-     * 获取redis批次Tip2
-     *
-     * @return 结果字符串
-     */
-    public static String redisBatchTip2() {
-        return I18nResourceBundle.i18nString("shell.redis.batch.tip2");
-    }
-
-    /**
-     * 获取redis批次Tip3
-     *
-     * @return 结果字符串
-     */
-    public static String redisBatchTip3() {
-        return I18nResourceBundle.i18nString("shell.redis.batch.tip3");
-    }
-
-    /**
-     * 获取redis批次Tip4
-     *
-     * @return 结果字符串
-     */
-    public static String redisBatchTip4() {
-        return I18nResourceBundle.i18nString("shell.redis.batch.tip4");
-    }
-
-    /**
-     * 获取redis批次Tip5
-     *
-     * @return 结果字符串
-     */
-    public static String redisBatchTip5() {
-        return I18nResourceBundle.i18nString("shell.redis.batch.tip5");
-    }
-
-    /**
-     * 获取redis批次Tip6
-     *
-     * @return 结果字符串
-     */
-    public static String redisBatchTip6() {
-        return I18nResourceBundle.i18nString("shell.redis.batch.tip6");
-    }
-
-    /**
-     * 获取redis移动Tip1
-     *
-     * @return 结果字符串
-     */
-    public static String redisMoveTip1() {
-        return I18nResourceBundle.i18nString("shell.redis.move.tip1");
-    }
-
-    /**
-     * 获取redis移动Tip2
-     *
-     * @return 结果字符串
-     */
-    public static String redisMoveTip2() {
-        return I18nResourceBundle.i18nString("shell.redis.move.tip2");
-    }
-
-    /**
-     * 获取redis复制Tip1
-     *
-     * @return 结果字符串
-     */
-    public static String redisCopyTip1() {
-        return I18nResourceBundle.i18nString("shell.redis.copy.tip1");
-    }
-
-    /**
-     * 获取redisPubsubTip1
-     *
-     * @return 结果字符串
-     */
-    public static String redisPubsubTip1() {
-        return I18nResourceBundle.i18nString("shell.redis.pubsub.tip1");
-    }
-
-    /**
      * 获取zk节点Tip1
      *
      * @return 结果字符串
@@ -1191,7 +1047,7 @@ public class ShellI18nHelper {
      * @return 结果字符串
      */
     public static String memoryUsage(Object size) {
-        return text("shell.redis.memoryUsage", size);
+        return text("shell.resp.memoryUsage", size);
     }
 
     /**
@@ -1201,17 +1057,7 @@ public class ShellI18nHelper {
      * @return 结果字符串
      */
     public static String uptimeDays(Object days) {
-        return text("shell.redis.uptimeDays", days);
-    }
-
-    /**
-     * 获取redisExport后缀
-     *
-     * @param fileType 文件类型
-     * @return 结果字符串
-     */
-    public static String redisExportSuffix(String fileType) {
-        return text("shell.redis.exportSuffix", fileType);
+        return text("shell.resp.uptimeDays", days);
     }
 
     /**
@@ -4310,15 +4156,6 @@ public class ShellI18nHelper {
     }
 
     /**
-     * 获取redisOpenSubscribe
-     *
-     * @return 结果字符串
-     */
-    public static String redisOpenSubscribe() {
-        return text("shell.redis.openSubscribe");
-    }
-
-    /**
      * 获取zkOpenAuth
      *
      * @return 结果字符串
@@ -4372,7 +4209,7 @@ public class ShellI18nHelper {
      * @return 结果字符串
      */
     public static String fieldAlreadyExists(String field) {
-        return text("shell.redis.fieldAlreadyExists", field);
+        return text("shell.resp.fieldAlreadyExists", field);
     }
 
     /**
@@ -4382,7 +4219,7 @@ public class ShellI18nHelper {
      * @return 结果字符串
      */
     public static String memberAlreadyExists(String member) {
-        return text("shell.redis.memberAlreadyExists", member);
+        return text("shell.resp.memberAlreadyExists", member);
     }
 
     /**
@@ -4392,7 +4229,7 @@ public class ShellI18nHelper {
      * @return 结果字符串
      */
     public static String coordinatesAlreadyExists(String coordinates) {
-        return text("shell.redis.coordinatesAlreadyExists", coordinates);
+        return text("shell.resp.coordinatesAlreadyExists", coordinates);
     }
 
     /**
@@ -4413,16 +4250,6 @@ public class ShellI18nHelper {
      */
     public static String alreadyExists(String item) {
         return text("shell.alert.alreadyExists", item);
-    }
-
-    /**
-     * 获取redis键AlreadyExists
-     *
-     * @param key 键
-     * @return 结果字符串
-     */
-    public static String redisKeyAlreadyExists(String key) {
-        return text("shell.alert.keyAlreadyExists", key);
     }
 
     /**
@@ -4485,117 +4312,6 @@ public class ShellI18nHelper {
     }
 
     /**
-     * 获取redisExpired键删除Confirm
-     *
-     * @param key 键
-     * @return 结果字符串
-     */
-    public static String redisExpiredKeyDeleteConfirm(String key) {
-        return text("shell.redis.expiredKeyDelete", key);
-    }
-
-    /**
-     * 获取redis删除键Success
-     *
-     * @param key 键
-     * @return 结果字符串
-     */
-    public static String redisDeleteKeySuccess(String key) {
-        return text("shell.redis.deleteKey.success", key);
-    }
-
-    /**
-     * 获取redis删除键Fail
-     *
-     * @param key 键
-     * @return 结果字符串
-     */
-    public static String redisDeleteKeyFail(String key) {
-        return text("shell.redis.deleteKey.fail", key);
-    }
-
-    /**
-     * 获取redisHandle键Success
-     *
-     * @param key 键
-     * @return 结果字符串
-     */
-    public static String redisHandleKeySuccess(String key) {
-        return text("shell.redis.handleKey.success", key);
-    }
-
-    /**
-     * 获取redisHandle键Fail
-     *
-     * @param key 键
-     * @return 结果字符串
-     */
-    public static String redisHandleKeyFail(String key) {
-        return text("shell.redis.handleKey.fail", key);
-    }
-
-    /**
-     * 获取redis移动键Success
-     *
-     * @param key 键
-     * @return 结果字符串
-     */
-    public static String redisMoveKeySuccess(String key) {
-        return text("shell.redis.moveKey.success", key);
-    }
-
-    /**
-     * 获取redis移动键Fail
-     *
-     * @param key 键
-     * @return 结果字符串
-     */
-    public static String redisMoveKeyFail(String key) {
-        return text("shell.redis.moveKey.fail", key);
-    }
-
-    /**
-     * 获取redis复制键Success
-     *
-     * @param key 键
-     * @return 结果字符串
-     */
-    public static String redisCopyKeySuccess(String key) {
-        return text("shell.redis.copyKey.success", key);
-    }
-
-    /**
-     * 获取redis复制键Fail
-     *
-     * @param key 键
-     * @return 结果字符串
-     */
-    public static String redisCopyKeyFail(String key) {
-        return text("shell.redis.copyKey.fail", key);
-    }
-
-    /**
-     * 获取redis批次Summary
-     *
-     * @param success 参数
-     * @param fail 参数
-     * @return 结果字符串
-     */
-    public static String redisBatchSummary(Object success, Object fail) {
-        return text("shell.redis.batchSummary", success, fail);
-    }
-
-    /**
-     * 获取redisFound
-     *
-     * @param count 数量
-     * @return 结果字符串
-     */
-    public static String redisFound(Object count) {
-        return text("shell.redis.found", count);
-    }
-
-    /**
      * 获取seconds
      *
      * @param seconds 参数
@@ -4603,42 +4319,6 @@ public class ShellI18nHelper {
      */
     public static String seconds(Object seconds) {
         return text("shell.format.seconds", seconds);
-    }
-
-    /**
-     * 获取redisUnsupported命令
-     *
-     * @param command 命令
-     * @return 结果字符串
-     */
-    public static String redisUnsupportedCommand(String command) {
-        return text("shell.redis.unsupportedCommand", command);
-    }
-
-    /**
-     * 获取redisKeysCopied
-     *
-     * @param connect 参数
-     * @param keys 参数
-     * @param sourceDb 来源数据库
-     * @param targetDb 目标数据库
-     * @return 结果字符串
-     */
-    public static String redisKeysCopied(String connect, Object keys, int sourceDb, int targetDb) {
-        return text("shell.redis.keysCopied", connect, keys, sourceDb, targetDb);
-    }
-
-    /**
-     * 获取redisTtlUpdated
-     *
-     * @param connect 参数
-     * @param key 键
-     * @param db 数据库
-     * @param ttl 参数
-     * @return 结果字符串
-     */
-    public static String redisTtlUpdated(String connect, String key, int db, Long ttl) {
-        return text("shell.redis.ttlUpdated", connect, key, db, ttl);
     }
 
     /**
@@ -7675,96 +7355,6 @@ public class ShellI18nHelper {
     }
 
     /**
-     * 获取国际化文本：shell.redis.title.hashFieldAdd
-     *
-     * @return 文本
-     */
-    public static String shellRedisTitleHashFieldAdd() {
-        return I18nResourceBundle.i18nString("shell.redis.title.hashFieldAdd");
-    }
-
-    /**
-     * 获取国际化文本：shell.redis.title.hyLogElementsAdd
-     *
-     * @return 文本
-     */
-    public static String shellRedisTitleHyLogElementsAdd() {
-        return I18nResourceBundle.i18nString("shell.redis.title.hyLogElementsAdd");
-    }
-
-    /**
-     * 获取国际化文本：shell.redis.title.key.add
-     *
-     * @return 文本
-     */
-    public static String shellRedisTitleKeyAdd() {
-        return I18nResourceBundle.i18nString("shell.redis.title.key.add");
-    }
-
-    /**
-     * 获取国际化文本：shell.redis.title.key.batchOperation
-     *
-     * @return 文本
-     */
-    public static String shellRedisTitleKeyBatchOperation() {
-        return I18nResourceBundle.i18nString("shell.redis.title.key.batchOperation");
-    }
-
-    /**
-     * 获取国际化文本：shell.redis.title.key.ttlUpdate
-     *
-     * @return 文本
-     */
-    public static String shellRedisTitleKeyTtlUpdate() {
-        return I18nResourceBundle.i18nString("shell.redis.title.key.ttlUpdate");
-    }
-
-    /**
-     * 获取国际化文本：shell.redis.title.listRowAdd
-     *
-     * @return 文本
-     */
-    public static String shellRedisTitleListRowAdd() {
-        return I18nResourceBundle.i18nString("shell.redis.title.listRowAdd");
-    }
-
-    /**
-     * 获取国际化文本：shell.redis.title.setMemberAdd
-     *
-     * @return 文本
-     */
-    public static String shellRedisTitleSetMemberAdd() {
-        return I18nResourceBundle.i18nString("shell.redis.title.setMemberAdd");
-    }
-
-    /**
-     * 获取国际化文本：shell.redis.title.streamMessageAdd
-     *
-     * @return 文本
-     */
-    public static String shellRedisTitleStreamMessageAdd() {
-        return I18nResourceBundle.i18nString("shell.redis.title.streamMessageAdd");
-    }
-
-    /**
-     * 获取国际化文本：shell.redis.title.zSetCoordinateAdd
-     *
-     * @return 文本
-     */
-    public static String shellRedisTitleZSetCoordinateAdd() {
-        return I18nResourceBundle.i18nString("shell.redis.title.zSetCoordinateAdd");
-    }
-
-    /**
-     * 获取国际化文本：shell.redis.title.zSetMemberAdd
-     *
-     * @return 文本
-     */
-    public static String shellRedisTitleZSetMemberAdd() {
-        return I18nResourceBundle.i18nString("shell.redis.title.zSetMemberAdd");
-    }
-
-    /**
      * 获取国际化文本：shell.sqlite.column.kind.generated
      *
      * @return 文本
@@ -7879,96 +7469,6 @@ public class ShellI18nHelper {
      */
     public static String shellTitleMain() {
         return I18nResourceBundle.i18nString("shell.title.main");
-    }
-
-    /**
-     * 获取国际化文本：shell.valkey.title.hashFieldAdd
-     *
-     * @return 文本
-     */
-    public static String shellValkeyTitleHashFieldAdd() {
-        return I18nResourceBundle.i18nString("shell.valkey.title.hashFieldAdd");
-    }
-
-    /**
-     * 获取国际化文本：shell.valkey.title.hyLogElementsAdd
-     *
-     * @return 文本
-     */
-    public static String shellValkeyTitleHyLogElementsAdd() {
-        return I18nResourceBundle.i18nString("shell.valkey.title.hyLogElementsAdd");
-    }
-
-    /**
-     * 获取国际化文本：shell.valkey.title.key.add
-     *
-     * @return 文本
-     */
-    public static String shellValkeyTitleKeyAdd() {
-        return I18nResourceBundle.i18nString("shell.valkey.title.key.add");
-    }
-
-    /**
-     * 获取国际化文本：shell.valkey.title.key.batchOperation
-     *
-     * @return 文本
-     */
-    public static String shellValkeyTitleKeyBatchOperation() {
-        return I18nResourceBundle.i18nString("shell.valkey.title.key.batchOperation");
-    }
-
-    /**
-     * 获取国际化文本：shell.valkey.title.key.ttlUpdate
-     *
-     * @return 文本
-     */
-    public static String shellValkeyTitleKeyTtlUpdate() {
-        return I18nResourceBundle.i18nString("shell.valkey.title.key.ttlUpdate");
-    }
-
-    /**
-     * 获取国际化文本：shell.valkey.title.listRowAdd
-     *
-     * @return 文本
-     */
-    public static String shellValkeyTitleListRowAdd() {
-        return I18nResourceBundle.i18nString("shell.valkey.title.listRowAdd");
-    }
-
-    /**
-     * 获取国际化文本：shell.valkey.title.setMemberAdd
-     *
-     * @return 文本
-     */
-    public static String shellValkeyTitleSetMemberAdd() {
-        return I18nResourceBundle.i18nString("shell.valkey.title.setMemberAdd");
-    }
-
-    /**
-     * 获取国际化文本：shell.valkey.title.streamMessageAdd
-     *
-     * @return 文本
-     */
-    public static String shellValkeyTitleStreamMessageAdd() {
-        return I18nResourceBundle.i18nString("shell.valkey.title.streamMessageAdd");
-    }
-
-    /**
-     * 获取国际化文本：shell.valkey.title.zSetCoordinateAdd
-     *
-     * @return 文本
-     */
-    public static String shellValkeyTitleZSetCoordinateAdd() {
-        return I18nResourceBundle.i18nString("shell.valkey.title.zSetCoordinateAdd");
-    }
-
-    /**
-     * 获取国际化文本：shell.valkey.title.zSetMemberAdd
-     *
-     * @return 文本
-     */
-    public static String shellValkeyTitleZSetMemberAdd() {
-        return I18nResourceBundle.i18nString("shell.valkey.title.zSetMemberAdd");
     }
 
     /**
@@ -11576,149 +11076,168 @@ public class ShellI18nHelper {
         return text("shell.memcached.server.value");
     }
 
+
+    // ==================== RESP 公共国际化方法 ====================
+
     /**
      * 获取tendis键Tip9
      *
      * @return 结果字符串
      */
-    public static String tendisKeyTip9() {
-        return I18nResourceBundle.i18nString("shell.tendis.key.tip9");
+    public static String respKeyTip9() {
+        return I18nResourceBundle.i18nString("shell.resp.key.tip9");
     }
+
 
     /**
      * 获取tendisTtlTip1
      *
      * @return 结果字符串
      */
-    public static String tendisTtlTip1() {
-        return I18nResourceBundle.i18nString("shell.tendis.ttl.tip1");
+    public static String respTtlTip1() {
+        return I18nResourceBundle.i18nString("shell.resp.ttl.tip1");
     }
+
 
     /**
      * 获取tendis添加Tip2
      *
      * @return 结果字符串
      */
-    public static String tendisAddTip2() {
-        return I18nResourceBundle.i18nString("shell.tendis.add.tip2");
+    public static String respAddTip2() {
+        return I18nResourceBundle.i18nString("shell.resp.add.tip2");
     }
+
 
     /**
      * 获取tendis添加Tip3
      *
      * @return 结果字符串
      */
-    public static String tendisAddTip3() {
-        return I18nResourceBundle.i18nString("shell.tendis.add.tip3");
+    public static String respAddTip3() {
+        return I18nResourceBundle.i18nString("shell.resp.add.tip3");
     }
+
 
     /**
      * 获取tendis添加Tip4
      *
      * @return 结果字符串
      */
-    public static String tendisAddTip4() {
-        return I18nResourceBundle.i18nString("shell.tendis.add.tip4");
+    public static String respAddTip4() {
+        return I18nResourceBundle.i18nString("shell.resp.add.tip4");
     }
+
 
     /**
      * 获取tendis添加Tip1
      *
      * @return 结果字符串
      */
-    public static String tendisAddTip1() {
-        return I18nResourceBundle.i18nString("shell.tendis.add.tip1");
+    public static String respAddTip1() {
+        return I18nResourceBundle.i18nString("shell.resp.add.tip1");
     }
+
 
     /**
      * 获取tendis批次Tip1
      *
      * @return 结果字符串
      */
-    public static String tendisBatchTip1() {
-        return I18nResourceBundle.i18nString("shell.tendis.batch.tip1");
+    public static String respBatchTip1() {
+        return I18nResourceBundle.i18nString("shell.resp.batch.tip1");
     }
+
 
     /**
      * 获取tendis批次Tip2
      *
      * @return 结果字符串
      */
-    public static String tendisBatchTip2() {
-        return I18nResourceBundle.i18nString("shell.tendis.batch.tip2");
+    public static String respBatchTip2() {
+        return I18nResourceBundle.i18nString("shell.resp.batch.tip2");
     }
+
 
     /**
      * 获取tendis批次Tip3
      *
      * @return 结果字符串
      */
-    public static String tendisBatchTip3() {
-        return I18nResourceBundle.i18nString("shell.tendis.batch.tip3");
+    public static String respBatchTip3() {
+        return I18nResourceBundle.i18nString("shell.resp.batch.tip3");
     }
+
 
     /**
      * 获取tendis批次Tip4
      *
      * @return 结果字符串
      */
-    public static String tendisBatchTip4() {
-        return I18nResourceBundle.i18nString("shell.tendis.batch.tip4");
+    public static String respBatchTip4() {
+        return I18nResourceBundle.i18nString("shell.resp.batch.tip4");
     }
+
 
     /**
      * 获取tendis批次Tip5
      *
      * @return 结果字符串
      */
-    public static String tendisBatchTip5() {
-        return I18nResourceBundle.i18nString("shell.tendis.batch.tip5");
+    public static String respBatchTip5() {
+        return I18nResourceBundle.i18nString("shell.resp.batch.tip5");
     }
+
 
     /**
      * 获取tendis批次Tip6
      *
      * @return 结果字符串
      */
-    public static String tendisBatchTip6() {
-        return I18nResourceBundle.i18nString("shell.tendis.batch.tip6");
+    public static String respBatchTip6() {
+        return I18nResourceBundle.i18nString("shell.resp.batch.tip6");
     }
+
 
     /**
      * 获取tendis移动Tip1
      *
      * @return 结果字符串
      */
-    public static String tendisMoveTip1() {
-        return I18nResourceBundle.i18nString("shell.tendis.move.tip1");
+    public static String respMoveTip1() {
+        return I18nResourceBundle.i18nString("shell.resp.move.tip1");
     }
+
 
     /**
      * 获取tendis移动Tip2
      *
      * @return 结果字符串
      */
-    public static String tendisMoveTip2() {
-        return I18nResourceBundle.i18nString("shell.tendis.move.tip2");
+    public static String respMoveTip2() {
+        return I18nResourceBundle.i18nString("shell.resp.move.tip2");
     }
+
 
     /**
      * 获取tendis复制Tip1
      *
      * @return 结果字符串
      */
-    public static String tendisCopyTip1() {
-        return I18nResourceBundle.i18nString("shell.tendis.copy.tip1");
+    public static String respCopyTip1() {
+        return I18nResourceBundle.i18nString("shell.resp.copy.tip1");
     }
+
 
     /**
      * 获取tendisPubsubTip1
      *
      * @return 结果字符串
      */
-    public static String tendisPubsubTip1() {
-        return I18nResourceBundle.i18nString("shell.tendis.pubsub.tip1");
+    public static String respPubsubTip1() {
+        return I18nResourceBundle.i18nString("shell.resp.pubsub.tip1");
     }
+
 
     /**
      * 获取tendisExport后缀
@@ -11726,18 +11245,20 @@ public class ShellI18nHelper {
      * @param fileType 文件类型
      * @return 结果字符串
      */
-    public static String tendisExportSuffix(String fileType) {
-        return text("shell.tendis.exportSuffix", fileType);
+    public static String respExportSuffix(String fileType) {
+        return text("shell.resp.exportSuffix", fileType);
     }
+
 
     /**
      * 获取tendisOpenSubscribe
      *
      * @return 结果字符串
      */
-    public static String tendisOpenSubscribe() {
-        return text("shell.tendis.openSubscribe");
+    public static String respOpenSubscribe() {
+        return text("shell.resp.openSubscribe");
     }
+
 
     /**
      * 获取tendis键AlreadyExists
@@ -11745,9 +11266,10 @@ public class ShellI18nHelper {
      * @param key 键
      * @return 结果字符串
      */
-    public static String tendisKeyAlreadyExists(String key) {
+    public static String respKeyAlreadyExists(String key) {
         return text("shell.alert.keyAlreadyExists", key);
     }
+
 
     /**
      * 获取tendisExpired键删除Confirm
@@ -11755,9 +11277,10 @@ public class ShellI18nHelper {
      * @param key 键
      * @return 结果字符串
      */
-    public static String tendisExpiredKeyDeleteConfirm(String key) {
-        return text("shell.tendis.expiredKeyDelete", key);
+    public static String respExpiredKeyDeleteConfirm(String key) {
+        return text("shell.resp.expiredKeyDelete", key);
     }
+
 
     /**
      * 获取tendis删除键Success
@@ -11765,9 +11288,10 @@ public class ShellI18nHelper {
      * @param key 键
      * @return 结果字符串
      */
-    public static String tendisDeleteKeySuccess(String key) {
-        return text("shell.tendis.deleteKey.success", key);
+    public static String respDeleteKeySuccess(String key) {
+        return text("shell.resp.deleteKey.success", key);
     }
+
 
     /**
      * 获取tendis删除键Fail
@@ -11775,9 +11299,10 @@ public class ShellI18nHelper {
      * @param key 键
      * @return 结果字符串
      */
-    public static String tendisDeleteKeyFail(String key) {
-        return text("shell.tendis.deleteKey.fail", key);
+    public static String respDeleteKeyFail(String key) {
+        return text("shell.resp.deleteKey.fail", key);
     }
+
 
     /**
      * 获取tendisHandle键Success
@@ -11785,9 +11310,10 @@ public class ShellI18nHelper {
      * @param key 键
      * @return 结果字符串
      */
-    public static String tendisHandleKeySuccess(String key) {
-        return text("shell.tendis.handleKey.success", key);
+    public static String respHandleKeySuccess(String key) {
+        return text("shell.resp.handleKey.success", key);
     }
+
 
     /**
      * 获取tendisHandle键Fail
@@ -11795,9 +11321,10 @@ public class ShellI18nHelper {
      * @param key 键
      * @return 结果字符串
      */
-    public static String tendisHandleKeyFail(String key) {
-        return text("shell.tendis.handleKey.fail", key);
+    public static String respHandleKeyFail(String key) {
+        return text("shell.resp.handleKey.fail", key);
     }
+
 
     /**
      * 获取tendis移动键Success
@@ -11805,9 +11332,10 @@ public class ShellI18nHelper {
      * @param key 键
      * @return 结果字符串
      */
-    public static String tendisMoveKeySuccess(String key) {
-        return text("shell.tendis.moveKey.success", key);
+    public static String respMoveKeySuccess(String key) {
+        return text("shell.resp.moveKey.success", key);
     }
+
 
     /**
      * 获取tendis移动键Fail
@@ -11815,9 +11343,10 @@ public class ShellI18nHelper {
      * @param key 键
      * @return 结果字符串
      */
-    public static String tendisMoveKeyFail(String key) {
-        return text("shell.tendis.moveKey.fail", key);
+    public static String respMoveKeyFail(String key) {
+        return text("shell.resp.moveKey.fail", key);
     }
+
 
     /**
      * 获取tendis复制键Success
@@ -11825,9 +11354,10 @@ public class ShellI18nHelper {
      * @param key 键
      * @return 结果字符串
      */
-    public static String tendisCopyKeySuccess(String key) {
-        return text("shell.tendis.copyKey.success", key);
+    public static String respCopyKeySuccess(String key) {
+        return text("shell.resp.copyKey.success", key);
     }
+
 
     /**
      * 获取tendis复制键Fail
@@ -11835,9 +11365,10 @@ public class ShellI18nHelper {
      * @param key 键
      * @return 结果字符串
      */
-    public static String tendisCopyKeyFail(String key) {
-        return text("shell.tendis.copyKey.fail", key);
+    public static String respCopyKeyFail(String key) {
+        return text("shell.resp.copyKey.fail", key);
     }
+
 
     /**
      * 获取tendis批次Summary
@@ -11846,9 +11377,10 @@ public class ShellI18nHelper {
      * @param fail 参数
      * @return 结果字符串
      */
-    public static String tendisBatchSummary(Object success, Object fail) {
-        return text("shell.tendis.batchSummary", success, fail);
+    public static String respBatchSummary(Object success, Object fail) {
+        return text("shell.resp.batchSummary", success, fail);
     }
+
 
     /**
      * 获取tendisFound
@@ -11856,9 +11388,10 @@ public class ShellI18nHelper {
      * @param count 数量
      * @return 结果字符串
      */
-    public static String tendisFound(Object count) {
-        return text("shell.tendis.found", count);
+    public static String respFound(Object count) {
+        return text("shell.resp.found", count);
     }
+
 
     /**
      * 获取tendisUnsupported命令
@@ -11866,9 +11399,10 @@ public class ShellI18nHelper {
      * @param command 命令
      * @return 结果字符串
      */
-    public static String tendisUnsupportedCommand(String command) {
-        return text("shell.tendis.unsupportedCommand", command);
+    public static String respUnsupportedCommand(String command) {
+        return text("shell.resp.unsupportedCommand", command);
     }
+
 
     /**
      * 获取tendisKeysCopied
@@ -11879,12 +11413,13 @@ public class ShellI18nHelper {
      * @param targetDb 目标数据库
      * @return 结果字符串
      */
-    public static String tendisKeysCopied(String connect, Object keys, int sourceDb, int targetDb) {
-        return text("shell.tendis.keysCopied", connect, keys, sourceDb, targetDb);
+    public static String respKeysCopied(String connect, Object keys, int sourceDb, int targetDb) {
+        return text("shell.resp.keysCopied", connect, keys, sourceDb, targetDb);
     }
 
+
     /**
-     * 获取tendisTtlUpdated
+     * 获取respTtlUpdated
      *
      * @param connect 参数
      * @param key 键
@@ -11892,1302 +11427,108 @@ public class ShellI18nHelper {
      * @param ttl 参数
      * @return 结果字符串
      */
-    public static String tendisTtlUpdated(String connect, String key, int db, Long ttl) {
-        return text("shell.tendis.ttlUpdated", connect, key, db, ttl);
+    public static String respTtlUpdated(String connect, String key, int db, Long ttl) {
+        return text("shell.resp.ttlUpdated", connect, key, db, ttl);
     }
 
+
     /**
-     * 获取国际化文本：shell.tendis.title.hashFieldAdd
+     * 获取国际化文本：shell.resp.title.hashFieldAdd
      *
      * @return 文本
      */
-    public static String shellTendisTitleHashFieldAdd() {
-        return I18nResourceBundle.i18nString("shell.tendis.title.hashFieldAdd");
+    public static String shellRespTitleHashFieldAdd() {
+        return I18nResourceBundle.i18nString("shell.resp.title.hashFieldAdd");
     }
 
+
     /**
-     * 获取国际化文本：shell.tendis.title.hyLogElementsAdd
+     * 获取国际化文本：shell.resp.title.hyLogElementsAdd
      *
      * @return 文本
      */
-    public static String shellTendisTitleHyLogElementsAdd() {
-        return I18nResourceBundle.i18nString("shell.tendis.title.hyLogElementsAdd");
+    public static String shellRespTitleHyLogElementsAdd() {
+        return I18nResourceBundle.i18nString("shell.resp.title.hyLogElementsAdd");
     }
 
+
     /**
-     * 获取国际化文本：shell.tendis.title.key.add
+     * 获取国际化文本：shell.resp.title.key.add
      *
      * @return 文本
      */
-    public static String shellTendisTitleKeyAdd() {
-        return I18nResourceBundle.i18nString("shell.tendis.title.key.add");
+    public static String shellRespTitleKeyAdd() {
+        return I18nResourceBundle.i18nString("shell.resp.title.key.add");
     }
 
+
     /**
-     * 获取国际化文本：shell.tendis.title.key.batchOperation
+     * 获取国际化文本：shell.resp.title.key.batchOperation
      *
      * @return 文本
      */
-    public static String shellTendisTitleKeyBatchOperation() {
-        return I18nResourceBundle.i18nString("shell.tendis.title.key.batchOperation");
+    public static String shellRespTitleKeyBatchOperation() {
+        return I18nResourceBundle.i18nString("shell.resp.title.key.batchOperation");
     }
 
+
     /**
-     * 获取国际化文本：shell.tendis.title.key.ttlUpdate
+     * 获取国际化文本：shell.resp.title.key.ttlUpdate
      *
      * @return 文本
      */
-    public static String shellTendisTitleKeyTtlUpdate() {
-        return I18nResourceBundle.i18nString("shell.tendis.title.key.ttlUpdate");
+    public static String shellRespTitleKeyTtlUpdate() {
+        return I18nResourceBundle.i18nString("shell.resp.title.key.ttlUpdate");
     }
 
+
     /**
-     * 获取国际化文本：shell.tendis.title.listRowAdd
+     * 获取国际化文本：shell.resp.title.listRowAdd
      *
      * @return 文本
      */
-    public static String shellTendisTitleListRowAdd() {
-        return I18nResourceBundle.i18nString("shell.tendis.title.listRowAdd");
+    public static String shellRespTitleListRowAdd() {
+        return I18nResourceBundle.i18nString("shell.resp.title.listRowAdd");
     }
 
+
     /**
-     * 获取国际化文本：shell.tendis.title.setMemberAdd
+     * 获取国际化文本：shell.resp.title.setMemberAdd
      *
      * @return 文本
      */
-    public static String shellTendisTitleSetMemberAdd() {
-        return I18nResourceBundle.i18nString("shell.tendis.title.setMemberAdd");
+    public static String shellRespTitleSetMemberAdd() {
+        return I18nResourceBundle.i18nString("shell.resp.title.setMemberAdd");
     }
 
+
     /**
-     * 获取国际化文本：shell.tendis.title.streamMessageAdd
+     * 获取国际化文本：shell.resp.title.streamMessageAdd
      *
      * @return 文本
      */
-    public static String shellTendisTitleStreamMessageAdd() {
-        return I18nResourceBundle.i18nString("shell.tendis.title.streamMessageAdd");
+    public static String shellRespTitleStreamMessageAdd() {
+        return I18nResourceBundle.i18nString("shell.resp.title.streamMessageAdd");
     }
 
+
     /**
-     * 获取国际化文本：shell.tendis.title.zSetCoordinateAdd
+     * 获取国际化文本：shell.resp.title.zSetCoordinateAdd
      *
      * @return 文本
      */
-    public static String shellTendisTitleZSetCoordinateAdd() {
-        return I18nResourceBundle.i18nString("shell.tendis.title.zSetCoordinateAdd");
+    public static String shellRespTitleZSetCoordinateAdd() {
+        return I18nResourceBundle.i18nString("shell.resp.title.zSetCoordinateAdd");
     }
 
+
     /**
-     * 获取国际化文本：shell.tendis.title.zSetMemberAdd
+     * 获取国际化文本：shell.resp.title.zSetMemberAdd
      *
      * @return 文本
      */
-    public static String shellTendisTitleZSetMemberAdd() {
-        return I18nResourceBundle.i18nString("shell.tendis.title.zSetMemberAdd");
-    }
-
-    /**
-     * 获取garnet键Tip9
-     *
-     * @return 结果字符串
-     */
-    public static String garnetKeyTip9() {
-        return I18nResourceBundle.i18nString("shell.garnet.key.tip9");
-    }
-
-    /**
-     * 获取garnetTtlTip1
-     *
-     * @return 结果字符串
-     */
-    public static String garnetTtlTip1() {
-        return I18nResourceBundle.i18nString("shell.garnet.ttl.tip1");
-    }
-
-    /**
-     * 获取garnet添加Tip2
-     *
-     * @return 结果字符串
-     */
-    public static String garnetAddTip2() {
-        return I18nResourceBundle.i18nString("shell.garnet.add.tip2");
-    }
-
-    /**
-     * 获取garnet添加Tip3
-     *
-     * @return 结果字符串
-     */
-    public static String garnetAddTip3() {
-        return I18nResourceBundle.i18nString("shell.garnet.add.tip3");
-    }
-
-    /**
-     * 获取garnet添加Tip4
-     *
-     * @return 结果字符串
-     */
-    public static String garnetAddTip4() {
-        return I18nResourceBundle.i18nString("shell.garnet.add.tip4");
-    }
-
-    /**
-     * 获取garnet添加Tip1
-     *
-     * @return 结果字符串
-     */
-    public static String garnetAddTip1() {
-        return I18nResourceBundle.i18nString("shell.garnet.add.tip1");
-    }
-
-    /**
-     * 获取garnet批次Tip1
-     *
-     * @return 结果字符串
-     */
-    public static String garnetBatchTip1() {
-        return I18nResourceBundle.i18nString("shell.garnet.batch.tip1");
-    }
-
-    /**
-     * 获取garnet批次Tip2
-     *
-     * @return 结果字符串
-     */
-    public static String garnetBatchTip2() {
-        return I18nResourceBundle.i18nString("shell.garnet.batch.tip2");
-    }
-
-    /**
-     * 获取garnet批次Tip3
-     *
-     * @return 结果字符串
-     */
-    public static String garnetBatchTip3() {
-        return I18nResourceBundle.i18nString("shell.garnet.batch.tip3");
-    }
-
-    /**
-     * 获取garnet批次Tip4
-     *
-     * @return 结果字符串
-     */
-    public static String garnetBatchTip4() {
-        return I18nResourceBundle.i18nString("shell.garnet.batch.tip4");
-    }
-
-    /**
-     * 获取garnet批次Tip5
-     *
-     * @return 结果字符串
-     */
-    public static String garnetBatchTip5() {
-        return I18nResourceBundle.i18nString("shell.garnet.batch.tip5");
-    }
-
-    /**
-     * 获取garnet批次Tip6
-     *
-     * @return 结果字符串
-     */
-    public static String garnetBatchTip6() {
-        return I18nResourceBundle.i18nString("shell.garnet.batch.tip6");
-    }
-
-    /**
-     * 获取garnet移动Tip1
-     *
-     * @return 结果字符串
-     */
-    public static String garnetMoveTip1() {
-        return I18nResourceBundle.i18nString("shell.garnet.move.tip1");
-    }
-
-    /**
-     * 获取garnet移动Tip2
-     *
-     * @return 结果字符串
-     */
-    public static String garnetMoveTip2() {
-        return I18nResourceBundle.i18nString("shell.garnet.move.tip2");
-    }
-
-    /**
-     * 获取garnet复制Tip1
-     *
-     * @return 结果字符串
-     */
-    public static String garnetCopyTip1() {
-        return I18nResourceBundle.i18nString("shell.garnet.copy.tip1");
-    }
-
-    /**
-     * 获取garnetPubsubTip1
-     *
-     * @return 结果字符串
-     */
-    public static String garnetPubsubTip1() {
-        return I18nResourceBundle.i18nString("shell.garnet.pubsub.tip1");
-    }
-
-    /**
-     * 获取garnetExport后缀
-     *
-     * @param fileType 文件类型
-     * @return 结果字符串
-     */
-    public static String garnetExportSuffix(String fileType) {
-        return text("shell.garnet.exportSuffix", fileType);
-    }
-
-    /**
-     * 获取garnetOpenSubscribe
-     *
-     * @return 结果字符串
-     */
-    public static String garnetOpenSubscribe() {
-        return text("shell.garnet.openSubscribe");
-    }
-
-    /**
-     * 获取garnet键AlreadyExists
-     *
-     * @param key 键
-     * @return 结果字符串
-     */
-    public static String garnetKeyAlreadyExists(String key) {
-        return text("shell.alert.keyAlreadyExists", key);
-    }
-
-    /**
-     * 获取garnetExpired键删除Confirm
-     *
-     * @param key 键
-     * @return 结果字符串
-     */
-    public static String garnetExpiredKeyDeleteConfirm(String key) {
-        return text("shell.garnet.expiredKeyDelete", key);
-    }
-
-    /**
-     * 获取garnet删除键Success
-     *
-     * @param key 键
-     * @return 结果字符串
-     */
-    public static String garnetDeleteKeySuccess(String key) {
-        return text("shell.garnet.deleteKey.success", key);
-    }
-
-    /**
-     * 获取garnet删除键Fail
-     *
-     * @param key 键
-     * @return 结果字符串
-     */
-    public static String garnetDeleteKeyFail(String key) {
-        return text("shell.garnet.deleteKey.fail", key);
-    }
-
-    /**
-     * 获取garnetHandle键Success
-     *
-     * @param key 键
-     * @return 结果字符串
-     */
-    public static String garnetHandleKeySuccess(String key) {
-        return text("shell.garnet.handleKey.success", key);
-    }
-
-    /**
-     * 获取garnetHandle键Fail
-     *
-     * @param key 键
-     * @return 结果字符串
-     */
-    public static String garnetHandleKeyFail(String key) {
-        return text("shell.garnet.handleKey.fail", key);
-    }
-
-    /**
-     * 获取garnet移动键Success
-     *
-     * @param key 键
-     * @return 结果字符串
-     */
-    public static String garnetMoveKeySuccess(String key) {
-        return text("shell.garnet.moveKey.success", key);
-    }
-
-    /**
-     * 获取garnet移动键Fail
-     *
-     * @param key 键
-     * @return 结果字符串
-     */
-    public static String garnetMoveKeyFail(String key) {
-        return text("shell.garnet.moveKey.fail", key);
-    }
-
-    /**
-     * 获取garnet复制键Success
-     *
-     * @param key 键
-     * @return 结果字符串
-     */
-    public static String garnetCopyKeySuccess(String key) {
-        return text("shell.garnet.copyKey.success", key);
-    }
-
-    /**
-     * 获取garnet复制键Fail
-     *
-     * @param key 键
-     * @return 结果字符串
-     */
-    public static String garnetCopyKeyFail(String key) {
-        return text("shell.garnet.copyKey.fail", key);
-    }
-
-    /**
-     * 获取garnet批次Summary
-     *
-     * @param success 参数
-     * @param fail 参数
-     * @return 结果字符串
-     */
-    public static String garnetBatchSummary(Object success, Object fail) {
-        return text("shell.garnet.batchSummary", success, fail);
-    }
-
-    /**
-     * 获取garnetFound
-     *
-     * @param count 数量
-     * @return 结果字符串
-     */
-    public static String garnetFound(Object count) {
-        return text("shell.garnet.found", count);
-    }
-
-    /**
-     * 获取garnetUnsupported命令
-     *
-     * @param command 命令
-     * @return 结果字符串
-     */
-    public static String garnetUnsupportedCommand(String command) {
-        return text("shell.garnet.unsupportedCommand", command);
-    }
-
-    /**
-     * 获取garnetKeysCopied
-     *
-     * @param connect 参数
-     * @param keys 参数
-     * @param sourceDb 来源数据库
-     * @param targetDb 目标数据库
-     * @return 结果字符串
-     */
-    public static String garnetKeysCopied(String connect, Object keys, int sourceDb, int targetDb) {
-        return text("shell.garnet.keysCopied", connect, keys, sourceDb, targetDb);
-    }
-
-    /**
-     * 获取garnetTtlUpdated
-     *
-     * @param connect 参数
-     * @param key 键
-     * @param db 数据库
-     * @param ttl 参数
-     * @return 结果字符串
-     */
-    public static String garnetTtlUpdated(String connect, String key, int db, Long ttl) {
-        return text("shell.garnet.ttlUpdated", connect, key, db, ttl);
-    }
-
-    /**
-     * 获取国际化文本：shell.garnet.title.hashFieldAdd
-     *
-     * @return 文本
-     */
-    public static String shellGarnetTitleHashFieldAdd() {
-        return I18nResourceBundle.i18nString("shell.garnet.title.hashFieldAdd");
-    }
-
-    /**
-     * 获取国际化文本：shell.garnet.title.hyLogElementsAdd
-     *
-     * @return 文本
-     */
-    public static String shellGarnetTitleHyLogElementsAdd() {
-        return I18nResourceBundle.i18nString("shell.garnet.title.hyLogElementsAdd");
-    }
-
-    /**
-     * 获取国际化文本：shell.garnet.title.key.add
-     *
-     * @return 文本
-     */
-    public static String shellGarnetTitleKeyAdd() {
-        return I18nResourceBundle.i18nString("shell.garnet.title.key.add");
-    }
-
-    /**
-     * 获取国际化文本：shell.garnet.title.key.batchOperation
-     *
-     * @return 文本
-     */
-    public static String shellGarnetTitleKeyBatchOperation() {
-        return I18nResourceBundle.i18nString("shell.garnet.title.key.batchOperation");
-    }
-
-    /**
-     * 获取国际化文本：shell.garnet.title.key.ttlUpdate
-     *
-     * @return 文本
-     */
-    public static String shellGarnetTitleKeyTtlUpdate() {
-        return I18nResourceBundle.i18nString("shell.garnet.title.key.ttlUpdate");
-    }
-
-    /**
-     * 获取国际化文本：shell.garnet.title.listRowAdd
-     *
-     * @return 文本
-     */
-    public static String shellGarnetTitleListRowAdd() {
-        return I18nResourceBundle.i18nString("shell.garnet.title.listRowAdd");
-    }
-
-    /**
-     * 获取国际化文本：shell.garnet.title.setMemberAdd
-     *
-     * @return 文本
-     */
-    public static String shellGarnetTitleSetMemberAdd() {
-        return I18nResourceBundle.i18nString("shell.garnet.title.setMemberAdd");
-    }
-
-    /**
-     * 获取国际化文本：shell.garnet.title.streamMessageAdd
-     *
-     * @return 文本
-     */
-    public static String shellGarnetTitleStreamMessageAdd() {
-        return I18nResourceBundle.i18nString("shell.garnet.title.streamMessageAdd");
-    }
-
-    /**
-     * 获取国际化文本：shell.garnet.title.zSetCoordinateAdd
-     *
-     * @return 文本
-     */
-    public static String shellGarnetTitleZSetCoordinateAdd() {
-        return I18nResourceBundle.i18nString("shell.garnet.title.zSetCoordinateAdd");
-    }
-
-    /**
-     * 获取国际化文本：shell.garnet.title.zSetMemberAdd
-     *
-     * @return 文本
-     */
-    public static String shellGarnetTitleZSetMemberAdd() {
-        return I18nResourceBundle.i18nString("shell.garnet.title.zSetMemberAdd");
-    }
-
-    /**
-     * 获取kvrocks键Tip9
-     *
-     * @return 结果字符串
-     */
-    public static String kvrocksKeyTip9() {
-        return I18nResourceBundle.i18nString("shell.kvrocks.key.tip9");
-    }
-
-    /**
-     * 获取kvrocksTtlTip1
-     *
-     * @return 结果字符串
-     */
-    public static String kvrocksTtlTip1() {
-        return I18nResourceBundle.i18nString("shell.kvrocks.ttl.tip1");
-    }
-
-    /**
-     * 获取kvrocks添加Tip2
-     *
-     * @return 结果字符串
-     */
-    public static String kvrocksAddTip2() {
-        return I18nResourceBundle.i18nString("shell.kvrocks.add.tip2");
-    }
-
-    /**
-     * 获取kvrocks添加Tip3
-     *
-     * @return 结果字符串
-     */
-    public static String kvrocksAddTip3() {
-        return I18nResourceBundle.i18nString("shell.kvrocks.add.tip3");
-    }
-
-    /**
-     * 获取kvrocks添加Tip4
-     *
-     * @return 结果字符串
-     */
-    public static String kvrocksAddTip4() {
-        return I18nResourceBundle.i18nString("shell.kvrocks.add.tip4");
-    }
-
-    /**
-     * 获取kvrocks添加Tip1
-     *
-     * @return 结果字符串
-     */
-    public static String kvrocksAddTip1() {
-        return I18nResourceBundle.i18nString("shell.kvrocks.add.tip1");
-    }
-
-    /**
-     * 获取kvrocks批次Tip1
-     *
-     * @return 结果字符串
-     */
-    public static String kvrocksBatchTip1() {
-        return I18nResourceBundle.i18nString("shell.kvrocks.batch.tip1");
-    }
-
-    /**
-     * 获取kvrocks批次Tip2
-     *
-     * @return 结果字符串
-     */
-    public static String kvrocksBatchTip2() {
-        return I18nResourceBundle.i18nString("shell.kvrocks.batch.tip2");
-    }
-
-    /**
-     * 获取kvrocks批次Tip3
-     *
-     * @return 结果字符串
-     */
-    public static String kvrocksBatchTip3() {
-        return I18nResourceBundle.i18nString("shell.kvrocks.batch.tip3");
-    }
-
-    /**
-     * 获取kvrocks批次Tip4
-     *
-     * @return 结果字符串
-     */
-    public static String kvrocksBatchTip4() {
-        return I18nResourceBundle.i18nString("shell.kvrocks.batch.tip4");
-    }
-
-    /**
-     * 获取kvrocks批次Tip5
-     *
-     * @return 结果字符串
-     */
-    public static String kvrocksBatchTip5() {
-        return I18nResourceBundle.i18nString("shell.kvrocks.batch.tip5");
-    }
-
-    /**
-     * 获取kvrocks批次Tip6
-     *
-     * @return 结果字符串
-     */
-    public static String kvrocksBatchTip6() {
-        return I18nResourceBundle.i18nString("shell.kvrocks.batch.tip6");
-    }
-
-    /**
-     * 获取kvrocks移动Tip1
-     *
-     * @return 结果字符串
-     */
-    public static String kvrocksMoveTip1() {
-        return I18nResourceBundle.i18nString("shell.kvrocks.move.tip1");
-    }
-
-    /**
-     * 获取kvrocks移动Tip2
-     *
-     * @return 结果字符串
-     */
-    public static String kvrocksMoveTip2() {
-        return I18nResourceBundle.i18nString("shell.kvrocks.move.tip2");
-    }
-
-    /**
-     * 获取kvrocks复制Tip1
-     *
-     * @return 结果字符串
-     */
-    public static String kvrocksCopyTip1() {
-        return I18nResourceBundle.i18nString("shell.kvrocks.copy.tip1");
-    }
-
-    /**
-     * 获取kvrocksPubsubTip1
-     *
-     * @return 结果字符串
-     */
-    public static String kvrocksPubsubTip1() {
-        return I18nResourceBundle.i18nString("shell.kvrocks.pubsub.tip1");
-    }
-
-    /**
-     * 获取kvrocksExport后缀
-     *
-     * @param fileType 文件类型
-     * @return 结果字符串
-     */
-    public static String kvrocksExportSuffix(String fileType) {
-        return text("shell.kvrocks.exportSuffix", fileType);
-    }
-
-    /**
-     * 获取kvrocksOpenSubscribe
-     *
-     * @return 结果字符串
-     */
-    public static String kvrocksOpenSubscribe() {
-        return text("shell.kvrocks.openSubscribe");
-    }
-
-    /**
-     * 获取kvrocks键AlreadyExists
-     *
-     * @param key 键
-     * @return 结果字符串
-     */
-    public static String kvrocksKeyAlreadyExists(String key) {
-        return text("shell.alert.keyAlreadyExists", key);
-    }
-
-    /**
-     * 获取kvrocksExpired键删除Confirm
-     *
-     * @param key 键
-     * @return 结果字符串
-     */
-    public static String kvrocksExpiredKeyDeleteConfirm(String key) {
-        return text("shell.kvrocks.expiredKeyDelete", key);
-    }
-
-    /**
-     * 获取kvrocks删除键Success
-     *
-     * @param key 键
-     * @return 结果字符串
-     */
-    public static String kvrocksDeleteKeySuccess(String key) {
-        return text("shell.kvrocks.deleteKey.success", key);
-    }
-
-    /**
-     * 获取kvrocks删除键Fail
-     *
-     * @param key 键
-     * @return 结果字符串
-     */
-    public static String kvrocksDeleteKeyFail(String key) {
-        return text("shell.kvrocks.deleteKey.fail", key);
-    }
-
-    /**
-     * 获取kvrocksHandle键Success
-     *
-     * @param key 键
-     * @return 结果字符串
-     */
-    public static String kvrocksHandleKeySuccess(String key) {
-        return text("shell.kvrocks.handleKey.success", key);
-    }
-
-    /**
-     * 获取kvrocksHandle键Fail
-     *
-     * @param key 键
-     * @return 结果字符串
-     */
-    public static String kvrocksHandleKeyFail(String key) {
-        return text("shell.kvrocks.handleKey.fail", key);
-    }
-
-    /**
-     * 获取kvrocks移动键Success
-     *
-     * @param key 键
-     * @return 结果字符串
-     */
-    public static String kvrocksMoveKeySuccess(String key) {
-        return text("shell.kvrocks.moveKey.success", key);
-    }
-
-    /**
-     * 获取kvrocks移动键Fail
-     *
-     * @param key 键
-     * @return 结果字符串
-     */
-    public static String kvrocksMoveKeyFail(String key) {
-        return text("shell.kvrocks.moveKey.fail", key);
-    }
-
-    /**
-     * 获取kvrocks复制键Success
-     *
-     * @param key 键
-     * @return 结果字符串
-     */
-    public static String kvrocksCopyKeySuccess(String key) {
-        return text("shell.kvrocks.copyKey.success", key);
-    }
-
-    /**
-     * 获取kvrocks复制键Fail
-     *
-     * @param key 键
-     * @return 结果字符串
-     */
-    public static String kvrocksCopyKeyFail(String key) {
-        return text("shell.kvrocks.copyKey.fail", key);
-    }
-
-    /**
-     * 获取kvrocks批次Summary
-     *
-     * @param success 参数
-     * @param fail 参数
-     * @return 结果字符串
-     */
-    public static String kvrocksBatchSummary(Object success, Object fail) {
-        return text("shell.kvrocks.batchSummary", success, fail);
-    }
-
-    /**
-     * 获取kvrocksFound
-     *
-     * @param count 数量
-     * @return 结果字符串
-     */
-    public static String kvrocksFound(Object count) {
-        return text("shell.kvrocks.found", count);
-    }
-
-    /**
-     * 获取kvrocksUnsupported命令
-     *
-     * @param command 命令
-     * @return 结果字符串
-     */
-    public static String kvrocksUnsupportedCommand(String command) {
-        return text("shell.kvrocks.unsupportedCommand", command);
-    }
-
-    /**
-     * 获取kvrocksKeysCopied
-     *
-     * @param connect 参数
-     * @param keys 参数
-     * @param sourceDb 来源数据库
-     * @param targetDb 目标数据库
-     * @return 结果字符串
-     */
-    public static String kvrocksKeysCopied(String connect, Object keys, int sourceDb, int targetDb) {
-        return text("shell.kvrocks.keysCopied", connect, keys, sourceDb, targetDb);
-    }
-
-    /**
-     * 获取kvrocksTtlUpdated
-     *
-     * @param connect 参数
-     * @param key 键
-     * @param db 数据库
-     * @param ttl 参数
-     * @return 结果字符串
-     */
-    public static String kvrocksTtlUpdated(String connect, String key, int db, Long ttl) {
-        return text("shell.kvrocks.ttlUpdated", connect, key, db, ttl);
-    }
-
-    /**
-     * 获取国际化文本：shell.kvrocks.title.hashFieldAdd
-     *
-     * @return 文本
-     */
-    public static String shellKVRocksTitleHashFieldAdd() {
-        return I18nResourceBundle.i18nString("shell.kvrocks.title.hashFieldAdd");
-    }
-
-    /**
-     * 获取国际化文本：shell.kvrocks.title.hyLogElementsAdd
-     *
-     * @return 文本
-     */
-    public static String shellKVRocksTitleHyLogElementsAdd() {
-        return I18nResourceBundle.i18nString("shell.kvrocks.title.hyLogElementsAdd");
-    }
-
-    /**
-     * 获取国际化文本：shell.kvrocks.title.key.add
-     *
-     * @return 文本
-     */
-    public static String shellKVRocksTitleKeyAdd() {
-        return I18nResourceBundle.i18nString("shell.kvrocks.title.key.add");
-    }
-
-    /**
-     * 获取国际化文本：shell.kvrocks.title.key.batchOperation
-     *
-     * @return 文本
-     */
-    public static String shellKVRocksTitleKeyBatchOperation() {
-        return I18nResourceBundle.i18nString("shell.kvrocks.title.key.batchOperation");
-    }
-
-    /**
-     * 获取国际化文本：shell.kvrocks.title.key.ttlUpdate
-     *
-     * @return 文本
-     */
-    public static String shellKVRocksTitleKeyTtlUpdate() {
-        return I18nResourceBundle.i18nString("shell.kvrocks.title.key.ttlUpdate");
-    }
-
-    /**
-     * 获取国际化文本：shell.kvrocks.title.listRowAdd
-     *
-     * @return 文本
-     */
-    public static String shellKVRocksTitleListRowAdd() {
-        return I18nResourceBundle.i18nString("shell.kvrocks.title.listRowAdd");
-    }
-
-    /**
-     * 获取国际化文本：shell.kvrocks.title.setMemberAdd
-     *
-     * @return 文本
-     */
-    public static String shellKVRocksTitleSetMemberAdd() {
-        return I18nResourceBundle.i18nString("shell.kvrocks.title.setMemberAdd");
-    }
-
-    /**
-     * 获取国际化文本：shell.kvrocks.title.streamMessageAdd
-     *
-     * @return 文本
-     */
-    public static String shellKVRocksTitleStreamMessageAdd() {
-        return I18nResourceBundle.i18nString("shell.kvrocks.title.streamMessageAdd");
-    }
-
-    /**
-     * 获取国际化文本：shell.kvrocks.title.zSetCoordinateAdd
-     *
-     * @return 文本
-     */
-    public static String shellKVRocksTitleZSetCoordinateAdd() {
-        return I18nResourceBundle.i18nString("shell.kvrocks.title.zSetCoordinateAdd");
-    }
-
-    /**
-     * 获取国际化文本：shell.kvrocks.title.zSetMemberAdd
-     *
-     * @return 文本
-     */
-    public static String shellKVRocksTitleZSetMemberAdd() {
-        return I18nResourceBundle.i18nString("shell.kvrocks.title.zSetMemberAdd");
-    }
-
-    /**
-     * 获取dragonfly添加Tip1
-     *
-     * @return 结果字符串
-     */
-    public static String dragonflyAddTip1() {
-        return I18nResourceBundle.i18nString("shell.dragonfly.add.tip1");
-    }
-
-    /**
-     * 获取dragonfly添加Tip2
-     *
-     * @return 结果字符串
-     */
-    public static String dragonflyAddTip2() {
-        return I18nResourceBundle.i18nString("shell.dragonfly.add.tip2");
-    }
-
-    /**
-     * 获取dragonfly添加Tip3
-     *
-     * @return 结果字符串
-     */
-    public static String dragonflyAddTip3() {
-        return I18nResourceBundle.i18nString("shell.dragonfly.add.tip3");
-    }
-
-    /**
-     * 获取dragonfly添加Tip4
-     *
-     * @return 结果字符串
-     */
-    public static String dragonflyAddTip4() {
-        return I18nResourceBundle.i18nString("shell.dragonfly.add.tip4");
-    }
-
-    /**
-     * 获取dragonfly批次Summary
-     *
-     * @param success 参数
-     * @param fail 参数
-     * @return 结果字符串
-     */
-    public static String dragonflyBatchSummary(Object success, Object fail) {
-        return text("shell.dragonfly.batchSummary", success, fail);
-    }
-
-    /**
-     * 获取dragonfly批次Tip3
-     *
-     * @return 结果字符串
-     */
-    public static String dragonflyBatchTip3() {
-        return I18nResourceBundle.i18nString("shell.dragonfly.batch.tip3");
-    }
-
-    /**
-     * 获取dragonfly批次Tip4
-     *
-     * @return 结果字符串
-     */
-    public static String dragonflyBatchTip4() {
-        return I18nResourceBundle.i18nString("shell.dragonfly.batch.tip4");
-    }
-
-    /**
-     * 获取dragonfly批次Tip5
-     *
-     * @return 结果字符串
-     */
-    public static String dragonflyBatchTip5() {
-        return I18nResourceBundle.i18nString("shell.dragonfly.batch.tip5");
-    }
-
-    /**
-     * 获取dragonfly批次Tip6
-     *
-     * @return 结果字符串
-     */
-    public static String dragonflyBatchTip6() {
-        return I18nResourceBundle.i18nString("shell.dragonfly.batch.tip6");
-    }
-
-    /**
-     * 获取dragonfly复制键Fail
-     *
-     * @param key 键
-     * @return 结果字符串
-     */
-    public static String dragonflyCopyKeyFail(String key) {
-        return text("shell.dragonfly.copyKey.fail", key);
-    }
-
-    /**
-     * 获取dragonfly复制键Success
-     *
-     * @param key 键
-     * @return 结果字符串
-     */
-    public static String dragonflyCopyKeySuccess(String key) {
-        return text("shell.dragonfly.copyKey.success", key);
-    }
-
-    /**
-     * 获取dragonfly复制Tip1
-     *
-     * @return 结果字符串
-     */
-    public static String dragonflyCopyTip1() {
-        return I18nResourceBundle.i18nString("shell.dragonfly.copy.tip1");
-    }
-
-    /**
-     * 获取dragonfly删除键Fail
-     *
-     * @param key 键
-     * @return 结果字符串
-     */
-    public static String dragonflyDeleteKeyFail(String key) {
-        return text("shell.dragonfly.deleteKey.fail", key);
-    }
-
-    /**
-     * 获取dragonfly删除键Success
-     *
-     * @param key 键
-     * @return 结果字符串
-     */
-    public static String dragonflyDeleteKeySuccess(String key) {
-        return text("shell.dragonfly.deleteKey.success", key);
-    }
-
-    /**
-     * 获取dragonflyExpired键删除Confirm
-     *
-     * @param key 键
-     * @return 结果字符串
-     */
-    public static String dragonflyExpiredKeyDeleteConfirm(String key) {
-        return text("shell.dragonfly.expiredKeyDelete", key);
-    }
-
-    /**
-     * 获取dragonflyExport后缀
-     *
-     * @param fileType 文件类型
-     * @return 结果字符串
-     */
-    public static String dragonflyExportSuffix(String fileType) {
-        return text("shell.dragonfly.exportSuffix", fileType);
-    }
-
-    /**
-     * 获取dragonflyFound
-     *
-     * @param count 数量
-     * @return 结果字符串
-     */
-    public static String dragonflyFound(Object count) {
-        return text("shell.dragonfly.found", count);
-    }
-
-    /**
-     * 获取dragonflyHandle键Fail
-     *
-     * @param key 键
-     * @return 结果字符串
-     */
-    public static String dragonflyHandleKeyFail(String key) {
-        return text("shell.dragonfly.handleKey.fail", key);
-    }
-
-    /**
-     * 获取dragonflyHandle键Success
-     *
-     * @param key 键
-     * @return 结果字符串
-     */
-    public static String dragonflyHandleKeySuccess(String key) {
-        return text("shell.dragonfly.handleKey.success", key);
-    }
-
-    /**
-     * 获取dragonfly键AlreadyExists
-     *
-     * @param key 键
-     * @return 结果字符串
-     */
-    public static String dragonflyKeyAlreadyExists(String key) {
-        return text("shell.alert.keyAlreadyExists", key);
-    }
-
-    /**
-     * 获取dragonflyKeysCopied
-     *
-     * @param connect 参数
-     * @param keys 参数
-     * @param sourceDb 来源数据库
-     * @param targetDb 目标数据库
-     * @return 结果字符串
-     */
-    public static String dragonflyKeysCopied(String connect, Object keys, int sourceDb, int targetDb) {
-        return text("shell.dragonfly.keysCopied", connect, keys, sourceDb, targetDb);
-    }
-
-    /**
-     * 获取dragonfly键Tip9
-     *
-     * @return 结果字符串
-     */
-    public static String dragonflyKeyTip9() {
-        return I18nResourceBundle.i18nString("shell.dragonfly.key.tip9");
-    }
-
-    /**
-     * 获取dragonfly移动键Fail
-     *
-     * @param key 键
-     * @return 结果字符串
-     */
-    public static String dragonflyMoveKeyFail(String key) {
-        return text("shell.dragonfly.moveKey.fail", key);
-    }
-
-    /**
-     * 获取dragonfly移动键Success
-     *
-     * @param key 键
-     * @return 结果字符串
-     */
-    public static String dragonflyMoveKeySuccess(String key) {
-        return text("shell.dragonfly.moveKey.success", key);
-    }
-
-    /**
-     * 获取dragonfly移动Tip1
-     *
-     * @return 结果字符串
-     */
-    public static String dragonflyMoveTip1() {
-        return I18nResourceBundle.i18nString("shell.dragonfly.move.tip1");
-    }
-
-    /**
-     * 获取dragonfly移动Tip2
-     *
-     * @return 结果字符串
-     */
-    public static String dragonflyMoveTip2() {
-        return I18nResourceBundle.i18nString("shell.dragonfly.move.tip2");
-    }
-
-    /**
-     * 获取dragonflyOpenSubscribe
-     *
-     * @return 结果字符串
-     */
-    public static String dragonflyOpenSubscribe() {
-        return text("shell.dragonfly.openSubscribe");
-    }
-
-    /**
-     * 获取dragonflyTtlTip1
-     *
-     * @return 结果字符串
-     */
-    public static String dragonflyTtlTip1() {
-        return I18nResourceBundle.i18nString("shell.dragonfly.ttl.tip1");
-    }
-
-    /**
-     * 获取dragonflyTtlUpdated
-     *
-     * @param connect 参数
-     * @param key 键
-     * @param db 数据库
-     * @param ttl 参数
-     * @return 结果字符串
-     */
-    public static String dragonflyTtlUpdated(String connect, String key, int db, Long ttl) {
-        return text("shell.dragonfly.ttlUpdated", connect, key, db, ttl);
-    }
-
-    /**
-     * 获取dragonflyUnsupported命令
-     *
-     * @param command 命令
-     * @return 结果字符串
-     */
-    public static String dragonflyUnsupportedCommand(String command) {
-        return text("shell.dragonfly.unsupportedCommand", command);
-    }
-
-
-    /**
-     * 获取国际化文本：shell.dragonfly.title.hashFieldAdd
-     *
-     * @return 文本
-     */
-    public static String shellDragonflyTitleHashFieldAdd() {
-        return I18nResourceBundle.i18nString("shell.dragonfly.title.hashFieldAdd");
-    }
-
-    /**
-     * 获取国际化文本：shell.dragonfly.title.hyLogElementsAdd
-     *
-     * @return 文本
-     */
-    public static String shellDragonflyTitleHyLogElementsAdd() {
-        return I18nResourceBundle.i18nString("shell.dragonfly.title.hyLogElementsAdd");
-    }
-
-    /**
-     * 获取国际化文本：shell.dragonfly.title.key.add
-     *
-     * @return 文本
-     */
-    public static String shellDragonflyTitleKeyAdd() {
-        return I18nResourceBundle.i18nString("shell.dragonfly.title.key.add");
-    }
-
-    /**
-     * 获取国际化文本：shell.dragonfly.title.key.batchOperation
-     *
-     * @return 文本
-     */
-    public static String shellDragonflyTitleKeyBatchOperation() {
-        return I18nResourceBundle.i18nString("shell.dragonfly.title.key.batchOperation");
-    }
-
-    /**
-     * 获取国际化文本：shell.dragonfly.title.key.ttlUpdate
-     *
-     * @return 文本
-     */
-    public static String shellDragonflyTitleKeyTtlUpdate() {
-        return I18nResourceBundle.i18nString("shell.dragonfly.title.key.ttlUpdate");
-    }
-
-    /**
-     * 获取国际化文本：shell.dragonfly.title.listRowAdd
-     *
-     * @return 文本
-     */
-    public static String shellDragonflyTitleListRowAdd() {
-        return I18nResourceBundle.i18nString("shell.dragonfly.title.listRowAdd");
-    }
-
-    /**
-     * 获取国际化文本：shell.dragonfly.title.setMemberAdd
-     *
-     * @return 文本
-     */
-    public static String shellDragonflyTitleSetMemberAdd() {
-        return I18nResourceBundle.i18nString("shell.dragonfly.title.setMemberAdd");
-    }
-
-    /**
-     * 获取国际化文本：shell.dragonfly.title.streamMessageAdd
-     *
-     * @return 文本
-     */
-    public static String shellDragonflyTitleStreamMessageAdd() {
-        return I18nResourceBundle.i18nString("shell.dragonfly.title.streamMessageAdd");
-    }
-
-    /**
-     * 获取国际化文本：shell.dragonfly.title.zSetCoordinateAdd
-     *
-     * @return 文本
-     */
-    public static String shellDragonflyTitleZSetCoordinateAdd() {
-        return I18nResourceBundle.i18nString("shell.dragonfly.title.zSetCoordinateAdd");
-    }
-
-    /**
-     * 获取国际化文本：shell.dragonfly.title.zSetMemberAdd
-     *
-     * @return 文本
-     */
-    public static String shellDragonflyTitleZSetMemberAdd() {
-        return I18nResourceBundle.i18nString("shell.dragonfly.title.zSetMemberAdd");
+    public static String shellRespTitleZSetMemberAdd() {
+        return I18nResourceBundle.i18nString("shell.resp.title.zSetMemberAdd");
     }
 
 

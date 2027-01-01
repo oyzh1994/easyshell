@@ -1,16 +1,21 @@
 package cn.oyzh.easyshell.qa.nosql;
 
+import cn.oyzh.easyshell.resp.ShellRespProtocol;
+
+import cn.oyzh.easyshell.util.resp.ShellRespCommandUtil;
+
+import cn.oyzh.easyshell.resp.ShellRespLLMTools;
+
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.dragonfly.ShellDragonflyClient;
-import cn.oyzh.easyshell.dragonfly.ShellDragonflyKeyUtil;
-import cn.oyzh.easyshell.dragonfly.ShellDragonflyLLMTools;
-import cn.oyzh.easyshell.dragonfly.key.ShellDragonflyKey;
+import cn.oyzh.easyshell.resp.ShellRespKeyUtil;
+import cn.oyzh.easyshell.resp.key.ShellRespKey;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.store.ShellConnectStore;
-import cn.oyzh.easyshell.terminal.dragonfly.DragonflyCommandDescriptor;
-import cn.oyzh.easyshell.terminal.dragonfly.DragonflyCommandRegistry;
-import cn.oyzh.easyshell.terminal.dragonfly.DragonflyHelpCommandHandler;
+import cn.oyzh.easyshell.terminal.resp.RespCommandDescriptor;
+import cn.oyzh.easyshell.terminal.resp.RespCommandRegistry;
+import cn.oyzh.easyshell.terminal.resp.RespHelpCommandHandler;
 import dev.langchain4j.agent.tool.Tool;
 import org.junit.AfterClass;
 import org.junit.Assume;
@@ -62,7 +67,7 @@ public class DragonflyUiBusinessMatrixTest {
             "i18n_ja_JP.properties", "i18n_ko_KR.properties");
 
     private static final List<String> FXML_DIRS = List.of(
-            "tabs/dragonfly", "fxml/dragonfly", "popups/dragonfly", "fxml/connect/dragonfly");
+            "tabs/resp", "fxml/resp", "fxml/connect/resp", "popups/resp");
 
     private static String host;
 
@@ -74,7 +79,7 @@ public class DragonflyUiBusinessMatrixTest {
 
     @BeforeClass
     public static void setUp() {
-        host = System.getProperty("dragonfly.host", "127.0.0.1:16381");
+        host = System.getProperty("dragonfly.host", "127.0.0.1:16384");
         user = System.getProperty("dragonfly.user", "default");
         password = System.getProperty("dragonfly.password", "123456");
         available = NoSqlSupport.reachable(host);
@@ -118,15 +123,15 @@ public class DragonflyUiBusinessMatrixTest {
 
     @Test
     public void i18nAllLocales() {
-        NoSqlSupport.checkThrows(ID, MATRIX, "i18n-all-locales", "8 语言均包含完整的 shell.dragonfly.* 键且非空", () -> {
+        NoSqlSupport.checkThrows(ID, MATRIX, "i18n-all-locales", "8 语言均包含完整的 shell.resp.* 键且非空", () -> {
             Properties en = loadProps("i18n_en.properties");
             List<String> enKeys = en.stringPropertyNames().stream()
-                    .filter(k -> k.startsWith("shell.dragonfly.")).sorted().toList();
+                    .filter(k -> k.startsWith("shell.resp.")).sorted().toList();
             assertEquals("en 应包含 150 个 dragonfly 键", 150, enKeys.size());
             for (String locale : LOCALES) {
                 Properties props = loadProps(locale);
                 List<String> keys = props.stringPropertyNames().stream()
-                        .filter(k -> k.startsWith("shell.dragonfly.")).sorted().toList();
+                        .filter(k -> k.startsWith("shell.resp.")).sorted().toList();
                 assertEquals(locale + " dragonfly 键集合应与 en 一致", enKeys, keys);
                 for (String key : keys) {
                     String value = props.getProperty(key);
@@ -228,12 +233,12 @@ public class DragonflyUiBusinessMatrixTest {
     public void llmPromptCoversTools() {
         NoSqlSupport.checkThrows(ID, MATRIX, "llm-prompt-covers-tools", "LLM 提示词中提及全部 @Tool 工具名", () -> {
             String prompt;
-            try (InputStream in = DragonflyUiBusinessMatrixTest.class.getClassLoader().getResourceAsStream("llm/dragonfly_tool.txt")) {
-                assertNotNull("缺少 llm/dragonfly_tool.txt", in);
+            try (InputStream in = DragonflyUiBusinessMatrixTest.class.getClassLoader().getResourceAsStream("llm/resp_tool.txt")) {
+                assertNotNull("缺少 llm/resp_tool.txt", in);
                 prompt = new String(in.readAllBytes(), StandardCharsets.UTF_8);
             }
             int count = 0;
-            for (Method method : ShellDragonflyLLMTools.class.getDeclaredMethods()) {
+            for (Method method : ShellRespLLMTools.class.getDeclaredMethods()) {
                 Tool tool = method.getAnnotation(Tool.class);
                 if (tool != null) {
                     count++;
@@ -254,15 +259,15 @@ public class DragonflyUiBusinessMatrixTest {
         ShellDragonflyClient client = open();
         try {
             NoSqlSupport.checkThrows(ID, MATRIX, "terminal-help-consistency", "单命令 help 输出的 usage 与真实命令注册表一致", () -> {
-                DragonflyCommandRegistry registry = DragonflyCommandRegistry.load(client);
+                RespCommandRegistry registry = RespCommandRegistry.load(client);
                 assertTrue("真实注册表应有命令", registry.commands().size() > 100);
                 assertTrue("命令列表应包含 PFMERGE", registry.commandNames().stream()
                         .anyMatch(name -> "PFMERGE".equalsIgnoreCase(name)));
-                for (DragonflyCommandDescriptor descriptor : registry.commands()) {
+                for (RespCommandDescriptor descriptor : registry.commands()) {
                     if (descriptor.usage() == null || descriptor.usage().isBlank()) {
                         continue;
                     }
-                    String single = DragonflyHelpCommandHandler.render("help " + descriptor.name(), registry, "\n");
+                    String single = RespHelpCommandHandler.render("help " + descriptor.name(), registry, "\n");
                     assertTrue("单命令帮助应以 usage 开头: " + descriptor.name() + " -> " + single,
                             single.startsWith(descriptor.usage()));
                 }
@@ -284,10 +289,10 @@ public class DragonflyUiBusinessMatrixTest {
                     "真实键 OBJECT/MEMORY 容错：idletime/encoding/refcount 降级 N/A，TTL 正常读取", () -> {
                         client.set(0, key, "v");
                         client.expire(0, key, 120, null);
-                        ShellDragonflyKey dk = new ShellDragonflyKey();
+                        ShellRespKey dk = new ShellRespKey();
                         dk.setKey(key);
                         dk.setTtl(client.ttl(0, key));
-                        ShellDragonflyKeyUtil.keyObject(dk, 0, key, client);
+                        ShellRespKeyUtil.keyObject(dk, 0, key, client);
                         assertEquals("key", key, dk.getKey());
                         assertTrue("ttl 应大于 0", dk.getTtl() != null && dk.getTtl() > 0);
                         assertEquals("idletime 应降级 N/A", "N/A", dk.objectIdletimeString());

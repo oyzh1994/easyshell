@@ -1,22 +1,20 @@
 package cn.oyzh.easyshell.ui.garnet;
 
-import cn.oyzh.easyshell.controller.connect.garnet.ShellAddGarnetConnectController;
-import cn.oyzh.easyshell.controller.connect.garnet.ShellUpdateGarnetConnectController;
+import cn.oyzh.easyshell.controller.connect.resp.ShellAddRespConnectController;
+import cn.oyzh.easyshell.controller.connect.resp.ShellUpdateRespConnectController;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.fx.ShellOsTypeComboBox;
 import cn.oyzh.easyshell.internal.ShellPrototype;
-import cn.oyzh.easyshell.tabs.redis.home.ShellRedisHomeTab;
-import cn.oyzh.easyshell.tabs.garnet.ShellGarnetTabController;
-import cn.oyzh.easyshell.tabs.garnet.home.ShellGarnetHomeTab;
-import cn.oyzh.easyshell.tabs.garnet.home.ShellGarnetHomeTabController;
-import cn.oyzh.easyshell.tabs.garnet.key.ShellGarnetKeyDataController;
-import cn.oyzh.easyshell.tabs.garnet.key.ShellGarnetKeyTabController;
-import cn.oyzh.easyshell.tabs.garnet.query.ShellGarnetQueryDataTabController;
-import cn.oyzh.easyshell.tabs.garnet.query.ShellGarnetQueryMsgTabController;
-import cn.oyzh.easyshell.tabs.garnet.query.ShellGarnetQueryTabController;
-import cn.oyzh.easyshell.tabs.garnet.server.ShellGarnetServerTabController;
-import cn.oyzh.easyshell.tabs.garnet.terminal.ShellGarnetTerminalTabController;
-import cn.oyzh.easyshell.tabs.valkey.home.ShellValkeyHomeTab;
+import cn.oyzh.easyshell.tabs.resp.home.ShellRespHomeTab;
+import cn.oyzh.easyshell.tabs.resp.ShellRespTabController;
+import cn.oyzh.easyshell.tabs.resp.home.ShellRespHomeTabController;
+import cn.oyzh.easyshell.tabs.resp.key.ShellRespKeyDataController;
+import cn.oyzh.easyshell.tabs.resp.key.ShellRespKeyTabController;
+import cn.oyzh.easyshell.tabs.resp.query.ShellRespQueryDataTabController;
+import cn.oyzh.easyshell.tabs.resp.query.ShellRespQueryMsgTabController;
+import cn.oyzh.easyshell.tabs.resp.query.ShellRespQueryTabController;
+import cn.oyzh.easyshell.tabs.resp.server.ShellRespServerTabController;
+import cn.oyzh.easyshell.tabs.resp.terminal.ShellRespTerminalTabController;
 import cn.oyzh.easyshell.garnet.ShellGarnetClient;
 import cn.oyzh.fx.plus.controls.label.FXLabel;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
@@ -73,7 +71,7 @@ import static org.junit.Assume.assumeTrue;
 public class ShellGarnetFxmlTest {
 
     private static final String[] FXML_DIRS = {
-            "/tabs/garnet", "/fxml/garnet", "/popups/garnet", "/fxml/connect/garnet"
+            "/tabs/resp", "/fxml/resp", "/popups/resp", "/fxml/connect/resp"
     };
 
     // TODO(reflect): QA 测试需校验 FXMLLoader 私有 @FXML 字段注入与首页私有 controller 方法状态，
@@ -150,11 +148,11 @@ public class ShellGarnetFxmlTest {
      */
     @Test
     public void connectFormsLoad() throws Throwable {
-        verify("/fxml/connect/garnet/shellAddGarnetConnect.fxml", ShellAddGarnetConnectController.class,
+        verify("/fxml/connect/resp/shellAddRespConnect.fxml", ShellAddRespConnectController.class,
                 "tabPane", "name", "hostIp", "hostPort", "userName", "password", "readonlyMode", "osType",
                 "executeTimOut", "connectTimeOut", "remark", "sslTab", "enableSSL", "sslClientKey",
                 "sslClientCrt", "sslClientPwd", "sslCaCrt", "proxyTab", "proxyPane", "jumpPane");
-        verify("/fxml/connect/garnet/shellUpdateGarnetConnect.fxml", ShellUpdateGarnetConnectController.class,
+        verify("/fxml/connect/resp/shellUpdateRespConnect.fxml", ShellUpdateRespConnectController.class,
                 "tabPane", "name", "hostIp", "hostPort", "userName", "password", "readonlyMode", "osType",
                 "executeTimOut", "connectTimeOut", "remark", "sslTab", "enableSSL", "sslClientKey",
                 "sslClientCrt", "sslClientPwd", "sslCaCrt", "proxyTab", "proxyPane", "jumpPane");
@@ -167,7 +165,7 @@ public class ShellGarnetFxmlTest {
      */
     @Test
     public void mainTabLoads() throws Throwable {
-        verify("/tabs/garnet/shellGarnetTab.fxml", ShellGarnetTabController.class,
+        verify("/tabs/resp/shellRespTab.fxml", ShellRespTabController.class,
                 "root", "filterType", "filterKW", "treeView", "tabPane");
     }
 
@@ -178,7 +176,7 @@ public class ShellGarnetFxmlTest {
      */
     @Test
     public void homeTabLoads() throws Throwable {
-        verify("/tabs/garnet/home/shellGarnetHomeTab.fxml", ShellGarnetHomeTabController.class,
+        verify("/tabs/resp/home/shellRespHomeTab.fxml", ShellRespHomeTabController.class,
                 "version", "mode", "role", "databases", "keyCount", "usedMemory", "clients", "uptime", "commands");
     }
 
@@ -189,14 +187,14 @@ public class ShellGarnetFxmlTest {
      */
     @Test
     public void serverTabsLoad() throws Throwable {
-        verify("/tabs/garnet/server/shellGarnetServerTab.fxml", ShellGarnetServerTabController.class,
+        verify("/tabs/resp/server/shellRespServerTab.fxml", ShellRespServerTabController.class,
                 "propTable", "tabPane", "aggregationController", "serverInfoController", "slowlogController",
                 "clientInfoController", "pubsubController", "pubsub", "slowlog", "clientInfo");
-        verify("/tabs/garnet/server/shellGarnetAggregationTab.fxml", "clientChart", "memoryChart", "commandChart", "networkChart");
-        verify("/tabs/garnet/server/shellGarnetServerInfoTab.fxml", "tabPane");
-        verify("/tabs/garnet/server/shellGarnetSlowlogTab.fxml", "listTable");
-        verify("/tabs/garnet/server/shellGarnetClientInfoTab.fxml", "listTable");
-        verify("/tabs/garnet/server/shellGarnetPubsubTab.fxml", "listTable");
+        verify("/tabs/resp/server/shellRespAggregationTab.fxml", "clientChart", "memoryChart", "commandChart", "networkChart");
+        verify("/tabs/resp/server/shellRespServerInfoTab.fxml", "tabPane");
+        verify("/tabs/resp/server/shellRespSlowlogTab.fxml", "listTable");
+        verify("/tabs/resp/server/shellRespClientInfoTab.fxml", "listTable");
+        verify("/tabs/resp/server/shellRespPubsubTab.fxml", "listTable");
     }
 
     /**
@@ -206,21 +204,21 @@ public class ShellGarnetFxmlTest {
      */
     @Test
     public void keyTabsLoad() throws Throwable {
-        verify("/tabs/garnet/key/shellGarnetKeyTab.fxml", ShellGarnetKeyTabController.class,
+        verify("/tabs/resp/key/shellRespKeyTab.fxml", ShellRespKeyTabController.class,
                 "keyDataController", "keyHexController", "keyInfoController");
-        verify("/tabs/garnet/key/shellGarnetKeyDataTab.fxml", ShellGarnetKeyDataController.class,
+        verify("/tabs/resp/key/shellRespKeyDataTab.fxml", ShellRespKeyDataController.class,
                 "dataRoot", "jsonKeyController", "stringKeyController", "hylogKeyController", "listKeyController",
                 "hashKeyController", "setKeyController", "zsetKeyController", "streamKeyController",
                 "coordinateKeyController", "keyExtraController");
-        verify("/tabs/garnet/key/shellGarnetStringKey.fxml", "format", "saveNodeData", "dataUndo", "dataRedo",
+        verify("/tabs/resp/key/shellRespStringKey.fxml", "format", "saveNodeData", "dataUndo", "dataRedo",
                 "binary", "filter", "nodeData");
-        verify("/tabs/garnet/key/shellGarnetHashKey.fxml", "filter", "listTable", "hashField", "nodeData");
-        verify("/tabs/garnet/key/shellGarnetListKey.fxml", "filter", "listTable", "nodeData");
-        verify("/tabs/garnet/key/shellGarnetSetKey.fxml", "filter", "listTable", "nodeData");
-        verify("/tabs/garnet/key/shellGarnetZSetKey.fxml", "reverseView", "filter", "listTable", "scoreVal", "nodeData");
-        verify("/tabs/garnet/key/shellGarnetKeyExtra.fxml", "ttl", "memoryUsage", "loadTime");
-        verify("/tabs/garnet/key/shellGarnetKeyHexTab.fxml", "hexRoot", "hexView", "statusLabel");
-        verify("/tabs/garnet/key/shellGarnetKeyInfoTab.fxml", "infoRoot", "objectEncoding", "objectIdletime", "objectRefcount");
+        verify("/tabs/resp/key/shellRespHashKey.fxml", "filter", "listTable", "hashField", "nodeData");
+        verify("/tabs/resp/key/shellRespListKey.fxml", "filter", "listTable", "nodeData");
+        verify("/tabs/resp/key/shellRespSetKey.fxml", "filter", "listTable", "nodeData");
+        verify("/tabs/resp/key/shellRespZSetKey.fxml", "reverseView", "filter", "listTable", "scoreVal", "nodeData");
+        verify("/tabs/resp/key/shellRespKeyExtra.fxml", "ttl", "memoryUsage", "loadTime");
+        verify("/tabs/resp/key/shellRespKeyHexTab.fxml", "hexRoot", "hexView", "statusLabel");
+        verify("/tabs/resp/key/shellRespKeyInfoTab.fxml", "infoRoot", "objectEncoding", "objectIdletime", "objectRefcount");
     }
 
     /**
@@ -230,10 +228,10 @@ public class ShellGarnetFxmlTest {
      */
     @Test
     public void queryTabsLoad() throws Throwable {
-        verify("/tabs/garnet/query/shellGarnetQueryTab.fxml", ShellGarnetQueryTabController.class,
+        verify("/tabs/resp/query/shellRespQueryTab.fxml", ShellRespQueryTabController.class,
                 "splitPane", "content", "resultTabPane");
-        verify("/tabs/garnet/query/shellGarnetQueryDataTab.fxml", ShellGarnetQueryDataTabController.class, "dataTable");
-        verify("/tabs/garnet/query/shellGarnetQueryMsgTab.fxml", ShellGarnetQueryMsgTabController.class, "msg");
+        verify("/tabs/resp/query/shellRespQueryDataTab.fxml", ShellRespQueryDataTabController.class, "dataTable");
+        verify("/tabs/resp/query/shellRespQueryMsgTab.fxml", ShellRespQueryMsgTabController.class, "msg");
     }
 
     /**
@@ -243,7 +241,7 @@ public class ShellGarnetFxmlTest {
      */
     @Test
     public void terminalTabLoads() throws Throwable {
-        verify("/tabs/garnet/terminal/shellGarnetTerminalTab.fxml", ShellGarnetTerminalTabController.class, "terminal");
+        verify("/tabs/resp/terminal/shellRespTerminalTab.fxml", ShellRespTerminalTabController.class, "terminal");
     }
 
     /**
@@ -253,13 +251,13 @@ public class ShellGarnetFxmlTest {
      */
     @Test
     public void dialogFormsLoad() throws Throwable {
-        verify("/fxml/garnet/key/shellGarnetKeyTTL.fxml", "ttl", "expirePreview");
-        verify("/fxml/garnet/key/shellGarnetKeyAdd.fxml", "root", "type", "key", "ttlValue", "hashBox", "setBox",
+        verify("/fxml/resp/key/shellRespKeyTTL.fxml", "ttl", "expirePreview");
+        verify("/fxml/resp/key/shellRespKeyAdd.fxml", "root", "type", "key", "ttlValue", "hashBox", "setBox",
                 "listBox", "zSetBox");
-        verify("/fxml/garnet/key/shellGarnetKeyMove.fxml", "key", "targetDB", "retainTTL", "submit");
-        verify("/fxml/garnet/key/shellGarnetKeyCopy.fxml", "key", "targetDB", "replace", "submit");
-        verify("/popups/garnet/shellGarnetKeyFilterPopup.fxml", "keyFilter");
-        verify("/popups/garnet/shellGarnetPageSettingPopup.fxml", "limit");
+        verify("/fxml/resp/key/shellRespKeyMove.fxml", "key", "targetDB", "retainTTL", "submit");
+        verify("/fxml/resp/key/shellRespKeyCopy.fxml", "key", "targetDB", "replace", "submit");
+        verify("/popups/resp/shellRespKeyFilterPopup.fxml", "keyFilter");
+        verify("/popups/resp/shellRespPageSettingPopup.fxml", "limit");
     }
 
     /**
@@ -320,12 +318,12 @@ public class ShellGarnetFxmlTest {
      */
     @Test
     public void protocolGlyphsUseFxPlus() throws Throwable {
-        for (String resource : new String[]{"/fxml/redis/data/shellRedisDataTransport.fxml",
-                "/fxml/garnet/data/shellGarnetDataTransport.fxml",
-                "/fxml/valkey/data/shellValkeyDataTransport.fxml"}) {
+        for (String resource : new String[]{"/fxml/resp/data/shellRespDataTransport.fxml",
+                "/fxml/resp/data/shellRespDataTransport.fxml",
+                "/fxml/resp/data/shellRespDataTransport.fxml"}) {
             String content = Files.readString(Paths.get(ShellGarnetFxmlTest.class.getResource(resource).toURI()),
                     StandardCharsets.UTF_8);
-            String protocol = resource.contains("/redis/") ? "Redis" : resource.contains("/garnet/") ? "Garnet" : "Valkey";
+            String protocol = resource.contains("/resp/") ? "Redis" : resource.contains("/resp/") ? "Garnet" : "Valkey";
             assertTrue(resource + " 应使用 fx-plus protol." + protocol + "SVGGlyph",
                     content.contains("<?import cn.oyzh.fx.plus.gui.svg.glyph.protol." + protocol + "SVGGlyph?>"));
             assertFalse(resource + " 不应引用本地 glyph." + protocol + "SVGGlyph",
@@ -341,13 +339,13 @@ public class ShellGarnetFxmlTest {
         CountDownLatch latch = new CountDownLatch(1);
         Platform.runLater(() -> {
             try {
-                ShellRedisHomeTab redisTab = new ShellRedisHomeTab();
+                ShellRespHomeTab redisTab = new ShellRespHomeTab(ShellPrototype.REDIS);
                 redisTab.flushGraphic();
                 redisTabGlyph.set(redisTab.getGraphic());
-                ShellGarnetHomeTab garnetTab = new ShellGarnetHomeTab();
+                ShellRespHomeTab garnetTab = new ShellRespHomeTab(ShellPrototype.GARNET);
                 garnetTab.flushGraphic();
                 garnetTabGlyph.set(garnetTab.getGraphic());
-                ShellValkeyHomeTab valkeyTab = new ShellValkeyHomeTab();
+                ShellRespHomeTab valkeyTab = new ShellRespHomeTab(ShellPrototype.VALKEY);
                 valkeyTab.flushGraphic();
                 valkeyTabGlyph.set(valkeyTab.getGraphic());
                 redisFactoryGlyph.set(ShellOsTypeComboBox.getGlyph(ShellPrototype.REDIS));
@@ -449,8 +447,8 @@ public class ShellGarnetFxmlTest {
         ShellGarnetClient client = new ShellGarnetClient(connect);
         client.startDatabase(0);
         try {
-            FXMLResult result = loadFxml("/tabs/garnet/home/shellGarnetHomeTab.fxml");
-            ShellGarnetHomeTabController controller = (ShellGarnetHomeTabController) result.getController();
+            FXMLResult result = loadFxml("/tabs/resp/home/shellRespHomeTab.fxml");
+            ShellRespHomeTabController controller = (ShellRespHomeTabController) result.getController();
             AtomicReference<Throwable> error = new AtomicReference<>();
             AtomicReference<String> version = new AtomicReference<>();
             AtomicReference<String> mode = new AtomicReference<>();
@@ -459,11 +457,11 @@ public class ShellGarnetFxmlTest {
             CountDownLatch latch = new CountDownLatch(1);
             Platform.runLater(() -> {
                 try {
-                    Field clientField = findField(ShellGarnetHomeTabController.class, "client");
+                    Field clientField = findField(ShellRespHomeTabController.class, "client");
                     assertNotNull(clientField);
                     clientField.setAccessible(true);
                     clientField.set(controller, client);
-                    Method initInfo = ShellGarnetHomeTabController.class.getDeclaredMethod("initInfo");
+                    Method initInfo = ShellRespHomeTabController.class.getDeclaredMethod("initInfo");
                     initInfo.setAccessible(true);
                     initInfo.invoke(controller);
                     version.set(((FXLabel) getField(controller, "version")).getText());

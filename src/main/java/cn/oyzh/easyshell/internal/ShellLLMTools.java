@@ -17,7 +17,7 @@ import cn.oyzh.easyshell.domain.ShellKey;
 import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.domain.ShellSetting;
 import cn.oyzh.easyshell.domain.ShellSnippet;
-import cn.oyzh.easyshell.domain.redis.ShellRedisCollect;
+import cn.oyzh.easyshell.domain.resp.ShellRespCollect;
 import cn.oyzh.easyshell.domain.zk.ShellZKCollect;
 import cn.oyzh.easyshell.event.ShellEventUtil;
 import cn.oyzh.easyshell.llm.LLMExecutionMode;
@@ -66,7 +66,7 @@ import cn.oyzh.easyshell.store.ShellTunnelingConfigStore;
 import cn.oyzh.easyshell.store.ShellX11ConfigStore;
 import cn.oyzh.easyshell.store.llm.LLMProviderStore;
 import cn.oyzh.easyshell.store.llm.LLMSessionStore;
-import cn.oyzh.easyshell.store.redis.RedisCollectStore;
+import cn.oyzh.easyshell.store.resp.RespCollectStore;
 import cn.oyzh.easyshell.store.zk.ShellZKAuthStore;
 import cn.oyzh.easyshell.store.zk.ShellZKCollectStore;
 import cn.oyzh.easyshell.store.zk.ShellZKSASLConfigStore;
@@ -283,7 +283,7 @@ public class ShellLLMTools implements LLMTools {
         this.appendCount(result, "jumpConfigs", () -> ShellJumpConfigStore.INSTANCE.selectList().size());
         this.appendCount(result, "proxyConfigs", () -> ShellProxyConfigStore.INSTANCE.selectList().size());
         this.appendCount(result, "fileFavorites", () -> ShellFileCollectStore.INSTANCE.selectList().size());
-        this.appendCount(result, "redisFavorites", () -> RedisCollectStore.INSTANCE.selectList().size());
+        this.appendCount(result, "redisFavorites", () -> RespCollectStore.INSTANCE.selectList().size());
         this.appendCount(result, "zkFavorites", () -> ShellZKCollectStore.INSTANCE.selectList().size());
         this.appendCount(result, "zkSaslConfigs", () -> ShellZKSASLConfigStore.INSTANCE.selectList().size());
         this.appendCount(result, "terminalHistory", () -> ShellTerminalHistoryStore.INSTANCE.selectList().size());
@@ -609,9 +609,9 @@ public class ShellLLMTools implements LLMTools {
             @P(name = "maxResults", value = "Maximum results, default 200 and capped at 1000") int maxResults) {
         try {
             Map<String, String> connectionNames = this.connectionNames();
-            List<ShellRedisCollect> favorites = new ArrayList<>(RedisCollectStore.INSTANCE.selectList());
+            List<ShellRespCollect> favorites = new ArrayList<>(RespCollectStore.INSTANCE.selectList());
             String query = filter == null ? "" : filter.trim().toLowerCase(Locale.ROOT);
-            List<ShellRedisCollect> matched = favorites.stream()
+            List<ShellRespCollect> matched = favorites.stream()
                     .filter(favorite -> query.isBlank()
                             || this.value(favorite.getKey()).toLowerCase(Locale.ROOT).contains(query)
                             || this.value(connectionNames.get(favorite.getIid())).toLowerCase(Locale.ROOT).contains(query))
@@ -622,7 +622,7 @@ public class ShellLLMTools implements LLMTools {
             result.append("count: ").append(matched.size()).append('\n');
             result.append("shown: ").append(shown).append('\n');
             for (int index = 0; index < shown; index++) {
-                ShellRedisCollect favorite = matched.get(index);
+                ShellRespCollect favorite = matched.get(index);
                 result.append("id: ").append(this.value(favorite.getUid()))
                         .append(" | connectionId: ").append(this.value(favorite.getIid()))
                         .append(" | connection: ").append(this.value(connectionNames.get(favorite.getIid())))

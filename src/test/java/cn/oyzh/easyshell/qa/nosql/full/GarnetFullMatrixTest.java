@@ -1,25 +1,27 @@
 package cn.oyzh.easyshell.qa.nosql.full;
 
+import cn.oyzh.easyshell.resp.ShellRespScanResult;
+
+import cn.oyzh.easyshell.resp.ShellRespScanParams;
+
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.garnet.ShellGarnetClient;
 import cn.oyzh.easyshell.util.garnet.ShellGarnetVersionUtil;
-import cn.oyzh.easyshell.terminal.garnet.GarnetTerminalPane;
+import cn.oyzh.easyshell.terminal.resp.RespTerminalPane;
 import cn.oyzh.fx.terminal.execute.TerminalExecuteResult;
 import org.junit.AfterClass;
 import org.junit.Assume;
 import org.junit.BeforeClass;
 import org.junit.Test;
-import redis.clients.jedis.params.ScanParams;
-import redis.clients.jedis.resps.ScanResult;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import cn.oyzh.easyshell.query.garnet.ShellGarnetQueryParam;
-import cn.oyzh.easyshell.query.garnet.ShellGarnetQueryResult;
+import cn.oyzh.easyshell.query.resp.ShellRespQueryParam;
+import cn.oyzh.easyshell.query.resp.ShellRespQueryResult;
 
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.runOnFx;
 import static cn.oyzh.easyshell.qa.nosql.full.NoSqlFullSupport.*;
@@ -89,7 +91,7 @@ public class GarnetFullMatrixTest {
         String k = key("term");
         try {
             String out = eval(() -> {
-                GarnetTerminalPane pane = new GarnetTerminalPane();
+                RespTerminalPane pane = new RespTerminalPane();
                 pane.init(client, 0);
                 evalCmd(pane, "SET " + k + " term-value");
                 return pane.eval("GET " + k);
@@ -108,7 +110,7 @@ public class GarnetFullMatrixTest {
         ShellGarnetClient client = open();
         try {
             String out = eval(() -> {
-                GarnetTerminalPane pane = new GarnetTerminalPane();
+                RespTerminalPane pane = new RespTerminalPane();
                 pane.init(client, 0);
                 return pane.eval("PING");
             });
@@ -124,7 +126,7 @@ public class GarnetFullMatrixTest {
         if (!available) return;
         ShellGarnetClient client = open();
         try {
-            String name = runOnFx(() -> new GarnetTerminalPane().terminalName());
+            String name = runOnFx(() -> new RespTerminalPane().terminalName());
             check(GARNET, MATRIX, "terminal.pane-name", "终端面板可构造且有名称",
                     () -> org.junit.Assert.assertTrue("终端名不应为空", name != null && !name.isBlank()));
         } finally {
@@ -132,7 +134,7 @@ public class GarnetFullMatrixTest {
         }
     }
 
-    private static TerminalExecuteResult evalCmd(GarnetTerminalPane pane, String cmd) {
+    private static TerminalExecuteResult evalCmd(RespTerminalPane pane, String cmd) {
         TerminalExecuteResult r = pane.eval(cmd);
         if (r == null || r.getException() != null) {
             throw new AssertionError("终端命令失败: " + cmd, r == null ? null : r.getException());
@@ -338,14 +340,14 @@ public class GarnetFullMatrixTest {
         String k = key("q");
         try {
             check(GARNET, MATRIX, "query.get-set", "query() 执行 SET/GET 并回读结果", () -> {
-                ShellGarnetQueryParam set = new ShellGarnetQueryParam();
+                ShellRespQueryParam set = new ShellRespQueryParam();
                 set.setDbIndex(0);
                 set.setContent("SET " + k + " query-value");
                 org.junit.Assert.assertTrue("SET 查询应成功", client.query(set).isSuccess());
-                ShellGarnetQueryParam get = new ShellGarnetQueryParam();
+                ShellRespQueryParam get = new ShellRespQueryParam();
                 get.setDbIndex(0);
                 get.setContent("GET " + k);
-                ShellGarnetQueryResult r = client.query(get);
+                ShellRespQueryResult r = client.query(get);
                 org.junit.Assert.assertTrue("GET 查询应成功", r.isSuccess());
                 String val = r.getResult() instanceof byte[] bytes ? new String(bytes, java.nio.charset.StandardCharsets.UTF_8) : str(r.getResult());
                 org.junit.Assert.assertTrue("结果应为 query-value: " + val, val.contains("query-value"));
@@ -366,12 +368,12 @@ public class GarnetFullMatrixTest {
         String lk = key("ql");
         try {
             check(GARNET, MATRIX, "query.hash-list", "query() 执行 HSET/HGETALL/RPUSH/LRANGE", () -> {
-                ShellGarnetQueryParam hset = new ShellGarnetQueryParam();
+                ShellRespQueryParam hset = new ShellRespQueryParam();
                 hset.setDbIndex(0);
                 hset.setContent("HSET " + k + " f v");
                 org.junit.Assert.assertTrue("HSET 查询应成功", client.query(hset).isSuccess());
                 eq("v", client.hget(0, k, "f"), "query 写入后 hget 回读");
-                ShellGarnetQueryParam rpush = new ShellGarnetQueryParam();
+                ShellRespQueryParam rpush = new ShellRespQueryParam();
                 rpush.setDbIndex(0);
                 rpush.setContent("RPUSH " + lk + " a b");
                 org.junit.Assert.assertTrue("RPUSH 查询应成功", client.query(rpush).isSuccess());
@@ -389,10 +391,10 @@ public class GarnetFullMatrixTest {
         ShellGarnetClient client = open();
         try {
             check(GARNET, MATRIX, "query.malformed", "非法命令 query 返回 success=false 且 message 非空", () -> {
-                ShellGarnetQueryParam p = new ShellGarnetQueryParam();
+                ShellRespQueryParam p = new ShellRespQueryParam();
                 p.setDbIndex(0);
                 p.setContent("DEFINITELY_NOT_A_GARNET_COMMAND arg");
-                ShellGarnetQueryResult r = client.query(p);
+                ShellRespQueryResult r = client.query(p);
                 org.junit.Assert.assertFalse("非法命令应失败", r.isSuccess());
                 org.junit.Assert.assertTrue("失败应带消息", r.getMessage() != null && !r.getMessage().isBlank());
             });
@@ -414,7 +416,7 @@ public class GarnetFullMatrixTest {
                 org.junit.Assert.assertTrue("info 非空", client.info("server") != null);
                 org.junit.Assert.assertTrue("role 非空", client.role() != null && !client.role().isEmpty());
                 eq("master", String.valueOf(client.role().getFirst()), "ROLE 不支持时回退 INFO replication 的 master");
-                String garnetVersion = client.infoProp().getGarnetVersion();
+                String garnetVersion = client.infoProp().getDisplayVersion();
                 org.junit.Assert.assertTrue("Garnet 版本应非空", garnetVersion != null && !garnetVersion.isBlank());
                 org.junit.Assert.assertFalse("版本不应含 rocksdb 后缀", garnetVersion.contains("rocksdb"));
                 org.junit.Assert.assertEquals("兼容协议版本应取 redis_version", "7.4.3", client.getServerVersion());
@@ -455,7 +457,7 @@ public class GarnetFullMatrixTest {
                 Set<String> found = new java.util.HashSet<>();
                 String cursor = "0";
                 do {
-                    ScanResult<String> page = client.scan(0, cursor, new ScanParams().match(prefix + "*").count(5));
+                    ShellRespScanResult<String> page = client.scan(0, cursor, new ShellRespScanParams().match(prefix + "*").count(5));
                     found.addAll(page.getResult());
                     cursor = page.getCursor();
                 } while (!"0".equals(cursor));
@@ -543,10 +545,10 @@ public class GarnetFullMatrixTest {
                         client.memoryUsage(0, k) != null && client.memoryUsage(0, k) > 0);
                 org.junit.Assert.assertEquals("PFADD 应成功", 1L, client.pfadd(0, hll, "a", "b"));
                 eq(2L, client.pfcount(0, hll), "PFCOUNT 应返回 2");
-                ShellGarnetQueryParam eval = new ShellGarnetQueryParam();
+                ShellRespQueryParam eval = new ShellRespQueryParam();
                 eval.setDbIndex(0);
                 eval.setContent("EVAL \"return redis.call('GET', KEYS[1])\" 1 " + k);
-                ShellGarnetQueryResult r = client.query(eval);
+                ShellRespQueryResult r = client.query(eval);
                 org.junit.Assert.assertTrue("EVAL 应成功: " + r.getMessage(), r.isSuccess());
                 Object val = r.getResult();
                 String text = val instanceof byte[] bytes ? new String(bytes, StandardCharsets.UTF_8) : String.valueOf(val);

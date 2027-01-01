@@ -1,9 +1,15 @@
 package cn.oyzh.easyshell.data.redis.handler;
 
+import cn.oyzh.easyshell.data.resp.handler.ShellRespDataTransportHandler;
+
+import cn.oyzh.easyshell.data.resp.handler.ShellRespDataExportHandler;
+
+import cn.oyzh.easyshell.data.resp.handler.ShellRespDataImportHandler;
+
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.redis.ShellRedisClientV2;
-import cn.oyzh.easyshell.redis.ShellRedisKeyUtil;
-import cn.oyzh.easyshell.redis.key.ShellRedisKey;
+import cn.oyzh.easyshell.resp.ShellRespKeyUtil;
+import cn.oyzh.easyshell.resp.key.ShellRespKey;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
@@ -203,8 +209,8 @@ public class ShellRedisDataLiveTest {
      * @return 结果字符串
      */
     private String snapshot(int db, String key) {
-        ShellRedisKey redisKey = ShellRedisKeyUtil.getKey(db, key, false, true, true, this.client);
-        return redisKey == null ? null : redisKey.typeName() + "|" + ShellRedisKeyUtil.serializeNode(redisKey);
+        ShellRespKey redisKey = ShellRespKeyUtil.getKey(db, key, false, true, true, this.client);
+        return redisKey == null ? null : redisKey.typeName() + "|" + ShellRespKeyUtil.serializeNode(redisKey);
     }
 
     /**
@@ -227,7 +233,7 @@ public class ShellRedisDataLiveTest {
         String extension = "excel".equals(fileType) ? "xlsx" : fileType;
         File file = this.tempDir.resolve("roundtrip-" + fileType + "-" + charsetName + "." + extension).toFile();
 
-        ShellRedisDataExportHandler export = new ShellRedisDataExportHandler();
+        ShellRespDataExportHandler export = new ShellRespDataExportHandler();
         export.setClient(this.client);
         export.setDatabase(SRC_DB);
         export.setPattern(this.prefix + "*");
@@ -243,7 +249,7 @@ public class ShellRedisDataLiveTest {
 
         this.cleanKeys();
 
-        ShellRedisDataImportHandler handler = new ShellRedisDataImportHandler();
+        ShellRespDataImportHandler handler = new ShellRespDataImportHandler();
         handler.setClient(this.client);
         handler.setFileType(fileType);
         handler.charset(charsetName);
@@ -274,7 +280,7 @@ public class ShellRedisDataLiveTest {
         this.client.set(SRC_DB, key.getBytes(UTF8), raw);
 
         File file = this.tempDir.resolve("binary.xml").toFile();
-        ShellRedisDataExportHandler export = new ShellRedisDataExportHandler();
+        ShellRespDataExportHandler export = new ShellRespDataExportHandler();
         export.setClient(this.client);
         export.setDatabase(SRC_DB);
         export.setPattern(key);
@@ -296,7 +302,7 @@ public class ShellRedisDataLiveTest {
         assertTrue("二进制值应编码为 0x'hex'", text.toLowerCase(Locale.ROOT).contains("0x'000102ff800a0d0900'"));
 
         this.client.del(SRC_DB, key);
-        ShellRedisDataImportHandler handler = new ShellRedisDataImportHandler();
+        ShellRespDataImportHandler handler = new ShellRespDataImportHandler();
         handler.setClient(this.client);
         handler.setFileType("xml");
         handler.charset(UTF8.name());
@@ -383,7 +389,7 @@ public class ShellRedisDataLiveTest {
             workbook.write(out);
         }
 
-        ShellRedisDataImportHandler handler = new ShellRedisDataImportHandler();
+        ShellRespDataImportHandler handler = new ShellRespDataImportHandler();
         handler.setClient(this.client);
         handler.setFileType("excel");
         handler.charset(UTF8.name());
@@ -410,7 +416,7 @@ public class ShellRedisDataLiveTest {
                 "[{\"key\":\"" + key + "\",\"value\":\"new\",\"dbIndex\":" + SRC_DB + ",\"type\":\"string\"}]"
         ), UTF8);
 
-        ShellRedisDataImportHandler handler = new ShellRedisDataImportHandler();
+        ShellRespDataImportHandler handler = new ShellRespDataImportHandler();
         handler.setClient(this.client);
         handler.setFileType("json");
         handler.charset(UTF8.name());
@@ -437,7 +443,7 @@ public class ShellRedisDataLiveTest {
         ), UTF8);
 
         int[] processed = {0};
-        ShellRedisDataImportHandler handler = new ShellRedisDataImportHandler();
+        ShellRespDataImportHandler handler = new ShellRespDataImportHandler();
         handler.setClient(this.client);
         handler.setFileType("json");
         handler.charset(UTF8.name());
@@ -462,7 +468,7 @@ public class ShellRedisDataLiveTest {
         for (int i = 0; i < 30; i++) {
             this.client.set(SRC_DB, this.k("n" + i), "v" + i);
         }
-        ShellRedisDataExportHandler handler = new ShellRedisDataExportHandler();
+        ShellRespDataExportHandler handler = new ShellRespDataExportHandler();
         handler.setClient(this.client);
         handler.setDatabase(SRC_DB);
         handler.setPattern(this.prefix + "*");
@@ -471,8 +477,10 @@ public class ShellRedisDataLiveTest {
         handler.charset(UTF8.name());
         handler.setBatchSize(1);
         handler.filePath(this.tempDir.resolve("interrupt.json").toString());
-        handler.setProcessedHandler(count -> {
-            if (count > 0) {
+        // 处理数回调在 fx-db 中经 FXUtil.runLater 异步派发，无头单测下不可靠；
+        // 改用同步的 messageHandler，在首批写入后立刻发出中断，验证遍历会终止。
+        handler.setMessageHandler(message -> {
+            if (message != null && message.startsWith("export key[") && message.endsWith("] success")) {
                 handler.interrupt();
             }
         });
@@ -507,7 +515,7 @@ public class ShellRedisDataLiveTest {
             before.put(suffix, this.snapshot(SRC_DB, this.k(suffix)));
         }
 
-        ShellRedisDataTransportHandler handler = new ShellRedisDataTransportHandler();
+        ShellRespDataTransportHandler handler = new ShellRespDataTransportHandler();
         handler.setSourceClient(this.client);
         handler.setTargetClient(this.client);
         handler.setSourceDatabase(SRC_DB);
@@ -537,7 +545,7 @@ public class ShellRedisDataLiveTest {
         this.client.set(SRC_DB, key, "new");
         this.client.set(DST_DB, key, "old");
 
-        ShellRedisDataTransportHandler skip = new ShellRedisDataTransportHandler();
+        ShellRespDataTransportHandler skip = new ShellRespDataTransportHandler();
         skip.setSourceClient(this.client);
         skip.setTargetClient(this.client);
         skip.setSourceDatabase(SRC_DB);
@@ -548,7 +556,7 @@ public class ShellRedisDataLiveTest {
         skip.doAction();
         assertEquals("跳过策略不应覆盖目标键", "old", this.client.get(DST_DB, key));
 
-        ShellRedisDataTransportHandler update = new ShellRedisDataTransportHandler();
+        ShellRespDataTransportHandler update = new ShellRespDataTransportHandler();
         update.setSourceClient(this.client);
         update.setTargetClient(this.client);
         update.setSourceDatabase(SRC_DB);
@@ -570,7 +578,7 @@ public class ShellRedisDataLiveTest {
         this.client.set(SRC_DB, this.k("only-string"), "s");
         this.client.lpush(SRC_DB, this.k("only-list"), "l");
 
-        ShellRedisDataTransportHandler handler = new ShellRedisDataTransportHandler();
+        ShellRespDataTransportHandler handler = new ShellRespDataTransportHandler();
         handler.setSourceClient(this.client);
         handler.setTargetClient(this.client);
         handler.setSourceDatabase(SRC_DB);

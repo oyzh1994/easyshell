@@ -139,7 +139,7 @@ public class ShellEventArchitectureTest {
     /**
      * 事件工具类只剩 db 一套
      * <p>
-     * 方言事件工具类的方法应全部归档；非 JDBC 存储（mongo/redis/valkey/zk）不在此契约内。
+     * 方言事件工具类的方法应全部归档；非 JDBC 存储（mongo/resp/resp/zk）不在此契约内。
      *
      * @throws Exception 异常
      */

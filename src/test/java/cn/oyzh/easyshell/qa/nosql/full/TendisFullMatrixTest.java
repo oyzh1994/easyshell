@@ -1,25 +1,27 @@
 package cn.oyzh.easyshell.qa.nosql.full;
 
+import cn.oyzh.easyshell.resp.ShellRespScanResult;
+
+import cn.oyzh.easyshell.resp.ShellRespScanParams;
+
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.tendis.ShellTendisClient;
 import cn.oyzh.easyshell.util.tendis.ShellTendisVersionUtil;
-import cn.oyzh.easyshell.terminal.tendis.TendisTerminalPane;
+import cn.oyzh.easyshell.terminal.resp.RespTerminalPane;
 import cn.oyzh.fx.terminal.execute.TerminalExecuteResult;
 import org.junit.AfterClass;
 import org.junit.Assume;
 import org.junit.BeforeClass;
 import org.junit.Test;
-import redis.clients.jedis.params.ScanParams;
-import redis.clients.jedis.resps.ScanResult;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import cn.oyzh.easyshell.query.tendis.ShellTendisQueryParam;
-import cn.oyzh.easyshell.query.tendis.ShellTendisQueryResult;
+import cn.oyzh.easyshell.query.resp.ShellRespQueryParam;
+import cn.oyzh.easyshell.query.resp.ShellRespQueryResult;
 
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.runOnFx;
 import static cn.oyzh.easyshell.qa.nosql.full.NoSqlFullSupport.*;
@@ -89,7 +91,7 @@ public class TendisFullMatrixTest {
         String k = key("term");
         try {
             String out = eval(() -> {
-                TendisTerminalPane pane = new TendisTerminalPane();
+                RespTerminalPane pane = new RespTerminalPane();
                 pane.init(client, 0);
                 evalCmd(pane, "SET " + k + " term-value");
                 return pane.eval("GET " + k);
@@ -108,7 +110,7 @@ public class TendisFullMatrixTest {
         ShellTendisClient client = open();
         try {
             String out = eval(() -> {
-                TendisTerminalPane pane = new TendisTerminalPane();
+                RespTerminalPane pane = new RespTerminalPane();
                 pane.init(client, 0);
                 return pane.eval("PING");
             });
@@ -124,7 +126,7 @@ public class TendisFullMatrixTest {
         if (!available) return;
         ShellTendisClient client = open();
         try {
-            String name = runOnFx(() -> new TendisTerminalPane().terminalName());
+            String name = runOnFx(() -> new RespTerminalPane().terminalName());
             check(TENDIS, MATRIX, "terminal.pane-name", "终端面板可构造且有名称",
                     () -> org.junit.Assert.assertTrue("终端名不应为空", name != null && !name.isBlank()));
         } finally {
@@ -132,7 +134,7 @@ public class TendisFullMatrixTest {
         }
     }
 
-    private static TerminalExecuteResult evalCmd(TendisTerminalPane pane, String cmd) {
+    private static TerminalExecuteResult evalCmd(RespTerminalPane pane, String cmd) {
         TerminalExecuteResult r = pane.eval(cmd);
         if (r == null || r.getException() != null) {
             throw new AssertionError("终端命令失败: " + cmd, r == null ? null : r.getException());
@@ -338,14 +340,14 @@ public class TendisFullMatrixTest {
         String k = key("q");
         try {
             check(TENDIS, MATRIX, "query.get-set", "query() 执行 SET/GET 并回读结果", () -> {
-                ShellTendisQueryParam set = new ShellTendisQueryParam();
+                ShellRespQueryParam set = new ShellRespQueryParam();
                 set.setDbIndex(0);
                 set.setContent("SET " + k + " query-value");
                 org.junit.Assert.assertTrue("SET 查询应成功", client.query(set).isSuccess());
-                ShellTendisQueryParam get = new ShellTendisQueryParam();
+                ShellRespQueryParam get = new ShellRespQueryParam();
                 get.setDbIndex(0);
                 get.setContent("GET " + k);
-                ShellTendisQueryResult r = client.query(get);
+                ShellRespQueryResult r = client.query(get);
                 org.junit.Assert.assertTrue("GET 查询应成功", r.isSuccess());
                 String val = r.getResult() instanceof byte[] bytes ? new String(bytes, java.nio.charset.StandardCharsets.UTF_8) : str(r.getResult());
                 org.junit.Assert.assertTrue("结果应为 query-value: " + val, val.contains("query-value"));
@@ -366,12 +368,12 @@ public class TendisFullMatrixTest {
         String lk = key("ql");
         try {
             check(TENDIS, MATRIX, "query.hash-list", "query() 执行 HSET/HGETALL/RPUSH/LRANGE", () -> {
-                ShellTendisQueryParam hset = new ShellTendisQueryParam();
+                ShellRespQueryParam hset = new ShellRespQueryParam();
                 hset.setDbIndex(0);
                 hset.setContent("HSET " + k + " f v");
                 org.junit.Assert.assertTrue("HSET 查询应成功", client.query(hset).isSuccess());
                 eq("v", client.hget(0, k, "f"), "query 写入后 hget 回读");
-                ShellTendisQueryParam rpush = new ShellTendisQueryParam();
+                ShellRespQueryParam rpush = new ShellRespQueryParam();
                 rpush.setDbIndex(0);
                 rpush.setContent("RPUSH " + lk + " a b");
                 org.junit.Assert.assertTrue("RPUSH 查询应成功", client.query(rpush).isSuccess());
@@ -389,10 +391,10 @@ public class TendisFullMatrixTest {
         ShellTendisClient client = open();
         try {
             check(TENDIS, MATRIX, "query.malformed", "非法命令 query 返回 success=false 且 message 非空", () -> {
-                ShellTendisQueryParam p = new ShellTendisQueryParam();
+                ShellRespQueryParam p = new ShellRespQueryParam();
                 p.setDbIndex(0);
                 p.setContent("DEFINITELY_NOT_A_TENDIS_COMMAND arg");
-                ShellTendisQueryResult r = client.query(p);
+                ShellRespQueryResult r = client.query(p);
                 org.junit.Assert.assertFalse("非法命令应失败", r.isSuccess());
                 org.junit.Assert.assertTrue("失败应带消息", r.getMessage() != null && !r.getMessage().isBlank());
             });
@@ -452,7 +454,7 @@ public class TendisFullMatrixTest {
                 Set<String> found = new java.util.HashSet<>();
                 String cursor = "0";
                 do {
-                    ScanResult<String> page = client.scan(0, cursor, new ScanParams().match(prefix + "*").count(5));
+                    ShellRespScanResult<String> page = client.scan(0, cursor, new ShellRespScanParams().match(prefix + "*").count(5));
                     found.addAll(page.getResult());
                     cursor = page.getCursor();
                 } while (!"0".equals(cursor));
@@ -535,10 +537,10 @@ public class TendisFullMatrixTest {
                 org.junit.Assert.assertNull("MEMORY 不支持时 memoryUsage 应容错为 null", client.memoryUsage(0, k));
                 org.junit.Assert.assertEquals("PFADD 应成功", 1L, client.pfadd(0, hll, "a", "b"));
                 eq(2L, client.pfcount(0, hll), "PFCOUNT 应返回 2");
-                ShellTendisQueryParam eval = new ShellTendisQueryParam();
+                ShellRespQueryParam eval = new ShellRespQueryParam();
                 eval.setDbIndex(0);
                 eval.setContent("EVAL \"return redis.call('GET', KEYS[1])\" 1 " + k);
-                ShellTendisQueryResult r = client.query(eval);
+                ShellRespQueryResult r = client.query(eval);
                 org.junit.Assert.assertTrue("EVAL 应成功: " + r.getMessage(), r.isSuccess());
                 Object val = r.getResult();
                 String text = val instanceof byte[] bytes ? new String(bytes, StandardCharsets.UTF_8) : String.valueOf(val);

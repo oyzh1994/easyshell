@@ -1,18 +1,18 @@
 services:
-  # 无认证实例：127.0.0.1:16379
+  # 无认证实例：127.0.0.1:16385
   dragonfly:
     image: dragonflydb/dragonfly:v1.27.1
     container_name: easyshell-dragonfly
     restart: unless-stopped
     command: ["--proactor_threads=2", "--logtostderr"]
     ports:
-      - "16379:6379"
+      - "16385:6379"
 
-  # 认证实例：127.0.0.1:16381，默认用户名 default / 密码 123456
+  # 认证实例：127.0.0.1:16384，默认用户名 default / 密码 123456
   dragonfly-auth:
     image: dragonflydb/dragonfly:v1.27.1
     container_name: easyshell-dragonfly-auth
     restart: unless-stopped
     command: ["--proactor_threads=2", "--requirepass=123456", "--logtostderr"]
     ports:
-      - "16381:6379"
+      - "16384:6379"

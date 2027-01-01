@@ -9,17 +9,9 @@ import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.mongo.ShellMongoClient;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.query.mongo.ShellMongoExecuteResult;
-import cn.oyzh.easyshell.query.redis.ShellRedisQueryParam;
-import cn.oyzh.easyshell.query.redis.ShellRedisQueryResult;
-import cn.oyzh.easyshell.query.valkey.ShellValkeyQueryParam;
-import cn.oyzh.easyshell.query.valkey.ShellValkeyQueryResult;
-import cn.oyzh.easyshell.query.tendis.ShellTendisQueryParam;
-import cn.oyzh.easyshell.query.tendis.ShellTendisQueryResult;
-import cn.oyzh.easyshell.query.kvrocks.ShellKVRocksQueryParam;
-import cn.oyzh.easyshell.query.kvrocks.ShellKVRocksQueryResult;
+import cn.oyzh.easyshell.query.resp.ShellRespQueryParam;
+import cn.oyzh.easyshell.query.resp.ShellRespQueryResult;
 import cn.oyzh.easyshell.kvrocks.ShellKVRocksClient;
-import cn.oyzh.easyshell.query.garnet.ShellGarnetQueryParam;
-import cn.oyzh.easyshell.query.garnet.ShellGarnetQueryResult;
 import cn.oyzh.easyshell.garnet.ShellGarnetClient;
 import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import cn.oyzh.easyshell.util.mongo.ShellMongoColumnUtil;
@@ -288,7 +280,7 @@ public class NoSqlClassicCaseMatrixTest {
         try {
             check(REDIS, MATRIX, "redis.wrongtype", "string 键执行 HGET 精确返回 WRONGTYPE", () -> {
                 c.set(0, k, "plain-string");
-                ShellRedisQueryResult r = queryRedis(c, "HGET " + k + " field");
+                ShellRespQueryResult r = queryRedis(c, "HGET " + k + " field");
                 org.junit.Assert.assertFalse("HGET 类型错误应失败", r.isSuccess());
                 org.junit.Assert.assertTrue("错误应含 WRONGTYPE: " + r.getMessage(),
                         str(r.getMessage()).toUpperCase().contains("WRONGTYPE"));
@@ -299,8 +291,8 @@ public class NoSqlClassicCaseMatrixTest {
         }
     }
 
-    private static ShellRedisQueryResult queryRedis(ShellRedisClientV2 c, String cmd) {
-        ShellRedisQueryParam p = new ShellRedisQueryParam();
+    private static ShellRespQueryResult queryRedis(ShellRedisClientV2 c, String cmd) {
+        ShellRespQueryParam p = new ShellRespQueryParam();
         p.setDbIndex(0);
         p.setContent(cmd);
         return c.query(p);
@@ -353,7 +345,7 @@ public class NoSqlClassicCaseMatrixTest {
         try {
             check(VALKEY, MATRIX, "valkey.wrongtype", "string 键执行 HGET 精确返回 WRONGTYPE", () -> {
                 c.set(0, k, "plain-string");
-                ShellValkeyQueryResult r = queryValkey(c, "HGET " + k + " field");
+                ShellRespQueryResult r = queryValkey(c, "HGET " + k + " field");
                 org.junit.Assert.assertFalse("HGET 类型错误应失败", r.isSuccess());
                 org.junit.Assert.assertTrue("错误应含 WRONGTYPE: " + r.getMessage(),
                         str(r.getMessage()).toUpperCase().contains("WRONGTYPE"));
@@ -364,8 +356,8 @@ public class NoSqlClassicCaseMatrixTest {
         }
     }
 
-    private static ShellValkeyQueryResult queryValkey(ShellValkeyClient c, String cmd) {
-        ShellValkeyQueryParam p = new ShellValkeyQueryParam();
+    private static ShellRespQueryResult queryValkey(ShellValkeyClient c, String cmd) {
+        ShellRespQueryParam p = new ShellRespQueryParam();
         p.setDbIndex(0);
         p.setContent(cmd);
         return c.query(p);
@@ -438,7 +430,7 @@ public class NoSqlClassicCaseMatrixTest {
         try {
             check(TENDIS, MATRIX, "tendis.wrongtype", "string 键执行 HGET 精确返回 WRONGTYPE", () -> {
                 c.set(0, k, "plain-string");
-                ShellTendisQueryResult r = queryTendis(c, "HGET " + k + " field");
+                ShellRespQueryResult r = queryTendis(c, "HGET " + k + " field");
                 org.junit.Assert.assertFalse("HGET 类型错误应失败", r.isSuccess());
                 org.junit.Assert.assertTrue("错误应含 WRONGTYPE: " + r.getMessage(),
                         str(r.getMessage()).toUpperCase().contains("WRONGTYPE"));
@@ -457,7 +449,7 @@ public class NoSqlClassicCaseMatrixTest {
         try {
             check(TENDIS, MATRIX, "tendis.unknown-command", "Tendis 不支持的 MOVE 经 query 透传服务端 unknown command 错误", () -> {
                 c.set(0, k, "v");
-                ShellTendisQueryResult r = queryTendis(c, "MOVE " + k + " 1");
+                ShellRespQueryResult r = queryTendis(c, "MOVE " + k + " 1");
                 org.junit.Assert.assertFalse("服务端不支持的命令应失败", r.isSuccess());
                 org.junit.Assert.assertTrue("错误应含 unknown command: " + r.getMessage(),
                         str(r.getMessage()).toLowerCase().contains("unknown command"));
@@ -469,8 +461,8 @@ public class NoSqlClassicCaseMatrixTest {
         }
     }
 
-    private static ShellTendisQueryResult queryTendis(ShellTendisClient c, String cmd) {
-        ShellTendisQueryParam p = new ShellTendisQueryParam();
+    private static ShellRespQueryResult queryTendis(ShellTendisClient c, String cmd) {
+        ShellRespQueryParam p = new ShellRespQueryParam();
         p.setDbIndex(0);
         p.setContent(cmd);
         return c.query(p);
@@ -543,7 +535,7 @@ public class NoSqlClassicCaseMatrixTest {
         try {
             check(GARNET, MATRIX, "garnet.wrongtype", "string 键执行 HGET 精确返回 WRONGTYPE", () -> {
                 c.set(0, k, "plain-string");
-                ShellGarnetQueryResult r = queryGarnet(c, "HGET " + k + " field");
+                ShellRespQueryResult r = queryGarnet(c, "HGET " + k + " field");
                 org.junit.Assert.assertFalse("HGET 类型错误应失败", r.isSuccess());
                 org.junit.Assert.assertTrue("错误应含 WRONGTYPE: " + r.getMessage(),
                         str(r.getMessage()).toUpperCase().contains("WRONGTYPE"));
@@ -562,7 +554,7 @@ public class NoSqlClassicCaseMatrixTest {
         try {
             check(GARNET, MATRIX, "garnet.unknown-command", "Garnet 不支持的 MOVE 经 query 透传服务端 unknown command 错误", () -> {
                 c.set(0, k, "v");
-                ShellGarnetQueryResult r = queryGarnet(c, "MOVE " + k + " 1");
+                ShellRespQueryResult r = queryGarnet(c, "MOVE " + k + " 1");
                 org.junit.Assert.assertFalse("服务端不支持的命令应失败", r.isSuccess());
                 org.junit.Assert.assertTrue("错误应含 unknown command: " + r.getMessage(),
                         str(r.getMessage()).toLowerCase().contains("unknown command"));
@@ -574,8 +566,8 @@ public class NoSqlClassicCaseMatrixTest {
         }
     }
 
-    private static ShellGarnetQueryResult queryGarnet(ShellGarnetClient c, String cmd) {
-        ShellGarnetQueryParam p = new ShellGarnetQueryParam();
+    private static ShellRespQueryResult queryGarnet(ShellGarnetClient c, String cmd) {
+        ShellRespQueryParam p = new ShellRespQueryParam();
         p.setDbIndex(0);
         p.setContent(cmd);
         return c.query(p);
@@ -648,7 +640,7 @@ public class NoSqlClassicCaseMatrixTest {
         try {
             check(KVROCKS, MATRIX, "kvrocks.wrongtype", "string 键执行 HGET 精确返回 WRONGTYPE", () -> {
                 c.set(0, k, "plain-string");
-                ShellKVRocksQueryResult r = queryKVRocks(c, "HGET " + k + " field");
+                ShellRespQueryResult r = queryKVRocks(c, "HGET " + k + " field");
                 org.junit.Assert.assertFalse("HGET 类型错误应失败", r.isSuccess());
                 org.junit.Assert.assertTrue("错误应含 WRONGTYPE: " + r.getMessage(),
                         str(r.getMessage()).toUpperCase().contains("WRONGTYPE"));
@@ -667,7 +659,7 @@ public class NoSqlClassicCaseMatrixTest {
         try {
             check(KVROCKS, MATRIX, "kvrocks.unknown-command", "KVRocks 不支持的 ACL 经 query 透传服务端 unknown command 错误", () -> {
                 c.set(0, k, "v");
-                ShellKVRocksQueryResult r = queryKVRocks(c, "ACL LIST");
+                ShellRespQueryResult r = queryKVRocks(c, "ACL LIST");
                 org.junit.Assert.assertFalse("服务端不支持的命令应失败", r.isSuccess());
                 org.junit.Assert.assertTrue("错误应含 unknown command: " + r.getMessage(),
                         str(r.getMessage()).toLowerCase().contains("unknown command"));
@@ -679,8 +671,8 @@ public class NoSqlClassicCaseMatrixTest {
         }
     }
 
-    private static ShellKVRocksQueryResult queryKVRocks(ShellKVRocksClient c, String cmd) {
-        ShellKVRocksQueryParam p = new ShellKVRocksQueryParam();
+    private static ShellRespQueryResult queryKVRocks(ShellKVRocksClient c, String cmd) {
+        ShellRespQueryParam p = new ShellRespQueryParam();
         p.setDbIndex(0);
         p.setContent(cmd);
         return c.query(p);

@@ -8,20 +8,32 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellJumpConfig;
 import cn.oyzh.easyshell.domain.ShellProxyConfig;
-import cn.oyzh.easyshell.dto.valkey.ShellValkeyInfoProp;
+import cn.oyzh.easyshell.dto.resp.ShellRespInfoProp;
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.exception.ShellReadonlyOperationException;
-import cn.oyzh.easyshell.exception.valkey.ShellValkeyClusterOperationException;
-import cn.oyzh.easyshell.exception.valkey.ShellValkeySentinelOperationException;
-import cn.oyzh.easyshell.exception.valkey.ShellValkeyUnsupportedCommandException;
+import cn.oyzh.easyshell.exception.resp.ShellRespClusterOperationException;
+import cn.oyzh.easyshell.exception.resp.ShellRespSentinelOperationException;
+import cn.oyzh.easyshell.exception.resp.ShellRespUnsupportedCommandException;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellClientChecker;
 import cn.oyzh.easyshell.internal.ShellConnState;
-import cn.oyzh.easyshell.query.valkey.ShellValkeyQueryParam;
-import cn.oyzh.easyshell.query.valkey.ShellValkeyQueryResult;
-import cn.oyzh.easyshell.terminal.valkey.ValkeyCommandBuilder;
-import cn.oyzh.easyshell.terminal.valkey.ValkeyCommandDescriptor;
-import cn.oyzh.easyshell.terminal.valkey.ValkeyCommandRegistry;
+import cn.oyzh.easyshell.query.resp.ShellRespQueryParam;
+import cn.oyzh.easyshell.query.resp.ShellRespQueryResult;
+import cn.oyzh.easyshell.resp.ShellRespProtocol;
+import cn.oyzh.easyshell.resp.ShellRespKeyType;
+import cn.oyzh.easyshell.resp.ShellRespClient;
+import cn.oyzh.easyshell.resp.ShellRespScanParams;
+import cn.oyzh.easyshell.resp.ShellRespScanResult;
+import cn.oyzh.easyshell.resp.ShellRespSlowlog;
+import cn.oyzh.easyshell.resp.ShellRespStreamEntry;
+import cn.oyzh.easyshell.resp.ShellRespStreamEntryId;
+import cn.oyzh.easyshell.resp.ShellRespXAddParams;
+import cn.oyzh.easyshell.resp.ShellRespGeoCoordinate;
+import cn.oyzh.easyshell.resp.ShellRespPubSub;
+import cn.oyzh.easyshell.resp.ShellRespCommandInfo;
+import cn.oyzh.easyshell.resp.ShellRespCommandDocument;
+import cn.oyzh.easyshell.terminal.resp.RespCommandDescriptor;
+import cn.oyzh.easyshell.terminal.resp.RespCommandRegistry;
 import cn.oyzh.easyshell.util.valkey.ShellValkeyVersionUtil;
 import cn.oyzh.ssh.domain.SSHConnect;
 import cn.oyzh.ssh.jump.SSHJumpForwarder;
@@ -90,7 +102,7 @@ import java.util.Set;
  * @author oyzh
  * @since 2025-09-01
  */
-public class ShellValkeyClient implements ShellBaseClient {
+public class ShellValkeyClient implements ShellRespClient {
 
 //    /**
 //     * redis连接池
@@ -149,7 +161,7 @@ public class ShellValkeyClient implements ShellBaseClient {
     /**
      * 服务属性
      */
-    private ShellValkeyInfoProp infoProp;
+    private ShellRespInfoProp infoProp;
 
     /**
      * ssh端口转发器
@@ -207,7 +219,7 @@ public class ShellValkeyClient implements ShellBaseClient {
     /**
      * 当前状态监听器
      */
-    private final ChangeListener<ShellConnState> stateListener = (state1, state2, state3) -> ShellBaseClient.super.onStateChanged(state3);
+    private final ChangeListener<ShellConnState> stateListener = (state1, state2, state3) -> ShellRespClient.super.onStateChanged(state3);
 
     @Override
     public ObjectProperty<ShellConnState> stateProperty() {
@@ -319,7 +331,7 @@ public class ShellValkeyClient implements ShellBaseClient {
         try {
             // 获取当前角色
             this.role = (String) CollectionUtil.getFirst(this.role());
-        } catch (ShellValkeyUnsupportedCommandException | JedisDataException ignored) {
+        } catch (ShellRespUnsupportedCommandException | JedisDataException ignored) {
         }
         // cluster集群模式
         if (this.isClusterMode()) {
@@ -428,7 +440,7 @@ public class ShellValkeyClient implements ShellBaseClient {
      */
     public void throwClusterException() {
         if (this.isClusterMode()) {
-            throw new ShellValkeyClusterOperationException();
+            throw new ShellRespClusterOperationException();
         }
     }
 
@@ -455,7 +467,7 @@ public class ShellValkeyClient implements ShellBaseClient {
      */
     public void throwSentinelException() {
         if (this.isSentinelMode()) {
-            throw new ShellValkeySentinelOperationException();
+            throw new ShellRespSentinelOperationException();
         }
     }
 
@@ -483,7 +495,7 @@ public class ShellValkeyClient implements ShellBaseClient {
      * @return 结果
      */
     public boolean isStandaloneMode() {
-        return StringUtil.equalsIgnoreCase("standalone", this.infoProp().getValkeyMode());
+        return StringUtil.equalsIgnoreCase("standalone", this.infoProp().getRespMode());
     }
 
     /**
@@ -2684,22 +2696,32 @@ public class ShellValkeyClient implements ShellBaseClient {
      * @return 经纬度
      */
 
-    public List<GeoCoordinate> geopos(Integer dbIndex, String key, String... members) {
+    public List<ShellRespGeoCoordinate> geopos(Integer dbIndex, String key, String... members) {
         if (ArrayUtil.isEmpty(members)) {
             return Collections.emptyList();
         }
         this.throwSentinelException();
         ShellValkeyVersionUtil.checkSupported(this.getServerVersion(), "geopos");
+        List<GeoCoordinate> list;
         if (this.isClusterMode()) {
-            return this.getCluster().geopos(key, members);
+            list = this.getCluster().geopos(key, members);
+        } else {
+            Jedis jedis = this.getResource(dbIndex);
+            try {
+                this.dbIndex(jedis, dbIndex);
+                list = jedis.geopos(key, members);
+            } finally {
+                this.returnResource(jedis);
+            }
         }
-        Jedis jedis = this.getResource(dbIndex);
-        try {
-            this.dbIndex(jedis, dbIndex);
-            return jedis.geopos(key, members);
-        } finally {
-            this.returnResource(jedis);
+        if (list == null) {
+            return Collections.emptyList();
         }
+        List<ShellRespGeoCoordinate> result = new ArrayList<>(list.size());
+        for (GeoCoordinate coordinate : list) {
+            result.add(coordinate == null ? null : new ShellRespGeoCoordinate(coordinate.getLongitude(), coordinate.getLatitude()));
+        }
+        return result;
     }
 
     /**
@@ -3538,7 +3560,7 @@ public class ShellValkeyClient implements ShellBaseClient {
      * @param key     键
      * @return 消息
      */
-    public List<StreamEntry> xrange(Integer dbIndex, String key) {
+    public List<ShellRespStreamEntry> xrange(Integer dbIndex, String key) {
         return this.xrange(dbIndex, key, null, null, null);
     }
 
@@ -3550,7 +3572,7 @@ public class ShellValkeyClient implements ShellBaseClient {
      * @param start   流开始id
      * @return 消息
      */
-    public List<StreamEntry> xrange(Integer dbIndex, String key, StreamEntryID start) {
+    public List<ShellRespStreamEntry> xrange(Integer dbIndex, String key, ShellRespStreamEntryId start) {
         return this.xrange(dbIndex, key, start, null, null);
     }
 
@@ -3564,25 +3586,62 @@ public class ShellValkeyClient implements ShellBaseClient {
      * @param count   获取数量
      * @return 消息
      */
-    public List<StreamEntry> xrange(Integer dbIndex, String key, StreamEntryID start, StreamEntryID end, Integer count) {
+    public List<ShellRespStreamEntry> xrange(Integer dbIndex, String key, ShellRespStreamEntryId start, ShellRespStreamEntryId end, Integer count) {
         this.throwSentinelException();
         ShellValkeyVersionUtil.checkSupported(this.getServerVersion(), "xrange");
+        StreamEntryID valkeyStart = this.toValkeyStreamId(start);
+        StreamEntryID valkeyEnd = this.toValkeyStreamId(end);
+        List<StreamEntry> list;
         if (this.isClusterMode()) {
             if (count == null) {
-                return this.getCluster().xrange(key, start, end);
+                list = this.getCluster().xrange(key, valkeyStart, valkeyEnd);
+            } else {
+                list = this.getCluster().xrange(key, valkeyStart, valkeyEnd, count);
             }
-            return this.getCluster().xrange(key, start, end, count);
-        }
-        Jedis jedis = this.getResource(dbIndex);
-        try {
-            this.dbIndex(jedis, dbIndex);
-            if (count == null) {
-                return jedis.xrange(key, start, end);
+        } else {
+            Jedis jedis = this.getResource(dbIndex);
+            try {
+                this.dbIndex(jedis, dbIndex);
+                if (count == null) {
+                    list = jedis.xrange(key, valkeyStart, valkeyEnd);
+                } else {
+                    list = jedis.xrange(key, valkeyStart, valkeyEnd, count);
+                }
+            } finally {
+                this.returnResource(jedis);
             }
-            return jedis.xrange(key, start, end, count);
-        } finally {
-            this.returnResource(jedis);
         }
+        if (list == null) {
+            return Collections.emptyList();
+        }
+        List<ShellRespStreamEntry> result = new ArrayList<>(list.size());
+        for (StreamEntry entry : list) {
+            result.add(new ShellRespStreamEntry(
+                    new ShellRespStreamEntryId(entry.getID().toString()),
+                    entry.getFields()
+            ));
+        }
+        return result;
+    }
+
+    /**
+     * 转换公共流ID为驱动流ID
+     *
+     * @param id 公共流ID
+     * @return 驱动流ID
+     */
+    private StreamEntryID toValkeyStreamId(ShellRespStreamEntryId id) {
+        if (id == null) {
+            return null;
+        }
+        String value = id.toString();
+        if ("*".equals(value)) {
+            return StreamEntryID.NEW_ENTRY;
+        }
+        if ("-".equals(value)) {
+            return StreamEntryID.MINIMUM_ID;
+        }
+        return new StreamEntryID(value);
     }
 
     /**
@@ -3619,7 +3678,7 @@ public class ShellValkeyClient implements ShellBaseClient {
         this.throwReadonlyException();
         ShellValkeyVersionUtil.checkSupported(this.getServerVersion(), "move");
         if (this.isClusterMode()) {
-            throw new ShellValkeyClusterOperationException();
+            throw new ShellRespClusterOperationException();
         }
         Jedis jedis = this.getResource(dbIndex);
         try {
@@ -3796,7 +3855,7 @@ public class ShellValkeyClient implements ShellBaseClient {
      * @param type    键类型
      * @return 键列表
      */
-    public Set<String> keys(Integer dbIndex, String pattern, ShellValkeyKeyType type) {
+    public Set<String> keys(Integer dbIndex, String pattern, ShellRespKeyType type) {
         this.throwSentinelException();
         ShellValkeyVersionUtil.checkSupported(this.getServerVersion(), "keys");
         Set<String> keys;
@@ -4418,7 +4477,7 @@ public class ShellValkeyClient implements ShellBaseClient {
     public String select(Integer dbIndex) {
         this.throwSentinelException();
         if (this.isClusterMode()) {
-            throw new ShellValkeyClusterOperationException();
+            throw new ShellRespClusterOperationException();
         }
         ShellValkeyVersionUtil.checkSupported(this.getServerVersion(), "select");
         Jedis jedis = this.getResource(dbIndex);
@@ -4576,9 +4635,9 @@ public class ShellValkeyClient implements ShellBaseClient {
      *
      * @return info属性
      */
-    public ShellValkeyInfoProp infoProp() {
+    public ShellRespInfoProp infoProp() {
         if (this.infoProp == null) {
-            this.infoProp = new ShellValkeyInfoProp();
+            this.infoProp = new ShellRespInfoProp();
         }
         if (this.infoProp.isEmpty()) {
             this.infoProp.parse(this.info(null));
@@ -4793,12 +4852,12 @@ public class ShellValkeyClient implements ShellBaseClient {
      *
      * @return 慢查日志
      */
-    public List<Slowlog> slowlogGet() {
+    public List<ShellRespSlowlog> slowlogGet() {
         this.throwSentinelException();
         ShellValkeyVersionUtil.checkSupported(this.getServerVersion(), "slowlog get");
         Jedis jedis = this.getResource(dbIndex);
         try {
-            return jedis.slowlogGet();
+            return this.convertSlowlog(jedis.slowlogGet());
         } finally {
             this.returnResource(jedis);
         }
@@ -4810,15 +4869,39 @@ public class ShellValkeyClient implements ShellBaseClient {
      * @param entries 获取数量
      * @return 慢查日志
      */
-    public List<Slowlog> slowlogGet(long entries) {
+    public List<ShellRespSlowlog> slowlogGet(long entries) {
         this.throwSentinelException();
         ShellValkeyVersionUtil.checkSupported(this.getServerVersion(), "slowlog get");
         Jedis jedis = this.getResource(dbIndex);
         try {
-            return jedis.slowlogGet(entries);
+            return this.convertSlowlog(jedis.slowlogGet(entries));
         } finally {
             this.returnResource(jedis);
         }
+    }
+
+    /**
+     * 转换慢日志为公共模型
+     *
+     * @param slowlogs 驱动慢日志
+     * @return 公共慢日志
+     */
+    private List<ShellRespSlowlog> convertSlowlog(List<Slowlog> slowlogs) {
+        if (slowlogs == null) {
+            return Collections.emptyList();
+        }
+        List<ShellRespSlowlog> result = new ArrayList<>(slowlogs.size());
+        for (Slowlog slowlog : slowlogs) {
+            result.add(new ShellRespSlowlog(
+                    slowlog.getId(),
+                    slowlog.getTimeStamp(),
+                    slowlog.getExecutionTime(),
+                    slowlog.getArgs(),
+                    slowlog.getClientIpPort() == null ? null : slowlog.getClientIpPort().toString(),
+                    slowlog.getClientName()
+            ));
+        }
+        return result;
     }
 
     /**
@@ -5061,7 +5144,7 @@ public class ShellValkeyClient implements ShellBaseClient {
      * @return 服务端版本号
      */
     public String getServerVersion() {
-        return this.infoProp().getValkeyVersion();
+        return this.infoProp().getDisplayVersion();
     }
 
     /**
@@ -5088,8 +5171,8 @@ public class ShellValkeyClient implements ShellBaseClient {
      * @param param 查询参数
      * @return 查询结果
      */
-    public ShellValkeyQueryResult query(ShellValkeyQueryParam param) {
-        ShellValkeyQueryResult result = new ShellValkeyQueryResult();
+    public ShellRespQueryResult query(ShellRespQueryParam param) {
+        ShellRespQueryResult result = new ShellRespQueryResult();
         long start = System.currentTimeMillis();
         try {
             List<String> command = param.getParams();
@@ -5102,9 +5185,9 @@ public class ShellValkeyClient implements ShellBaseClient {
             } catch (Exception ignored) {
                 keys = List.of();
             }
-            ValkeyCommandDescriptor descriptor = null;
+            RespCommandDescriptor descriptor = null;
             try {
-                descriptor = ValkeyCommandRegistry.from(this.commandInfo(command.getFirst())).find(command);
+                descriptor = RespCommandRegistry.from(this.commandInfoView(command.getFirst())).find(command);
             } catch (Exception ignored) {
             }
             CommandObject<Object> object = ValkeyCommandBuilder.build(command, descriptor, keys);
@@ -5162,5 +5245,147 @@ public class ShellValkeyClient implements ShellBaseClient {
         };
         redisClient.start();
         return redisClient;
+    }
+
+    @Override
+    public ShellRespProtocol protocol() {
+        return ShellRespProtocol.VALKEY;
+    }
+
+    @Override
+    public String getActualVersion() {
+        return this.getDisplayVersion();
+    }
+
+    /**
+     * 获取展示版本
+     *
+     * @return 版本
+     */
+    public String getDisplayVersion() {
+        return this.infoProp().getDisplayVersion();
+    }
+
+    @Override
+    public long expire(Integer dbIndex, String key, long seconds) {
+        return this.expire(dbIndex, key, seconds, null);
+    }
+
+    @Override
+    public ShellRespScanResult<String> scan(int dbIndex, String cursor, ShellRespScanParams params) {
+        ScanParams valkeyParams = new ScanParams();
+        if (params != null) {
+            if (params.getMatch() != null) {
+                valkeyParams.match(params.getMatch());
+            }
+            valkeyParams.count(params.getCount());
+        }
+        ScanResult<String> result = this.scan(dbIndex, cursor, valkeyParams);
+        if (result == null) {
+            return new ShellRespScanResult<>(ShellRespScanParams.SCAN_POINTER_START, Collections.emptyList());
+        }
+        return new ShellRespScanResult<>(result.getCursor(), result.getResult());
+    }
+
+    @Override
+    public void psubscribe(ShellRespPubSub pubSub, String... patterns) {
+        JedisPubSub valkeyPubSub = new JedisPubSub() {
+            @Override
+            public void onPMessage(String pattern, String channel, String message) {
+                pubSub.onPMessage(pattern, channel, message);
+            }
+
+            @Override
+            public void onPSubscribe(String pattern, int subscribedChannels) {
+                pubSub.onPSubscribe(pattern, subscribedChannels);
+            }
+
+            @Override
+            public void onPUnsubscribe(String pattern, int subscribedChannels) {
+                pubSub.onPUnsubscribe(pattern, subscribedChannels);
+            }
+        };
+        pubSub.bind(valkeyPubSub::unsubscribe);
+        pubSub.subscribed(true);
+        try {
+            this.psubscribe(valkeyPubSub, patterns);
+        } finally {
+            pubSub.subscribed(false);
+        }
+    }
+
+    @Override
+    public ShellRespStreamEntryId xadd(Integer dbIndex, String key, Map<String, String> hash, ShellRespXAddParams params) {
+        XAddParams valkeyParams = new XAddParams();
+        if (params != null && params.getId() != null) {
+            valkeyParams.id(params.getId());
+        }
+        StreamEntryID id = this.xadd(dbIndex, key, hash, valkeyParams);
+        return id == null ? null : new ShellRespStreamEntryId(id.toString());
+    }
+
+    @Override
+    public ShellRespStreamEntryId xadd(Integer dbIndex, String key, ShellRespStreamEntryId id, Map<String, String> hash) {
+        StreamEntryID result = this.xadd(dbIndex, key, this.toValkeyStreamId(id), hash);
+        return result == null ? null : new ShellRespStreamEntryId(result.toString());
+    }
+
+    @Override
+    public long xdel(Integer dbIndex, String key, ShellRespStreamEntryId... ids) {
+        if (ids == null) {
+            return 0L;
+        }
+        StreamEntryID[] valkeyIds = new StreamEntryID[ids.length];
+        for (int i = 0; i < ids.length; i++) {
+            valkeyIds[i] = this.toValkeyStreamId(ids[i]);
+        }
+        return this.xdel(dbIndex, key, valkeyIds);
+    }
+
+    @Override
+    public Map<String, ShellRespCommandInfo> commandInfoView(String... commands) {
+        Map<String, CommandInfo> info = this.commandInfo(commands);
+        if (info == null) {
+            return Collections.emptyMap();
+        }
+        Map<String, ShellRespCommandInfo> result = new LinkedHashMap<>();
+        for (Map.Entry<String, CommandInfo> entry : info.entrySet()) {
+            result.put(entry.getKey(), this.convertCommandInfo(entry.getKey(), entry.getValue()));
+        }
+        return result;
+    }
+
+    /**
+     * 转换命令元数据为公共模型
+     *
+     * @param info 驱动命令元数据
+     * @return 公共命令元数据
+     */
+    private ShellRespCommandInfo convertCommandInfo(String name, CommandInfo info) {
+        if (info == null) {
+            return null;
+        }
+        return new ShellRespCommandInfo(
+                name,
+                info.getArity(),
+                info.getFlags() == null ? Collections.emptyList() : new ArrayList<>(info.getFlags()),
+                info.getFirstKey(),
+                info.getLastKey(),
+                info.getStep(),
+                Collections.emptyMap()
+        );
+    }
+
+    @Override
+    public Map<String, ShellRespCommandDocument> commandDocsView(String... commands) {
+        Map<String, CommandDocument> docs = this.commandDocs(commands);
+        if (docs == null) {
+            return Collections.emptyMap();
+        }
+        Map<String, ShellRespCommandDocument> result = new LinkedHashMap<>();
+        for (Map.Entry<String, CommandDocument> entry : docs.entrySet()) {
+            result.put(entry.getKey(), entry.getValue() == null ? null : new ShellRespCommandDocument(entry.getValue().getSummary()));
+        }
+        return result;
     }
 }

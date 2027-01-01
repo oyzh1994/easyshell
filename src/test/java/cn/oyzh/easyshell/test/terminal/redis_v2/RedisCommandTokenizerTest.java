@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.test.terminal.redis_v2;
 
-import cn.oyzh.easyshell.query.redis.ShellRedisQueryParam;
-import cn.oyzh.easyshell.terminal.redis2.RedisCommandTokenizer;
+import cn.oyzh.easyshell.query.resp.ShellRespQueryParam;
+import cn.oyzh.easyshell.terminal.resp.RespCommandTokenizer;
 import org.junit.Test;
 
 import java.util.List;
@@ -21,10 +21,10 @@ public class RedisCommandTokenizerTest {
      */
     @Test
     public void tokenizesQuotedAndEscapedArguments() {
-        assertEquals(List.of("set", "key", "hello world", ""), RedisCommandTokenizer.tokenize(
+        assertEquals(List.of("set", "key", "hello world", ""), RespCommandTokenizer.tokenize(
                 "set key \"hello world\" \"\""));
-        assertEquals(List.of("set", "key", "a b"), RedisCommandTokenizer.tokenize("set key 'a b'"));
-        assertEquals(List.of("set", "key", "a b"), RedisCommandTokenizer.tokenize("set key a\\ b"));
+        assertEquals(List.of("set", "key", "a b"), RespCommandTokenizer.tokenize("set key 'a b'"));
+        assertEquals(List.of("set", "key", "a b"), RespCommandTokenizer.tokenize("set key a\\ b"));
     }
 
     /**
@@ -32,7 +32,7 @@ public class RedisCommandTokenizerTest {
      */
     @Test(expected = IllegalArgumentException.class)
     public void rejectsUnterminatedQuote() {
-        RedisCommandTokenizer.tokenize("get \"key");
+        RespCommandTokenizer.tokenize("get \"key");
     }
 
     /**
@@ -40,7 +40,7 @@ public class RedisCommandTokenizerTest {
      */
     @Test
     public void queryParametersUseTheSameTokenizer() {
-        ShellRedisQueryParam param = new ShellRedisQueryParam();
+        ShellRespQueryParam param = new ShellRespQueryParam();
         param.setContent("set key \"hello world\"");
         assertEquals(List.of("set", "key", "hello world"), param.getParams());
     }

@@ -1,20 +1,24 @@
 package cn.oyzh.easyshell.qa.nosql;
 
+import cn.oyzh.easyshell.resp.ShellRespProtocol;
+
+import cn.oyzh.easyshell.util.resp.ShellRespCommandUtil;
+
+import cn.oyzh.easyshell.resp.ShellRespXAddParams;
+
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.dragonfly.ShellDragonflyClient;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
-import cn.oyzh.easyshell.query.dragonfly.ShellDragonflyQueryParam;
-import cn.oyzh.easyshell.query.dragonfly.ShellDragonflyQueryResult;
-import cn.oyzh.easyshell.terminal.dragonfly.DragonflyCommandDescriptor;
-import cn.oyzh.easyshell.terminal.dragonfly.DragonflyCommandRegistry;
-import cn.oyzh.easyshell.util.dragonfly.ShellDragonflyCommandUtil;
+import cn.oyzh.easyshell.query.resp.ShellRespQueryParam;
+import cn.oyzh.easyshell.query.resp.ShellRespQueryResult;
+import cn.oyzh.easyshell.terminal.resp.RespCommandDescriptor;
+import cn.oyzh.easyshell.terminal.resp.RespCommandRegistry;
 import cn.oyzh.easyshell.util.dragonfly.ShellDragonflyVersionUtil;
 import org.junit.AfterClass;
 import org.junit.Assume;
 import org.junit.BeforeClass;
 import org.junit.Test;
-import redis.clients.jedis.params.XAddParams;
 import redis.clients.jedis.resps.CommandInfo;
 
 import java.nio.charset.StandardCharsets;
@@ -64,7 +68,7 @@ public class DragonflyProtocolMatrixTest {
      */
     @BeforeClass
     public static void setUp() {
-        host = System.getProperty("dragonfly.host", "127.0.0.1:16381");
+        host = System.getProperty("dragonfly.host", "127.0.0.1:16384");
         user = System.getProperty("dragonfly.user", "default");
         password = System.getProperty("dragonfly.password", "123456");
         available = NoSqlSupport.reachable(host);
@@ -390,15 +394,15 @@ public class DragonflyProtocolMatrixTest {
                 assertTrue("commandDocs 应安全返回空集合", client.commandDocs().isEmpty());
                 assertTrue("commandGetKeys 应安全返回空集合", client.commandGetKeys("GET", "k").isEmpty());
 
-                DragonflyCommandRegistry registry = DragonflyCommandRegistry.load(client);
+                RespCommandRegistry registry = RespCommandRegistry.load(client);
                 assertTrue("命令注册表非空", registry.commandNames().size() > 100);
-                DragonflyCommandDescriptor descriptor = registry.find(List.of("get"));
+                RespCommandDescriptor descriptor = registry.find(List.of("get"));
                 assertTrue("注册表应包含 GET", descriptor != null && descriptor.name().equalsIgnoreCase("GET"));
                 assertTrue("未注册命令应返回 null", registry.find(List.of("not-a-real-command")) == null);
 
                 ShellDragonflyVersionUtil.checkSupported(client.getServerVersion(), "get");
-                assertTrue("命令静态元数据非空", !ShellDragonflyCommandUtil.getCommands().isEmpty());
-                assertTrue("命令静态元数据包含 GET", ShellDragonflyCommandUtil.getCommand("GET") != null);
+                assertTrue("命令静态元数据非空", !ShellRespCommandUtil.getCommands(ShellRespProtocol.DRAGONFLY).isEmpty());
+                assertTrue("命令静态元数据包含 GET", ShellRespCommandUtil.getCommand(ShellRespProtocol.DRAGONFLY, "GET") != null);
             });
         } finally {
             client.close();
@@ -424,7 +428,7 @@ public class DragonflyProtocolMatrixTest {
             NoSqlSupport.checkThrows(ID, MATRIX, "extra-types", "setbit/bitcount、pfadd/pfcount、geoadd/geopos、xadd/xrange、jsonSet/jsonGet", () -> {
                 assertFalse("初始位应为 false", client.setbit(0, bitKey, 3, true));
                 assertTrue("setbit 后应为 true", client.setbit(0, bitKey, 3, false));
-                ShellDragonflyQueryParam bitCount = new ShellDragonflyQueryParam();
+                ShellRespQueryParam bitCount = new ShellRespQueryParam();
                 bitCount.setDbIndex(0);
                 bitCount.setContent("SETBIT " + bitKey + " 5 1");
                 assertTrue("SETBIT 查询应成功", client.query(bitCount).isSuccess());
@@ -437,7 +441,7 @@ public class DragonflyProtocolMatrixTest {
                 assertTrue("geopos 应返回坐标", client.geopos(0, geoKey, "beijing") != null
                         && client.geopos(0, geoKey, "beijing").getFirst() != null);
 
-                assertTrue("xadd 应返回条目 ID", client.xadd(0, streamKey, Map.of("f", "v"), new XAddParams()) != null);
+                assertTrue("xadd 应返回条目 ID", client.xadd(0, streamKey, Map.of("f", "v"), new ShellRespXAddParams()) != null);
                 assertTrue("xrange 应有条目", !client.xrange(0, streamKey).isEmpty());
 
                 NoSqlSupport.equals("OK", client.jsonSet(0, jsonKey, "{\"a\":1,\"b\":[1,2,3]}"), "jsonSet 应成功");
@@ -510,22 +514,22 @@ public class DragonflyProtocolMatrixTest {
         String key = "qa:dragonfly:" + UUID.randomUUID() + ":query";
         try {
             NoSqlSupport.checkThrows(ID, MATRIX, "query-exec", "query() 执行 SET/GET、错误命令返回失败", () -> {
-                ShellDragonflyQueryParam set = new ShellDragonflyQueryParam();
+                ShellRespQueryParam set = new ShellRespQueryParam();
                 set.setDbIndex(0);
                 set.setContent("SET " + key + " query-value");
                 assertTrue("SET 查询应成功", client.query(set).isSuccess());
-                ShellDragonflyQueryParam get = new ShellDragonflyQueryParam();
+                ShellRespQueryParam get = new ShellRespQueryParam();
                 get.setDbIndex(0);
                 get.setContent("GET " + key);
-                ShellDragonflyQueryResult result = client.query(get);
+                ShellRespQueryResult result = client.query(get);
                 assertTrue("GET 查询应成功", result.isSuccess());
                 String value = result.getResult() instanceof byte[] bytes
                         ? new String(bytes, StandardCharsets.UTF_8) : String.valueOf(result.getResult());
                 assertTrue("结果应包含 query-value: " + value, value.contains("query-value"));
-                ShellDragonflyQueryParam bad = new ShellDragonflyQueryParam();
+                ShellRespQueryParam bad = new ShellRespQueryParam();
                 bad.setDbIndex(0);
                 bad.setContent("NOT_A_REAL_DRAGONFLY_CMD x");
-                ShellDragonflyQueryResult failed = client.query(bad);
+                ShellRespQueryResult failed = client.query(bad);
                 assertFalse("非法命令应失败", failed.isSuccess());
                 assertTrue("失败应带消息", failed.getMessage() != null && !failed.getMessage().isBlank());
             });

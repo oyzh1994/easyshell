@@ -386,18 +386,8 @@ public class ShellDriverFxmlTest {
         List<String> protocols = List.of(
                 "/fxml/connect/mongo/shellAddMongoConnect.fxml:mongodb",
                 "/fxml/connect/mongo/shellUpdateMongoConnect.fxml:mongodb",
-                "/fxml/connect/redis/shellAddRedisConnect.fxml:redis",
-                "/fxml/connect/redis/shellUpdateRedisConnect.fxml:redis",
-                "/fxml/connect/valkey/shellAddValkeyConnect.fxml:valkey",
-                "/fxml/connect/valkey/shellUpdateValkeyConnect.fxml:valkey",
-                "/fxml/connect/tendis/shellAddTendisConnect.fxml:tendis",
-                "/fxml/connect/tendis/shellUpdateTendisConnect.fxml:tendis",
-                "/fxml/connect/garnet/shellAddGarnetConnect.fxml:garnet",
-                "/fxml/connect/garnet/shellUpdateGarnetConnect.fxml:garnet",
-                "/fxml/connect/kvrocks/shellAddKVRocksConnect.fxml:kvrocks",
-                "/fxml/connect/kvrocks/shellUpdateKVRocksConnect.fxml:kvrocks",
-                "/fxml/connect/dragonfly/shellAddDragonflyConnect.fxml:dragonfly",
-                "/fxml/connect/dragonfly/shellUpdateDragonflyConnect.fxml:dragonfly",
+                "/fxml/connect/resp/shellAddRespConnect.fxml:resp",
+                "/fxml/connect/resp/shellUpdateRespConnect.fxml:resp",
                 "/fxml/connect/serial/shellAddSerialConnect.fxml:serial",
                 "/fxml/connect/serial/shellUpdateSerialConnect.fxml:serial",
                 "/fxml/connect/smb/shellAddSMBConnect.fxml:smb",
@@ -427,8 +417,13 @@ public class ShellDriverFxmlTest {
             String content = this.read(resource);
             assertTrue(resource + " should expose the driver tab",
                     content.contains("<FixedTab text=\"%shell.driver\">"));
-            assertTrue(resource + " should bind the protocol driver pane",
-                    content.contains("<ShellDriverProviderPane protocol=\"" + protocol + "\"/>"));
+            if ("resp".equals(protocol)) {
+                assertTrue(resource + " should bind the RESP driver pane",
+                        content.contains("<ShellDriverProviderPane fx:id=\"driverPane\"/>"));
+            } else {
+                assertTrue(resource + " should bind the protocol driver pane",
+                        content.contains("<ShellDriverProviderPane protocol=\"" + protocol + "\"/>"));
+            }
         }
     }
 
@@ -462,8 +457,8 @@ public class ShellDriverFxmlTest {
                 }
             }
         }
-        assertEquals(94, proxyForms);
-        assertEquals(72, jumpForms);
+        assertEquals(84, proxyForms);
+        assertEquals(62, jumpForms);
     }
 
     /**

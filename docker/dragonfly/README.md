@@ -4,8 +4,8 @@
 
 | 服务 | 端口 | 账号 | 说明 |
 | --- | --- | --- | --- |
-| dragonfly | 127.0.0.1:16379 | 无认证 | 标准无密码实例 |
-| dragonfly-auth | 127.0.0.1:16381 | 用户名 `default`，密码 `123456` | 开启 `--requirepass` 的认证实例，协议矩阵默认端点 |
+| dragonfly | 127.0.0.1:16385 | 无认证 | 标准无密码实例 |
+| dragonfly-auth | 127.0.0.1:16384 | 用户名 `default`，密码 `123456` | 开启 `--requirepass` 的认证实例，协议矩阵默认端点 |
 
 镜像：`dragonflydb/dragonfly:v1.27.1`（协议兼容 Redis 7.4，`INFO server` 同时返回 `redis_version` 与 `dragonfly_version`）。
 
@@ -20,11 +20,11 @@ docker compose up -d
 
 ```bash
 # 无认证
-docker run -itd --name easyshell-dragonfly -p 16379:6379 \
+docker run -itd --name easyshell-dragonfly -p 16385:6379 \
   dragonflydb/dragonfly:v1.27.1 --proactor_threads=2 --logtostderr
 
 # 认证
-docker run -itd --name easyshell-dragonfly-auth -p 16381:6379 \
+docker run -itd --name easyshell-dragonfly-auth -p 16384:6379 \
   dragonflydb/dragonfly:v1.27.1 --proactor_threads=2 --requirepass=123456 --logtostderr
 ```
 
@@ -60,7 +60,7 @@ docker exec easyshell-dragonfly-auth redis-cli -a 123456 --no-auth-warning \
 - Dragonfly 不支持 `OBJECT *`、`MEMORY USAGE`、`COPY`、`WAIT`、`BGREWRITEAOF`、`FUNCTION LIST`、`SCRIPT LOAD` 等命令；EasyShell 对 `COPY` 使用 `DUMP + PTTL + RESTORE` 模拟并保留 TTL，对键对象/内存信息缺失降级为 `N/A`。
 - `COMMAND` 返回 271 条扁平命令（多词子命令如 `ACL SETUSER` 以扁平名称返回，无嵌套 subcommands），EasyShell 终端命令注册表会将其重组为嵌套命令树；`COMMAND DOCS/GETKEYS/LIST` 不可用，已做容错。
 - `CLUSTER` 为 emulated cluster 模式时 `CLUSTER SLOTS` 返回容器内网 `172.17.0.x` 地址，Windows 宿主机默认不可直连；本地回归仅验证集群检测、元数据解析与容错，不验证真实跨节点路由。
-- 回归测试默认使用认证实例：`-Ddragonfly.host=127.0.0.1:16381 -Ddragonfly.user=default -Ddragonfly.password=123456`。
+- 回归测试默认使用认证实例：`-Ddragonfly.host=127.0.0.1:16384 -Ddragonfly.user=default -Ddragonfly.password=123456`。
 
 ## 停止
 

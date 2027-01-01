@@ -7,21 +7,9 @@ import cn.oyzh.easyshell.data.mongo.handler.ShellMongoDataExportHandler;
 import cn.oyzh.easyshell.data.mongo.handler.ShellMongoDataImportHandler;
 import cn.oyzh.easyshell.data.mongo.handler.ShellMongoDataTransportHandler;
 import cn.oyzh.easyshell.data.mongo.handler.ShellMongoRunScriptFileHandler;
-import cn.oyzh.easyshell.data.redis.handler.ShellRedisDataExportHandler;
-import cn.oyzh.easyshell.data.redis.handler.ShellRedisDataImportHandler;
-import cn.oyzh.easyshell.data.redis.handler.ShellRedisDataTransportHandler;
-import cn.oyzh.easyshell.data.valkey.handler.ShellValkeyDataExportHandler;
-import cn.oyzh.easyshell.data.valkey.handler.ShellValkeyDataImportHandler;
-import cn.oyzh.easyshell.data.valkey.handler.ShellValkeyDataTransportHandler;
-import cn.oyzh.easyshell.data.tendis.handler.ShellTendisDataExportHandler;
-import cn.oyzh.easyshell.data.tendis.handler.ShellTendisDataImportHandler;
-import cn.oyzh.easyshell.data.tendis.handler.ShellTendisDataTransportHandler;
-import cn.oyzh.easyshell.data.kvrocks.handler.ShellKVRocksDataExportHandler;
-import cn.oyzh.easyshell.data.kvrocks.handler.ShellKVRocksDataImportHandler;
-import cn.oyzh.easyshell.data.kvrocks.handler.ShellKVRocksDataTransportHandler;
-import cn.oyzh.easyshell.data.garnet.handler.ShellGarnetDataExportHandler;
-import cn.oyzh.easyshell.data.garnet.handler.ShellGarnetDataImportHandler;
-import cn.oyzh.easyshell.data.garnet.handler.ShellGarnetDataTransportHandler;
+import cn.oyzh.easyshell.data.resp.handler.ShellRespDataExportHandler;
+import cn.oyzh.easyshell.data.resp.handler.ShellRespDataImportHandler;
+import cn.oyzh.easyshell.data.resp.handler.ShellRespDataTransportHandler;
 import cn.oyzh.easyshell.data.zk.handler.ShellZKDataExportHandler;
 import cn.oyzh.easyshell.data.zk.handler.ShellZKDataImportHandler;
 import cn.oyzh.easyshell.data.zk.handler.ShellZKDataTransportHandler;
@@ -497,7 +485,7 @@ public class NoSqlDataFlowMatrixTest {
             for (String fmt : new String[]{"json", "csv", "xml", "excel"}) {
                 String ext = "excel".equals(fmt) ? "xlsx" : fmt;
                 Path file = WORK.resolve("redis_" + fmt + "_" + tag() + "." + ext);
-                ShellRedisDataExportHandler export = new ShellRedisDataExportHandler();
+                ShellRespDataExportHandler export = new ShellRespDataExportHandler();
                 export.setClient(ctx.client);
                 export.setDatabase(0);
                 export.setPattern(ctx.prefix + "*");
@@ -514,7 +502,7 @@ public class NoSqlDataFlowMatrixTest {
                         isTrue(file.toFile().exists() && file.toFile().length() > 0, f + " 导出文件应非空"));
 
                 ctx.clean();
-                ShellRedisDataImportHandler importHandler = new ShellRedisDataImportHandler();
+                ShellRespDataImportHandler importHandler = new ShellRespDataImportHandler();
                 importHandler.setClient(ctx.client);
                 importHandler.setFileType(fmt);
                 importHandler.charset(StandardCharsets.UTF_8.name());
@@ -547,7 +535,7 @@ public class NoSqlDataFlowMatrixTest {
         RedisCtx ctx = new RedisCtx().open();
         try {
             ctx.client.set(0, ctx.k("tkey"), "transport-value");
-            ShellRedisDataTransportHandler transport = new ShellRedisDataTransportHandler();
+            ShellRespDataTransportHandler transport = new ShellRespDataTransportHandler();
             transport.setSourceClient(ctx.client);
             transport.setTargetClient(ctx.client);
             transport.setSourceDatabase(0);
@@ -636,7 +624,7 @@ public class NoSqlDataFlowMatrixTest {
             for (String s : keys) before.put(s, ctx.snapshot(s));
             for (String fmt : new String[]{"json", "csv", "xml"}) {
                 Path file = WORK.resolve("valkey_" + fmt + "_" + tag() + "." + fmt);
-                ShellValkeyDataExportHandler export = new ShellValkeyDataExportHandler();
+                ShellRespDataExportHandler export = new ShellRespDataExportHandler();
                 export.setClient(ctx.client);
                 export.setDatabase(0);
                 export.setPattern(ctx.prefix + "*");
@@ -654,7 +642,7 @@ public class NoSqlDataFlowMatrixTest {
                 });
 
                 ctx.clean();
-                ShellValkeyDataImportHandler importHandler = new ShellValkeyDataImportHandler();
+                ShellRespDataImportHandler importHandler = new ShellRespDataImportHandler();
                 importHandler.setClient(ctx.client);
                 importHandler.setFileType(fmt);
                 importHandler.charset(StandardCharsets.UTF_8.name());
@@ -683,7 +671,7 @@ public class NoSqlDataFlowMatrixTest {
         ValkeyCtx ctx = new ValkeyCtx().open();
         try {
             ctx.client.set(0, ctx.k("tkey"), "transport-value");
-            ShellValkeyDataTransportHandler transport = new ShellValkeyDataTransportHandler();
+            ShellRespDataTransportHandler transport = new ShellRespDataTransportHandler();
             transport.setSourceClient(ctx.client);
             transport.setTargetClient(ctx.client);
             transport.setSourceDatabase(0);
@@ -773,7 +761,7 @@ public class NoSqlDataFlowMatrixTest {
             for (String fmt : new String[]{"json", "csv", "xml", "excel"}) {
                 String ext = "excel".equals(fmt) ? "xlsx" : fmt;
                 Path file = WORK.resolve("tendis_" + fmt + "_" + tag() + "." + ext);
-                ShellTendisDataExportHandler export = new ShellTendisDataExportHandler();
+                ShellRespDataExportHandler export = new ShellRespDataExportHandler();
                 export.setClient(ctx.client);
                 export.setDatabase(0);
                 export.setPattern(ctx.prefix + "*");
@@ -791,7 +779,7 @@ public class NoSqlDataFlowMatrixTest {
                 });
 
                 ctx.clean();
-                ShellTendisDataImportHandler importHandler = new ShellTendisDataImportHandler();
+                ShellRespDataImportHandler importHandler = new ShellRespDataImportHandler();
                 importHandler.setClient(ctx.client);
                 importHandler.setFileType(fmt);
                 importHandler.charset(StandardCharsets.UTF_8.name());
@@ -821,7 +809,7 @@ public class NoSqlDataFlowMatrixTest {
         TendisCtx ctx = new TendisCtx().open();
         try {
             ctx.client.set(0, ctx.k("tkey"), "transport-value");
-            ShellTendisDataTransportHandler transport = new ShellTendisDataTransportHandler();
+            ShellRespDataTransportHandler transport = new ShellRespDataTransportHandler();
             transport.setSourceClient(ctx.client);
             transport.setTargetClient(ctx.client);
             transport.setSourceDatabase(0);
@@ -911,7 +899,7 @@ public class NoSqlDataFlowMatrixTest {
             for (String fmt : new String[]{"json", "csv", "xml", "excel"}) {
                 String ext = "excel".equals(fmt) ? "xlsx" : fmt;
                 Path file = WORK.resolve("garnet_" + fmt + "_" + tag() + "." + ext);
-                ShellGarnetDataExportHandler export = new ShellGarnetDataExportHandler();
+                ShellRespDataExportHandler export = new ShellRespDataExportHandler();
                 export.setClient(ctx.client);
                 export.setDatabase(0);
                 export.setPattern(ctx.prefix + "*");
@@ -929,7 +917,7 @@ public class NoSqlDataFlowMatrixTest {
                 });
 
                 ctx.clean();
-                ShellGarnetDataImportHandler importHandler = new ShellGarnetDataImportHandler();
+                ShellRespDataImportHandler importHandler = new ShellRespDataImportHandler();
                 importHandler.setClient(ctx.client);
                 importHandler.setFileType(fmt);
                 importHandler.charset(StandardCharsets.UTF_8.name());
@@ -959,7 +947,7 @@ public class NoSqlDataFlowMatrixTest {
         GarnetCtx ctx = new GarnetCtx().open();
         try {
             ctx.client.set(0, ctx.k("tkey"), "transport-value");
-            ShellGarnetDataTransportHandler transport = new ShellGarnetDataTransportHandler();
+            ShellRespDataTransportHandler transport = new ShellRespDataTransportHandler();
             transport.setSourceClient(ctx.client);
             transport.setTargetClient(ctx.client);
             transport.setSourceDatabase(0);
@@ -1049,7 +1037,7 @@ public class NoSqlDataFlowMatrixTest {
             for (String fmt : new String[]{"json", "csv", "xml", "excel"}) {
                 String ext = "excel".equals(fmt) ? "xlsx" : fmt;
                 Path file = WORK.resolve("kvrocks_" + fmt + "_" + tag() + "." + ext);
-                ShellKVRocksDataExportHandler export = new ShellKVRocksDataExportHandler();
+                ShellRespDataExportHandler export = new ShellRespDataExportHandler();
                 export.setClient(ctx.client);
                 export.setDatabase(0);
                 export.setPattern(ctx.prefix + "*");
@@ -1067,7 +1055,7 @@ public class NoSqlDataFlowMatrixTest {
                 });
 
                 ctx.clean();
-                ShellKVRocksDataImportHandler importHandler = new ShellKVRocksDataImportHandler();
+                ShellRespDataImportHandler importHandler = new ShellRespDataImportHandler();
                 importHandler.setClient(ctx.client);
                 importHandler.setFileType(fmt);
                 importHandler.charset(StandardCharsets.UTF_8.name());
@@ -1097,7 +1085,7 @@ public class NoSqlDataFlowMatrixTest {
         KVRocksCtx ctx = new KVRocksCtx().open();
         try {
             ctx.client.set(0, ctx.k("tkey"), "transport-value");
-            ShellKVRocksDataTransportHandler transport = new ShellKVRocksDataTransportHandler();
+            ShellRespDataTransportHandler transport = new ShellRespDataTransportHandler();
             transport.setSourceClient(ctx.client);
             transport.setTargetClient(ctx.client);
             transport.setSourceDatabase(0);

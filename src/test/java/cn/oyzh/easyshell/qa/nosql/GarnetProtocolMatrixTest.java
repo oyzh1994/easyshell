@@ -5,8 +5,8 @@ import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.garnet.ShellGarnetClient;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.util.garnet.ShellGarnetVersionUtil;
-import cn.oyzh.easyshell.query.garnet.ShellGarnetQueryParam;
-import cn.oyzh.easyshell.query.garnet.ShellGarnetQueryResult;
+import cn.oyzh.easyshell.query.resp.ShellRespQueryParam;
+import cn.oyzh.easyshell.query.resp.ShellRespQueryResult;
 import org.junit.AfterClass;
 import org.junit.Assume;
 import org.junit.BeforeClass;
@@ -337,7 +337,7 @@ public class GarnetProtocolMatrixTest {
             NoSqlSupport.checkThrows(ID, MATRIX, "garnet-compat", "版本/INFO/ROLE/命令元数据/EVAL/不支持命令门控", () -> {
                 String version = client.getServerVersion();
                 assertTrue("兼容协议版本应取 redis_version: " + version, "7.4.3".equals(version));
-                String garnetVersion = client.infoProp().getGarnetVersion();
+                String garnetVersion = client.infoProp().getDisplayVersion();
                 assertTrue("Garnet 版本应非空且无 rocksdb 后缀: " + garnetVersion,
                         garnetVersion != null && !garnetVersion.isBlank() && !garnetVersion.contains("rocksdb"));
                 assertTrue("兼容版本应支持 7.0.0", ShellGarnetVersionUtil.isSupported(version, "7.0.0"));
@@ -353,10 +353,10 @@ public class GarnetProtocolMatrixTest {
                 NoSqlSupport.equals("OK", client.set(0, key, "compat"), "set");
                 Long mem = client.memoryUsage(0, key);
                 assertTrue("Garnet MEMORY USAGE 应为正数: " + mem, mem != null && mem > 0);
-                ShellGarnetQueryParam evalParam = new ShellGarnetQueryParam();
+                ShellRespQueryParam evalParam = new ShellRespQueryParam();
                 evalParam.setDbIndex(0);
                 evalParam.setContent("EVAL \"return redis.call('GET', KEYS[1])\" 1 " + key);
-                ShellGarnetQueryResult evalResult = client.query(evalParam);
+                ShellRespQueryResult evalResult = client.query(evalParam);
                 assertTrue("EVAL 查询应成功: " + evalResult.getMessage(), evalResult.isSuccess());
                 Object eval = evalResult.getResult();
                 String evalText = eval instanceof byte[] bytes ? new String(bytes, java.nio.charset.StandardCharsets.UTF_8) : String.valueOf(eval);

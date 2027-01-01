@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.valkey;
 
+import cn.oyzh.easyshell.resp.ShellRespCommandSession;
 import io.valkey.CommandObject;
 import io.valkey.Jedis;
 import io.valkey.JedisCluster;
@@ -19,7 +20,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-10-20
  */
-public final class ShellValkeyCommandSession implements AutoCloseable {
+public final class ShellValkeyCommandSession implements ShellRespCommandSession {
 
     private final ShellValkeyClient client;
     private final Jedis jedis;
@@ -85,6 +86,31 @@ public final class ShellValkeyCommandSession implements AutoCloseable {
             }
             throw ex;
         }
+    }
+
+
+    /**
+     * 执行命令参数
+     *
+     * @param args         命令参数
+     * @param keyPositions 键位置
+     * @return 执行结果
+     */
+    @Override
+    public Object execute(List<String> args, List<Integer> keyPositions) {
+        if (args == null || args.isEmpty() || args.getFirst().isBlank()) {
+            throw new IllegalArgumentException("No command entered");
+        }
+        ProtocolCommand commandType = () -> SafeEncoder.encode(args.getFirst());
+        CommandArguments arguments = new CommandArguments(commandType);
+        for (int i = 1; i < args.size(); i++) {
+            if (keyPositions != null && keyPositions.contains(i)) {
+                arguments.key(args.get(i));
+            } else {
+                arguments.add(args.get(i));
+            }
+        }
+        return this.execute(new CommandObject<>(arguments, BuilderFactory.RAW_OBJECT));
     }
 
     /**

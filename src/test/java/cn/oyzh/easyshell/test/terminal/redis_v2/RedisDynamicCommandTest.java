@@ -1,13 +1,13 @@
 package cn.oyzh.easyshell.test.terminal.redis_v2;
 
-import cn.oyzh.easyshell.terminal.redis2.RedisCommandBuilder;
-import cn.oyzh.easyshell.terminal.redis2.RedisCommandDescriptor;
-import cn.oyzh.easyshell.terminal.redis2.RedisCommandRegistry;
-import cn.oyzh.easyshell.terminal.redis2.RedisHelpCommandHandler;
-import cn.oyzh.easyshell.terminal.redis2.RedisResponseFormatter;
+import cn.oyzh.easyshell.terminal.resp.RespCommandBuilder;
+import cn.oyzh.easyshell.terminal.resp.RespCommandDescriptor;
+import cn.oyzh.easyshell.terminal.resp.RespCommandRegistry;
+import cn.oyzh.easyshell.terminal.resp.RespHelpCommandHandler;
+import cn.oyzh.easyshell.terminal.resp.RespResponseFormatter;
 import org.junit.Test;
 import redis.clients.jedis.CommandObject;
-import redis.clients.jedis.resps.CommandInfo;
+import cn.oyzh.easyshell.resp.ShellRespCommandInfo;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -29,10 +29,10 @@ public class RedisDynamicCommandTest {
      */
     @Test
     public void discoversCommandMetadataWithoutCommandClasses() {
-        CommandInfo getInfo = new CommandInfo(2, List.of("readonly"), 1, 1, 1, List.of(), List.of(), List.of());
-        RedisCommandRegistry registry = RedisCommandRegistry.from(Map.of("get", getInfo));
+        ShellRespCommandInfo getInfo = new ShellRespCommandInfo("get", 2, List.of("readonly"), 1, 1, 1, Map.of());
+        RespCommandRegistry registry = RespCommandRegistry.from(Map.of("get", getInfo));
 
-        RedisCommandDescriptor descriptor = registry.find(List.of("GET"));
+        RespCommandDescriptor descriptor = registry.find(List.of("GET"));
         assertEquals("get", descriptor.displayName());
         assertTrue(descriptor.flags().contains("readonly"));
         assertEquals(List.of("get"), registry.commandNames());
@@ -43,9 +43,9 @@ public class RedisDynamicCommandTest {
      */
     @Test
     public void buildsRawCommandAndMarksKeysForClusterRouting() {
-        RedisCommandDescriptor descriptor = new RedisCommandDescriptor(
+        RespCommandDescriptor descriptor = new RespCommandDescriptor(
                 "mget", List.of("mget"), -2, List.of("readonly"), 1, -1, 1, null, Map.of());
-        CommandObject<Object> command = RedisCommandBuilder.build(
+        CommandObject<Object> command = RespCommandBuilder.build(
                 List.of("mget", "key-a", "key-b"), descriptor, List.of("key-a", "key-b"));
 
         assertEquals(List.of("key-a", "key-b"), command.getArguments().getKeys());
@@ -56,7 +56,7 @@ public class RedisDynamicCommandTest {
      */
     @Test
     public void formatsRedisCliTypes() {
-        String output = RedisResponseFormatter.format(List.of(
+        String output = RespResponseFormatter.format(List.of(
                 "OK",
                 "hello".getBytes(StandardCharsets.UTF_8),
                 2L,
@@ -67,7 +67,7 @@ public class RedisDynamicCommandTest {
                 + "2) \"hello\"\n"
                 + "3) (integer) 2\n"
                 + "4) 1) \"one\"", output);
-        assertEquals("(nil)", RedisResponseFormatter.format(null, "\n"));
+        assertEquals("(nil)", RespResponseFormatter.format(null, "\n"));
     }
 
     /**
@@ -75,10 +75,10 @@ public class RedisDynamicCommandTest {
      */
     @Test
     public void rendersDynamicHelp() {
-        CommandInfo setInfo = new CommandInfo(3, List.of("write", "denyoom"), 1, 1, 1, List.of(), List.of(), List.of());
-        RedisCommandRegistry registry = RedisCommandRegistry.from(Map.of("set", setInfo));
+        ShellRespCommandInfo setInfo = new ShellRespCommandInfo("set", 3, List.of("write", "denyoom"), 1, 1, 1, Map.of());
+        RespCommandRegistry registry = RespCommandRegistry.from(Map.of("set", setInfo));
 
-        String help = RedisHelpCommandHandler.render("help set", registry, "\n");
+        String help = RespHelpCommandHandler.render("help set", registry, "\n");
         assertTrue(help.contains("set [arguments]"));
         assertTrue(help.contains("flags: write, denyoom"));
     }

@@ -1,22 +1,17 @@
 package cn.oyzh.easyshell.qa.nosql.full;
 
+import cn.oyzh.easyshell.resp.ShellRespProtocol;
+
+import cn.oyzh.easyshell.util.resp.ShellRespCommandUtil;
+
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.dto.redis.ShellRedisDBInfo;
-import cn.oyzh.easyshell.dto.valkey.ShellValkeyDBInfo;
-import cn.oyzh.easyshell.dto.tendis.ShellTendisDBInfo;
-import cn.oyzh.easyshell.dto.kvrocks.ShellKVRocksDBInfo;
-import cn.oyzh.easyshell.dto.garnet.ShellGarnetDBInfo;
+import cn.oyzh.easyshell.dto.resp.ShellRespDBInfo;
 import cn.oyzh.easyshell.dto.zk.ShellZKACL;
 import cn.oyzh.easyshell.mongo.column.MongoColumn;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.query.zk.ShellZKQueryParam;
 import cn.oyzh.easyshell.util.mongo.ShellMongoRecordUtil;
 import cn.oyzh.easyshell.util.mongo.ShellMongoUtil;
-import cn.oyzh.easyshell.util.redis.ShellRedisCommandUtil;
-import cn.oyzh.easyshell.util.valkey.ShellValkeyCommandUtil;
-import cn.oyzh.easyshell.util.tendis.ShellTendisCommandUtil;
-import cn.oyzh.easyshell.util.kvrocks.ShellKVRocksCommandUtil;
-import cn.oyzh.easyshell.util.garnet.ShellGarnetCommandUtil;
 import cn.oyzh.easyshell.util.zk.ShellZKACLUtil;
 import cn.oyzh.easyshell.zk.ShellZKClient;
 import org.apache.zookeeper.CreateMode;
@@ -202,19 +197,19 @@ public class NoSqlUiBusinessMatrixTest {
     @Test
     public void redisUiCommandMeta() {
         check(REDIS, MATRIX, "redis.ui.command-meta", "命令元数据（补全/说明/参数/可用性）", () -> {
-            org.junit.Assert.assertNotNull("GET 命令存在", ShellRedisCommandUtil.getCommand("GET"));
-            org.junit.Assert.assertNotNull("GET 命令存在（小写）", ShellRedisCommandUtil.getCommand("get"));
-            org.junit.Assert.assertFalse("命令总数非空", ShellRedisCommandUtil.getCommands().isEmpty());
-            org.junit.Assert.assertNull("未知命令返回 null", ShellRedisCommandUtil.getCommand("__QA_UNKNOWN__"));
-            eq("", ShellRedisCommandUtil.getCommandDesc("__QA_UNKNOWN__"), "未知命令说明为空串");
-            org.junit.Assert.assertNotNull("GET 说明", ShellRedisCommandUtil.getCommand("GET").getDesc());
+            org.junit.Assert.assertNotNull("GET 命令存在", ShellRespCommandUtil.getCommand(ShellRespProtocol.REDIS, "GET"));
+            org.junit.Assert.assertNotNull("GET 命令存在（小写）", ShellRespCommandUtil.getCommand(ShellRespProtocol.REDIS, "get"));
+            org.junit.Assert.assertFalse("命令总数非空", ShellRespCommandUtil.getCommands(ShellRespProtocol.REDIS).isEmpty());
+            org.junit.Assert.assertNull("未知命令返回 null", ShellRespCommandUtil.getCommand(ShellRespProtocol.REDIS, "__QA_UNKNOWN__"));
+            eq("", ShellRespCommandUtil.getCommandDesc(ShellRespProtocol.REDIS, "__QA_UNKNOWN__"), "未知命令说明为空串");
+            org.junit.Assert.assertNotNull("GET 说明", ShellRespCommandUtil.getCommand(ShellRespProtocol.REDIS, "GET").getDesc());
         });
     }
 
     @Test
     public void redisUiDbInfoParse() {
         check(REDIS, MATRIX, "redis.ui.dbinfo-parse", "服务器信息页 db 统计解析", () -> {
-            ShellRedisDBInfo info = ShellRedisDBInfo.parse("db0:keys=12,expires=3,avg_ttl=500");
+            ShellRespDBInfo info = ShellRespDBInfo.parse("db0:keys=12,expires=3,avg_ttl=500");
             eq(0, info.getIndex(), "db 索引");
             eq(12, info.getKeys(), "keys 数");
             eq(3, info.getExpires(), "expires 数");
@@ -227,17 +222,17 @@ public class NoSqlUiBusinessMatrixTest {
     @Test
     public void valkeyUiCommandMeta() {
         check(VALKEY, MATRIX, "valkey.ui.command-meta", "命令元数据（补全/说明/参数/可用性）", () -> {
-            org.junit.Assert.assertNotNull("GET 命令存在", ShellValkeyCommandUtil.getCommand("GET"));
-            org.junit.Assert.assertFalse("命令总数非空", ShellValkeyCommandUtil.getCommands().isEmpty());
-            org.junit.Assert.assertNull("未知命令返回 null", ShellValkeyCommandUtil.getCommand("__QA_UNKNOWN__"));
-            eq("", ShellValkeyCommandUtil.getCommandArgs("__QA_UNKNOWN__"), "未知命令参数为空串");
+            org.junit.Assert.assertNotNull("GET 命令存在", ShellRespCommandUtil.getCommand(ShellRespProtocol.VALKEY, "GET"));
+            org.junit.Assert.assertFalse("命令总数非空", ShellRespCommandUtil.getCommands(ShellRespProtocol.VALKEY).isEmpty());
+            org.junit.Assert.assertNull("未知命令返回 null", ShellRespCommandUtil.getCommand(ShellRespProtocol.VALKEY, "__QA_UNKNOWN__"));
+            eq("", ShellRespCommandUtil.getCommandArgs(ShellRespProtocol.VALKEY, "__QA_UNKNOWN__"), "未知命令参数为空串");
         });
     }
 
     @Test
     public void valkeyUiDbInfoParse() {
         check(VALKEY, MATRIX, "valkey.ui.dbinfo-parse", "服务器信息页 db 统计解析", () -> {
-            ShellValkeyDBInfo info = ShellValkeyDBInfo.parse("db2:keys=7,expires=1,avg_ttl=88");
+            ShellRespDBInfo info = ShellRespDBInfo.parse("db2:keys=7,expires=1,avg_ttl=88");
             eq(2, info.getIndex(), "db 索引");
             eq(7, info.getKeys(), "keys 数");
             eq(1, info.getExpires(), "expires 数");
@@ -249,19 +244,19 @@ public class NoSqlUiBusinessMatrixTest {
     @Test
     public void tendisUiCommandMeta() {
         check(TENDIS, MATRIX, "tendis.ui.command-meta", "命令元数据（补全/说明/参数/可用性）", () -> {
-            org.junit.Assert.assertNotNull("GET 命令存在", ShellTendisCommandUtil.getCommand("GET"));
-            org.junit.Assert.assertFalse("命令总数非空", ShellTendisCommandUtil.getCommands().isEmpty());
-            org.junit.Assert.assertNull("未知命令返回 null", ShellTendisCommandUtil.getCommand("__QA_UNKNOWN__"));
-            eq("", ShellTendisCommandUtil.getCommandArgs("__QA_UNKNOWN__"), "未知命令参数为空串");
-            eq("99.0.0", ShellTendisCommandUtil.getCommand("MOVE").getAvailable(), "MOVE 在 Tendis 中标记为不可用");
-            eq("2.8.0", ShellTendisCommandUtil.getCommand("PFADD").getAvailable(), "PFADD 对 Tendis 2.8.0 可用");
+            org.junit.Assert.assertNotNull("GET 命令存在", ShellRespCommandUtil.getCommand(ShellRespProtocol.TENDIS, "GET"));
+            org.junit.Assert.assertFalse("命令总数非空", ShellRespCommandUtil.getCommands(ShellRespProtocol.TENDIS).isEmpty());
+            org.junit.Assert.assertNull("未知命令返回 null", ShellRespCommandUtil.getCommand(ShellRespProtocol.TENDIS, "__QA_UNKNOWN__"));
+            eq("", ShellRespCommandUtil.getCommandArgs(ShellRespProtocol.TENDIS, "__QA_UNKNOWN__"), "未知命令参数为空串");
+            eq("99.0.0", ShellRespCommandUtil.getCommand(ShellRespProtocol.TENDIS, "MOVE").getAvailable(), "MOVE 在 Tendis 中标记为不可用");
+            eq("2.8.0", ShellRespCommandUtil.getCommand(ShellRespProtocol.TENDIS, "PFADD").getAvailable(), "PFADD 对 Tendis 2.8.0 可用");
         });
     }
 
     @Test
     public void tendisUiDbInfoParse() {
         check(TENDIS, MATRIX, "tendis.ui.dbinfo-parse", "服务器信息页 db 统计解析", () -> {
-            ShellTendisDBInfo info = ShellTendisDBInfo.parse("db0:keys=3,expires=0,avg_ttl=0");
+            ShellRespDBInfo info = ShellRespDBInfo.parse("db0:keys=3,expires=0,avg_ttl=0");
             eq(0, info.getIndex(), "db 索引");
             eq(3, info.getKeys(), "keys 数");
             eq(0, info.getExpires(), "expires 数");
@@ -273,24 +268,24 @@ public class NoSqlUiBusinessMatrixTest {
     @Test
     public void garnetUiCommandMeta() {
         check(GARNET, MATRIX, "garnet.ui.command-meta", "命令元数据（补全/说明/参数/可用性）", () -> {
-            org.junit.Assert.assertNotNull("GET 命令存在", ShellGarnetCommandUtil.getCommand("GET"));
-            org.junit.Assert.assertNotNull("get 命令大小写不敏感", ShellGarnetCommandUtil.getCommand("get"));
-            org.junit.Assert.assertFalse("命令总数非空", ShellGarnetCommandUtil.getCommands().isEmpty());
-            org.junit.Assert.assertNull("未知命令返回 null", ShellGarnetCommandUtil.getCommand("__QA_UNKNOWN__"));
-            eq("", ShellGarnetCommandUtil.getCommandArgs("__QA_UNKNOWN__"), "未知命令参数为空串");
-            eq("99.0.0", ShellGarnetCommandUtil.getCommand("MOVE").getAvailable(), "Garnet 不支持 MOVE，标记为不可用");
-            eq("99.0.0", ShellGarnetCommandUtil.getCommand("COPY").getAvailable(), "Garnet 不支持 COPY，标记为不可用");
-            eq("99.0.0", ShellGarnetCommandUtil.getCommand("XADD").getAvailable(), "Garnet 不支持 Stream，XADD 标记为不可用");
-            eq("2.8.9", ShellGarnetCommandUtil.getCommand("PFADD").getAvailable(), "PFADD 可用");
-            eq("3.2.0", ShellGarnetCommandUtil.getCommand("GEOADD").getAvailable(), "GEOADD 可用");
-            eq("2.6.0", ShellGarnetCommandUtil.getCommand("EVAL").getAvailable(), "EVAL 在启用 Lua 的 Garnet 中可用");
+            org.junit.Assert.assertNotNull("GET 命令存在", ShellRespCommandUtil.getCommand(ShellRespProtocol.GARNET, "GET"));
+            org.junit.Assert.assertNotNull("get 命令大小写不敏感", ShellRespCommandUtil.getCommand(ShellRespProtocol.GARNET, "get"));
+            org.junit.Assert.assertFalse("命令总数非空", ShellRespCommandUtil.getCommands(ShellRespProtocol.GARNET).isEmpty());
+            org.junit.Assert.assertNull("未知命令返回 null", ShellRespCommandUtil.getCommand(ShellRespProtocol.GARNET, "__QA_UNKNOWN__"));
+            eq("", ShellRespCommandUtil.getCommandArgs(ShellRespProtocol.GARNET, "__QA_UNKNOWN__"), "未知命令参数为空串");
+            eq("99.0.0", ShellRespCommandUtil.getCommand(ShellRespProtocol.GARNET, "MOVE").getAvailable(), "Garnet 不支持 MOVE，标记为不可用");
+            eq("99.0.0", ShellRespCommandUtil.getCommand(ShellRespProtocol.GARNET, "COPY").getAvailable(), "Garnet 不支持 COPY，标记为不可用");
+            eq("99.0.0", ShellRespCommandUtil.getCommand(ShellRespProtocol.GARNET, "XADD").getAvailable(), "Garnet 不支持 Stream，XADD 标记为不可用");
+            eq("2.8.9", ShellRespCommandUtil.getCommand(ShellRespProtocol.GARNET, "PFADD").getAvailable(), "PFADD 可用");
+            eq("3.2.0", ShellRespCommandUtil.getCommand(ShellRespProtocol.GARNET, "GEOADD").getAvailable(), "GEOADD 可用");
+            eq("2.6.0", ShellRespCommandUtil.getCommand(ShellRespProtocol.GARNET, "EVAL").getAvailable(), "EVAL 在启用 Lua 的 Garnet 中可用");
         });
     }
 
     @Test
     public void garnetUiDbInfoParse() {
         check(GARNET, MATRIX, "garnet.ui.dbinfo-parse", "服务器信息页 db 统计解析", () -> {
-            ShellGarnetDBInfo info = ShellGarnetDBInfo.parse("db0:keys=8,expires=2,avg_ttl=120");
+            ShellRespDBInfo info = ShellRespDBInfo.parse("db0:keys=8,expires=2,avg_ttl=120");
             eq(0, info.getIndex(), "db 索引");
             eq(8, info.getKeys(), "keys 数");
             eq(2, info.getExpires(), "expires 数");
@@ -303,21 +298,21 @@ public class NoSqlUiBusinessMatrixTest {
     @Test
     public void kvrocksUiCommandMeta() {
         check(KVROCKS, MATRIX, "kvrocks.ui.command-meta", "命令元数据（补全/说明/参数/可用性）", () -> {
-            org.junit.Assert.assertNotNull("GET 命令存在", ShellKVRocksCommandUtil.getCommand("GET"));
-            org.junit.Assert.assertFalse("命令总数非空", ShellKVRocksCommandUtil.getCommands().isEmpty());
-            org.junit.Assert.assertNull("未知命令返回 null", ShellKVRocksCommandUtil.getCommand("__QA_UNKNOWN__"));
-            eq("", ShellKVRocksCommandUtil.getCommandArgs("__QA_UNKNOWN__"), "未知命令参数为空串");
-            eq("99.0.0", ShellKVRocksCommandUtil.getCommand("MOVE").getAvailable(), "KVRocks 2.17 MOVE 实际不迁移，按不可用标记");
-            eq("6.2.0", ShellKVRocksCommandUtil.getCommand("COPY").getAvailable(), "COPY 在 KVRocks 中可用");
-            eq("2.8.9", ShellKVRocksCommandUtil.getCommand("PFADD").getAvailable(), "PFADD 在 KVRocks 中可用");
-            eq("99.0.0", ShellKVRocksCommandUtil.getCommand("ACL").getAvailable(), "ACL 在 KVRocks 中标记为不可用");
+            org.junit.Assert.assertNotNull("GET 命令存在", ShellRespCommandUtil.getCommand(ShellRespProtocol.KVROCKS, "GET"));
+            org.junit.Assert.assertFalse("命令总数非空", ShellRespCommandUtil.getCommands(ShellRespProtocol.KVROCKS).isEmpty());
+            org.junit.Assert.assertNull("未知命令返回 null", ShellRespCommandUtil.getCommand(ShellRespProtocol.KVROCKS, "__QA_UNKNOWN__"));
+            eq("", ShellRespCommandUtil.getCommandArgs(ShellRespProtocol.KVROCKS, "__QA_UNKNOWN__"), "未知命令参数为空串");
+            eq("99.0.0", ShellRespCommandUtil.getCommand(ShellRespProtocol.KVROCKS, "MOVE").getAvailable(), "KVRocks 2.17 MOVE 实际不迁移，按不可用标记");
+            eq("6.2.0", ShellRespCommandUtil.getCommand(ShellRespProtocol.KVROCKS, "COPY").getAvailable(), "COPY 在 KVRocks 中可用");
+            eq("2.8.9", ShellRespCommandUtil.getCommand(ShellRespProtocol.KVROCKS, "PFADD").getAvailable(), "PFADD 在 KVRocks 中可用");
+            eq("99.0.0", ShellRespCommandUtil.getCommand(ShellRespProtocol.KVROCKS, "ACL").getAvailable(), "ACL 在 KVRocks 中标记为不可用");
         });
     }
 
     @Test
     public void kvrocksUiDbInfoParse() {
         check(KVROCKS, MATRIX, "kvrocks.ui.dbinfo-parse", "服务器信息页 db 统计解析（兼容 KVRocks 扩展字段）", () -> {
-            ShellKVRocksDBInfo info = ShellKVRocksDBInfo.parse("db0:keys=3,expires=1,avg_ttl=88,expired=0");
+            ShellRespDBInfo info = ShellRespDBInfo.parse("db0:keys=3,expires=1,avg_ttl=88,expired=0");
             eq(0, info.getIndex(), "db 索引");
             eq(3, info.getKeys(), "keys 数");
             eq(1, info.getExpires(), "expires 数");

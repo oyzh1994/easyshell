@@ -1,5 +1,9 @@
 package cn.oyzh.easyshell.data.redis.handler;
 
+import cn.oyzh.easyshell.resp.ShellRespStreamEntryId;
+
+import cn.oyzh.easyshell.data.resp.handler.ShellRespDataImportHandler;
+
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import org.apache.poi.ss.usermodel.Row;
@@ -85,7 +89,7 @@ public class ShellRedisDataHandlerTest {
                 header.createCell(i).setCellValue(titles[i]);
             }
             Row row = sheet.createRow(1);
-            row.createCell(0).setCellValue("/redis/numeric");
+            row.createCell(0).setCellValue("/resp/numeric");
             row.createCell(1).setCellValue("值");
             // Excel 数字单元格读出来是 Double，修复前强转 Integer 会 ClassCastException
             row.createCell(2).setCellValue(3D);
@@ -94,7 +98,7 @@ public class ShellRedisDataHandlerTest {
         }
 
         MemoryRedisClient client = new MemoryRedisClient();
-        ShellRedisDataImportHandler handler = new ShellRedisDataImportHandler();
+        ShellRespDataImportHandler handler = new ShellRespDataImportHandler();
         handler.setClient(client);
         handler.setFileType("excel");
         handler.charset(StandardCharsets.UTF_8.name());
@@ -102,7 +106,7 @@ public class ShellRedisDataHandlerTest {
         handler.filePath(file.getPath());
         handler.doAction();
 
-        assertEquals("值", client.get(3, "/redis/numeric"));
+        assertEquals("值", client.get(3, "/resp/numeric"));
     }
 
     /**
@@ -124,7 +128,7 @@ public class ShellRedisDataHandlerTest {
 
         MemoryRedisClient client = new MemoryRedisClient();
         int[] processed = {0};
-        ShellRedisDataImportHandler handler = new ShellRedisDataImportHandler();
+        ShellRespDataImportHandler handler = new ShellRespDataImportHandler();
         handler.setClient(client);
         handler.setFileType("json");
         handler.charset(StandardCharsets.UTF_8.name());
@@ -159,7 +163,7 @@ public class ShellRedisDataHandlerTest {
         Files.write(file.toPath(), json.toString().getBytes(StandardCharsets.UTF_8));
 
         MemoryRedisClient client = new MemoryRedisClient();
-        ShellRedisDataImportHandler handler = new ShellRedisDataImportHandler();
+        ShellRespDataImportHandler handler = new ShellRespDataImportHandler();
         handler.setClient(client);
         handler.setFileType("json");
         handler.charset(StandardCharsets.UTF_8.name());
@@ -200,7 +204,7 @@ public class ShellRedisDataHandlerTest {
         MemoryRedisClient client = new MemoryRedisClient();
         client.set(0, key, "old");
         client.set(0, key + "_backup", "user-data");
-        ShellRedisDataImportHandler handler = new ShellRedisDataImportHandler();
+        ShellRespDataImportHandler handler = new ShellRespDataImportHandler();
         handler.setClient(client);
         handler.setFileType("json");
         handler.charset(StandardCharsets.UTF_8.name());
@@ -290,9 +294,9 @@ public class ShellRedisDataHandlerTest {
         }
 
         @Override
-        public StreamEntryID xadd(Integer dbIndex, String key, StreamEntryID id, Map<String, String> hash) {
+        public ShellRespStreamEntryId xadd(Integer dbIndex, String key, ShellRespStreamEntryId id, Map<String, String> hash) {
             this.set(dbIndex, key, String.valueOf(hash));
-            return id == null ? new StreamEntryID() : id;
+            return id == null ? new ShellRespStreamEntryId("*") : id;
         }
 
         @Override

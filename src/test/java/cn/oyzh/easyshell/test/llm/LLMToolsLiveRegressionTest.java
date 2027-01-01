@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.test.llm;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.dragonfly.ShellDragonflyLLMTools;
+import cn.oyzh.easyshell.resp.ShellRespLLMTools;
 import cn.oyzh.easyshell.dameng.ShellDamengLLMTools;
 import cn.oyzh.easyshell.file.ShellFileLLMTools;
 import cn.oyzh.easyshell.internal.ShellPrototype;
@@ -15,13 +15,8 @@ import cn.oyzh.easyshell.mysql.ShellMysqlLLMTools;
 import cn.oyzh.easyshell.oracle.ShellOracleLLMTools;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlLLMTools;
 import cn.oyzh.easyshell.query.mongo.ShellMongoExecuteResult;
-import cn.oyzh.easyshell.redis.ShellRedisLLMTools;
 import cn.oyzh.easyshell.sqlite.ShellSqliteLLMTools;
 import cn.oyzh.easyshell.ssh.ShellSSHLLMTools;
-import cn.oyzh.easyshell.valkey.ShellValkeyLLMTools;
-import cn.oyzh.easyshell.tendis.ShellTendisLLMTools;
-import cn.oyzh.easyshell.garnet.ShellGarnetLLMTools;
-import cn.oyzh.easyshell.kvrocks.ShellKVRocksLLMTools;
 import cn.oyzh.easyshell.zk.ShellZKClient;
 import cn.oyzh.easyshell.zk.ShellZKLLMTools;
 import dev.langchain4j.agent.tool.ToolSpecification;
@@ -120,12 +115,12 @@ public class LLMToolsLiveRegressionTest {
         List<Object> tools = List.of(
                 new ShellMongoLLMTools(),
                 new ShellZKLLMTools(),
-                new ShellRedisLLMTools(),
-                new ShellValkeyLLMTools(),
-                new ShellTendisLLMTools(),
-                new ShellGarnetLLMTools(),
-                new ShellKVRocksLLMTools(),
-                new ShellDragonflyLLMTools(),
+                new ShellRespLLMTools(),
+                new ShellRespLLMTools(),
+                new ShellRespLLMTools(),
+                new ShellRespLLMTools(),
+                new ShellRespLLMTools(),
+                new ShellRespLLMTools(),
                 new ShellMysqlLLMTools(),
                 new ShellMariadbLLMTools(),
                 new ShellPostgresqlLLMTools(),
@@ -153,12 +148,12 @@ public class LLMToolsLiveRegressionTest {
         List<Object> tools = List.of(
                 new ShellMongoLLMTools(),
                 new ShellZKLLMTools(),
-                new ShellRedisLLMTools(),
-                new ShellValkeyLLMTools(),
-                new ShellTendisLLMTools(),
-                new ShellGarnetLLMTools(),
-                new ShellKVRocksLLMTools(),
-                new ShellDragonflyLLMTools(),
+                new ShellRespLLMTools(),
+                new ShellRespLLMTools(),
+                new ShellRespLLMTools(),
+                new ShellRespLLMTools(),
+                new ShellRespLLMTools(),
+                new ShellRespLLMTools(),
                 new ShellMysqlLLMTools(),
                 new ShellMariadbLLMTools(),
                 new ShellPostgresqlLLMTools(),
@@ -188,12 +183,12 @@ public class LLMToolsLiveRegressionTest {
         List<Object> tools = List.of(
                 new ShellMongoLLMTools(),
                 new ShellZKLLMTools(),
-                new ShellRedisLLMTools(),
-                new ShellValkeyLLMTools(),
-                new ShellTendisLLMTools(),
-                new ShellGarnetLLMTools(),
-                new ShellKVRocksLLMTools(),
-                new ShellDragonflyLLMTools(),
+                new ShellRespLLMTools(),
+                new ShellRespLLMTools(),
+                new ShellRespLLMTools(),
+                new ShellRespLLMTools(),
+                new ShellRespLLMTools(),
+                new ShellRespLLMTools(),
                 new ShellMysqlLLMTools(),
                 new ShellMariadbLLMTools(),
                 new ShellDamengLLMTools(),

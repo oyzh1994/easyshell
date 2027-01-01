@@ -1,18 +1,22 @@
 package cn.oyzh.easyshell.qa.nosql;
 
+import cn.oyzh.easyshell.resp.ShellRespProtocol;
+
+import cn.oyzh.easyshell.util.resp.ShellRespCommandUtil;
+
+import cn.oyzh.easyshell.resp.ShellRespLLMTools;
+
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.dto.kvrocks.ShellKVRocksInfoProp;
+import cn.oyzh.easyshell.dto.resp.ShellRespInfoProp;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.store.ShellConnectStore;
 import cn.oyzh.easyshell.kvrocks.ShellKVRocksClient;
-import cn.oyzh.easyshell.kvrocks.key.ShellKVRocksKey;
-import cn.oyzh.easyshell.kvrocks.ShellKVRocksKeyType;
-import cn.oyzh.easyshell.kvrocks.ShellKVRocksKeyUtil;
-import cn.oyzh.easyshell.kvrocks.ShellKVRocksLLMTools;
-import cn.oyzh.easyshell.terminal.kvrocks.KVRocksCommandRegistry;
-import cn.oyzh.easyshell.terminal.kvrocks.KVRocksHelpCommandHandler;
-import cn.oyzh.easyshell.util.kvrocks.ShellKVRocksCommandUtil;
+import cn.oyzh.easyshell.resp.key.ShellRespKey;
+import cn.oyzh.easyshell.resp.ShellRespKeyType;
+import cn.oyzh.easyshell.resp.ShellRespKeyUtil;
+import cn.oyzh.easyshell.terminal.resp.RespCommandRegistry;
+import cn.oyzh.easyshell.terminal.resp.RespHelpCommandHandler;
 import cn.oyzh.easyshell.util.kvrocks.ShellKVRocksVersionUtil;
 import dev.langchain4j.agent.tool.Tool;
 import org.junit.AfterClass;
@@ -67,7 +71,7 @@ public class KVRocksUiBusinessMatrixTest {
             "i18n_ja_JP.properties", "i18n_ko_KR.properties");
 
     private static final List<String> FXML_DIRS = List.of(
-            "tabs/kvrocks", "fxml/kvrocks", "fxml/connect/kvrocks", "popups/kvrocks");
+            "tabs/resp", "fxml/resp", "fxml/connect/resp", "popups/resp");
 
     private static String host;
 
@@ -103,15 +107,15 @@ public class KVRocksUiBusinessMatrixTest {
 
     @Test
     public void i18nAllLocales() {
-        NoSqlSupport.checkThrows(ID, MATRIX, "i18n-all-locales", "8 语言均包含完整的 shell.kvrocks.* 键且非空", () -> {
+        NoSqlSupport.checkThrows(ID, MATRIX, "i18n-all-locales", "8 语言均包含完整的 shell.resp.* 键且非空", () -> {
             Properties en = loadProps("i18n_en.properties");
             List<String> enKeys = en.stringPropertyNames().stream()
-                    .filter(k -> k.startsWith("shell.kvrocks.")).sorted().toList();
+                    .filter(k -> k.startsWith("shell.resp.")).sorted().toList();
             assertEquals("en 应包含 150 个 kvrocks 键", 150, enKeys.size());
             for (String locale : LOCALES) {
                 Properties props = loadProps(locale);
                 List<String> keys = props.stringPropertyNames().stream()
-                        .filter(k -> k.startsWith("shell.kvrocks.")).sorted().toList();
+                        .filter(k -> k.startsWith("shell.resp.")).sorted().toList();
                 assertEquals(locale + " 缺少或多出 kvrocks 键", enKeys, keys);
                 for (String key : keys) {
                     String value = props.getProperty(key);
@@ -198,12 +202,12 @@ public class KVRocksUiBusinessMatrixTest {
     public void llmPromptCoversTools() {
         NoSqlSupport.checkThrows(ID, MATRIX, "llm-prompt-covers-tools", "LLM 提示词中提及全部 @Tool 工具名且不含 redis 前缀残留", () -> {
             String prompt;
-            try (InputStream in = KVRocksUiBusinessMatrixTest.class.getClassLoader().getResourceAsStream("llm/kvrocks_tool.txt")) {
-                assertNotNull("缺少 llm/kvrocks_tool.txt", in);
+            try (InputStream in = KVRocksUiBusinessMatrixTest.class.getClassLoader().getResourceAsStream("llm/resp_tool.txt")) {
+                assertNotNull("缺少 llm/resp_tool.txt", in);
                 prompt = new String(in.readAllBytes(), StandardCharsets.UTF_8);
             }
             int count = 0;
-            for (Method method : ShellKVRocksLLMTools.class.getDeclaredMethods()) {
+            for (Method method : ShellRespLLMTools.class.getDeclaredMethods()) {
                 Tool tool = method.getAnnotation(Tool.class);
                 if (tool != null) {
                     count++;
@@ -243,16 +247,16 @@ public class KVRocksUiBusinessMatrixTest {
         try {
             NoSqlSupport.checkThrows(ID, MATRIX, "live-terminal-command-discovery",
                     "COMMAND/COMMAND INFO 动态发现命令注册表并渲染 help", () -> {
-                        KVRocksCommandRegistry registry = KVRocksCommandRegistry.load(client);
+                        RespCommandRegistry registry = RespCommandRegistry.load(client);
                         assertFalse("命令注册表不应为空", registry.commands().isEmpty());
                         List<String> names = registry.commandNames();
                         assertTrue("应发现 GET 命令", names.stream().anyMatch(n -> n.equalsIgnoreCase("get")));
                         assertTrue("应发现 SET 命令", names.stream().anyMatch(n -> n.equalsIgnoreCase("set")));
-                        String help = KVRocksHelpCommandHandler.render("help GET", registry, "\n");
+                        String help = RespHelpCommandHandler.render("help GET", registry, "\n");
                         assertTrue("help GET 应包含 usage: " + help,
                                 help.toUpperCase().startsWith("GET"));
                         assertTrue("未知命令帮助应有提示",
-                                KVRocksHelpCommandHandler.render("help __NO_SUCH__", registry, "\n").contains("Unknown command"));
+                                RespHelpCommandHandler.render("help __NO_SUCH__", registry, "\n").contains("Unknown command"));
                     });
         } finally {
             client.close();
@@ -266,13 +270,13 @@ public class KVRocksUiBusinessMatrixTest {
         try {
             NoSqlSupport.checkThrows(ID, MATRIX, "live-server-info-parse",
                     "首页/服务端页 INFO 解析与 ROLE 回退、命令可用性标记", () -> {
-                        ShellKVRocksInfoProp prop = new ShellKVRocksInfoProp();
+                        ShellRespInfoProp prop = new ShellRespInfoProp();
                         prop.parse(client.info(null));
-                        assertNotNull(prop.getKVRocksVersion());
-                        assertTrue("展示版本应为 KVRocks 2.17.0: " + prop.getKVRocksVersion(),
-                                prop.getKVRocksVersion().contains("2.17.0"));
+                        assertNotNull(prop.getDisplayVersion());
+                        assertTrue("展示版本应为 KVRocks 2.17.0: " + prop.getDisplayVersion(),
+                                prop.getDisplayVersion().contains("2.17.0"));
                         assertEquals("兼容版本应取 redis_version", "7.0.0", prop.getRedisVersion());
-                        assertEquals("standalone", prop.getKVRocksMode());
+                        assertEquals("standalone", prop.getRespMode());
                         assertTrue("connected_clients 应大于 0", prop.getConnectedClients() > 0);
                         assertTrue("uptime 应可解析", prop.getUptimeInSeconds() > 0);
                         assertTrue("total_commands_processed 应为非负数", prop.getTotalCommandsProcessed() >= 0);
@@ -307,9 +311,9 @@ public class KVRocksUiBusinessMatrixTest {
                     "键树元数据加载（类型/TTL/encoding）且编辑后 TTL 保留", () -> {
                         client.hset(0, key, "f1", "v1");
                         client.expire(0, key, 120, null);
-                        ShellKVRocksKey kvrocksKey = ShellKVRocksKeyUtil.getKey(0, key, true, true, true, client);
+                        ShellRespKey kvrocksKey = ShellRespKeyUtil.getKey(0, key, true, true, true, client);
                         assertNotNull("键元数据应加载", kvrocksKey);
-                        assertEquals(ShellKVRocksKeyType.HASH, kvrocksKey.getType());
+                        assertEquals(ShellRespKeyType.HASH, kvrocksKey.getType());
                         assertNotNull("TTL 应可读取", kvrocksKey.getTtl());
                         assertTrue("TTL 应为正数: " + kvrocksKey.getTtl(), kvrocksKey.getTtl() > 0);
                         assertNull("OBJECT ENCODING 不支持时编码应为 null", kvrocksKey.getObjectedEncoding());
@@ -362,7 +366,7 @@ public class KVRocksUiBusinessMatrixTest {
                         assertNull("OBJECT ENCODING 不支持应返回 null", client.objectEncoding(0, key));
                         assertNull("OBJECT IDLETIME 不支持应返回 null", client.objectIdletime(0, key));
                         assertNull("OBJECT REFCOUNT 不支持应返回 null", client.objectRefcount(0, key));
-                        assertNotNull("GET 命令在 KVRocks 命令清单存在", ShellKVRocksCommandUtil.getCommand("GET"));
+                        assertNotNull("GET 命令在 KVRocks 命令清单存在", ShellRespCommandUtil.getCommand(ShellRespProtocol.KVROCKS, "GET"));
                         assertTrue("GEO 命令面板可用",
                                 ShellKVRocksVersionUtil.isCommandSupported(client.getServerVersion(), "geoadd"));
                         assertTrue("Stream 命令面板可用",

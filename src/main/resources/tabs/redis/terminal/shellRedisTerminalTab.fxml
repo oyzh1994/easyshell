@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<?import cn.oyzh.easyshell.terminal.redis2.RedisTerminalPane?>
-<RedisTerminalPane xmlns="http://javafx.com/javafx"
-                   xmlns:fx="http://javafx.com/fxml"
-                   fx:controller="cn.oyzh.easyshell.tabs.redis.terminal.ShellRedisTerminalTabController"
-                   fx:id="terminal" editable="false" flexWidth="100%" flexHeight="100%">
-</RedisTerminalPane>

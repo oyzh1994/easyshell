@@ -5,8 +5,8 @@ import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.kvrocks.ShellKVRocksClient;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.util.kvrocks.ShellKVRocksVersionUtil;
-import cn.oyzh.easyshell.query.kvrocks.ShellKVRocksQueryParam;
-import cn.oyzh.easyshell.query.kvrocks.ShellKVRocksQueryResult;
+import cn.oyzh.easyshell.query.resp.ShellRespQueryParam;
+import cn.oyzh.easyshell.query.resp.ShellRespQueryResult;
 import org.junit.AfterClass;
 import org.junit.Assume;
 import org.junit.BeforeClass;
@@ -356,10 +356,10 @@ public class KVRocksProtocolMatrixTest {
                         ShellKVRocksVersionUtil.isCommandSupported(version, "command list"));
                 assertFalse("ACL 应被能力门控标记不可用",
                         ShellKVRocksVersionUtil.isCommandSupported(version, "acl"));
-                ShellKVRocksQueryParam evalParam = new ShellKVRocksQueryParam();
+                ShellRespQueryParam evalParam = new ShellRespQueryParam();
                 evalParam.setDbIndex(0);
                 evalParam.setContent("EVAL \"return redis.call('GET', KEYS[1])\" 1 " + key);
-                ShellKVRocksQueryResult evalResult = client.query(evalParam);
+                ShellRespQueryResult evalResult = client.query(evalParam);
                 assertTrue("EVAL 查询应成功: " + evalResult.getMessage(), evalResult.isSuccess());
                 Object eval = evalResult.getResult();
                 String evalText = eval instanceof byte[] bytes ? new String(bytes, java.nio.charset.StandardCharsets.UTF_8) : String.valueOf(eval);

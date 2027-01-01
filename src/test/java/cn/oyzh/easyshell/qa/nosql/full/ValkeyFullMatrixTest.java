@@ -2,9 +2,9 @@ package cn.oyzh.easyshell.qa.nosql.full;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
-import cn.oyzh.easyshell.query.valkey.ShellValkeyQueryParam;
-import cn.oyzh.easyshell.query.valkey.ShellValkeyQueryResult;
-import cn.oyzh.easyshell.terminal.valkey.ValkeyTerminalPane;
+import cn.oyzh.easyshell.query.resp.ShellRespQueryParam;
+import cn.oyzh.easyshell.query.resp.ShellRespQueryResult;
+import cn.oyzh.easyshell.terminal.resp.RespTerminalPane;
 import cn.oyzh.easyshell.valkey.ShellValkeyClient;
 import cn.oyzh.fx.terminal.execute.TerminalExecuteResult;
 import org.junit.AfterClass;
@@ -81,7 +81,7 @@ public class ValkeyFullMatrixTest {
         String k = key("term");
         try {
             String out = eval(() -> {
-                ValkeyTerminalPane pane = new ValkeyTerminalPane();
+                RespTerminalPane pane = new RespTerminalPane();
                 pane.init(client, 0);
                 TerminalExecuteResult set = pane.eval("SET " + k + " vk-value");
                 if (set == null || set.getException() != null) {
@@ -103,7 +103,7 @@ public class ValkeyFullMatrixTest {
         ShellValkeyClient client = open();
         try {
             String out = eval(() -> {
-                ValkeyTerminalPane pane = new ValkeyTerminalPane();
+                RespTerminalPane pane = new RespTerminalPane();
                 pane.init(client, 0);
                 return pane.eval("PING");
             });
@@ -119,7 +119,7 @@ public class ValkeyFullMatrixTest {
         if (!available) return;
         ShellValkeyClient client = open();
         try {
-            String name = runOnFx(() -> new ValkeyTerminalPane().terminalName());
+            String name = runOnFx(() -> new RespTerminalPane().terminalName());
             check(VALKEY, MATRIX, "terminal.pane-name", "终端面板可构造且有名称",
                     () -> org.junit.Assert.assertTrue("终端名不应为空", name != null && !name.isBlank()));
         } finally {
@@ -358,14 +358,14 @@ public class ValkeyFullMatrixTest {
         String k = key("q");
         try {
             check(VALKEY, MATRIX, "query.get-set", "query() 执行 SET/GET 并回读结果", () -> {
-                ShellValkeyQueryParam set = new ShellValkeyQueryParam();
+                ShellRespQueryParam set = new ShellRespQueryParam();
                 set.setDbIndex(0);
                 set.setContent("SET " + k + " vq-value");
                 org.junit.Assert.assertTrue("SET 查询应成功", client.query(set).isSuccess());
-                ShellValkeyQueryParam get = new ShellValkeyQueryParam();
+                ShellRespQueryParam get = new ShellRespQueryParam();
                 get.setDbIndex(0);
                 get.setContent("GET " + k);
-                ShellValkeyQueryResult r = client.query(get);
+                ShellRespQueryResult r = client.query(get);
                 org.junit.Assert.assertTrue("GET 查询应成功", r.isSuccess());
                 String val = r.getResult() instanceof byte[] bytes ? new String(bytes, StandardCharsets.UTF_8) : str(r.getResult());
                 org.junit.Assert.assertTrue("结果应为 vq-value: " + val, val.contains("vq-value"));
@@ -385,14 +385,14 @@ public class ValkeyFullMatrixTest {
         String k = key("qn");
         try {
             check(VALKEY, MATRIX, "query.numeric", "query() 执行 SET/INCR 返回数值", () -> {
-                ShellValkeyQueryParam set = new ShellValkeyQueryParam();
+                ShellRespQueryParam set = new ShellRespQueryParam();
                 set.setDbIndex(0);
                 set.setContent("SET " + k + " 5");
                 org.junit.Assert.assertTrue("SET 应成功", client.query(set).isSuccess());
-                ShellValkeyQueryParam incr = new ShellValkeyQueryParam();
+                ShellRespQueryParam incr = new ShellRespQueryParam();
                 incr.setDbIndex(0);
                 incr.setContent("INCR " + k);
-                ShellValkeyQueryResult r = client.query(incr);
+                ShellRespQueryResult r = client.query(incr);
                 org.junit.Assert.assertTrue("INCR 应成功", r.isSuccess());
                 eq("6", str(r.getResult()).replaceAll("[^0-9-]", ""), "INCR 结果 6");
             });
@@ -408,10 +408,10 @@ public class ValkeyFullMatrixTest {
         ShellValkeyClient client = open();
         try {
             check(VALKEY, MATRIX, "query.malformed", "非法命令 query 返回 success=false", () -> {
-                ShellValkeyQueryParam p = new ShellValkeyQueryParam();
+                ShellRespQueryParam p = new ShellRespQueryParam();
                 p.setDbIndex(0);
                 p.setContent("NOT_A_REAL_VALKEY_CMD x");
-                ShellValkeyQueryResult r = client.query(p);
+                ShellRespQueryResult r = client.query(p);
                 org.junit.Assert.assertFalse("非法命令应失败", r.isSuccess());
                 org.junit.Assert.assertTrue("失败应带消息", r.getMessage() != null && !r.getMessage().isBlank());
             });

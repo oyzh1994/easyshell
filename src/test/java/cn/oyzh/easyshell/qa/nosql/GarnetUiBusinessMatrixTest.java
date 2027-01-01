@@ -1,18 +1,22 @@
 package cn.oyzh.easyshell.qa.nosql;
 
+import cn.oyzh.easyshell.resp.ShellRespProtocol;
+
+import cn.oyzh.easyshell.util.resp.ShellRespCommandUtil;
+
+import cn.oyzh.easyshell.resp.ShellRespLLMTools;
+
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.dto.garnet.ShellGarnetInfoProp;
+import cn.oyzh.easyshell.dto.resp.ShellRespInfoProp;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.store.ShellConnectStore;
 import cn.oyzh.easyshell.garnet.ShellGarnetClient;
-import cn.oyzh.easyshell.garnet.key.ShellGarnetKey;
-import cn.oyzh.easyshell.garnet.ShellGarnetKeyType;
-import cn.oyzh.easyshell.garnet.ShellGarnetKeyUtil;
-import cn.oyzh.easyshell.garnet.ShellGarnetLLMTools;
-import cn.oyzh.easyshell.terminal.garnet.GarnetCommandRegistry;
-import cn.oyzh.easyshell.terminal.garnet.GarnetHelpCommandHandler;
-import cn.oyzh.easyshell.util.garnet.ShellGarnetCommandUtil;
+import cn.oyzh.easyshell.resp.key.ShellRespKey;
+import cn.oyzh.easyshell.resp.ShellRespKeyType;
+import cn.oyzh.easyshell.resp.ShellRespKeyUtil;
+import cn.oyzh.easyshell.terminal.resp.RespCommandRegistry;
+import cn.oyzh.easyshell.terminal.resp.RespHelpCommandHandler;
 import cn.oyzh.easyshell.util.garnet.ShellGarnetVersionUtil;
 import dev.langchain4j.agent.tool.Tool;
 import org.junit.AfterClass;
@@ -66,7 +70,7 @@ public class GarnetUiBusinessMatrixTest {
             "i18n_ja_JP.properties", "i18n_ko_KR.properties");
 
     private static final List<String> FXML_DIRS = List.of(
-            "tabs/garnet", "fxml/garnet", "fxml/connect/garnet", "popups/garnet");
+            "tabs/resp", "fxml/resp", "fxml/connect/resp", "popups/resp");
 
     private static String host;
 
@@ -104,15 +108,15 @@ public class GarnetUiBusinessMatrixTest {
 
     @Test
     public void i18nAllLocales() {
-        NoSqlSupport.checkThrows(ID, MATRIX, "i18n-all-locales", "8 语言均包含完整的 shell.garnet.* 键且非空", () -> {
+        NoSqlSupport.checkThrows(ID, MATRIX, "i18n-all-locales", "8 语言均包含完整的 shell.resp.* 键且非空", () -> {
             Properties en = loadProps("i18n_en.properties");
             List<String> enKeys = en.stringPropertyNames().stream()
-                    .filter(k -> k.startsWith("shell.garnet.")).sorted().toList();
+                    .filter(k -> k.startsWith("shell.resp.")).sorted().toList();
             assertEquals("en 应包含 150 个 garnet 键", 150, enKeys.size());
             for (String locale : LOCALES) {
                 Properties props = loadProps(locale);
                 List<String> keys = props.stringPropertyNames().stream()
-                        .filter(k -> k.startsWith("shell.garnet.")).sorted().toList();
+                        .filter(k -> k.startsWith("shell.resp.")).sorted().toList();
                 assertEquals(locale + " 缺少或多出 garnet 键", enKeys, keys);
                 for (String key : keys) {
                     String value = props.getProperty(key);
@@ -202,12 +206,12 @@ public class GarnetUiBusinessMatrixTest {
     public void llmPromptCoversTools() {
         NoSqlSupport.checkThrows(ID, MATRIX, "llm-prompt-covers-tools", "LLM 提示词中提及全部 @Tool 工具名且不含 redis 前缀残留", () -> {
             String prompt;
-            try (InputStream in = GarnetUiBusinessMatrixTest.class.getClassLoader().getResourceAsStream("llm/garnet_tool.txt")) {
-                assertNotNull("缺少 llm/garnet_tool.txt", in);
+            try (InputStream in = GarnetUiBusinessMatrixTest.class.getClassLoader().getResourceAsStream("llm/resp_tool.txt")) {
+                assertNotNull("缺少 llm/resp_tool.txt", in);
                 prompt = new String(in.readAllBytes(), StandardCharsets.UTF_8);
             }
             int count = 0;
-            for (Method method : ShellGarnetLLMTools.class.getDeclaredMethods()) {
+            for (Method method : ShellRespLLMTools.class.getDeclaredMethods()) {
                 Tool tool = method.getAnnotation(Tool.class);
                 if (tool != null) {
                     count++;
@@ -247,16 +251,16 @@ public class GarnetUiBusinessMatrixTest {
         try {
             NoSqlSupport.checkThrows(ID, MATRIX, "live-terminal-command-discovery",
                     "COMMAND/COMMAND INFO 动态发现命令注册表并渲染 help", () -> {
-                        GarnetCommandRegistry registry = GarnetCommandRegistry.load(client);
+                        RespCommandRegistry registry = RespCommandRegistry.load(client);
                         assertFalse("命令注册表不应为空", registry.commands().isEmpty());
                         List<String> names = registry.commandNames();
                         assertTrue("应发现 GET 命令", names.stream().anyMatch(n -> n.equalsIgnoreCase("get")));
                         assertTrue("应发现 SET 命令", names.stream().anyMatch(n -> n.equalsIgnoreCase("set")));
-                        String help = GarnetHelpCommandHandler.render("help GET", registry, "\n");
+                        String help = RespHelpCommandHandler.render("help GET", registry, "\n");
                         assertTrue("help GET 应包含 usage: " + help,
                                 help.toUpperCase().startsWith("GET"));
                         assertTrue("未知命令帮助应有提示",
-                                GarnetHelpCommandHandler.render("help __NO_SUCH__", registry, "\n").contains("Unknown command"));
+                                RespHelpCommandHandler.render("help __NO_SUCH__", registry, "\n").contains("Unknown command"));
                     });
         } finally {
             client.close();
@@ -272,11 +276,11 @@ public class GarnetUiBusinessMatrixTest {
                     "首页/服务端页 INFO 解析与 ROLE 回退、命令可用性标记", () -> {
                         // Garnet 的统计由监控任务周期刷新（--metrics-sampling-freq 1），等一个采样周期
                         Thread.sleep(1200L);
-                        ShellGarnetInfoProp prop = new ShellGarnetInfoProp();
+                        ShellRespInfoProp prop = new ShellRespInfoProp();
                         prop.parse(client.info(null));
-                        assertNotNull("Garnet 版本应可解析", prop.getGarnetVersion());
-                        assertFalse("Garnet 版本不应带 rocksdb 后缀", prop.getGarnetVersion().contains("rocksdb"));
-                        assertEquals("standalone", prop.getGarnetMode());
+                        assertNotNull("Garnet 版本应可解析", prop.getDisplayVersion());
+                        assertFalse("Garnet 版本不应带 rocksdb 后缀", prop.getDisplayVersion().contains("rocksdb"));
+                        assertEquals("standalone", prop.getRespMode());
                         assertTrue("connected_clients 应大于 0: " + prop.getConnectedClients(),
                                 prop.getConnectedClients() > 0);
                         assertNotNull("uptime 应可解析", prop.getUptimeInSeconds());
@@ -311,9 +315,9 @@ public class GarnetUiBusinessMatrixTest {
                     "键树元数据加载（类型/TTL/encoding）且编辑后 TTL 保留", () -> {
                         client.hset(0, key, "f1", "v1");
                         client.expire(0, key, 120, null);
-                        ShellGarnetKey garnetKey = ShellGarnetKeyUtil.getKey(0, key, true, true, true, client);
+                        ShellRespKey garnetKey = ShellRespKeyUtil.getKey(0, key, true, true, true, client);
                         assertNotNull("键元数据应加载", garnetKey);
-                        assertEquals(ShellGarnetKeyType.HASH, garnetKey.getType());
+                        assertEquals(ShellRespKeyType.HASH, garnetKey.getType());
                         assertNotNull("TTL 应可读取", garnetKey.getTtl());
                         assertTrue("TTL 应为正数: " + garnetKey.getTtl(), garnetKey.getTtl() > 0);
                         assertNotNull("encoding 应可读取", garnetKey.getObjectedEncoding());
@@ -359,7 +363,7 @@ public class GarnetUiBusinessMatrixTest {
                         Long mem = client.memoryUsage(0, key);
                         assertTrue("Garnet MEMORY USAGE 应返回正数: " + mem, mem != null && mem > 0);
                         assertNotNull("OBJECT ENCODING 应可用", client.objectEncoding(0, key));
-                        assertNotNull("GET 命令在 Garnet 命令清单存在", ShellGarnetCommandUtil.getCommand("GET"));
+                        assertNotNull("GET 命令在 Garnet 命令清单存在", ShellRespCommandUtil.getCommand(ShellRespProtocol.GARNET, "GET"));
                         assertTrue("GEO 命令面板可用",
                                 ShellGarnetVersionUtil.isCommandSupported(client.getServerVersion(), "geoadd"));
                         assertFalse("Stream 命令面板不可用",

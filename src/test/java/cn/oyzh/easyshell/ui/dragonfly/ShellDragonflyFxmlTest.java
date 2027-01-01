@@ -1,16 +1,16 @@
 package cn.oyzh.easyshell.ui.dragonfly;
 
-import cn.oyzh.easyshell.controller.connect.dragonfly.ShellAddDragonflyConnectController;
-import cn.oyzh.easyshell.controller.connect.dragonfly.ShellUpdateDragonflyConnectController;
+import cn.oyzh.easyshell.controller.connect.resp.ShellAddRespConnectController;
+import cn.oyzh.easyshell.controller.connect.resp.ShellUpdateRespConnectController;
 import cn.oyzh.easyshell.dragonfly.ShellDragonflyClient;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.easyshell.qa.nosql.NoSqlSupport;
-import cn.oyzh.easyshell.tabs.dragonfly.ShellDragonflyTabController;
-import cn.oyzh.easyshell.tabs.dragonfly.home.ShellDragonflyHomeTabController;
-import cn.oyzh.easyshell.tabs.dragonfly.server.ShellDragonflyServerTabController;
+import cn.oyzh.easyshell.tabs.resp.ShellRespTabController;
+import cn.oyzh.easyshell.tabs.resp.home.ShellRespHomeTabController;
+import cn.oyzh.easyshell.tabs.resp.server.ShellRespServerTabController;
 import cn.oyzh.fx.plus.controls.label.FXLabel;
 import cn.oyzh.fx.plus.ext.FXMLResult;
 import cn.oyzh.fx.plus.ext.FXMLLoaderExt;
@@ -50,53 +50,53 @@ public class ShellDragonflyFxmlTest {
     };
 
     private static final List<String> RESOURCES = List.of(
-            "/fxml/connect/dragonfly/shellAddDragonflyConnect.fxml",
-            "/fxml/connect/dragonfly/shellUpdateDragonflyConnect.fxml",
-            "/fxml/dragonfly/data/shellDragonflyDataExport.fxml",
-            "/fxml/dragonfly/data/shellDragonflyDataImport.fxml",
-            "/fxml/dragonfly/data/shellDragonflyDataTransport.fxml",
-            "/fxml/dragonfly/key/shellDragonflyKeyAdd.fxml",
-            "/fxml/dragonfly/key/shellDragonflyKeyBatchOperation.fxml",
-            "/fxml/dragonfly/key/shellDragonflyKeyCopy.fxml",
-            "/fxml/dragonfly/key/shellDragonflyKeyMove.fxml",
-            "/fxml/dragonfly/key/shellDragonflyKeyTTL.fxml",
-            "/fxml/dragonfly/row/shellDragonflyHashFieldAdd.fxml",
-            "/fxml/dragonfly/row/shellDragonflyHylogElementsAdd.fxml",
-            "/fxml/dragonfly/row/shellDragonflyListElementAdd.fxml",
-            "/fxml/dragonfly/row/shellDragonflySetMemberAdd.fxml",
-            "/fxml/dragonfly/row/shellDragonflyStreamMessageAdd.fxml",
-            "/fxml/dragonfly/row/shellDragonflyZSetCoordinateAdd.fxml",
-            "/fxml/dragonfly/row/shellDragonflyZSetMemberAdd.fxml",
-            "/tabs/dragonfly/shellDragonflyTab.fxml",
-            "/tabs/dragonfly/home/shellDragonflyHomeTab.fxml",
-            "/tabs/dragonfly/key/shellDragonflyCoordinateKey.fxml",
-            "/tabs/dragonfly/key/shellDragonflyHashKey.fxml",
-            "/tabs/dragonfly/key/shellDragonflyHyLogKey.fxml",
-            "/tabs/dragonfly/key/shellDragonflyJsonKey.fxml",
-            "/tabs/dragonfly/key/shellDragonflyKeyDataTab.fxml",
-            "/tabs/dragonfly/key/shellDragonflyKeyExtra.fxml",
-            "/tabs/dragonfly/key/shellDragonflyKeyHexTab.fxml",
-            "/tabs/dragonfly/key/shellDragonflyKeyInfoTab.fxml",
-            "/tabs/dragonfly/key/shellDragonflyKeyTab.fxml",
-            "/tabs/dragonfly/key/shellDragonflyListKey.fxml",
-            "/tabs/dragonfly/key/shellDragonflySetKey.fxml",
-            "/tabs/dragonfly/key/shellDragonflyStreamKey.fxml",
-            "/tabs/dragonfly/key/shellDragonflyStringKey.fxml",
-            "/tabs/dragonfly/key/shellDragonflyZSetKey.fxml",
-            "/tabs/dragonfly/query/shellDragonflyQueryDataTab.fxml",
-            "/tabs/dragonfly/query/shellDragonflyQueryMsgTab.fxml",
-            "/tabs/dragonfly/query/shellDragonflyQueryTab.fxml",
-            "/tabs/dragonfly/server/shellDragonflyAggregationTab.fxml",
-            "/tabs/dragonfly/server/shellDragonflyClientInfoTab.fxml",
-            "/tabs/dragonfly/server/shellDragonflyPubsubTab.fxml",
-            "/tabs/dragonfly/server/shellDragonflyServerInfoTab.fxml",
-            "/tabs/dragonfly/server/shellDragonflyServerTab.fxml",
-            "/tabs/dragonfly/server/shellDragonflySlowlogTab.fxml",
-            "/tabs/dragonfly/subscribe/shellDragonflySubscribeTab.fxml",
-            "/tabs/dragonfly/terminal/shellDragonflyTerminalTab.fxml",
-            "/popups/dragonfly/shellDragonflyKeyFilterPopup.fxml",
-            "/popups/dragonfly/shellDragonflyKeyQRCodePopup.fxml",
-            "/popups/dragonfly/shellDragonflyPageSettingPopup.fxml"
+            "/fxml/connect/resp/shellAddRespConnect.fxml",
+            "/fxml/connect/resp/shellUpdateRespConnect.fxml",
+            "/fxml/resp/data/shellRespDataExport.fxml",
+            "/fxml/resp/data/shellRespDataImport.fxml",
+            "/fxml/resp/data/shellRespDataTransport.fxml",
+            "/fxml/resp/key/shellRespKeyAdd.fxml",
+            "/fxml/resp/key/shellRespKeyBatchOperation.fxml",
+            "/fxml/resp/key/shellRespKeyCopy.fxml",
+            "/fxml/resp/key/shellRespKeyMove.fxml",
+            "/fxml/resp/key/shellRespKeyTTL.fxml",
+            "/fxml/resp/row/shellRespHashFieldAdd.fxml",
+            "/fxml/resp/row/shellRespHylogElementsAdd.fxml",
+            "/fxml/resp/row/shellRespListElementAdd.fxml",
+            "/fxml/resp/row/shellRespSetMemberAdd.fxml",
+            "/fxml/resp/row/shellRespStreamMessageAdd.fxml",
+            "/fxml/resp/row/shellRespZSetCoordinateAdd.fxml",
+            "/fxml/resp/row/shellRespZSetMemberAdd.fxml",
+            "/tabs/resp/shellRespTab.fxml",
+            "/tabs/resp/home/shellRespHomeTab.fxml",
+            "/tabs/resp/key/shellRespCoordinateKey.fxml",
+            "/tabs/resp/key/shellRespHashKey.fxml",
+            "/tabs/resp/key/shellRespHyLogKey.fxml",
+            "/tabs/resp/key/shellRespJsonKey.fxml",
+            "/tabs/resp/key/shellRespKeyDataTab.fxml",
+            "/tabs/resp/key/shellRespKeyExtra.fxml",
+            "/tabs/resp/key/shellRespKeyHexTab.fxml",
+            "/tabs/resp/key/shellRespKeyInfoTab.fxml",
+            "/tabs/resp/key/shellRespKeyTab.fxml",
+            "/tabs/resp/key/shellRespListKey.fxml",
+            "/tabs/resp/key/shellRespSetKey.fxml",
+            "/tabs/resp/key/shellRespStreamKey.fxml",
+            "/tabs/resp/key/shellRespStringKey.fxml",
+            "/tabs/resp/key/shellRespZSetKey.fxml",
+            "/tabs/resp/query/shellRespQueryDataTab.fxml",
+            "/tabs/resp/query/shellRespQueryMsgTab.fxml",
+            "/tabs/resp/query/shellRespQueryTab.fxml",
+            "/tabs/resp/server/shellRespAggregationTab.fxml",
+            "/tabs/resp/server/shellRespClientInfoTab.fxml",
+            "/tabs/resp/server/shellRespPubsubTab.fxml",
+            "/tabs/resp/server/shellRespServerInfoTab.fxml",
+            "/tabs/resp/server/shellRespServerTab.fxml",
+            "/tabs/resp/server/shellRespSlowlogTab.fxml",
+            "/tabs/resp/subscribe/shellRespSubscribeTab.fxml",
+            "/tabs/resp/terminal/shellRespTerminalTab.fxml",
+            "/popups/resp/shellRespKeyFilterPopup.fxml",
+            "/popups/resp/shellRespKeyQRCodePopup.fxml",
+            "/popups/resp/shellRespPageSettingPopup.fxml"
     );
 
     private static String host;
@@ -110,7 +110,7 @@ public class ShellDragonflyFxmlTest {
     @BeforeClass
     public static void setUp() {
         JavaFxToolkitSupport.ensureStarted();
-        host = System.getProperty("dragonfly.host", "127.0.0.1:16381");
+        host = System.getProperty("dragonfly.host", "127.0.0.1:16384");
         user = System.getProperty("dragonfly.user", "default");
         password = System.getProperty("dragonfly.password", "123456");
         available = NoSqlSupport.reachable(host);
@@ -165,14 +165,14 @@ public class ShellDragonflyFxmlTest {
             for (String resource : RESOURCES) {
                 String content = new String(ShellDragonflyFxmlTest.class.getResourceAsStream(resource).readAllBytes(),
                         StandardCharsets.UTF_8);
-                assertFalse(resource + " 仍引用 Redis 类", content.contains("cn.oyzh.easyshell") && content.contains("Redis"));
+                assertFalse(resource + " 仍引用 Redis 专属类", content.contains("cn.oyzh.easyshell.redis.") || content.contains("cn.oyzh.easyshell.fx.svg.glyph.Redis") || content.contains("/redis/"));
                 assertFalse(resource + " fx:controller 仍为 null/错误", content.contains("fx:controller=\"\""));
             }
             for (String resource : RESOURCES) {
                 String content = new String(ShellDragonflyFxmlTest.class.getResourceAsStream(resource).readAllBytes(),
                         StandardCharsets.UTF_8);
-                assertTrue(resource + " 应引用 dragonfly 类或通用类",
-                        content.contains("dragonfly") || content.contains("Dragonfly") || content.contains("cn.oyzh.fx"));
+                assertTrue(resource + " 应引用公共 RESP 类或通用类",
+                        content.contains("resp.") || content.contains("cn.oyzh.fx"));
             }
         });
     }
@@ -180,18 +180,18 @@ public class ShellDragonflyFxmlTest {
     @Test
     public void connectAddUpdateFxml() {
         NoSqlSupport.checkThrows(ID, MATRIX, "connect-add-update-fxml", "新增/更新 Dragonfly 连接 FXML 控制器与协议声明正确", () -> {
-            FXMLResult add = runOnFx(() -> FXMLLoaderExt.loadFromUrl("/fxml/connect/dragonfly/shellAddDragonflyConnect.fxml"));
-            assertTrue("新增页控制器应为 ShellAddDragonflyConnectController",
-                    add.getController() instanceof ShellAddDragonflyConnectController);
-            FXMLResult update = runOnFx(() -> FXMLLoaderExt.loadFromUrl("/fxml/connect/dragonfly/shellUpdateDragonflyConnect.fxml"));
-            assertTrue("更新页控制器应为 ShellUpdateDragonflyConnectController",
-                    update.getController() instanceof ShellUpdateDragonflyConnectController);
+            FXMLResult add = runOnFx(() -> FXMLLoaderExt.loadFromUrl("/fxml/connect/resp/shellAddRespConnect.fxml"));
+            assertTrue("新增页控制器应为 ShellAddRespConnectController",
+                    add.getController() instanceof ShellAddRespConnectController);
+            FXMLResult update = runOnFx(() -> FXMLLoaderExt.loadFromUrl("/fxml/connect/resp/shellUpdateRespConnect.fxml"));
+            assertTrue("更新页控制器应为 ShellUpdateRespConnectController",
+                    update.getController() instanceof ShellUpdateRespConnectController);
             String addContent = new String(ShellDragonflyFxmlTest.class.getResourceAsStream(
-                    "/fxml/connect/dragonfly/shellAddDragonflyConnect.fxml").readAllBytes(), StandardCharsets.UTF_8);
+                    "/fxml/connect/resp/shellAddRespConnect.fxml").readAllBytes(), StandardCharsets.UTF_8);
             String updateContent = new String(ShellDragonflyFxmlTest.class.getResourceAsStream(
-                    "/fxml/connect/dragonfly/shellUpdateDragonflyConnect.fxml").readAllBytes(), StandardCharsets.UTF_8);
-            assertTrue("新增页应声明 protocol=\"dragonfly\"", addContent.contains("protocol=\"dragonfly\""));
-            assertTrue("更新页应声明 protocol=\"dragonfly\"", updateContent.contains("protocol=\"dragonfly\""));
+                    "/fxml/connect/resp/shellUpdateRespConnect.fxml").readAllBytes(), StandardCharsets.UTF_8);
+            assertTrue("新增页应使用公共 RESP 驱动面板", addContent.contains("ShellDriverProviderPane") && !addContent.contains("protocol=\"resp\""));
+            assertTrue("更新页应使用公共 RESP 驱动面板", updateContent.contains("ShellDriverProviderPane") && !updateContent.contains("protocol=\"resp\""));
         });
     }
 
@@ -203,26 +203,26 @@ public class ShellDragonflyFxmlTest {
         NoSqlSupport.checkThrows(ID, MATRIX, "live-home-tab", "主页 FXML 加载后读取真实 Dragonfly 版本/模式/库数/内存等字段", () -> {
             ShellDragonflyClient client = open();
             try {
-                FXMLResult result = runOnFx(() -> FXMLLoaderExt.loadFromUrl("/tabs/dragonfly/home/shellDragonflyHomeTab.fxml"));
-                assertTrue("主页控制器类型错误", result.getController() instanceof ShellDragonflyHomeTabController);
+                FXMLResult result = runOnFx(() -> FXMLLoaderExt.loadFromUrl("/tabs/resp/home/shellRespHomeTab.fxml"));
+                assertTrue("主页控制器类型错误", result.getController() instanceof ShellRespHomeTabController);
                 Object controller = result.getController();
-                Field clientField = ShellDragonflyHomeTabController.class.getDeclaredField("client");
+                Field clientField = ShellRespHomeTabController.class.getDeclaredField("client");
                 clientField.setAccessible(true);
                 clientField.set(controller, client);
-                Method initInfo = ShellDragonflyHomeTabController.class.getDeclaredMethod("initInfo");
+                Method initInfo = ShellRespHomeTabController.class.getDeclaredMethod("initInfo");
                 initInfo.setAccessible(true);
                 runOnFx(() -> {
                     initInfo.invoke(controller);
                     return null;
                 });
-                Field versionField = ShellDragonflyHomeTabController.class.getDeclaredField("version");
+                Field versionField = ShellRespHomeTabController.class.getDeclaredField("version");
                 versionField.setAccessible(true);
                 FXLabel version = (FXLabel) versionField.get(controller);
                 assertNotNull("version 标签不应为空", version);
                 assertFalse("version 标签不应为空文本", version.getText() == null || version.getText().isBlank());
                 assertTrue("version 应展示 Dragonfly 版本而非仅 redis_version: " + version.getText(),
                         version.getText().contains("df-v") || !version.getText().isBlank());
-                Field databasesField = ShellDragonflyHomeTabController.class.getDeclaredField("databases");
+                Field databasesField = ShellRespHomeTabController.class.getDeclaredField("databases");
                 databasesField.setAccessible(true);
                 FXLabel databases = (FXLabel) databasesField.get(controller);
                 assertEquals("16", databases.getText());
@@ -240,9 +240,9 @@ public class ShellDragonflyFxmlTest {
         NoSqlSupport.checkThrows(ID, MATRIX, "live-server-tab", "服务页 FXML 加载、init(client) 后子控制器可挂载真实客户端", () -> {
             ShellDragonflyClient client = open();
             try {
-                FXMLResult result = runOnFx(() -> FXMLLoaderExt.loadFromUrl("/tabs/dragonfly/server/shellDragonflyServerTab.fxml"));
-                assertTrue("服务页控制器类型错误", result.getController() instanceof ShellDragonflyServerTabController);
-                ShellDragonflyServerTabController controller = (ShellDragonflyServerTabController) result.getController();
+                FXMLResult result = runOnFx(() -> FXMLLoaderExt.loadFromUrl("/tabs/resp/server/shellRespServerTab.fxml"));
+                assertTrue("服务页控制器类型错误", result.getController() instanceof ShellRespServerTabController);
+                ShellRespServerTabController controller = (ShellRespServerTabController) result.getController();
                 runOnFx(() -> {
                     controller.init(client);
                     return null;

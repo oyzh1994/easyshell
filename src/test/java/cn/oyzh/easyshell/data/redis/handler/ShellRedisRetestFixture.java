@@ -1,5 +1,11 @@
 package cn.oyzh.easyshell.data.redis.handler;
 
+import cn.oyzh.easyshell.data.resp.handler.ShellRespDataTransportHandler;
+
+import cn.oyzh.easyshell.data.resp.handler.ShellRespDataExportHandler;
+
+import cn.oyzh.easyshell.data.resp.handler.ShellRespDataImportHandler;
+
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import org.apache.poi.ss.usermodel.Row;
@@ -25,7 +31,7 @@ import java.util.Set;
  * <pre>
  *   mvn -q test-compile dependency:build-classpath -Dmdep.outputFile=/tmp/easyshell-cp.txt
  *   javac -cp "target/test-classes:target/classes:$(cat /tmp/easyshell-cp.txt)" \
- *         -d target/test-classes src/test/java/cn/oyzh/easyshell/data/redis/handler/ShellRedisRetestFixture.java
+ *         -d target/test-classes src/test/java/cn/oyzh/easyshell/data/resp/handler/ShellRedisRetestFixture.java
  *   java -cp "target/test-classes:target/classes:$(cat /tmp/easyshell-cp.txt)" \
  *        cn.oyzh.easyshell.data.redis.handler.ShellRedisRetestFixture
  * </pre>
@@ -190,7 +196,7 @@ public class ShellRedisRetestFixture {
         String extension = "excel".equals(fileType) ? "xlsx" : fileType;
         File file = this.outputDir.resolve("redis-retest." + extension).toFile();
 
-        ShellRedisDataExportHandler export = new ShellRedisDataExportHandler();
+        ShellRespDataExportHandler export = new ShellRespDataExportHandler();
         export.setClient(this.client);
         export.setDatabase(DB);
         export.setPattern(PREFIX + "*");

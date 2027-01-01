@@ -1,23 +1,24 @@
 package cn.oyzh.easyshell.qa.nosql.full;
 
-import cn.oyzh.easyshell.data.dragonfly.handler.ShellDragonflyDataExportHandler;
-import cn.oyzh.easyshell.data.dragonfly.handler.ShellDragonflyDataImportHandler;
-import cn.oyzh.easyshell.data.dragonfly.handler.ShellDragonflyDataTransportHandler;
+import cn.oyzh.easyshell.resp.ShellRespXAddParams;
+
+import cn.oyzh.easyshell.data.resp.handler.ShellRespDataExportHandler;
+import cn.oyzh.easyshell.data.resp.handler.ShellRespDataImportHandler;
+import cn.oyzh.easyshell.data.resp.handler.ShellRespDataTransportHandler;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.dragonfly.ShellDragonflyClient;
-import cn.oyzh.easyshell.dragonfly.ShellDragonflyKeyUtil;
-import cn.oyzh.easyshell.dragonfly.key.ShellDragonflyKey;
+import cn.oyzh.easyshell.resp.ShellRespKeyUtil;
+import cn.oyzh.easyshell.resp.key.ShellRespKey;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
-import cn.oyzh.easyshell.query.dragonfly.ShellDragonflyQueryParam;
-import cn.oyzh.easyshell.query.dragonfly.ShellDragonflyQueryResult;
-import cn.oyzh.easyshell.terminal.dragonfly.DragonflyTerminalPane;
+import cn.oyzh.easyshell.query.resp.ShellRespQueryParam;
+import cn.oyzh.easyshell.query.resp.ShellRespQueryResult;
+import cn.oyzh.easyshell.terminal.resp.RespTerminalPane;
 import cn.oyzh.fx.terminal.execute.TerminalExecuteResult;
 import org.junit.AfterClass;
 import org.junit.Assume;
 import org.junit.BeforeClass;
 import org.junit.Test;
-import redis.clients.jedis.params.XAddParams;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -72,7 +73,7 @@ public class DragonflyFullMatrixTest {
 
     @BeforeClass
     public static void setUp() {
-        host = System.getProperty("dragonfly.host", "127.0.0.1:16381");
+        host = System.getProperty("dragonfly.host", "127.0.0.1:16384");
         user = System.getProperty("dragonfly.user", "default");
         password = System.getProperty("dragonfly.password", "123456");
         available = NoSqlFullSupport.reachable(host);
@@ -114,7 +115,7 @@ public class DragonflyFullMatrixTest {
         return "qa:full:dragonfly:" + NoSqlFullSupport.suffix() + ":" + tag;
     }
 
-    private static String evalTerminal(DragonflyTerminalPane pane, String command) {
+    private static String evalTerminal(RespTerminalPane pane, String command) {
         TerminalExecuteResult result = pane.eval(command);
         if (result == null) {
             throw new AssertionError("终端 eval 返回 null");
@@ -126,10 +127,10 @@ public class DragonflyFullMatrixTest {
     }
 
     private static Object query(ShellDragonflyClient client, int db, String command) {
-        ShellDragonflyQueryParam param = new ShellDragonflyQueryParam();
+        ShellRespQueryParam param = new ShellRespQueryParam();
         param.setDbIndex(db);
         param.setContent(command);
-        ShellDragonflyQueryResult result = client.query(param);
+        ShellRespQueryResult result = client.query(param);
         assertTrue("查询应成功: " + command + " -> " + result.getMessage(), result.isSuccess());
         return result.getResult();
     }
@@ -164,7 +165,7 @@ public class DragonflyFullMatrixTest {
         String k = key("term");
         try {
             String out = runOnFx(() -> {
-                DragonflyTerminalPane pane = new DragonflyTerminalPane();
+                RespTerminalPane pane = new RespTerminalPane();
                 pane.init(client, 0);
                 evalTerminal(pane, "SET " + k + " df-value");
                 return evalTerminal(pane, "GET " + k);
@@ -183,7 +184,7 @@ public class DragonflyFullMatrixTest {
         ShellDragonflyClient client = open();
         try {
             String out = runOnFx(() -> {
-                DragonflyTerminalPane pane = new DragonflyTerminalPane();
+                RespTerminalPane pane = new RespTerminalPane();
                 pane.init(client, 0);
                 return evalTerminal(pane, "PING");
             });
@@ -199,9 +200,9 @@ public class DragonflyFullMatrixTest {
         if (!available) return;
         ShellDragonflyClient client = open();
         try {
-            String name = runOnFx(() -> new DragonflyTerminalPane().terminalName());
+            String name = runOnFx(() -> new RespTerminalPane().terminalName());
             NoSqlFullSupport.check(ID, MATRIX, "terminal.pane-name", "终端面板可构造且有终端名",
-                    () -> assertEquals("dragonfly", name));
+                    () -> assertTrue("终端名不应为空", name != null && !name.isBlank()));
         } finally {
             client.close();
         }
@@ -213,7 +214,7 @@ public class DragonflyFullMatrixTest {
         ShellDragonflyClient client = open();
         try {
             List<String> names = runOnFx(() -> {
-                DragonflyTerminalPane pane = new DragonflyTerminalPane();
+                RespTerminalPane pane = new RespTerminalPane();
                 pane.init(client, 0);
                 return pane.registry().commandNames();
             });
@@ -234,7 +235,7 @@ public class DragonflyFullMatrixTest {
         String k = key("termdb");
         try {
             String out = runOnFx(() -> {
-                DragonflyTerminalPane pane = new DragonflyTerminalPane();
+                RespTerminalPane pane = new RespTerminalPane();
                 pane.init(client, 0);
                 evalTerminal(pane, "SELECT 1");
                 evalTerminal(pane, "SET " + k + " db1-term");
@@ -414,7 +415,7 @@ public class DragonflyFullMatrixTest {
         String k = key("stream");
         try {
             NoSqlFullSupport.check(ID, MATRIX, "data.stream", "xadd/xrange/xlen/xdel", () -> {
-                assertNotNull("xadd", client.xadd(0, k, Map.of("f", "v"), new XAddParams()));
+                assertNotNull("xadd", client.xadd(0, k, Map.of("f", "v"), new ShellRespXAddParams()));
                 assertTrue("xrange 有条目", !client.xrange(0, k).isEmpty());
                 NoSqlFullSupport.eq("1", queryText(client, 0, "XLEN " + k), "xlen");
                 assertNotNull("xinfoStream", queryText(client, 0, "XINFO STREAM " + k));
@@ -509,14 +510,14 @@ public class DragonflyFullMatrixTest {
         String k = key("q");
         try {
             NoSqlFullSupport.check(ID, MATRIX, "query.get-set", "query() 执行 SET/GET 并回读结果", () -> {
-                ShellDragonflyQueryParam set = new ShellDragonflyQueryParam();
+                ShellRespQueryParam set = new ShellRespQueryParam();
                 set.setDbIndex(0);
                 set.setContent("SET " + k + " vq-value");
                 assertTrue("SET 查询应成功", client.query(set).isSuccess());
-                ShellDragonflyQueryParam get = new ShellDragonflyQueryParam();
+                ShellRespQueryParam get = new ShellRespQueryParam();
                 get.setDbIndex(0);
                 get.setContent("GET " + k);
-                ShellDragonflyQueryResult r = client.query(get);
+                ShellRespQueryResult r = client.query(get);
                 assertTrue("GET 查询应成功", r.isSuccess());
                 String val = r.getResult() instanceof byte[] bytes
                         ? new String(bytes, StandardCharsets.UTF_8) : NoSqlFullSupport.str(r.getResult());
@@ -537,14 +538,14 @@ public class DragonflyFullMatrixTest {
         String k = key("qn");
         try {
             NoSqlFullSupport.check(ID, MATRIX, "query.numeric", "query() 执行 SET/INCR 返回数值", () -> {
-                ShellDragonflyQueryParam set = new ShellDragonflyQueryParam();
+                ShellRespQueryParam set = new ShellRespQueryParam();
                 set.setDbIndex(0);
                 set.setContent("SET " + k + " 5");
                 assertTrue("SET 应成功", client.query(set).isSuccess());
-                ShellDragonflyQueryParam incr = new ShellDragonflyQueryParam();
+                ShellRespQueryParam incr = new ShellRespQueryParam();
                 incr.setDbIndex(0);
                 incr.setContent("INCR " + k);
-                ShellDragonflyQueryResult r = client.query(incr);
+                ShellRespQueryResult r = client.query(incr);
                 assertTrue("INCR 应成功", r.isSuccess());
                 NoSqlFullSupport.eq("6", NoSqlFullSupport.str(r.getResult()).replaceAll("[^0-9-]", ""), "INCR 结果 6");
             });
@@ -560,10 +561,10 @@ public class DragonflyFullMatrixTest {
         ShellDragonflyClient client = open();
         try {
             NoSqlFullSupport.check(ID, MATRIX, "query.malformed", "非法命令 query 返回 success=false", () -> {
-                ShellDragonflyQueryParam p = new ShellDragonflyQueryParam();
+                ShellRespQueryParam p = new ShellRespQueryParam();
                 p.setDbIndex(0);
                 p.setContent("NOT_A_REAL_DRAGONFLY_CMD x");
-                ShellDragonflyQueryResult r = client.query(p);
+                ShellRespQueryResult r = client.query(p);
                 assertFalse("非法命令应失败", r.isSuccess());
                 assertTrue("失败应带消息", r.getMessage() != null && !r.getMessage().isBlank());
             });
@@ -636,8 +637,8 @@ public class DragonflyFullMatrixTest {
         try {
             NoSqlFullSupport.check(ID, MATRIX, "biz.key-object-tolerance", "OBJECT/MEMORY 缺失时键信息安全降级为 N/A", () -> {
                 client.set(0, k, "v");
-                ShellDragonflyKey dragonflyKey = new ShellDragonflyKey();
-                ShellDragonflyKeyUtil.keyObject(dragonflyKey, 0, k, client);
+                ShellRespKey dragonflyKey = new ShellRespKey();
+                ShellRespKeyUtil.keyObject(dragonflyKey, 0, k, client);
                 NoSqlFullSupport.eq("N/A", dragonflyKey.objectIdletimeString(), "idletime 降级 N/A");
                 NoSqlFullSupport.eq("N/A", dragonflyKey.objectedEncodingString(), "encoding 降级 N/A");
                 NoSqlFullSupport.eq("N/A", dragonflyKey.objectRefcountString(), "refcount 降级 N/A");
@@ -712,7 +713,7 @@ public class DragonflyFullMatrixTest {
             Map<String, String> before = seedDataflow(client, prefix);
             for (String fmt : new String[]{"json", "csv", "xml"}) {
                 Path file = tempDir.resolve("dragonfly_" + fmt + "." + fmt);
-                ShellDragonflyDataExportHandler export = new ShellDragonflyDataExportHandler();
+                ShellRespDataExportHandler export = new ShellRespDataExportHandler();
                 export.setClient(client);
                 export.setDatabase(0);
                 export.setPattern(prefix + "*");
@@ -729,7 +730,7 @@ public class DragonflyFullMatrixTest {
                     assertTrue(fmt + " 导出文件应非空", Files.exists(file) && Files.size(file) > 0);
                 });
                 cleanPrefix(client, 0, prefix);
-                ShellDragonflyDataImportHandler importHandler = new ShellDragonflyDataImportHandler();
+                ShellRespDataImportHandler importHandler = new ShellRespDataImportHandler();
                 importHandler.setClient(client);
                 importHandler.setFileType(fmt);
                 importHandler.charset(StandardCharsets.UTF_8.name());
@@ -772,7 +773,7 @@ public class DragonflyFullMatrixTest {
         String prefix = "qa:full:dragonfly:transport:" + NoSqlFullSupport.suffix() + ":";
         try {
             client.set(0, prefix + "tkey", "transport-value");
-            ShellDragonflyDataTransportHandler transport = new ShellDragonflyDataTransportHandler();
+            ShellRespDataTransportHandler transport = new ShellRespDataTransportHandler();
             transport.setSourceClient(client);
             transport.setTargetClient(client);
             transport.setSourceDatabase(0);

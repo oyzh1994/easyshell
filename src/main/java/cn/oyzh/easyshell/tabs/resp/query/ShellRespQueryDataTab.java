@@ -1,0 +1,62 @@
+package cn.oyzh.easyshell.tabs.resp.query;
+
+import cn.oyzh.fx.plus.gui.tabs.RichTab;
+import cn.oyzh.i18n.I18nHelper;
+
+import java.util.Collection;
+
+/**
+ * redis查询数据tab
+ *
+ * @author oyzh
+ * @since 2027-01-01
+ */
+public class ShellRespQueryDataTab extends RichTab {
+
+    /**
+     * 初始化查询数据
+     *
+     * @param object 数据对象
+     */
+    public void init(Object object) {
+        super.flush();
+        if (object instanceof Collection<?> collection) {
+            this.controller().init(collection);
+        } else {
+            this.controller().init(object);
+        }
+    }
+
+    @Override
+    protected String url() {
+        return "/tabs/resp/query/shellRespQueryDataTab.fxml";
+    }
+
+    @Override
+    protected ShellRespQueryDataTabController controller() {
+        return (ShellRespQueryDataTabController) super.controller();
+    }
+
+    @Override
+    public String getTabTitle() {
+        return I18nHelper.data();
+    }
+
+    @Override
+    public void initNode() {
+        this.closable(false);
+        super.initNode();
+    }
+
+    /**
+     * 创建查询数据tab
+     *
+     * @param object 数据对象
+     * @return 查询数据tab
+     */
+    public static ShellRespQueryDataTab of(Object object) {
+        ShellRespQueryDataTab tab = new ShellRespQueryDataTab();
+        tab.init(object);
+        return tab;
+    }
+}

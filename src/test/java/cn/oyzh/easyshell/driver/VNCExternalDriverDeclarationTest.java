@@ -112,7 +112,7 @@ public class VNCExternalDriverDeclarationTest {
     }
 
     /**
-     * 共用的 ShellProxyUtil 方法签名不得出现 netty 类型（ftp/telnet/redis/数据库隧道共用它）。
+     * 共用的 ShellProxyUtil 方法签名不得出现 netty 类型（ftp/telnet/resp/数据库隧道共用它）。
      *
      * <p>netty 已外置，发行包没有它；共用工具类一旦有 netty 类型签名，JVM 加载/反射该类时
      * 就会 NoClassDefFoundError，连不使用 VNC 的连接都受影响。netty 代理构造只能放在

@@ -1,10 +1,10 @@
 package cn.oyzh.easyshell.test.redis;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.exception.redis.ShellRedisClusterOperationException;
+import cn.oyzh.easyshell.exception.resp.ShellRespClusterOperationException;
 import cn.oyzh.easyshell.redis.ShellRedisClientV2;
-import cn.oyzh.easyshell.terminal.redis2.RedisCommandBuilder;
-import cn.oyzh.easyshell.terminal.redis2.RedisResponseFormatter;
+import cn.oyzh.easyshell.terminal.resp.RespCommandBuilder;
+import cn.oyzh.easyshell.terminal.resp.RespResponseFormatter;
 import org.junit.Assume;
 import org.junit.Test;
 
@@ -88,12 +88,10 @@ public class RedisClusterLiveTest {
             // 命令会话（集群走集群客户端，不做 SELECT）
             try (var session = client.openCommandSession(0)) {
                 assertTrue(session.isCluster());
-                Object pong = session.execute(RedisCommandBuilder.build(List.of("ping"), null, List.of()));
-                assertTrue(RedisResponseFormatter.format(pong, "\n").contains("PONG"));
-                Object setResult = session.execute(
-                        RedisCommandBuilder.build(List.of("set", prefix + "session", "1"), null,
-                                List.of(prefix + "session")));
-                assertTrue(RedisResponseFormatter.format(setResult, "\n").contains("OK"));
+                Object pong = session.execute(List.of("ping"), List.of());
+                assertTrue(RespResponseFormatter.format(pong, "\n").contains("PONG"));
+                Object setResult = session.execute(List.of("set", prefix + "session", "1"), List.of(1));
+                assertTrue(RespResponseFormatter.format(setResult, "\n").contains("OK"));
             }
             assertEquals("1", client.get(0, prefix + "session"));
 
@@ -101,12 +99,12 @@ public class RedisClusterLiveTest {
             try {
                 client.select(1);
                 fail("cluster mode must reject SELECT");
-            } catch (ShellRedisClusterOperationException ignored) {
+            } catch (ShellRespClusterOperationException ignored) {
             }
             try {
                 client.move(prefix + "1", 0, 1);
                 fail("cluster mode must reject MOVE");
-            } catch (ShellRedisClusterOperationException ignored) {
+            } catch (ShellRespClusterOperationException ignored) {
             }
         } finally {
             try {

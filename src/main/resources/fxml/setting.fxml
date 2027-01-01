@@ -624,13 +624,13 @@
                 </FXVBox>
                 <FXVBox managedBindVisible="true" visible="false" fx:id="redis_box" flexWidth="100%" flexHeight="100%"
                         groupId="setting_item">
-                    <InfoLabel text="%shell.redis.setting.tip1">
+                    <InfoLabel text="%shell.resp.setting.tip1">
                         <VBox.margin>
                             <Insets left="30"/>
                         </VBox.margin>
                     </InfoLabel>
                     <NumberTextField step="100" fx:id="keyLoadLimit" minVal="0" value="500"
-                                     tipText="%shell.redis.setting.tip2" flexWidth="100% - 140" prefHeight="30">
+                                     tipText="%shell.resp.setting.tip2" flexWidth="100% - 140" prefHeight="30">
                         <VBox.margin>
                             <Insets left="30" top="5"/>
                         </VBox.margin>

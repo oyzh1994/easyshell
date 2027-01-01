@@ -1,12 +1,14 @@
 package cn.oyzh.easyshell.test.redis;
 
+import cn.oyzh.easyshell.resp.ShellRespStreamEntryId;
+
+import cn.oyzh.easyshell.resp.ShellRespXAddParams;
+
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.redis.ShellRedisClientV2;
-import cn.oyzh.easyshell.redis.ShellRedisKeyType;
-import cn.oyzh.easyshell.terminal.redis2.RedisCommandBuilder;
-import cn.oyzh.easyshell.terminal.redis2.RedisResponseFormatter;
-import redis.clients.jedis.StreamEntryID;
-import redis.clients.jedis.params.XAddParams;
+import cn.oyzh.easyshell.resp.ShellRespKeyType;
+import cn.oyzh.easyshell.terminal.resp.RespCommandBuilder;
+import cn.oyzh.easyshell.terminal.resp.RespResponseFormatter;
 import org.junit.Assume;
 import org.junit.Test;
 
@@ -162,8 +164,8 @@ public class RedisTypedApiLiveTest {
 
             // 流
             String streamKey = prefix + "stream";
-            assertNotNull(client.xadd(0, streamKey, Map.of("k", "v"), new XAddParams().id(StreamEntryID.NEW_ENTRY)));
-            assertNotNull(client.xadd(0, streamKey, StreamEntryID.NEW_ENTRY, Map.of("k2", "v2")));
+            assertNotNull(client.xadd(0, streamKey, Map.of("k", "v"), new ShellRespXAddParams().id(ShellRespStreamEntryId.NEW_ENTRY)));
+            assertNotNull(client.xadd(0, streamKey, ShellRespStreamEntryId.NEW_ENTRY, Map.of("k2", "v2")));
             assertEquals(2, client.xrange(0, streamKey).size());
             assertEquals(2, client.xrange(0, streamKey, null, null, 10).size());
 
@@ -178,8 +180,8 @@ public class RedisTypedApiLiveTest {
             Set<String> keys = client.keys(0, prefix + "*");
             assertTrue(keys.contains(strKey));
             assertEquals(keys, client.allKeys(0, prefix + "*"));
-            assertTrue(client.keys(0, prefix + "*", ShellRedisKeyType.HASH).contains(hashKey));
-            assertFalse(client.keys(0, prefix + "*", ShellRedisKeyType.HASH).contains(strKey));
+            assertTrue(client.keys(0, prefix + "*", ShellRespKeyType.HASH).contains(hashKey));
+            assertFalse(client.keys(0, prefix + "*", ShellRespKeyType.HASH).contains(strKey));
             assertTrue(client.dbSize(0) >= keys.size());
             assertNotNull(client.scan(0, "0", null).getResult());
             assertEquals(keys.size(), client.typeMulti(0, keys).size());
@@ -202,8 +204,8 @@ public class RedisTypedApiLiveTest {
             assertTrue(client.exists(3, dbKey));
             assertFalse(client.exists(0, dbKey));
             try (var session = client.openCommandSession(0)) {
-                Object pong = session.execute(RedisCommandBuilder.build(List.of("ping"), null, List.of()));
-                assertTrue(RedisResponseFormatter.format(pong, "\n").contains("PONG"));
+                Object pong = session.execute(List.of("ping"), List.of());
+                assertTrue(RespResponseFormatter.format(pong, "\n").contains("PONG"));
             }
 
             // 清理

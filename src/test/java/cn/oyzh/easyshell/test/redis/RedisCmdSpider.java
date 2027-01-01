@@ -1,12 +1,15 @@
 package cn.oyzh.easyshell.test.redis;
 
+import cn.oyzh.easyshell.resp.ShellRespProtocol;
+
+import cn.oyzh.easyshell.util.resp.ShellRespCommandUtil;
+
 import cn.oyzh.common.file.FileUtil;
 import cn.oyzh.common.util.CharsetUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.terminal.redis2.RedisTerminalManager;
-import cn.oyzh.easyshell.terminal.redis2.RedisTerminalPane;
-import cn.oyzh.easyshell.util.redis.ShellRedisCommand;
-import cn.oyzh.easyshell.util.redis.ShellRedisCommandUtil;
+import cn.oyzh.easyshell.terminal.resp.RespTerminalManager;
+import cn.oyzh.easyshell.terminal.resp.RespTerminalPane;
+import cn.oyzh.easyshell.util.resp.ShellRespCommand;
 import cn.oyzh.fx.terminal.command.TerminalCommandHandler;
 import cn.oyzh.fx.terminal.util.TerminalManager;
 import com.alibaba.fastjson2.JSONObject;
@@ -44,9 +47,9 @@ public class RedisCmdSpider {
      */
     private void fetch() throws IOException {
         System.out.println("fetch start---------->");
-        RedisTerminalManager.registerHandlers();
-        Collection<TerminalCommandHandler<?, ?>> list = TerminalManager.listHandler(RedisTerminalPane.TERMINAL_NAME);
-        List<ShellRedisCommand> list1 = new ArrayList<>();
+        RespTerminalManager.registerHandlers();
+        Collection<TerminalCommandHandler<?, ?>> list = TerminalManager.listHandler(RespTerminalPane.TERMINAL_NAME);
+        List<ShellRespCommand> list1 = new ArrayList<>();
         Document document = Jsoup.connect(descUrl).get();
         Elements articles = document.getElementsByTag("article");
         int count = list.size();
@@ -62,7 +65,7 @@ public class RedisCmdSpider {
                     continue;
                 }
                 System.out.println("fetch command:" + cmdName);
-                ShellRedisCommand command = new ShellRedisCommand();
+                ShellRespCommand command = new ShellRespCommand();
                 command.setCommand(cmdName);
                 for (Element article : articles) {
                     // System.out.println(article);
@@ -85,9 +88,9 @@ public class RedisCmdSpider {
             }
         }
 
-        List<ShellRedisCommand> list2 = new ArrayList<>(list1);
-        for (ShellRedisCommand command : ShellRedisCommandUtil.getCommands()) {
-            Optional<ShellRedisCommand> optional = list1.parallelStream().filter(c -> c.getCommand().equalsIgnoreCase(command.getCommand())).findAny();
+        List<ShellRespCommand> list2 = new ArrayList<>(list1);
+        for (ShellRespCommand command : ShellRespCommandUtil.getCommands(ShellRespProtocol.REDIS)) {
+            Optional<ShellRespCommand> optional = list1.parallelStream().filter(c -> c.getCommand().equalsIgnoreCase(command.getCommand())).findAny();
             if (optional.isEmpty()) {
                 list2.add(command);
             }
@@ -107,7 +110,7 @@ public class RedisCmdSpider {
         if (StringUtil.equalsAnyIgnoreCase(cmdName, "clear", "help", "connect")) {
             return false;
         }
-        ShellRedisCommand command = ShellRedisCommandUtil.getCommand(cmdName);
+        ShellRespCommand command = ShellRespCommandUtil.getCommand(ShellRespProtocol.REDIS, cmdName);
         if (command == null || StringUtil.isBlank(command.getAvailable()) || StringUtil.isBlank(command.getArgs())) {
             return true;
         }
@@ -125,7 +128,7 @@ public class RedisCmdSpider {
      * @param redisCommand redis命令
      * @throws Exception 异常
      */
-    private void getDetail(String cmdName, ShellRedisCommand redisCommand) throws Exception {
+    private void getDetail(String cmdName, ShellRespCommand redisCommand) throws Exception {
         String name = cmdName.replaceAll(" ", "-");
         Document document = Jsoup.connect(this.detailUrl + name + "/").get();
         // System.out.println(document.html());

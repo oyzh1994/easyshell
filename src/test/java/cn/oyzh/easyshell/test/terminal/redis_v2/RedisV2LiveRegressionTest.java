@@ -2,11 +2,11 @@ package cn.oyzh.easyshell.test.terminal.redis_v2;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.redis.ShellRedisClientV2;
-import cn.oyzh.easyshell.redis.ShellRedisCommandSession;
-import cn.oyzh.easyshell.terminal.redis2.RedisCommandBuilder;
-import cn.oyzh.easyshell.terminal.redis2.RedisCommandExecutor;
-import cn.oyzh.easyshell.terminal.redis2.RedisCommandRegistry;
-import cn.oyzh.easyshell.terminal.redis2.RedisResponseFormatter;
+import cn.oyzh.easyshell.resp.ShellRespCommandSession;
+import cn.oyzh.easyshell.terminal.resp.RespCommandBuilder;
+import cn.oyzh.easyshell.terminal.resp.RespCommandExecutor;
+import cn.oyzh.easyshell.terminal.resp.RespCommandRegistry;
+import cn.oyzh.easyshell.terminal.resp.RespResponseFormatter;
 import org.junit.Assume;
 import org.junit.Test;
 
@@ -53,13 +53,13 @@ public class RedisV2LiveRegressionTest {
         String transactionKey = key + ":tx";
         try {
             client.startDatabase(0);
-            RedisCommandRegistry registry = RedisCommandRegistry.load(client);
+            RespCommandRegistry registry = RespCommandRegistry.load(client);
             assertNotNull(registry.find(List.of("get")));
             assertNotNull(registry.find(List.of("set")));
             assertNotNull(registry.find(List.of("command", "docs")));
 
-            try (ShellRedisCommandSession session = client.openCommandSession(0)) {
-                RedisCommandExecutor executor = new RedisCommandExecutor();
+            try (ShellRespCommandSession session = client.openCommandSession(0)) {
+                RespCommandExecutor executor = new RespCommandExecutor();
                 assertTrue(response(executor, List.of("ping"), registry, session).contains("PONG"));
                 assertTrue(response(executor, List.of("set", key, "value-" + suffix), registry, session).contains("OK"));
                 assertTrue(response(executor, List.of("get", key), registry, session).contains("value-" + suffix));
@@ -79,10 +79,8 @@ public class RedisV2LiveRegressionTest {
                 assertTrue(session.commandGetKeys(List.of("mget", key, transactionKey)).contains(key));
             }
         } finally {
-            try (ShellRedisCommandSession cleanup = client.openCommandSession(0)) {
-                cleanup.execute(RedisCommandBuilder.build(
-                        List.of("unlink", key, transactionKey, key + ":db1"), null,
-                        List.of(key, transactionKey, key + ":db1")));
+            try (ShellRespCommandSession cleanup = client.openCommandSession(0)) {
+                cleanup.execute(List.of("unlink", key, transactionKey, key + ":db1"), List.of(1, 2, 3));
             } catch (Exception ignored) {
             }
             client.close();
@@ -99,9 +97,9 @@ public class RedisV2LiveRegressionTest {
      * @return 结果字符串
      * @throws Exception 异常
      */
-    private String response(RedisCommandExecutor executor, List<String> command,
-                            RedisCommandRegistry registry, ShellRedisCommandSession session) throws Exception {
-        return RedisResponseFormatter.format(
+    private String response(RespCommandExecutor executor, List<String> command,
+                            RespCommandRegistry registry, ShellRespCommandSession session) throws Exception {
+        return RespResponseFormatter.format(
                 executor.execute(command, registry.find(command), session), "\n");
     }
 }

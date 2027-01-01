@@ -55,7 +55,7 @@ import cn.oyzh.easyshell.tabs.kingbase.ShellKingbaseTab;
 import cn.oyzh.easyshell.tabs.cockroachdb.ShellCockroachDBTab;
 import cn.oyzh.easyshell.tabs.sqlserver.ShellSqlServerTab;
 import cn.oyzh.easyshell.tabs.rdp.ShellRdpTab;
-import cn.oyzh.easyshell.tabs.redis.ShellRedisTab;
+import cn.oyzh.easyshell.tabs.resp.ShellRespTab;
 import cn.oyzh.easyshell.tabs.rlogin.ShellRLoginTab;
 import cn.oyzh.easyshell.tabs.rsh.ShellRshTab;
 import cn.oyzh.easyshell.tabs.s3.ShellS3Tab;
@@ -80,11 +80,6 @@ import cn.oyzh.easyshell.tabs.derby.ShellDerbyTab;
 import cn.oyzh.easyshell.tabs.ssh.ShellSSHTab;
 import cn.oyzh.easyshell.tabs.telnet.ShellTelnetTab;
 import cn.oyzh.easyshell.tabs.terminal.ShellTerminalTab;
-import cn.oyzh.easyshell.tabs.valkey.ShellValkeyTab;
-import cn.oyzh.easyshell.tabs.tendis.ShellTendisTab;
-import cn.oyzh.easyshell.tabs.garnet.ShellGarnetTab;
-import cn.oyzh.easyshell.tabs.kvrocks.ShellKVRocksTab;
-import cn.oyzh.easyshell.tabs.dragonfly.ShellDragonflyTab;
 // vnc入口切回jfxvnc 2.x实现（tabs.vnc包），旧的vnc1实现保留源码、仅移除入口引用
 //import cn.oyzh.easyshell.tabs.vnc1.ShellVNCTab;
 import cn.oyzh.easyshell.tabs.vnc.ShellVNCTab;
@@ -439,17 +434,17 @@ public class ShellTabPane extends RichTabPane implements FXEventListener {
             } else if (connect.isRshType()) {
                 tab = ShellRshTab.of(connect);
             } else if (connect.isRedisType()) {
-                tab = ShellRedisTab.of(connect);
+                tab = ShellRespTab.of(connect);
             } else if (connect.isValkeyType()) {
-                tab = ShellValkeyTab.of(connect);
+                tab = ShellRespTab.of(connect);
             } else if (connect.isTendisType()) {
-                tab = ShellTendisTab.of(connect);
+                tab = ShellRespTab.of(connect);
             } else if (connect.isGarnetType()) {
-                tab = ShellGarnetTab.of(connect);
+                tab = ShellRespTab.of(connect);
             } else if (connect.isKVRocksType()) {
-                tab = ShellKVRocksTab.of(connect);
+                tab = ShellRespTab.of(connect);
             } else if (connect.isDragonflyType()) {
-                tab = ShellDragonflyTab.of(connect);
+                tab = ShellRespTab.of(connect);
             } else if (connect.isZKType()) {
                 tab = ShellZKTab.of(connect);
             } else if (connect.isWebdavType()) {
@@ -698,7 +693,7 @@ public class ShellTabPane extends RichTabPane implements FXEventListener {
     //  * @param item 发布及订阅节点
     //  * @return 发布及订阅tab
     //  */
-    // private ShellRedisPubsubTab getPubsubTab(ShellRedisPubsubItem item) {
+    // private ShellRedisPubsubTab getPubsubTab(ShellRespPubsubItem item) {
     //     if (item != null) {
     //         for (Tab tab : this.getTabs()) {
     //             if (tab instanceof ShellRedisPubsubTab tab1 && tab1.getItem() == item) {

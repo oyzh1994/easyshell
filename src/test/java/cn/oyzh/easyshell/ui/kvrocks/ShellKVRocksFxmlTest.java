@@ -1,22 +1,20 @@
 package cn.oyzh.easyshell.ui.kvrocks;
 
-import cn.oyzh.easyshell.controller.connect.kvrocks.ShellAddKVRocksConnectController;
-import cn.oyzh.easyshell.controller.connect.kvrocks.ShellUpdateKVRocksConnectController;
+import cn.oyzh.easyshell.controller.connect.resp.ShellAddRespConnectController;
+import cn.oyzh.easyshell.controller.connect.resp.ShellUpdateRespConnectController;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.fx.ShellOsTypeComboBox;
 import cn.oyzh.easyshell.internal.ShellPrototype;
-import cn.oyzh.easyshell.tabs.redis.home.ShellRedisHomeTab;
-import cn.oyzh.easyshell.tabs.kvrocks.ShellKVRocksTabController;
-import cn.oyzh.easyshell.tabs.kvrocks.home.ShellKVRocksHomeTab;
-import cn.oyzh.easyshell.tabs.kvrocks.home.ShellKVRocksHomeTabController;
-import cn.oyzh.easyshell.tabs.kvrocks.key.ShellKVRocksKeyDataController;
-import cn.oyzh.easyshell.tabs.kvrocks.key.ShellKVRocksKeyTabController;
-import cn.oyzh.easyshell.tabs.kvrocks.query.ShellKVRocksQueryDataTabController;
-import cn.oyzh.easyshell.tabs.kvrocks.query.ShellKVRocksQueryMsgTabController;
-import cn.oyzh.easyshell.tabs.kvrocks.query.ShellKVRocksQueryTabController;
-import cn.oyzh.easyshell.tabs.kvrocks.server.ShellKVRocksServerTabController;
-import cn.oyzh.easyshell.tabs.kvrocks.terminal.ShellKVRocksTerminalTabController;
-import cn.oyzh.easyshell.tabs.valkey.home.ShellValkeyHomeTab;
+import cn.oyzh.easyshell.tabs.resp.home.ShellRespHomeTab;
+import cn.oyzh.easyshell.tabs.resp.ShellRespTabController;
+import cn.oyzh.easyshell.tabs.resp.home.ShellRespHomeTabController;
+import cn.oyzh.easyshell.tabs.resp.key.ShellRespKeyDataController;
+import cn.oyzh.easyshell.tabs.resp.key.ShellRespKeyTabController;
+import cn.oyzh.easyshell.tabs.resp.query.ShellRespQueryDataTabController;
+import cn.oyzh.easyshell.tabs.resp.query.ShellRespQueryMsgTabController;
+import cn.oyzh.easyshell.tabs.resp.query.ShellRespQueryTabController;
+import cn.oyzh.easyshell.tabs.resp.server.ShellRespServerTabController;
+import cn.oyzh.easyshell.tabs.resp.terminal.ShellRespTerminalTabController;
 import cn.oyzh.easyshell.kvrocks.ShellKVRocksClient;
 import cn.oyzh.fx.plus.controls.label.FXLabel;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
@@ -73,7 +71,7 @@ import static org.junit.Assume.assumeTrue;
 public class ShellKVRocksFxmlTest {
 
     private static final String[] FXML_DIRS = {
-            "/tabs/kvrocks", "/fxml/kvrocks", "/popups/kvrocks", "/fxml/connect/kvrocks"
+            "/tabs/resp", "/fxml/resp", "/popups/resp", "/fxml/connect/resp"
     };
 
     @BeforeClass
@@ -148,11 +146,11 @@ public class ShellKVRocksFxmlTest {
      */
     @Test
     public void connectFormsLoad() throws Throwable {
-        verify("/fxml/connect/kvrocks/shellAddKVRocksConnect.fxml", ShellAddKVRocksConnectController.class,
+        verify("/fxml/connect/resp/shellAddRespConnect.fxml", ShellAddRespConnectController.class,
                 "tabPane", "name", "hostIp", "hostPort", "userName", "password", "readonlyMode", "osType",
                 "executeTimOut", "connectTimeOut", "remark", "sslTab", "enableSSL", "sslClientKey",
                 "sslClientCrt", "sslClientPwd", "sslCaCrt", "proxyTab", "proxyPane", "jumpPane");
-        verify("/fxml/connect/kvrocks/shellUpdateKVRocksConnect.fxml", ShellUpdateKVRocksConnectController.class,
+        verify("/fxml/connect/resp/shellUpdateRespConnect.fxml", ShellUpdateRespConnectController.class,
                 "tabPane", "name", "hostIp", "hostPort", "userName", "password", "readonlyMode", "osType",
                 "executeTimOut", "connectTimeOut", "remark", "sslTab", "enableSSL", "sslClientKey",
                 "sslClientCrt", "sslClientPwd", "sslCaCrt", "proxyTab", "proxyPane", "jumpPane");
@@ -165,7 +163,7 @@ public class ShellKVRocksFxmlTest {
      */
     @Test
     public void mainTabLoads() throws Throwable {
-        verify("/tabs/kvrocks/shellKVRocksTab.fxml", ShellKVRocksTabController.class,
+        verify("/tabs/resp/shellRespTab.fxml", ShellRespTabController.class,
                 "root", "filterType", "filterKW", "treeView", "tabPane");
     }
 
@@ -176,7 +174,7 @@ public class ShellKVRocksFxmlTest {
      */
     @Test
     public void homeTabLoads() throws Throwable {
-        verify("/tabs/kvrocks/home/shellKVRocksHomeTab.fxml", ShellKVRocksHomeTabController.class,
+        verify("/tabs/resp/home/shellRespHomeTab.fxml", ShellRespHomeTabController.class,
                 "version", "mode", "role", "databases", "keyCount", "usedMemory", "clients", "uptime", "commands");
     }
 
@@ -187,14 +185,14 @@ public class ShellKVRocksFxmlTest {
      */
     @Test
     public void serverTabsLoad() throws Throwable {
-        verify("/tabs/kvrocks/server/shellKVRocksServerTab.fxml", ShellKVRocksServerTabController.class,
+        verify("/tabs/resp/server/shellRespServerTab.fxml", ShellRespServerTabController.class,
                 "propTable", "tabPane", "aggregationController", "serverInfoController", "slowlogController",
                 "clientInfoController", "pubsubController", "pubsub", "slowlog", "clientInfo");
-        verify("/tabs/kvrocks/server/shellKVRocksAggregationTab.fxml", "clientChart", "memoryChart", "commandChart", "networkChart");
-        verify("/tabs/kvrocks/server/shellKVRocksServerInfoTab.fxml", "tabPane");
-        verify("/tabs/kvrocks/server/shellKVRocksSlowlogTab.fxml", "listTable");
-        verify("/tabs/kvrocks/server/shellKVRocksClientInfoTab.fxml", "listTable");
-        verify("/tabs/kvrocks/server/shellKVRocksPubsubTab.fxml", "listTable");
+        verify("/tabs/resp/server/shellRespAggregationTab.fxml", "clientChart", "memoryChart", "commandChart", "networkChart");
+        verify("/tabs/resp/server/shellRespServerInfoTab.fxml", "tabPane");
+        verify("/tabs/resp/server/shellRespSlowlogTab.fxml", "listTable");
+        verify("/tabs/resp/server/shellRespClientInfoTab.fxml", "listTable");
+        verify("/tabs/resp/server/shellRespPubsubTab.fxml", "listTable");
     }
 
     /**
@@ -204,21 +202,21 @@ public class ShellKVRocksFxmlTest {
      */
     @Test
     public void keyTabsLoad() throws Throwable {
-        verify("/tabs/kvrocks/key/shellKVRocksKeyTab.fxml", ShellKVRocksKeyTabController.class,
+        verify("/tabs/resp/key/shellRespKeyTab.fxml", ShellRespKeyTabController.class,
                 "keyDataController", "keyHexController", "keyInfoController");
-        verify("/tabs/kvrocks/key/shellKVRocksKeyDataTab.fxml", ShellKVRocksKeyDataController.class,
+        verify("/tabs/resp/key/shellRespKeyDataTab.fxml", ShellRespKeyDataController.class,
                 "dataRoot", "jsonKeyController", "stringKeyController", "hylogKeyController", "listKeyController",
                 "hashKeyController", "setKeyController", "zsetKeyController", "streamKeyController",
                 "coordinateKeyController", "keyExtraController");
-        verify("/tabs/kvrocks/key/shellKVRocksStringKey.fxml", "format", "saveNodeData", "dataUndo", "dataRedo",
+        verify("/tabs/resp/key/shellRespStringKey.fxml", "format", "saveNodeData", "dataUndo", "dataRedo",
                 "binary", "filter", "nodeData");
-        verify("/tabs/kvrocks/key/shellKVRocksHashKey.fxml", "filter", "listTable", "hashField", "nodeData");
-        verify("/tabs/kvrocks/key/shellKVRocksListKey.fxml", "filter", "listTable", "nodeData");
-        verify("/tabs/kvrocks/key/shellKVRocksSetKey.fxml", "filter", "listTable", "nodeData");
-        verify("/tabs/kvrocks/key/shellKVRocksZSetKey.fxml", "reverseView", "filter", "listTable", "scoreVal", "nodeData");
-        verify("/tabs/kvrocks/key/shellKVRocksKeyExtra.fxml", "ttl", "memoryUsage", "loadTime");
-        verify("/tabs/kvrocks/key/shellKVRocksKeyHexTab.fxml", "hexRoot", "hexView", "statusLabel");
-        verify("/tabs/kvrocks/key/shellKVRocksKeyInfoTab.fxml", "infoRoot", "objectEncoding", "objectIdletime", "objectRefcount");
+        verify("/tabs/resp/key/shellRespHashKey.fxml", "filter", "listTable", "hashField", "nodeData");
+        verify("/tabs/resp/key/shellRespListKey.fxml", "filter", "listTable", "nodeData");
+        verify("/tabs/resp/key/shellRespSetKey.fxml", "filter", "listTable", "nodeData");
+        verify("/tabs/resp/key/shellRespZSetKey.fxml", "reverseView", "filter", "listTable", "scoreVal", "nodeData");
+        verify("/tabs/resp/key/shellRespKeyExtra.fxml", "ttl", "memoryUsage", "loadTime");
+        verify("/tabs/resp/key/shellRespKeyHexTab.fxml", "hexRoot", "hexView", "statusLabel");
+        verify("/tabs/resp/key/shellRespKeyInfoTab.fxml", "infoRoot", "objectEncoding", "objectIdletime", "objectRefcount");
     }
 
     /**
@@ -228,10 +226,10 @@ public class ShellKVRocksFxmlTest {
      */
     @Test
     public void queryTabsLoad() throws Throwable {
-        verify("/tabs/kvrocks/query/shellKVRocksQueryTab.fxml", ShellKVRocksQueryTabController.class,
+        verify("/tabs/resp/query/shellRespQueryTab.fxml", ShellRespQueryTabController.class,
                 "splitPane", "content", "resultTabPane");
-        verify("/tabs/kvrocks/query/shellKVRocksQueryDataTab.fxml", ShellKVRocksQueryDataTabController.class, "dataTable");
-        verify("/tabs/kvrocks/query/shellKVRocksQueryMsgTab.fxml", ShellKVRocksQueryMsgTabController.class, "msg");
+        verify("/tabs/resp/query/shellRespQueryDataTab.fxml", ShellRespQueryDataTabController.class, "dataTable");
+        verify("/tabs/resp/query/shellRespQueryMsgTab.fxml", ShellRespQueryMsgTabController.class, "msg");
     }
 
     /**
@@ -241,7 +239,7 @@ public class ShellKVRocksFxmlTest {
      */
     @Test
     public void terminalTabLoads() throws Throwable {
-        verify("/tabs/kvrocks/terminal/shellKVRocksTerminalTab.fxml", ShellKVRocksTerminalTabController.class, "terminal");
+        verify("/tabs/resp/terminal/shellRespTerminalTab.fxml", ShellRespTerminalTabController.class, "terminal");
     }
 
     /**
@@ -251,13 +249,13 @@ public class ShellKVRocksFxmlTest {
      */
     @Test
     public void dialogFormsLoad() throws Throwable {
-        verify("/fxml/kvrocks/key/shellKVRocksKeyTTL.fxml", "ttl", "expirePreview");
-        verify("/fxml/kvrocks/key/shellKVRocksKeyAdd.fxml", "root", "type", "key", "ttlValue", "hashBox", "setBox",
+        verify("/fxml/resp/key/shellRespKeyTTL.fxml", "ttl", "expirePreview");
+        verify("/fxml/resp/key/shellRespKeyAdd.fxml", "root", "type", "key", "ttlValue", "hashBox", "setBox",
                 "listBox", "zSetBox");
-        verify("/fxml/kvrocks/key/shellKVRocksKeyMove.fxml", "key", "targetDB", "retainTTL", "submit");
-        verify("/fxml/kvrocks/key/shellKVRocksKeyCopy.fxml", "key", "targetDB", "replace", "submit");
-        verify("/popups/kvrocks/shellKVRocksKeyFilterPopup.fxml", "keyFilter");
-        verify("/popups/kvrocks/shellKVRocksPageSettingPopup.fxml", "limit");
+        verify("/fxml/resp/key/shellRespKeyMove.fxml", "key", "targetDB", "retainTTL", "submit");
+        verify("/fxml/resp/key/shellRespKeyCopy.fxml", "key", "targetDB", "replace", "submit");
+        verify("/popups/resp/shellRespKeyFilterPopup.fxml", "keyFilter");
+        verify("/popups/resp/shellRespPageSettingPopup.fxml", "limit");
     }
 
     /**
@@ -318,12 +316,12 @@ public class ShellKVRocksFxmlTest {
      */
     @Test
     public void protocolGlyphsUseFxPlus() throws Throwable {
-        for (String resource : new String[]{"/fxml/redis/data/shellRedisDataTransport.fxml",
-                "/fxml/kvrocks/data/shellKVRocksDataTransport.fxml",
-                "/fxml/valkey/data/shellValkeyDataTransport.fxml"}) {
+        for (String resource : new String[]{"/fxml/resp/data/shellRespDataTransport.fxml",
+                "/fxml/resp/data/shellRespDataTransport.fxml",
+                "/fxml/resp/data/shellRespDataTransport.fxml"}) {
             String content = Files.readString(Paths.get(ShellKVRocksFxmlTest.class.getResource(resource).toURI()),
                     StandardCharsets.UTF_8);
-            String protocol = resource.contains("/redis/") ? "Redis" : resource.contains("/kvrocks/") ? "KVRocks" : "Valkey";
+            String protocol = resource.contains("/resp/") ? "Redis" : resource.contains("/resp/") ? "KVRocks" : "Valkey";
             assertTrue(resource + " 应使用 fx-plus protol." + protocol + "SVGGlyph",
                     content.contains("<?import cn.oyzh.fx.plus.gui.svg.glyph.protol." + protocol + "SVGGlyph?>"));
             assertFalse(resource + " 不应引用本地 glyph." + protocol + "SVGGlyph",
@@ -339,13 +337,13 @@ public class ShellKVRocksFxmlTest {
         CountDownLatch latch = new CountDownLatch(1);
         Platform.runLater(() -> {
             try {
-                ShellRedisHomeTab redisTab = new ShellRedisHomeTab();
+                ShellRespHomeTab redisTab = new ShellRespHomeTab(ShellPrototype.REDIS);
                 redisTab.flushGraphic();
                 redisTabGlyph.set(redisTab.getGraphic());
-                ShellKVRocksHomeTab kvrocksTab = new ShellKVRocksHomeTab();
+                ShellRespHomeTab kvrocksTab = new ShellRespHomeTab(ShellPrototype.KVROCKS);
                 kvrocksTab.flushGraphic();
                 kvrocksTabGlyph.set(kvrocksTab.getGraphic());
-                ShellValkeyHomeTab valkeyTab = new ShellValkeyHomeTab();
+                ShellRespHomeTab valkeyTab = new ShellRespHomeTab(ShellPrototype.VALKEY);
                 valkeyTab.flushGraphic();
                 valkeyTabGlyph.set(valkeyTab.getGraphic());
                 redisFactoryGlyph.set(ShellOsTypeComboBox.getGlyph(ShellPrototype.REDIS));
@@ -447,8 +445,8 @@ public class ShellKVRocksFxmlTest {
         ShellKVRocksClient client = new ShellKVRocksClient(connect);
         client.startDatabase(0);
         try {
-            FXMLResult result = loadFxml("/tabs/kvrocks/home/shellKVRocksHomeTab.fxml");
-            ShellKVRocksHomeTabController controller = (ShellKVRocksHomeTabController) result.getController();
+            FXMLResult result = loadFxml("/tabs/resp/home/shellRespHomeTab.fxml");
+            ShellRespHomeTabController controller = (ShellRespHomeTabController) result.getController();
             AtomicReference<Throwable> error = new AtomicReference<>();
             AtomicReference<String> version = new AtomicReference<>();
             AtomicReference<String> mode = new AtomicReference<>();
@@ -457,11 +455,11 @@ public class ShellKVRocksFxmlTest {
             CountDownLatch latch = new CountDownLatch(1);
             Platform.runLater(() -> {
                 try {
-                    Field clientField = findField(ShellKVRocksHomeTabController.class, "client");
+                    Field clientField = findField(ShellRespHomeTabController.class, "client");
                     assertNotNull(clientField);
                     clientField.setAccessible(true);
                     clientField.set(controller, client);
-                    Method initInfo = ShellKVRocksHomeTabController.class.getDeclaredMethod("initInfo");
+                    Method initInfo = ShellRespHomeTabController.class.getDeclaredMethod("initInfo");
                     initInfo.setAccessible(true);
                     initInfo.invoke(controller);
                     version.set(((FXLabel) getField(controller, "version")).getText());

@@ -17,7 +17,7 @@ import redis.clients.jedis.util.RedisInputStream;
 import redis.clients.jedis.util.RedisOutputStream;
 import redis.clients.jedis.util.SafeEncoder;
 import cn.oyzh.common.thread.ThreadLocalUtil;
-import cn.oyzh.easyshell.event.redis.ShellRedisEventUtil;
+import cn.oyzh.easyshell.event.resp.ShellRespEventUtil;
 
 public final class Protocol {
 
@@ -75,7 +75,7 @@ public final class Protocol {
     try {
       // 项目定制：记录客户端操作日志（原类中的同类埋点，随 jedis 版本升级保留）
       String connectName = ThreadLocalUtil.getVal("connectName");
-      ShellRedisEventUtil.redisClientAction(connectName, args);
+      ShellRespEventUtil.redisClientAction(connectName, args);
       os.write(ASTERISK_BYTE);
       os.writeIntCrLf(args.size());
       for (Rawable arg : args) {

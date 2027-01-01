@@ -7,13 +7,9 @@ import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import cn.oyzh.easyshell.terminal.mongo.MongoTerminalPane;
-import cn.oyzh.easyshell.terminal.redis2.RedisTerminalPane;
-import cn.oyzh.easyshell.terminal.valkey.ValkeyTerminalPane;
-import cn.oyzh.easyshell.terminal.tendis.TendisTerminalPane;
-import cn.oyzh.easyshell.terminal.kvrocks.KVRocksTerminalPane;
+import cn.oyzh.easyshell.terminal.resp.RespTerminalPane;
 import cn.oyzh.easyshell.kvrocks.ShellKVRocksClient;
 import cn.oyzh.easyshell.tendis.ShellTendisClient;
-import cn.oyzh.easyshell.terminal.garnet.GarnetTerminalPane;
 import cn.oyzh.easyshell.garnet.ShellGarnetClient;
 import cn.oyzh.easyshell.terminal.zk2.ZKTerminalPane;
 import cn.oyzh.easyshell.util.mongo.ShellMongoColumnUtil;
@@ -94,7 +90,7 @@ public class NoSqlTerminalSmokeTest {
         try {
             assertTrue("应已连接", client.isConnected());
             String out = runOnFx(() -> {
-                RedisTerminalPane pane = new RedisTerminalPane();
+                RespTerminalPane pane = new RespTerminalPane();
                 pane.init(client, 0);
                 String set = eval(pane.eval("SET " + key + " redis-value"));
                 String get = eval(pane.eval("GET " + key));
@@ -103,7 +99,7 @@ public class NoSqlTerminalSmokeTest {
             NoSqlSupport.checkTerminal("redis", MATRIX, "term-cmd-crud",
                     "SET/GET 走真实命令处理器回读真值", () ->
                             assertTrue("终端应回读 redis-value: " + out, out.contains("redis-value")));
-            String name = runOnFx(() -> new RedisTerminalPane().terminalName());
+            String name = runOnFx(() -> new RespTerminalPane().terminalName());
             NoSqlSupport.checkTerminal("redis", MATRIX, "term-open",
                     "终端面板可构造且有终端名", () ->
                             assertTrue("终端名不应为空", name != null && !name.isBlank()));
@@ -127,7 +123,7 @@ public class NoSqlTerminalSmokeTest {
         try {
             assertTrue("应已连接", client.isConnected());
             String out = runOnFx(() -> {
-                ValkeyTerminalPane pane = new ValkeyTerminalPane();
+                RespTerminalPane pane = new RespTerminalPane();
                 pane.init(client, 0);
                 eval(pane.eval("SET " + key + " valkey-value"));
                 return eval(pane.eval("GET " + key));
@@ -135,7 +131,7 @@ public class NoSqlTerminalSmokeTest {
             NoSqlSupport.checkTerminal("valkey", MATRIX, "term-cmd-crud",
                     "SET/GET 走真实命令处理器回读真值", () ->
                             assertTrue("终端应回读 valkey-value: " + out, out.contains("valkey-value")));
-            String name = runOnFx(() -> new ValkeyTerminalPane().terminalName());
+            String name = runOnFx(() -> new RespTerminalPane().terminalName());
             NoSqlSupport.checkTerminal("valkey", MATRIX, "term-open",
                     "终端面板可构造且有终端名", () ->
                             assertTrue("终端名不应为空", name != null && !name.isBlank()));
@@ -159,7 +155,7 @@ public class NoSqlTerminalSmokeTest {
         try {
             assertTrue("应已连接", client.isConnected());
             String out = runOnFx(() -> {
-                TendisTerminalPane pane = new TendisTerminalPane();
+                RespTerminalPane pane = new RespTerminalPane();
                 pane.init(client, 0);
                 eval(pane.eval("SET " + key + " tendis-value"));
                 return eval(pane.eval("GET " + key));
@@ -168,14 +164,14 @@ public class NoSqlTerminalSmokeTest {
                     "SET/GET 走真实命令处理器回读真值", () ->
                             assertTrue("终端应回读 tendis-value: " + out, out.contains("tendis-value")));
             String ping = runOnFx(() -> {
-                TendisTerminalPane pane = new TendisTerminalPane();
+                RespTerminalPane pane = new RespTerminalPane();
                 pane.init(client, 0);
                 return eval(pane.eval("PING"));
             });
             NoSqlSupport.checkTerminal("tendis", MATRIX, "term-cmd-ping",
                     "终端 eval PING 回读 PONG", () ->
                             assertTrue("终端 PING 应含 PONG: " + ping, ping.toUpperCase().contains("PONG")));
-            String name = runOnFx(() -> new TendisTerminalPane().terminalName());
+            String name = runOnFx(() -> new RespTerminalPane().terminalName());
             NoSqlSupport.checkTerminal("tendis", MATRIX, "term-open",
                     "终端面板可构造且有终端名", () ->
                             assertTrue("终端名不应为空", name != null && !name.isBlank()));
@@ -199,7 +195,7 @@ public class NoSqlTerminalSmokeTest {
         try {
             assertTrue("应已连接", client.isConnected());
             String out = runOnFx(() -> {
-                GarnetTerminalPane pane = new GarnetTerminalPane();
+                RespTerminalPane pane = new RespTerminalPane();
                 pane.init(client, 0);
                 eval(pane.eval("SET " + key + " garnet-value"));
                 return eval(pane.eval("GET " + key));
@@ -208,14 +204,14 @@ public class NoSqlTerminalSmokeTest {
                     "SET/GET 走真实命令处理器回读真值", () ->
                             assertTrue("终端应回读 garnet-value: " + out, out.contains("garnet-value")));
             String ping = runOnFx(() -> {
-                GarnetTerminalPane pane = new GarnetTerminalPane();
+                RespTerminalPane pane = new RespTerminalPane();
                 pane.init(client, 0);
                 return eval(pane.eval("PING"));
             });
             NoSqlSupport.checkTerminal("garnet", MATRIX, "term-cmd-ping",
                     "终端 eval PING 回读 PONG", () ->
                             assertTrue("终端 PING 应含 PONG: " + ping, ping.toUpperCase().contains("PONG")));
-            String name = runOnFx(() -> new GarnetTerminalPane().terminalName());
+            String name = runOnFx(() -> new RespTerminalPane().terminalName());
             NoSqlSupport.checkTerminal("garnet", MATRIX, "term-open",
                     "终端面板可构造且有终端名", () ->
                             assertTrue("终端名不应为空", name != null && !name.isBlank()));
@@ -239,7 +235,7 @@ public class NoSqlTerminalSmokeTest {
         try {
             assertTrue("应已连接", client.isConnected());
             String out = runOnFx(() -> {
-                KVRocksTerminalPane pane = new KVRocksTerminalPane();
+                RespTerminalPane pane = new RespTerminalPane();
                 pane.init(client, 0);
                 eval(pane.eval("SET " + key + " kvrocks-value"));
                 return eval(pane.eval("GET " + key));
@@ -248,14 +244,14 @@ public class NoSqlTerminalSmokeTest {
                     "SET/GET 走真实命令处理器回读真值", () ->
                             assertTrue("终端应回读 kvrocks-value: " + out, out.contains("kvrocks-value")));
             String ping = runOnFx(() -> {
-                KVRocksTerminalPane pane = new KVRocksTerminalPane();
+                RespTerminalPane pane = new RespTerminalPane();
                 pane.init(client, 0);
                 return eval(pane.eval("PING"));
             });
             NoSqlSupport.checkTerminal("kvrocks", MATRIX, "term-cmd-ping",
                     "终端 eval PING 回读 PONG", () ->
                             assertTrue("终端 PING 应含 PONG: " + ping, ping.toUpperCase().contains("PONG")));
-            String name = runOnFx(() -> new KVRocksTerminalPane().terminalName());
+            String name = runOnFx(() -> new RespTerminalPane().terminalName());
             NoSqlSupport.checkTerminal("kvrocks", MATRIX, "term-open",
                     "终端面板可构造且有终端名", () ->
                             assertTrue("终端名不应为空", name != null && !name.isBlank()));

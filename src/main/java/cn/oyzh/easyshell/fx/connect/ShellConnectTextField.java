@@ -9,6 +9,7 @@ import cn.oyzh.fx.plus.converter.SimpleStringConverter;
 import cn.oyzh.i18n.I18nHelper;
 
 import java.util.List;
+import java.util.ArrayList;
 
 /**
  * 连接输入框，可搜索
@@ -129,6 +130,14 @@ public class ShellConnectTextField extends SelectTextFiled<ShellConnect> {
             this.connects = store.loadFileType();
         } else if ("term".equalsIgnoreCase(this.filterMode)) {
             this.connects = store.loadTermType();
+        } else if ("resp".equalsIgnoreCase(this.filterMode)) {
+            this.connects = new ArrayList<>();
+            this.connects.addAll(store.loadRedisType());
+            this.connects.addAll(store.loadValkeyType());
+            this.connects.addAll(store.loadTendisType());
+            this.connects.addAll(store.loadGarnetType());
+            this.connects.addAll(store.loadKVRocksType());
+            this.connects.addAll(store.loadDragonflyType());
         } else if (ShellPrototype.REDIS.equalsIgnoreCase(this.filterMode)) {
             this.connects = store.loadRedisType();
         } else if (ShellPrototype.VALKEY.equalsIgnoreCase(this.filterMode)) {

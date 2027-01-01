@@ -1,18 +1,22 @@
 package cn.oyzh.easyshell.qa.nosql;
 
+import cn.oyzh.easyshell.resp.ShellRespProtocol;
+
+import cn.oyzh.easyshell.util.resp.ShellRespCommandUtil;
+
+import cn.oyzh.easyshell.resp.ShellRespLLMTools;
+
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.dto.tendis.ShellTendisInfoProp;
+import cn.oyzh.easyshell.dto.resp.ShellRespInfoProp;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.store.ShellConnectStore;
 import cn.oyzh.easyshell.tendis.ShellTendisClient;
-import cn.oyzh.easyshell.tendis.key.ShellTendisKey;
-import cn.oyzh.easyshell.tendis.ShellTendisKeyType;
-import cn.oyzh.easyshell.tendis.ShellTendisKeyUtil;
-import cn.oyzh.easyshell.tendis.ShellTendisLLMTools;
-import cn.oyzh.easyshell.terminal.tendis.TendisCommandRegistry;
-import cn.oyzh.easyshell.terminal.tendis.TendisHelpCommandHandler;
-import cn.oyzh.easyshell.util.tendis.ShellTendisCommandUtil;
+import cn.oyzh.easyshell.resp.key.ShellRespKey;
+import cn.oyzh.easyshell.resp.ShellRespKeyType;
+import cn.oyzh.easyshell.resp.ShellRespKeyUtil;
+import cn.oyzh.easyshell.terminal.resp.RespCommandRegistry;
+import cn.oyzh.easyshell.terminal.resp.RespHelpCommandHandler;
 import cn.oyzh.easyshell.util.tendis.ShellTendisVersionUtil;
 import dev.langchain4j.agent.tool.Tool;
 import org.junit.AfterClass;
@@ -66,7 +70,7 @@ public class TendisUiBusinessMatrixTest {
             "i18n_ja_JP.properties", "i18n_ko_KR.properties");
 
     private static final List<String> FXML_DIRS = List.of(
-            "tabs/tendis", "fxml/tendis", "fxml/connect/tendis", "popups/tendis");
+            "tabs/resp", "fxml/resp", "fxml/connect/resp", "popups/resp");
 
     private static String host;
 
@@ -102,15 +106,15 @@ public class TendisUiBusinessMatrixTest {
 
     @Test
     public void i18nAllLocales() {
-        NoSqlSupport.checkThrows(ID, MATRIX, "i18n-all-locales", "8 语言均包含完整的 shell.tendis.* 键且非空", () -> {
+        NoSqlSupport.checkThrows(ID, MATRIX, "i18n-all-locales", "8 语言均包含完整的 shell.resp.* 键且非空", () -> {
             Properties en = loadProps("i18n_en.properties");
             List<String> enKeys = en.stringPropertyNames().stream()
-                    .filter(k -> k.startsWith("shell.tendis.")).sorted().toList();
+                    .filter(k -> k.startsWith("shell.resp.")).sorted().toList();
             assertEquals("en 应包含 150 个 tendis 键", 150, enKeys.size());
             for (String locale : LOCALES) {
                 Properties props = loadProps(locale);
                 List<String> keys = props.stringPropertyNames().stream()
-                        .filter(k -> k.startsWith("shell.tendis.")).sorted().toList();
+                        .filter(k -> k.startsWith("shell.resp.")).sorted().toList();
                 assertEquals(locale + " 缺少或多出 tendis 键", enKeys, keys);
                 for (String key : keys) {
                     String value = props.getProperty(key);
@@ -197,12 +201,12 @@ public class TendisUiBusinessMatrixTest {
     public void llmPromptCoversTools() {
         NoSqlSupport.checkThrows(ID, MATRIX, "llm-prompt-covers-tools", "LLM 提示词中提及全部 @Tool 工具名且不含 redis 前缀残留", () -> {
             String prompt;
-            try (InputStream in = TendisUiBusinessMatrixTest.class.getClassLoader().getResourceAsStream("llm/tendis_tool.txt")) {
-                assertNotNull("缺少 llm/tendis_tool.txt", in);
+            try (InputStream in = TendisUiBusinessMatrixTest.class.getClassLoader().getResourceAsStream("llm/resp_tool.txt")) {
+                assertNotNull("缺少 llm/resp_tool.txt", in);
                 prompt = new String(in.readAllBytes(), StandardCharsets.UTF_8);
             }
             int count = 0;
-            for (Method method : ShellTendisLLMTools.class.getDeclaredMethods()) {
+            for (Method method : ShellRespLLMTools.class.getDeclaredMethods()) {
                 Tool tool = method.getAnnotation(Tool.class);
                 if (tool != null) {
                     count++;
@@ -242,16 +246,16 @@ public class TendisUiBusinessMatrixTest {
         try {
             NoSqlSupport.checkThrows(ID, MATRIX, "live-terminal-command-discovery",
                     "COMMAND/COMMAND INFO 动态发现命令注册表并渲染 help", () -> {
-                        TendisCommandRegistry registry = TendisCommandRegistry.load(client);
+                        RespCommandRegistry registry = RespCommandRegistry.load(client);
                         assertFalse("命令注册表不应为空", registry.commands().isEmpty());
                         List<String> names = registry.commandNames();
                         assertTrue("应发现 GET 命令", names.stream().anyMatch(n -> n.equalsIgnoreCase("get")));
                         assertTrue("应发现 SET 命令", names.stream().anyMatch(n -> n.equalsIgnoreCase("set")));
-                        String help = TendisHelpCommandHandler.render("help GET", registry, "\n");
+                        String help = RespHelpCommandHandler.render("help GET", registry, "\n");
                         assertTrue("help GET 应包含 usage: " + help,
                                 help.toUpperCase().startsWith("GET"));
                         assertTrue("未知命令帮助应有提示",
-                                TendisHelpCommandHandler.render("help __NO_SUCH__", registry, "\n").contains("Unknown command"));
+                                RespHelpCommandHandler.render("help __NO_SUCH__", registry, "\n").contains("Unknown command"));
                     });
         } finally {
             client.close();
@@ -265,11 +269,11 @@ public class TendisUiBusinessMatrixTest {
         try {
             NoSqlSupport.checkThrows(ID, MATRIX, "live-server-info-parse",
                     "首页/服务端页 INFO 解析与 ROLE 回退、命令可用性标记", () -> {
-                        ShellTendisInfoProp prop = new ShellTendisInfoProp();
+                        ShellRespInfoProp prop = new ShellRespInfoProp();
                         prop.parse(client.info(null));
-                        assertNotNull(prop.getTendisVersion());
-                        assertTrue("版本应带 rocksdb 后缀", prop.getTendisVersion().contains("rocksdb"));
-                        assertEquals("standalone", prop.getTendisMode());
+                        assertNotNull(prop.getDisplayVersion());
+                        assertTrue("版本应带 rocksdb 后缀", prop.getDisplayVersion().contains("rocksdb"));
+                        assertEquals("standalone", prop.getRespMode());
                         assertTrue("connected_clients 应大于 0", prop.getConnectedClients() > 0);
                         assertNotNull("uptime 应可解析", prop.getUptimeInSeconds());
                         assertTrue("total_commands_processed 应为非负数", prop.getTotalCommandsProcessed() >= 0);
@@ -298,9 +302,9 @@ public class TendisUiBusinessMatrixTest {
                     "键树元数据加载（类型/TTL/encoding）且编辑后 TTL 保留", () -> {
                         client.hset(0, key, "f1", "v1");
                         client.expire(0, key, 120, null);
-                        ShellTendisKey tendisKey = ShellTendisKeyUtil.getKey(0, key, true, true, true, client);
+                        ShellRespKey tendisKey = ShellRespKeyUtil.getKey(0, key, true, true, true, client);
                         assertNotNull("键元数据应加载", tendisKey);
-                        assertEquals(ShellTendisKeyType.HASH, tendisKey.getType());
+                        assertEquals(ShellRespKeyType.HASH, tendisKey.getType());
                         assertNotNull("TTL 应可读取", tendisKey.getTtl());
                         assertTrue("TTL 应为正数: " + tendisKey.getTtl(), tendisKey.getTtl() > 0);
                         assertNotNull("encoding 应可读取", tendisKey.getObjectedEncoding());
@@ -345,7 +349,7 @@ public class TendisUiBusinessMatrixTest {
                         assertTrue("拒绝后键仍存在", client.exists(0, key));
                         assertTrue("memoryUsage 应容错为 null", client.memoryUsage(0, key) == null);
                         assertNotNull("OBJECT ENCODING 应可用", client.objectEncoding(0, key));
-                        assertNotNull("GET 命令在 Tendis 命令清单存在", ShellTendisCommandUtil.getCommand("GET"));
+                        assertNotNull("GET 命令在 Tendis 命令清单存在", ShellRespCommandUtil.getCommand(ShellRespProtocol.TENDIS, "GET"));
                         assertFalse("GEO 命令面板不可用",
                                 ShellTendisVersionUtil.isCommandSupported(client.getServerVersion(), "geoadd"));
                         assertFalse("Stream 命令面板不可用",
