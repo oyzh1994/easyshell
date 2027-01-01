@@ -41,6 +41,7 @@ public final class NoSqlFullSupport {
     public static final String REDIS = "redis";
     public static final String VALKEY = "valkey";
     public static final String TENDIS = "tendis";
+    public static final String KVROCKS = "kvrocks";
     public static final String ZK = "zk";
     public static final String MONGO = "mongo";
     public static final String ETCDV3 = "etcdv3";
@@ -109,6 +110,16 @@ public final class NoSqlFullSupport {
                 new String[]{"tendis.host", "127.0.0.1:16381"},
                 new String[]{"tendis.user", ""},
                 new String[]{"tendis.password", "123456"}, null);
+        connect.setReadonly(false);
+        return connect;
+    }
+
+    /** KVRocks 真服务连接（模板取自导出文件，端点默认本地端口转发 16382）。 */
+    public static ShellConnect kvrocks(List<ShellConnect> connects) {
+        ShellConnect connect = build(template(connects, "KVRocks"),
+                new String[]{"kvrocks.host", "127.0.0.1:16382"},
+                new String[]{"kvrocks.user", ""},
+                new String[]{"kvrocks.password", "123456"}, null);
         connect.setReadonly(false);
         return connect;
     }

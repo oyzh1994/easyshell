@@ -1,0 +1,9 @@
+services:
+  # Apache KVRocks 单机版：127.0.0.1:16382，密码 123456，16 个 Redis 兼容库
+  kvrocks:
+    image: apache/kvrocks:latest
+    container_name: easyshell-kvrocks
+    restart: unless-stopped
+    command: ["--bind", "0.0.0.0", "--requirepass", "123456", "--redis-databases", "16"]
+    ports:
+      - "16382:6666"

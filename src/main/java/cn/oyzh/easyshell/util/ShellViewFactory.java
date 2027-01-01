@@ -61,6 +61,8 @@ import cn.oyzh.easyshell.controller.connect.redis.ShellUpdateRedisConnectControl
 import cn.oyzh.easyshell.controller.connect.valkey.ShellUpdateValkeyConnectController;
 import cn.oyzh.easyshell.controller.connect.tendis.ShellAddTendisConnectController;
 import cn.oyzh.easyshell.controller.connect.tendis.ShellUpdateTendisConnectController;
+import cn.oyzh.easyshell.controller.connect.kvrocks.ShellAddKVRocksConnectController;
+import cn.oyzh.easyshell.controller.connect.kvrocks.ShellUpdateKVRocksConnectController;
 import cn.oyzh.easyshell.controller.connect.rlogin.ShellAddRLoginConnectController;
 import cn.oyzh.easyshell.controller.connect.rlogin.ShellUpdateRLoginConnectController;
 import cn.oyzh.easyshell.controller.connect.rsh.ShellAddRshConnectController;
@@ -489,6 +491,22 @@ public class ShellViewFactory {
     public static void addTendisConnect(ShellGroup group) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellAddTendisConnectController.class, StageManager.getPrimaryStage());
+            adapter.setProp("group", group);
+            adapter.display();
+        } catch (Exception ex) {
+            JulLog.error("Exception caught", ex);
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
+     * 新增kvrocks连接
+     *
+     * @param group 分组
+     */
+    public static void addKVRocksConnect(ShellGroup group) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellAddKVRocksConnectController.class, StageManager.getPrimaryStage());
             adapter.setProp("group", group);
             adapter.display();
         } catch (Exception ex) {
@@ -1360,6 +1378,22 @@ public class ShellViewFactory {
     public static void updateTendisConnect(ShellConnect connect) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellUpdateTendisConnectController.class, StageManager.getPrimaryStage());
+            adapter.setProp("shellConnect", connect);
+            adapter.display();
+        } catch (Exception ex) {
+            JulLog.error("Exception caught", ex);
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
+     * 修改kvrocks连接
+     *
+     * @param connect 连接
+     */
+    public static void updateKVRocksConnect(ShellConnect connect) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellUpdateKVRocksConnectController.class, StageManager.getPrimaryStage());
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {

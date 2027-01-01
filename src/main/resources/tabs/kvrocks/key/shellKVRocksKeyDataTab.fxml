@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.file.t.FileTextSVGGlyph?>
+<?import cn.oyzh.fx.plus.controls.box.FXVBox?>
+<?import cn.oyzh.fx.plus.controls.tab.FixedTab?>
+<FixedTab text="%base.data" xmlns="http://javafx.com/javafx"
+          xmlns:fx="http://javafx.com/fxml"
+          fx:controller="cn.oyzh.easyshell.tabs.kvrocks.key.ShellKVRocksKeyDataController" fx:id="dataRoot">
+    <graphic>
+        <FileTextSVGGlyph cursorType="DEFAULT"/>
+    </graphic>
+    <FXVBox flexHeight="100%" flexWidth="100%">
+        <fx:include groupId="key-data" visible="false" fx:id="jsonKey" source="shellKVRocksJsonKey.fxml"/>
+        <fx:include groupId="key-data" visible="false" fx:id="stringKey" source="shellKVRocksStringKey.fxml"/>
+        <fx:include groupId="key-data" visible="false" fx:id="hylogKey" source="shellKVRocksHyLogKey.fxml"/>
+        <fx:include groupId="key-data" visible="false" fx:id="listKey" source="shellKVRocksListKey.fxml"/>
+        <fx:include groupId="key-data" visible="false" fx:id="hashKey" source="shellKVRocksHashKey.fxml"/>
+        <fx:include groupId="key-data" visible="false" fx:id="setKey" source="shellKVRocksSetKey.fxml"/>
+        <fx:include groupId="key-data" visible="false" fx:id="zsetKey" source="shellKVRocksZSetKey.fxml"/>
+        <fx:include groupId="key-data" visible="false" fx:id="streamKey" source="shellKVRocksStreamKey.fxml"/>
+        <fx:include groupId="key-data" visible="false" fx:id="coordinateKey" source="shellKVRocksCoordinateKey.fxml"/>
+        <fx:include fx:id="keyExtra" source="shellKVRocksKeyExtra.fxml"/>
+    </FXVBox>
+</FixedTab>

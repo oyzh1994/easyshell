@@ -46,6 +46,7 @@ final class ShellExternalTypeMapper {
             Map.entry("redis", new TypeSpec(ShellPrototype.REDIS, 6379)),
             Map.entry("valkey", new TypeSpec(ShellPrototype.VALKEY, 6379)),
             Map.entry("tendis", new TypeSpec(ShellPrototype.TENDIS, 6379)),
+            Map.entry("kvrocks", new TypeSpec(ShellPrototype.KVROCKS, 6666)),
             Map.entry("clickhouse", new TypeSpec(ShellPrototype.CLICKHOUSE, 8123)),
             Map.entry("cratedb", new TypeSpec(ShellPrototype.CRATEDB, 5432)),
             Map.entry("sqlserver", new TypeSpec(ShellPrototype.SQLSERVER, 1433)),
@@ -249,6 +250,9 @@ final class ShellExternalTypeMapper {
         }
         if (key.contains("tendis")) {
             return TYPES.get("tendis");
+        }
+        if (key.contains("kvrocks")) {
+            return TYPES.get("kvrocks");
         }
         if (key.contains("redis")) {
             return TYPES.get("redis");
