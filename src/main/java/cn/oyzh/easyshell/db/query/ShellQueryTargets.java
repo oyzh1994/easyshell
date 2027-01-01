@@ -127,6 +127,15 @@ import cn.oyzh.easyshell.oracle.object.OracleRecord;
 import cn.oyzh.easyshell.oracle.object.OracleRecordPrimaryKey;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
 import cn.oyzh.easyshell.opengauss.object.OpenGaussColumn;
+import cn.oyzh.easyshell.cockroachdb.object.CockroachDBColumn;
+import cn.oyzh.easyshell.cockroachdb.object.CockroachDBRecord;
+import cn.oyzh.easyshell.cockroachdb.object.CockroachDBRecordPrimaryKey;
+import cn.oyzh.easyshell.cockroachdb.object.CockroachDBRecordFilter;
+import cn.oyzh.easyshell.trees.cockroachdb.schema.ShellCockroachDBSchemaTreeItem;
+import cn.oyzh.easyshell.query.cockroachdb.ShellCockroachDBQueryEditor;
+import cn.oyzh.easyshell.query.cockroachdb.ShellCockroachDBQueryUtil;
+import cn.oyzh.easyshell.db.data.adapter.CockroachDBDataAdapter;
+import cn.oyzh.easyshell.util.cockroachdb.ShellCockroachDBViewFactory;
 import cn.oyzh.easyshell.kingbase.object.KingbaseColumn;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlRecord;
 import cn.oyzh.easyshell.opengauss.object.OpenGaussRecord;
@@ -924,6 +933,103 @@ public final class ShellQueryTargets {
                         exportTable.columns(result.columnList());
                         exportTable.setRecords(records(result));
                         ShellKingbaseViewFactory.exportData(item.client(), KingbaseDataAdapter.scopeName(item.dbName(), result.schema()), null, 1, exportTable);
+                    });
+        }
+        if (source instanceof ShellCockroachDBSchemaTreeItem item) {
+            return builder(item, DBDialect.COCKROACHDB, item.connectName(), item.schema())
+                    .editor(ShellCockroachDBQueryEditor::new)
+                    .executor(item::executeSql)
+                    .explainer(item::explainSql)
+                    .singleExecutor(item::executeSingleSql)
+                    .infoId(() -> item.connect().getId())
+                    // 补全索引按「库+模式」加载，编辑器的补全作用域必须与之相同
+                    .indexScope(CockroachDBDataAdapter.scopeName(item.dbName(), item.schema()))
+                    .indexReady(indexReady(() -> ShellCockroachDBQueryUtil.index(item.connect().getId()),
+                            CockroachDBDataAdapter.scopeName(item.dbName(), item.schema())))
+                    .index(() -> ShellCockroachDBQueryUtil.useScope(item.client(),
+                            CockroachDBDataAdapter.scopeName(item.dbName(), item.schema())))
+                    .refreshIndex(() -> ShellCockroachDBQueryUtil.refreshIndex(item.client()))
+                    .save(query -> {
+                        query.setDbName(item.dbName());
+                        query.setSchema(item.schema());
+                        query.setIid(item.connect().getId());
+                        boolean result;
+                        if (query.isNew()) {
+                            result = ShellQueryStore.INSTANCE.insert(query);
+                            if (result) {
+                                item.getQueryTypeChild().addQuery(query);
+                            }
+                        } else {
+                            result = ShellQueryStore.INSTANCE.update(query);
+                        }
+                        return result;
+                    })
+                    .insert((record, result) -> {
+                        CockroachDBRecord r = (CockroachDBRecord) record;
+                        CockroachDBRecordPrimaryKey key = (CockroachDBRecordPrimaryKey) familyKey(result, r);
+                        DBRecordInsertParam<CockroachDBRecordPrimaryKey> param = new DBRecordInsertParam<>(item.dbName(), result.schema());
+                        param.setRecord(r.getRecordData());
+                        param.setPrimaryKey(key);
+                        param.setDbName(item.dbName());
+                        param.setSchema(result.schema());
+                        param.setTableName(result.tableName());
+                        item.client().insertRecord(param);
+                        if (key != null) {
+                            DBRecordSelectParam<CockroachDBColumn, CockroachDBRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(item.dbName(), result.schema());
+                            selectParam.setPrimaryKey(key);
+                            selectParam.setDbName(item.dbName());
+                            selectParam.setSchema(result.schema());
+                            selectParam.setTableName(result.tableName());
+                            ShellRecordUtil.copyValues(r, item.client().selectRecord(selectParam));
+                        }
+                    })
+                    .update((record, result) -> {
+                        CockroachDBRecord r = (CockroachDBRecord) record;
+                        CockroachDBRecordPrimaryKey key = (CockroachDBRecordPrimaryKey) familyKey(result, r);
+                        DBRecordUpdateParam<CockroachDBRecordPrimaryKey> param = new DBRecordUpdateParam<>(item.dbName(), result.schema());
+                        param.setDbName(item.dbName());
+                        param.setSchema(result.schema());
+                        param.setTableName(result.tableName());
+                        if (key != null) {
+                            DBRecordData recordData = r.getChangedRecordData();
+                            if (!r.isColumnChanged(key.getColumnName())) {
+                                recordData.remove(key.getColumnName());
+                            }
+                            if (recordData.isEmpty()) {
+                                return;
+                            }
+                            param.setUpdateRecord(recordData);
+                            param.setPrimaryKey(key);
+                            item.client().updateRecord(param);
+                            DBRecordSelectParam<CockroachDBColumn, CockroachDBRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(item.dbName(), result.schema());
+                            selectParam.setPrimaryKey(key);
+                            selectParam.setDbName(item.dbName());
+                            selectParam.setSchema(result.schema());
+                            selectParam.setTableName(result.tableName());
+                            ShellRecordUtil.copyValues(r, item.client().selectRecord(selectParam));
+                        } else {
+                            param.setUpdateRecord(r.getChangedRecordData());
+                            item.client().updateRecord(param);
+                        }
+                    })
+                    .delete((record, result) -> {
+                        CockroachDBRecord r = (CockroachDBRecord) record;
+                        CockroachDBRecordPrimaryKey key = (CockroachDBRecordPrimaryKey) familyKey(result, r);
+                        DBRecordDeleteParam<CockroachDBRecordPrimaryKey> param = new DBRecordDeleteParam<>(item.dbName(), result.schema());
+                        param.setDbName(item.dbName());
+                        param.setSchema(result.schema());
+                        param.setTableName(result.tableName());
+                        param.setPrimaryKey(key);
+                        param.setRecord(r.getOriginalRecordData());
+                        return item.deleteRecord(param) == 1;
+                    })
+                    .export((result, name) -> {
+                        ShellDBDataExportTable exportTable = new ShellDBDataExportTable();
+                        exportTable.setSelected(true);
+                        exportTable.setName(name);
+                        exportTable.columns(result.columnList());
+                        exportTable.setRecords(records(result));
+                        ShellCockroachDBViewFactory.exportData(item.client(), CockroachDBDataAdapter.scopeName(item.dbName(), result.schema()), null, 1, exportTable);
                     });
         }
         if (source instanceof ShellSqlServerSchemaTreeItem item) {
@@ -3042,6 +3148,17 @@ public final class ShellQueryTargets {
      * @return 主键对象
      */
     private static Object familyKey(DBQueryResult result, KingbaseRecord record) {
+        return sequenceKey(result, record, record.getColumns());
+    }
+
+    /**
+     * 获取主键（含序列回退，CockroachDB）。
+     *
+     * @param result 执行结果
+     * @param record CockroachDB记录
+     * @return 主键对象
+     */
+    private static Object familyKey(DBQueryResult result, CockroachDBRecord record) {
         return sequenceKey(result, record, record.getColumns());
     }
 

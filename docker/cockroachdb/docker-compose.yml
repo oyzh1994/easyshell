@@ -1,0 +1,24 @@
+name: easyshell-cockroachdb
+
+services:
+  cockroachdb:
+    # CockroachDB 单节点测试实例：26257 为 PostgreSQL 线协议端口（JDBC），8080 为 DB Console HTTP 端口
+    image: cockroachdb/cockroach:latest-v25.4
+    container_name: easyshell-cockroachdb
+    hostname: cockroachdb
+    command:
+      - start-single-node
+      - --insecure
+      - --listen-addr=:26257
+      - --http-addr=:8080
+      - --store=attrs=ssd,path=/var/lib/cockroach
+    ports:
+      - "26257:26257"
+      - "18080:8080"
+    volumes:
+      - easyshell-cockroachdb-data:/var/lib/cockroach
+    restart: unless-stopped
+
+volumes:
+  easyshell-cockroachdb-data:
+    name: easyshell-cockroachdb-data

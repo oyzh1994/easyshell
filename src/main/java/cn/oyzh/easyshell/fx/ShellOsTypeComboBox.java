@@ -42,6 +42,7 @@ import cn.oyzh.fx.plus.gui.svg.glyph.database.FirebirdSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.IrisSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.PostgreSQLSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.KingbaseSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.database.CockroachDBSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.OpenGuassSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.OracleSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.DB2SVGGlyph;
@@ -141,6 +142,7 @@ public class ShellOsTypeComboBox extends FXComboBox<String> {
         this.addItem(ShellPrototype.POSTGRESQL);
         this.addItem(ShellPrototype.OPENGAUSS);
         this.addItem(ShellPrototype.KINGBASE);
+        this.addItem(ShellPrototype.COCKROACHDB);
         this.addItem(ShellPrototype.SQLSERVER);
         this.addItem(ShellPrototype.ORACLE);
         this.addItem(ShellPrototype.DB2);
@@ -266,6 +268,8 @@ public class ShellOsTypeComboBox extends FXComboBox<String> {
             super.select(ShellPrototype.OPENGAUSS);
         } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.KINGBASE)) {
             super.select(ShellPrototype.KINGBASE);
+        } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.COCKROACHDB)) {
+            super.select(ShellPrototype.COCKROACHDB);
         } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.SQLSERVER)) {
             super.select(ShellPrototype.SQLSERVER);
         } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.ORACLE)) {
@@ -353,6 +357,7 @@ public class ShellOsTypeComboBox extends FXComboBox<String> {
             case "postgresql" -> new PostgreSQLSVGGlyph();
             case "opengauss" -> new OpenGuassSVGGlyph();
             case "kingbase" -> new KingbaseSVGGlyph();
+            case "cockroachdb" -> new CockroachDBSVGGlyph();
             case "sqlserver" -> new SqlServerSVGGlyph();
             case "oracle" -> new OracleSVGGlyph();
             case "db2" -> new DB2SVGGlyph();

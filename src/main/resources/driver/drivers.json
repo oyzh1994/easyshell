@@ -749,6 +749,36 @@
 			"artifacts": []
 		},
 		{
+			"id": "cockroachdb-jdbc",
+			"name": "CockroachDB (PostgreSQL JDBC)",
+			"type": "COCKROACHDB",
+			"protocols": [
+				"jdbc"
+			],
+			"tags": [
+				"standard"
+			],
+			"default": true,
+			"aliases": [
+				"cockroachdb",
+				"cockroach",
+				"crdb"
+			],
+			"maven": "org.postgresql:postgresql:42.7.15",
+			"latestVersion": "42.7.15",
+			"versionPrefix": "42.",
+			"jarFile": "postgresql-42.7.15.jar",
+			"driverClass": "org.postgresql.Driver",
+			"urlPatterns": [
+				"jdbc:postgresql://{host}:{port}/{database}"
+			],
+			"defaultPort": 26257,
+			"license": "BSD-2-Clause",
+			"autoDownload": true,
+			"dependencyMode": "declared",
+			"artifacts": []
+		},
+		{
 			"id": "hsqldb-jdbc",
 			"name": "HSQLDB (JDBC)",
 			"type": "HSQLDB",

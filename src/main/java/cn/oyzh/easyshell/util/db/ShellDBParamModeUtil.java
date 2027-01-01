@@ -50,6 +50,11 @@ public class ShellDBParamModeUtil {
                 }
                 items.add("INOUT");
             }
+            // CockroachDB 函数和存储过程均支持 IN/OUT/INOUT
+            case COCKROACHDB -> {
+                items.add("OUT");
+                items.add("INOUT");
+            }
             case OPENGAUSS -> {
                 items.add("OUT");
                 items.add("INOUT");

@@ -68,7 +68,7 @@ public class ShellAddConnectGuidFxmlTest {
         assertTrue(root instanceof FXVBox);
 
         Parent sectionBox = sectionBox(result);
-        assertEquals(54, allCards(sectionBox).size());
+        assertEquals(55, allCards(sectionBox).size());
         assertEquals(6, sectionBox.lookupAll(".connect-guide-section").size());
         assertEquals(7, root.lookupAll(".connect-guide-category").size());
         assertTrue(root.lookup(".connect-guide-search") instanceof FXTextField);
@@ -100,7 +100,7 @@ public class ShellAddConnectGuidFxmlTest {
         assertEquals(ShellI18nHelper.connectGuidSubtitle(), subtitle.text);
         assertNotNull(empty);
         assertEquals(ShellI18nHelper.connectGuidEmpty(), empty.getText());
-        assertTrue(resultCount.text.contains("54"));
+        assertTrue(resultCount.text.contains("55"));
         assertTrue(selection.text.contains("SSH"));
 
         // 默认选中 ssh
@@ -141,7 +141,7 @@ public class ShellAddConnectGuidFxmlTest {
         assertTrue(sectionBox.lookup(".connect-guide-empty").isManaged());
 
         runOnFx(search::clear);
-        assertEquals(54, visibleCards(sectionBox).size());
+        assertEquals(55, visibleCards(sectionBox).size());
         assertFalse(sectionBox.lookup(".connect-guide-empty").isManaged());
 
         // etcd 属于「其他」分类，与 Redis/Valkey/Zookeeper/MQTT/HTTP 同组
@@ -154,12 +154,12 @@ public class ShellAddConnectGuidFxmlTest {
 
         FXRadioButton database = category(root, "DATABASE");
         runOnFx(database::fire);
-        assertEquals(28, visibleCards(sectionBox).size());
+        assertEquals(29, visibleCards(sectionBox).size());
         assertTrue(visibleCards(sectionBox).stream()
                 .allMatch(node -> "DATABASE".equals(node.getParent().getParent().getUserData())));
 
         runOnFx(category(root, "ALL")::fire);
-        assertEquals(54, visibleCards(sectionBox).size());
+        assertEquals(55, visibleCards(sectionBox).size());
     }
 
     /**
@@ -174,7 +174,7 @@ public class ShellAddConnectGuidFxmlTest {
         Parent sectionBox = sectionBox(result);
 
         // 卡片协议 id 契约：新增/删除协议入口时同步维护这里
-        List<String> expectedIds = List.of("access", "clickhouse", "cratedb", "dameng", "db2", "derby", "dolt", "duckdb", "etcd", "firebird", "ftp", "greatsql", "h2",
+        List<String> expectedIds = List.of("access", "clickhouse", "cockroachdb", "cratedb", "dameng", "db2", "derby", "dolt", "duckdb", "etcd", "firebird", "ftp", "greatsql", "h2",
                         "hsqldb", "http", "ipmi", "iris", "jdbc", "kingbase", "local", "mariadb", "mongodb", "mosh",
                         "mqtt", "mysql", "oceanbase", "opengauss", "oracle", "polardbx", "postgresql", "questdb", "rdp", "redis",
                         "rlogin", "rsh", "s3", "s3_cos", "s3_minio", "s3_obs", "s3_oss", "serial",

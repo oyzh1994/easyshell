@@ -1505,6 +1505,16 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
     }
 
     /**
+     * 是否CockroachDB类型
+     *
+     * @return 结果
+     */
+    @JSONField(serialize = false, deserialize = false)
+    public boolean isCockroachDBType() {
+        return StringUtil.equalsAnyIgnoreCase(this.type, ShellPrototype.COCKROACHDB);
+    }
+
+    /**
      * 是否SQL Server类型
      *
      * @return 结果

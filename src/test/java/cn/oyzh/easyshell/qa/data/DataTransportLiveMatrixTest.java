@@ -8,6 +8,7 @@ import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
+import cn.oyzh.easyshell.cockroachdb.ShellCockroachDBClient;
 import cn.oyzh.easyshell.greatsql.ShellGreatsqlClient;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellPrototype;
@@ -30,6 +31,7 @@ import cn.oyzh.easyshell.util.dameng.ShellDamengColumnUtil;
 import cn.oyzh.easyshell.util.dolt.ShellDoltColumnUtil;
 import cn.oyzh.easyshell.util.oceanbase.ShellOceanbaseColumnUtil;
 import cn.oyzh.easyshell.util.db2.ShellDb2ColumnUtil;
+import cn.oyzh.easyshell.util.cockroachdb.ShellCockroachDBColumnUtil;
 import cn.oyzh.easyshell.util.greatsql.ShellGreatsqlColumnUtil;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbColumnUtil;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlColumnUtil;
@@ -78,6 +80,7 @@ public class DataTransportLiveMatrixTest {
         ShellIrisColumnUtil.init();
         IrisConditionUtil.ensureRegistered();
         ShellGreatsqlColumnUtil.init();
+        ShellCockroachDBColumnUtil.init();
         ShellSqlServerColumnUtil.init();
         ShellOpenGaussColumnUtil.init();
         ShellDb2ColumnUtil.init();
@@ -120,6 +123,27 @@ public class DataTransportLiveMatrixTest {
             execute(client, ep.database, "CREATE SCHEMA " + source);
             execute(client, ep.database, "CREATE SCHEMA " + target);
             run("opengauss-live", DBDialect.OPENGAUSS, client, client,
+                    ep.database, ep.database, source, target,
+                    ep.database + "." + source, ep.database + "." + target, false);
+        } finally {
+            close(client, ep.database, "DROP SCHEMA IF EXISTS " + source + " CASCADE",
+                    "DROP SCHEMA IF EXISTS " + target + " CASCADE");
+        }
+    }
+
+    @Test
+    public void cockroachdbTransport() throws Throwable {
+        Endpoint ep = endpoint("COCKROACHDB", "127.0.0.1", 26257, "root", "defaultdb");
+        Assume.assumeTrue("CockroachDB endpoint is not reachable", isReachable(ep.host, ep.port));
+        String suffix = randomSuffix();
+        String source = ("easyshell_crdb_tr_s_" + suffix).toLowerCase(Locale.ROOT);
+        String target = ("easyshell_crdb_tr_t_" + suffix).toLowerCase(Locale.ROOT);
+        ShellCockroachDBClient client = null;
+        try {
+            client = open(ep, ShellPrototype.COCKROACHDB, ShellCockroachDBClient::new);
+            execute(client, ep.database, "CREATE SCHEMA " + source);
+            execute(client, ep.database, "CREATE SCHEMA " + target);
+            run("cockroachdb-live", DBDialect.COCKROACHDB, client, client,
                     ep.database, ep.database, source, target,
                     ep.database + "." + source, ep.database + "." + target, false);
         } finally {

@@ -76,6 +76,7 @@
 <?import cn.oyzh.fx.plus.gui.svg.glyph.database.OracleSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.database.PostgreSQLSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.database.KingbaseSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.database.CockroachDBSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.database.OpenGuassSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.database.SqliteSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.database.SqlServerSVGGlyph?>
@@ -550,6 +551,18 @@
                                                 <KingbaseSVGGlyph sizeStr="22,22"/>
                                             </FXStackPane>
                                             <FXLabel text="Kingbase" styleClass="connect-card-name"/>
+                                            <FXLabel text="%base.database" styleClass="connect-card-category"/>
+                                        </FXVBox>
+                                    </graphic>
+                                </FXRadioButton>
+                                <FXRadioButton styleClass="connect-type-card" toggleGroup="$cardGroup"
+                                               userData="cockroachdb" onMouseClicked="#onCardClicked">
+                                    <graphic>
+                                        <FXVBox spacing="5" alignment="CENTER_LEFT">
+                                            <FXStackPane styleClass="connect-card-icon">
+                                                <CockroachDBSVGGlyph sizeStr="22,22"/>
+                                            </FXStackPane>
+                                            <FXLabel text="CockroachDB" styleClass="connect-card-name"/>
                                             <FXLabel text="%base.database" styleClass="connect-card-category"/>
                                         </FXVBox>
                                     </graphic>

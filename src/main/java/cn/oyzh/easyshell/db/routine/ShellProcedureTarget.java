@@ -34,6 +34,8 @@ import cn.oyzh.easyshell.opengauss.generator.procedure.OpenGaussProcedureAlertSq
 import cn.oyzh.easyshell.postgresql.generator.procedure.PostgresqlProcedureCreateSqlGenerator;
 import cn.oyzh.easyshell.opengauss.generator.procedure.OpenGaussProcedureCreateSqlGenerator;
 import cn.oyzh.easyshell.kingbase.generator.procedure.KingbaseProcedureAlertSqlGenerator;
+import cn.oyzh.easyshell.cockroachdb.generator.procedure.CockroachDBProcedureAlertSqlGenerator;
+import cn.oyzh.easyshell.cockroachdb.generator.procedure.CockroachDBProcedureCreateSqlGenerator;
 import cn.oyzh.easyshell.kingbase.generator.procedure.KingbaseProcedureCreateSqlGenerator;
 import cn.oyzh.easyshell.sqlserver.generator.procedure.SqlServerProcedureAlertSqlGenerator;
 import cn.oyzh.easyshell.sqlserver.generator.procedure.SqlServerProcedureCreateSqlGenerator;
@@ -86,7 +88,7 @@ public interface ShellProcedureTarget<C extends ShellBaseClient & DBClient> exte
 
                     END
                     """;
-            case POSTGRESQL, OPENGAUSS, KINGBASE, ORACLE, SQLSERVER, DB2, DAMENG -> """
+            case POSTGRESQL, OPENGAUSS, KINGBASE, COCKROACHDB, ORACLE, SQLSERVER, DB2, DAMENG -> """
                     BEGIN
                         -- Routine body goes here...
 
@@ -224,6 +226,7 @@ public interface ShellProcedureTarget<C extends ShellBaseClient & DBClient> exte
             case POSTGRESQL -> DBProcedureCreateSqlGenerator.generateSqlSingle(param, PostgresqlProcedureCreateSqlGenerator.class);
             case OPENGAUSS -> DBProcedureCreateSqlGenerator.generateSqlSingle(param, OpenGaussProcedureCreateSqlGenerator.class);
             case KINGBASE -> DBProcedureCreateSqlGenerator.generateSqlSingle(param, KingbaseProcedureCreateSqlGenerator.class);
+            case COCKROACHDB -> DBProcedureCreateSqlGenerator.generateSqlSingle(param, CockroachDBProcedureCreateSqlGenerator.class);
             case ORACLE -> DBProcedureCreateSqlGenerator.generateSqlSingle(param, OracleProcedureCreateSqlGenerator.class);
             case SQLSERVER -> DBProcedureCreateSqlGenerator.generateSqlSingle(param, SqlServerProcedureCreateSqlGenerator.class);
             case DB2 -> DBProcedureCreateSqlGenerator.generateSqlSingle(param, Db2ProcedureCreateSqlGenerator.class);
@@ -254,6 +257,7 @@ public interface ShellProcedureTarget<C extends ShellBaseClient & DBClient> exte
             case POSTGRESQL -> DBProcedureAlertSqlGenerator.generateSqlSingle(param, PostgresqlProcedureAlertSqlGenerator.class);
             case OPENGAUSS -> DBProcedureAlertSqlGenerator.generateSqlSingle(param, OpenGaussProcedureAlertSqlGenerator.class);
             case KINGBASE -> DBProcedureAlertSqlGenerator.generateSqlSingle(param, KingbaseProcedureAlertSqlGenerator.class);
+            case COCKROACHDB -> DBProcedureAlertSqlGenerator.generateSqlSingle(param, CockroachDBProcedureAlertSqlGenerator.class);
             case ORACLE -> DBProcedureAlertSqlGenerator.generateSqlSingle(param, OracleProcedureAlertSqlGenerator.class);
             case SQLSERVER -> DBProcedureAlertSqlGenerator.generateSqlSingle(param, SqlServerProcedureAlertSqlGenerator.class);
             case DB2 -> DBProcedureAlertSqlGenerator.generateSqlSingle(param, Db2ProcedureAlertSqlGenerator.class);

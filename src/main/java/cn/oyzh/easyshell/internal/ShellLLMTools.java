@@ -41,6 +41,7 @@ import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.opengauss.ShellOpenGaussClient;
 import cn.oyzh.easyshell.kingbase.ShellKingbaseClient;
+import cn.oyzh.easyshell.cockroachdb.ShellCockroachDBClient;
 import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import cn.oyzh.easyshell.valkey.ShellValkeyClient;
 import cn.oyzh.easyshell.store.ShellConnectStore;
@@ -2417,6 +2418,7 @@ public class ShellLLMTools implements LLMTools {
                 || client instanceof ShellPostgresqlClient
                 || client instanceof ShellOpenGaussClient
                 || client instanceof ShellKingbaseClient
+                || client instanceof ShellCockroachDBClient
                 || client instanceof ShellMongoClient
                 || client instanceof ShellRedisClientV2
                 || client instanceof ShellValkeyClient;
@@ -2471,6 +2473,9 @@ public class ShellLLMTools implements LLMTools {
             }
             if (client instanceof ShellKingbaseClient kingbaseClient) {
                 return kingbaseClient.selectVersion();
+            }
+            if (client instanceof ShellCockroachDBClient cockroachDBClient) {
+                return cockroachDBClient.selectVersion();
             }
             if (client instanceof ShellQuestdbClient questdbClient) {
                 return questdbClient.selectVersion();

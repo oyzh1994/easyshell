@@ -46,6 +46,8 @@ import cn.oyzh.easyshell.controller.connect.oracle.ShellUpdateOracleConnectContr
 import cn.oyzh.easyshell.controller.connect.opengauss.ShellAddOpenGaussConnectController;
 import cn.oyzh.easyshell.controller.connect.opengauss.ShellUpdateOpenGaussConnectController;
 import cn.oyzh.easyshell.controller.connect.kingbase.ShellAddKingbaseConnectController;
+import cn.oyzh.easyshell.controller.connect.cockroachdb.ShellAddCockroachDBConnectController;
+import cn.oyzh.easyshell.controller.connect.cockroachdb.ShellUpdateCockroachDBConnectController;
 import cn.oyzh.easyshell.controller.connect.kingbase.ShellUpdateKingbaseConnectController;
 import cn.oyzh.easyshell.controller.connect.postgresql.ShellAddPostgresqlConnectController;
 import cn.oyzh.easyshell.controller.connect.postgresql.ShellUpdatePostgresqlConnectController;
@@ -967,6 +969,22 @@ public class ShellViewFactory {
     }
 
     /**
+     * 新增CockroachDB连接
+     *
+     * @param group 分组
+     */
+    public static void addCockroachDBConnect(ShellGroup group) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellAddCockroachDBConnectController.class, StageManager.getPrimaryStage());
+            adapter.setProp("group", group);
+            adapter.display();
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
      * 新增SQL Server连接
      *
      * @param group 分组
@@ -1797,6 +1815,22 @@ public class ShellViewFactory {
     public static void updateKingbaseConnect(ShellConnect connect) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellUpdateKingbaseConnectController.class, StageManager.getPrimaryStage());
+            adapter.setProp("shellConnect", connect);
+            adapter.display();
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
+     * 修改CockroachDB连接
+     *
+     * @param connect 连接
+     */
+    public static void updateCockroachDBConnect(ShellConnect connect) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellUpdateCockroachDBConnectController.class, StageManager.getPrimaryStage());
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {

@@ -82,6 +82,15 @@ public final class ShellDataCapabilitiesRegistry {
             ShellDataObjectType.TRIGGER);
 
     /**
+     * CockroachDB传输对象：支持表/视图/自定义类型/序列，不支持触发器、存储函数和存储过程
+     */
+    private static final List<ShellDataObjectType> COCKROACHDB_OBJECTS = List.of(
+            ShellDataObjectType.CUSTOM_TYPE,
+            ShellDataObjectType.TABLE,
+            ShellDataObjectType.VIEW,
+            ShellDataObjectType.SEQUENCE);
+
+    /**
      * SQLite传输对象：无序列，函数不可持久化，仅表与视图
      */
     private static final List<ShellDataObjectType> TABLE_OBJECTS = List.of(
@@ -196,6 +205,8 @@ public final class ShellDataCapabilitiesRegistry {
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, TYPE_OBJECTS, "sql", "sql", false));
         map.put(DBDialect.KINGBASE, new ShellDataCapabilities(DBDialect.KINGBASE,
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, TYPE_OBJECTS, "sql", "sql", false));
+        map.put(DBDialect.COCKROACHDB, new ShellDataCapabilities(DBDialect.COCKROACHDB,
+                "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, COCKROACHDB_OBJECTS, "sql", "sql", false));
         map.put(DBDialect.SQLSERVER, new ShellDataCapabilities(DBDialect.SQLSERVER,
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, TYPE_OBJECTS, "sql", "sql", false));
         map.put(DBDialect.H2, new ShellDataCapabilities(DBDialect.H2,
