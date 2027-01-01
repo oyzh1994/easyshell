@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.query.tendis;
 
-import cn.oyzh.easyshell.fx.svg.glyph.tendis.KeysSVGGlyph;
+import cn.oyzh.easyshell.fx.svg.glyph.resp.KeysSVGGlyph;
 import cn.oyzh.easyshell.query.ShellQueryPromptListView;
 import cn.oyzh.fx.plus.gui.svg.glyph.KeywordsSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.ParamSVGGlyph;

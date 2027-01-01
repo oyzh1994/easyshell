@@ -16,7 +16,7 @@
 <?import cn.oyzh.easyshell.fx.svg.glyph.protocol.TelnetSVGGlyph?>
 <?import cn.oyzh.easyshell.fx.svg.glyph.protocol.VNCSVGGlyph?>
 <?import cn.oyzh.easyshell.fx.svg.glyph.protocol.WebdavSVGGlyph?>
-<?import cn.oyzh.easyshell.fx.svg.glyph.redis.RedisSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.protol.RedisSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.protol.EtcdSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.protol.MemcachedSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.protol.MqttSVGGlyph?>

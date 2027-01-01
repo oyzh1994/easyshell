@@ -33,7 +33,7 @@ import cn.oyzh.easyshell.fx.svg.glyph.protocol.SerialPortSVGGlyph;
 import cn.oyzh.easyshell.fx.svg.glyph.protocol.TelnetSVGGlyph;
 import cn.oyzh.easyshell.fx.svg.glyph.protocol.VNCSVGGlyph;
 import cn.oyzh.easyshell.fx.svg.glyph.protocol.WebdavSVGGlyph;
-import cn.oyzh.easyshell.fx.svg.glyph.redis.RedisSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.protol.RedisSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.JdbcSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.protol.ValkeySVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.protol.TendisSVGGlyph;

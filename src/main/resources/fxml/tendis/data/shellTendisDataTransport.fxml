@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import cn.oyzh.easyshell.fx.connect.ShellConnectTextField?>
 <?import cn.oyzh.easyshell.fx.tendis.ShellTendisDatabaseComboBox?>
-<?import cn.oyzh.easyshell.fx.svg.glyph.tendis.TendisSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.protol.TendisSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.button.NextStepButton?>
 <?import cn.oyzh.fx.plus.gui.button.PrevStepButton?>
 <?import cn.oyzh.fx.plus.gui.button.StopButton?>

@@ -1,25 +1,25 @@
-package cn.oyzh.easyshell.fx.svg.glyph.redis;
+package cn.oyzh.easyshell.fx.svg.glyph.resp;
 
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 
 /**
- * Redis Stream 类型图标
+ * RESP Stream 类型图标
  *
  * @author oyzh
- * @since 2025-06-29
+ * @since 2027-01-01
  */
 public class StreamSVGGlyph extends SVGGlyph {
 
     /**
-     * 构造 Redis Stream 类型图标
+     * 构造 RESP Stream 类型图标
      */
     public StreamSVGGlyph() {
-        super("/font/redis/stream.svg");
+        super("/font/resp/stream.svg");
         this.setStrokeWidth(1.8);
     }
 
     /**
-     * 构造指定尺寸的 Redis Stream 类型图标
+     * 构造指定尺寸的 RESP Stream 类型图标
      *
      * @param size 尺寸
      */

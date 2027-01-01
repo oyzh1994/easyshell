@@ -3,8 +3,11 @@ package cn.oyzh.easyshell.ui.tendis;
 import cn.oyzh.easyshell.controller.connect.tendis.ShellAddTendisConnectController;
 import cn.oyzh.easyshell.controller.connect.tendis.ShellUpdateTendisConnectController;
 import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.fx.ShellOsTypeComboBox;
 import cn.oyzh.easyshell.internal.ShellPrototype;
+import cn.oyzh.easyshell.tabs.redis.home.ShellRedisHomeTab;
 import cn.oyzh.easyshell.tabs.tendis.ShellTendisTabController;
+import cn.oyzh.easyshell.tabs.tendis.home.ShellTendisHomeTab;
 import cn.oyzh.easyshell.tabs.tendis.home.ShellTendisHomeTabController;
 import cn.oyzh.easyshell.tabs.tendis.key.ShellTendisKeyDataController;
 import cn.oyzh.easyshell.tabs.tendis.key.ShellTendisKeyTabController;
@@ -13,6 +16,7 @@ import cn.oyzh.easyshell.tabs.tendis.query.ShellTendisQueryMsgTabController;
 import cn.oyzh.easyshell.tabs.tendis.query.ShellTendisQueryTabController;
 import cn.oyzh.easyshell.tabs.tendis.server.ShellTendisServerTabController;
 import cn.oyzh.easyshell.tabs.tendis.terminal.ShellTendisTerminalTabController;
+import cn.oyzh.easyshell.tabs.valkey.home.ShellValkeyHomeTab;
 import cn.oyzh.easyshell.tendis.ShellTendisClient;
 import cn.oyzh.fx.plus.controls.label.FXLabel;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
@@ -303,6 +307,113 @@ public class ShellTendisFxmlTest {
         }
         assertTrue("图标应绘制出内容: painted=" + painted, painted > total * 0.03);
         assertTrue("图标不应是铺满的实心块: painted=" + painted, painted < total * 0.85);
+    }
+
+    /**
+     * Redis/Tendis/Valkey 的协议品牌图标应统一使用 fx-plus protol 图标，页面与数据传输入口不得回退到本地图标类。
+     *
+     * @throws Throwable 异常
+     */
+    @Test
+    public void protocolGlyphsUseFxPlus() throws Throwable {
+        for (String resource : new String[]{"/fxml/redis/data/shellRedisDataTransport.fxml",
+                "/fxml/tendis/data/shellTendisDataTransport.fxml",
+                "/fxml/valkey/data/shellValkeyDataTransport.fxml"}) {
+            String content = Files.readString(Paths.get(ShellTendisFxmlTest.class.getResource(resource).toURI()),
+                    StandardCharsets.UTF_8);
+            String protocol = resource.contains("/redis/") ? "Redis" : resource.contains("/tendis/") ? "Tendis" : "Valkey";
+            assertTrue(resource + " 应使用 fx-plus protol." + protocol + "SVGGlyph",
+                    content.contains("<?import cn.oyzh.fx.plus.gui.svg.glyph.protol." + protocol + "SVGGlyph?>"));
+            assertFalse(resource + " 不应引用本地 glyph." + protocol + "SVGGlyph",
+                    content.contains("cn.oyzh.easyshell.fx.svg.glyph.") && content.contains("." + protocol + "SVGGlyph?>"));
+        }
+        AtomicReference<Throwable> error = new AtomicReference<>();
+        AtomicReference<Object> redisTabGlyph = new AtomicReference<>();
+        AtomicReference<Object> tendisTabGlyph = new AtomicReference<>();
+        AtomicReference<Object> valkeyTabGlyph = new AtomicReference<>();
+        AtomicReference<Object> redisFactoryGlyph = new AtomicReference<>();
+        AtomicReference<Object> tendisFactoryGlyph = new AtomicReference<>();
+        AtomicReference<Object> valkeyFactoryGlyph = new AtomicReference<>();
+        CountDownLatch latch = new CountDownLatch(1);
+        Platform.runLater(() -> {
+            try {
+                ShellRedisHomeTab redisTab = new ShellRedisHomeTab();
+                redisTab.flushGraphic();
+                redisTabGlyph.set(redisTab.getGraphic());
+                ShellTendisHomeTab tendisTab = new ShellTendisHomeTab();
+                tendisTab.flushGraphic();
+                tendisTabGlyph.set(tendisTab.getGraphic());
+                ShellValkeyHomeTab valkeyTab = new ShellValkeyHomeTab();
+                valkeyTab.flushGraphic();
+                valkeyTabGlyph.set(valkeyTab.getGraphic());
+                redisFactoryGlyph.set(ShellOsTypeComboBox.getGlyph(ShellPrototype.REDIS));
+                tendisFactoryGlyph.set(ShellOsTypeComboBox.getGlyph(ShellPrototype.TENDIS));
+                valkeyFactoryGlyph.set(ShellOsTypeComboBox.getGlyph(ShellPrototype.VALKEY));
+            } catch (Throwable ex) {
+                error.set(ex);
+            } finally {
+                latch.countDown();
+            }
+        });
+        assertTrue("协议图标校验超时", latch.await(10, TimeUnit.SECONDS));
+        if (error.get() != null) {
+            throw error.get();
+        }
+        assertTrue("Redis 首页应使用 protol.RedisSVGGlyph，实际 " + redisTabGlyph.get(),
+                redisTabGlyph.get() instanceof cn.oyzh.fx.plus.gui.svg.glyph.protol.RedisSVGGlyph);
+        assertTrue("Tendis 首页应使用 protol.TendisSVGGlyph，实际 " + tendisTabGlyph.get(),
+                tendisTabGlyph.get() instanceof cn.oyzh.fx.plus.gui.svg.glyph.protol.TendisSVGGlyph);
+        assertTrue("Valkey 首页应使用 protol.ValkeySVGGlyph，实际 " + valkeyTabGlyph.get(),
+                valkeyTabGlyph.get() instanceof cn.oyzh.fx.plus.gui.svg.glyph.protol.ValkeySVGGlyph);
+        assertTrue("图标工厂 Redis 应返回 protol.RedisSVGGlyph，实际 " + redisFactoryGlyph.get(),
+                redisFactoryGlyph.get() instanceof cn.oyzh.fx.plus.gui.svg.glyph.protol.RedisSVGGlyph);
+        assertTrue("图标工厂 Tendis 应返回 protol.TendisSVGGlyph，实际 " + tendisFactoryGlyph.get(),
+                tendisFactoryGlyph.get() instanceof cn.oyzh.fx.plus.gui.svg.glyph.protol.TendisSVGGlyph);
+        assertTrue("图标工厂 Valkey 应返回 protol.ValkeySVGGlyph，实际 " + valkeyFactoryGlyph.get(),
+                valkeyFactoryGlyph.get() instanceof cn.oyzh.fx.plus.gui.svg.glyph.protol.ValkeySVGGlyph);
+    }
+
+    /**
+     * Redis/Tendis/Valkey 的键类型图标应统一复用共享 resp 图标类与 /font/resp 资源，不再保留各自独立副本。
+     *
+     * @throws Throwable 异常
+     */
+    @Test
+    public void keyTypeGlyphsUseSharedRespIcons() throws Throwable {
+        String[] icons = {"hash", "json", "keys", "list", "set", "stream", "string", "zset"};
+        AtomicReference<Throwable> error = new AtomicReference<>();
+        CountDownLatch latch = new CountDownLatch(1);
+        Platform.runLater(() -> {
+            try {
+                Field urlField = SVGGlyph.class.getDeclaredField("url");
+                urlField.setAccessible(true);
+                for (String icon : icons) {
+                    String simpleName = icon.equals("zset") ? "ZSet"
+                            : Character.toUpperCase(icon.charAt(0)) + icon.substring(1);
+                    String clsName = "cn.oyzh.easyshell.fx.svg.glyph.resp." + simpleName + "SVGGlyph";
+                    SVGGlyph glyph = (SVGGlyph) Class.forName(clsName).getDeclaredConstructor().newInstance();
+                    String url = (String) urlField.get(glyph);
+                    String expected = "/font/resp/" + icon + ".svg";
+                    assertEquals(clsName + " 应加载共享图标 " + expected, expected, url);
+                    assertTrue(clsName + " 对应资源不存在: " + expected,
+                            Files.exists(Paths.get("src/main/resources" + expected)));
+                }
+            } catch (Throwable ex) {
+                error.set(ex);
+            } finally {
+                latch.countDown();
+            }
+        });
+        assertTrue("共享键类型图标校验超时", latch.await(10, TimeUnit.SECONDS));
+        if (error.get() != null) {
+            throw error.get();
+        }
+        for (String protocol : new String[]{"redis", "valkey", "tendis"}) {
+            assertFalse("不应保留独立字体目录 font/" + protocol,
+                    Files.exists(Paths.get("src/main/resources/font/" + protocol)));
+            assertFalse("不应保留独立图标包 glyph." + protocol,
+                    Files.exists(Paths.get("src/main/java/cn/oyzh/easyshell/fx/svg/glyph/" + protocol)));
+        }
     }
 
     /**

@@ -1,25 +1,25 @@
-package cn.oyzh.easyshell.fx.svg.glyph.valkey;
+package cn.oyzh.easyshell.fx.svg.glyph.resp;
 
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 
 /**
- * Valkey ZSet 类型图标
+ * RESP ZSet 类型图标
  *
  * @author oyzh
- * @since 2026-08-21
+ * @since 2027-01-01
  */
 public class ZSetSVGGlyph extends SVGGlyph {
 
     /**
-     * 构造 Valkey ZSet 类型图标
+     * 构造 RESP ZSet 类型图标
      */
     public ZSetSVGGlyph() {
-        super("/font/valkey/zset.svg");
+        super("/font/resp/zset.svg");
         this.setStrokeWidth(1.8);
     }
 
     /**
-     * 构造指定尺寸的 Valkey ZSet 类型图标
+     * 构造指定尺寸的 RESP ZSet 类型图标
      *
      * @param size 尺寸
      */

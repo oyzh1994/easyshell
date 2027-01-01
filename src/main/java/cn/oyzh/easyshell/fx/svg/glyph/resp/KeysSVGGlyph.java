@@ -1,9 +1,9 @@
-package cn.oyzh.easyshell.fx.svg.glyph.tendis;
+package cn.oyzh.easyshell.fx.svg.glyph.resp;
 
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 
 /**
- * Tendis 键图标
+ * RESP 键图标
  *
  * @author oyzh
  * @since 2027-01-01
@@ -11,14 +11,14 @@ import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 public class KeysSVGGlyph extends SVGGlyph {
 
     /**
-     * 构造 Tendis 键图标
+     * 构造 RESP 键图标
      */
     public KeysSVGGlyph() {
-        super("/font/tendis/keys.svg");
+        super("/font/resp/keys.svg");
     }
 
     /**
-     * 构造指定尺寸的 Tendis 键图标
+     * 构造指定尺寸的 RESP 键图标
      *
      * @param size 图标尺寸
      */
