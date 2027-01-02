@@ -36,6 +36,25 @@ public class ShellRespHelper {
     }
 
     /**
+     * 是否为键类型错误
+     *
+     * @param ex 异常
+     * @return 结果
+     */
+    public static boolean isWrongType(Throwable ex) {
+        while (ex != null) {
+            String message = ex.getMessage();
+            if (StringUtil.isNotBlank(message)
+                    && (StringUtil.containsIgnoreCase(message, "WRONGTYPE")
+                    || StringUtil.containsIgnoreCase(message, "not a valid HyperLogLog"))) {
+                return true;
+            }
+            ex = ex.getCause();
+        }
+        return false;
+    }
+
+    /**
      * 初始化客户端配置
      *
      * @param connect        连接

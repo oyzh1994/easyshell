@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.trees.resp.key;
 
 import cn.oyzh.common.log.JulLog;
-import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.resp.ShellRespHelper;
 import cn.oyzh.easyshell.resp.key.ShellRespKey;
 import cn.oyzh.easyshell.resp.key.ShellRespStringValue;
 
@@ -69,6 +69,12 @@ public class ShellRespStringKeyTreeItem extends ShellRespKeyTreeItem {
             // 清空未保存的数据
             this.clearData();
         } catch (Exception ex) {
+            // 部分服务端（如 KVRocks）的 HyperLogLog 不支持 GET
+            if (ShellRespHelper.isWrongType(ex) && this.isHyLog()) {
+                this.value.valueOfString("");
+                this.clearData();
+                return;
+            }
             JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
@@ -143,8 +149,9 @@ public class ShellRespStringKeyTreeItem extends ShellRespKeyTreeItem {
             stringValue.setCount(this.client().pfcount(this.dbIndex(), this.key()));
             stringValue.setHyLog(true);
         } catch (Exception ex) {
-            if (StringUtil.containsAny(ex.getMessage(), "WRONGTYPE Key is not a valid HyperLogLog string value")) {
+            if (ShellRespHelper.isWrongType(ex)) {
                 stringValue.setHyLog(false);
+                stringValue.setCount(null);
             } else {
                 JulLog.error("Exception caught", ex);
             }

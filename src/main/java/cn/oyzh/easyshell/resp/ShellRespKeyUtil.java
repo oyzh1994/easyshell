@@ -759,7 +759,7 @@ public class ShellRespKeyUtil {
         try {
             return client.pfcount(dbIndex, key);
         } catch (Exception ex) {
-            if (!StringUtil.containsAny(ex.getMessage(), "WRONGTYPE Key is not a valid HyperLogLog string value")) {
+            if (!ShellRespHelper.isWrongType(ex)) {
                 JulLog.error("Exception caught", ex);
             }
         }
@@ -779,7 +779,7 @@ public class ShellRespKeyUtil {
             client.pfcount(dbIndex, key);
             return true;
         } catch (Exception ex) {
-            if (!StringUtil.containsAny(ex.getMessage(), "WRONGTYPE Key is not a valid HyperLogLog string value")) {
+            if (!ShellRespHelper.isWrongType(ex)) {
                 JulLog.error("Exception caught", ex);
             }
         }
