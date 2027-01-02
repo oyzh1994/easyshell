@@ -337,6 +337,8 @@ public class ShellAddConnectGuidController extends StageController {
                 ShellViewFactory.addGarnetConnect(group);
             } else if (ShellPrototype.KVROCKS.equalsIgnoreCase(userData)) {
                 ShellViewFactory.addKVRocksConnect(group);
+            } else if (ShellPrototype.REDKA.equalsIgnoreCase(userData)) {
+                ShellViewFactory.addRedkaConnect(group);
             } else if (ShellPrototype.DRAGONFLY.equalsIgnoreCase(userData)) {
                 ShellViewFactory.addDragonflyConnect(group);
             } else if (ShellPrototype.ZOOKEEPER.equalsIgnoreCase(userData)) {

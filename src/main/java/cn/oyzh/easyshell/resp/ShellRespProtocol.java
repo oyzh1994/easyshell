@@ -42,7 +42,11 @@ public enum ShellRespProtocol {
     /**
      * Dragonfly
      */
-    DRAGONFLY("dragonfly", "Dragonfly", ShellPrototype.DRAGONFLY, true, false, false, false, false, CopyMode.DUMP_RESTORE, ObjectMode.ALWAYS_NULL);
+    DRAGONFLY("dragonfly", "Dragonfly", ShellPrototype.DRAGONFLY, true, false, false, false, false, CopyMode.DUMP_RESTORE, ObjectMode.ALWAYS_NULL),
+    /**
+     * Redka
+     */
+    REDKA("redka", "Redka", ShellPrototype.REDKA, true, true, false, false, false, CopyMode.STANDARD, ObjectMode.ALWAYS_NULL);
 
     /**
      * COPY 行为
@@ -100,6 +104,67 @@ public enum ShellRespProtocol {
             "json.get", "99.0.0",
             "json.set", "99.0.0",
             "object freq", "99.0.0"
+    );
+
+    /**
+     * Redka 不支持的命令/子命令
+     */
+    private static final Map<String, String> REDKA_UNSUPPORTED_COMMANDS = Map.ofEntries(
+            Map.entry("role", "99.0.0"),
+            Map.entry("copy", "99.0.0"),
+            Map.entry("move", "99.0.0"),
+            Map.entry("dump", "99.0.0"),
+            Map.entry("restore", "99.0.0"),
+            Map.entry("object encoding", "99.0.0"),
+            Map.entry("object idletime", "99.0.0"),
+            Map.entry("object refcount", "99.0.0"),
+            Map.entry("object freq", "99.0.0"),
+            Map.entry("memory usage", "99.0.0"),
+            Map.entry("json.get", "99.0.0"),
+            Map.entry("json.set", "99.0.0"),
+            Map.entry("json.del", "99.0.0"),
+            Map.entry("json.type", "99.0.0"),
+            Map.entry("eval", "99.0.0"),
+            Map.entry("eval_ro", "99.0.0"),
+            Map.entry("evalsha", "99.0.0"),
+            Map.entry("evalsha_ro", "99.0.0"),
+            Map.entry("script", "99.0.0"),
+            Map.entry("function", "99.0.0"),
+            Map.entry("fcall", "99.0.0"),
+            Map.entry("fcall_ro", "99.0.0"),
+            Map.entry("command", "99.0.0"),
+            Map.entry("command info", "99.0.0"),
+            Map.entry("command list", "99.0.0"),
+            Map.entry("command docs", "99.0.0"),
+            Map.entry("command getkeys", "99.0.0"),
+            Map.entry("client list", "99.0.0"),
+            Map.entry("client id", "99.0.0"),
+            Map.entry("client getname", "99.0.0"),
+            Map.entry("client setname", "99.0.0"),
+            Map.entry("config get", "99.0.0"),
+            Map.entry("slowlog get", "99.0.0"),
+            Map.entry("lpushx", "99.0.0"),
+            Map.entry("rpushx", "99.0.0"),
+            Map.entry("pfadd", "99.0.0"),
+            Map.entry("pfcount", "99.0.0"),
+            Map.entry("pfmerge", "99.0.0"),
+            Map.entry("setbit", "99.0.0"),
+            Map.entry("getbit", "99.0.0"),
+            Map.entry("bitcount", "99.0.0"),
+            Map.entry("bitop", "99.0.0"),
+            Map.entry("getrange", "99.0.0"),
+            Map.entry("setrange", "99.0.0"),
+            Map.entry("append", "99.0.0"),
+            Map.entry("strlen", "99.0.0"),
+            Map.entry("geoadd", "99.0.0"),
+            Map.entry("geopos", "99.0.0"),
+            Map.entry("publish", "99.0.0"),
+            Map.entry("subscribe", "99.0.0"),
+            Map.entry("xadd", "99.0.0"),
+            Map.entry("xrange", "99.0.0"),
+            Map.entry("expiretime", "99.0.0"),
+            Map.entry("pexpiretime", "99.0.0"),
+            Map.entry("zmscore", "99.0.0")
     );
 
     /**
@@ -224,6 +289,9 @@ public enum ShellRespProtocol {
         if (this == GARNET) {
             return GARNET_UNSUPPORTED_COMMANDS.get(normalized);
         }
+        if (this == REDKA) {
+            return REDKA_UNSUPPORTED_COMMANDS.get(normalized);
+        }
         return null;
     }
 
@@ -282,6 +350,10 @@ public enum ShellRespProtocol {
         if (this == VALKEY) {
             String version = infoProp.getProp("server", "valkey_version");
             return StringUtil.isBlank(version) ? infoProp.getRedisVersion() : version;
+        }
+        if (this == REDKA) {
+            // Redka 未实现 INFO/ROLE/COMMAND，以 Redis 7.2 语义作为命令能力基线
+            return "7.2.0";
         }
         if (this == DRAGONFLY) {
             String version = infoProp.getRedisVersion();

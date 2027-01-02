@@ -33,7 +33,7 @@ EasyShell 将它们织入同一处——连接、洞察、执行，尽在一屏�
 
 **连接**　SSH、Telnet、RLogin、Rsh、Mosh、WSL、串口、IPMI 与本地终端；SFTP、FTP、SMB、WebDAV、S3（含 MinIO、OSS、COS、OBS）；RDP 与 VNC。
 
-**数据**　MySQL、MariaDB、TiDB、Dolt、GreatSQL、OceanBase、PolarDB-X、PostgreSQL、OpenGauss、Kingbase、Oracle、SQL Server、DB2、达梦、IRIS、Firebird、Derby、HSQLDB、H2、SQLite、Access、DuckDB、ClickHouse、CrateDB、TDengine、QuestDB、Phoenix、MongoDB 与通用 JDBC；Redis、Valkey、Tendis、KVRocks、Garnet、Dragonfly、ZooKeeper、etcd、MQTT；HTTP 请求集、密钥与代码片段。
+**数据**　MySQL、MariaDB、TiDB、Dolt、GreatSQL、OceanBase、PolarDB-X、PostgreSQL、OpenGauss、Kingbase、Oracle、SQL Server、DB2、达梦、IRIS、Firebird、Derby、HSQLDB、H2、SQLite、Access、DuckDB、ClickHouse、CrateDB、TDengine、QuestDB、Phoenix、MongoDB 与通用 JDBC；Redis、Valkey、Tendis、KVRocks、Garnet、Dragonfly、Redka、ZooKeeper、etcd、MQTT；HTTP 请求集、密钥与代码片段。
 
 **智能**　AI 原生。Agent 编排、MCP 服务与 Skill 扩展贯通本地与各类协议——以自然语言查询数据、诊断容器、读写文件。
 

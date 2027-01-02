@@ -1,0 +1,8 @@
+services:
+  # Redka 单机版：127.0.0.1:16393，无认证，单 keyspace（SELECT 共用）
+  redka:
+    image: nalgeon/redka:latest
+    container_name: easyshell-redka
+    restart: unless-stopped
+    ports:
+      - "16393:6379"
