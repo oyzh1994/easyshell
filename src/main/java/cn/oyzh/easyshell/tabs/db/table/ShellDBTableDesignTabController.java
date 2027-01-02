@@ -292,16 +292,38 @@ public class ShellDBTableDesignTabController extends ParentTabController {
         this.setVisible(this.indexCommentColumn, this.target.showIndexComment());
         this.setVisible(this.fkDatabaseColumn, this.target.showForeignKeyDatabase());
         if (!this.target.supportIndex()) {
-            this.tabPane.removeTab(this.indexTab);
+            this.removeTab(this.indexTab);
         }
         if (!this.target.supportCheck()) {
-            this.tabPane.removeTab("checkTab");
+            this.removeTabById("checkTab");
         }
         if (!this.target.supportForeignKey()) {
-            this.tabPane.removeTab(this.foreignKeyTab);
+            this.removeTab(this.foreignKeyTab);
         }
         if (!this.target.supportTrigger()) {
-            this.tabPane.removeTab(this.triggerTab);
+            this.removeTab(this.triggerTab);
+        }
+    }
+
+    /**
+     * 在界面线程同步移除页签，确保初始化完成时页签集合已稳定
+     *
+     * @param tab 页签
+     */
+    private void removeTab(FXTab tab) {
+        if (tab != null) {
+            FXUtil.runWait(() -> this.tabPane.getTabs().remove(tab));
+        }
+    }
+
+    /**
+     * 在界面线程同步移除指定标识的页签，避免后台线程遍历页签集合产生并发修改
+     *
+     * @param tabId 页签标识
+     */
+    private void removeTabById(String tabId) {
+        if (StringUtil.isNotBlank(tabId)) {
+            FXUtil.runWait(() -> this.tabPane.getTabs().removeIf(tab -> StringUtil.equals(tabId, tab.getId())));
         }
     }
 
@@ -310,7 +332,7 @@ public class ShellDBTableDesignTabController extends ParentTabController {
      */
     private void initCommentTab() {
         if (!this.target.supportTableComment()) {
-            this.tabPane.removeTab(this.commentTab);
+            this.removeTab(this.commentTab);
         }
     }
 
@@ -332,21 +354,29 @@ public class ShellDBTableDesignTabController extends ParentTabController {
         this.columnExtraBox.clearChild();
         this.options = null;
         this.columnExtraController = null;
-        FXMLResult optionResult = FXMLLoaderExt.loadFromUrl(this.target.tableOptionsFxml());
-        if (optionResult.getController() instanceof ShellDBTableOptions tableOptions) {
-            this.options = tableOptions;
-            if (optionResult.getNode() instanceof Node node) {
-                this.optionsBox.addChild(node);
+        String optionsFxml = this.target.tableOptionsFxml();
+        if (StringUtil.isNotBlank(optionsFxml)) {
+            FXMLResult optionResult = FXMLLoaderExt.loadFromUrl(optionsFxml);
+            if (optionResult.getController() instanceof ShellDBTableOptions tableOptions) {
+                this.options = tableOptions;
+                if (optionResult.getNode() instanceof Node node) {
+                    this.optionsBox.addChild(node);
+                }
             }
+        } else {
+            this.removeTab(this.optionsTab);
         }
-        FXMLResult extraResult = FXMLLoaderExt.loadFromUrl(this.target.tableColumnExtraFxml());
-        if (extraResult.getController() instanceof ShellDBTableColumnExtraController<?, ?> extraController) {
-            this.columnExtraController = extraController;
-            extraController.parent(this);
-            this.attachTab(extraController);
-        }
-        if (extraResult.getNode() instanceof Node node) {
-            this.columnExtraBox.addChild(node);
+        String extraFxml = this.target.tableColumnExtraFxml();
+        if (StringUtil.isNotBlank(extraFxml)) {
+            FXMLResult extraResult = FXMLLoaderExt.loadFromUrl(extraFxml);
+            if (extraResult.getController() instanceof ShellDBTableColumnExtraController<?, ?> extraController) {
+                this.columnExtraController = extraController;
+                extraController.parent(this);
+                this.attachTab(extraController);
+            }
+            if (extraResult.getNode() instanceof Node node) {
+                this.columnExtraBox.addChild(node);
+            }
         }
     }
 

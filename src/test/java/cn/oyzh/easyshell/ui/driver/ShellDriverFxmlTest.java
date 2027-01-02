@@ -462,8 +462,8 @@ public class ShellDriverFxmlTest {
                 }
             }
         }
-        assertEquals(96, proxyForms);
-        assertEquals(74, jumpForms);
+        assertEquals(98, proxyForms);
+        assertEquals(76, jumpForms);
 
         // 所有“修改连接”入口必须传递到控制器读取的 shellConnect 属性，避免窗口只显示默认值
         String factory = Files.readString(Paths.get("src/main/java/cn/oyzh/easyshell/util/ShellViewFactory.java"), StandardCharsets.UTF_8);

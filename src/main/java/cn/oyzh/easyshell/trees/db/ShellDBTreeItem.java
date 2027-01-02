@@ -71,6 +71,8 @@ import cn.oyzh.easyshell.trees.db.group.ShellDBTypesTreeItem;
 import cn.oyzh.easyshell.firebird.ShellFirebirdClient;
 import cn.oyzh.easyshell.firebird.object.FirebirdCheck;
 import cn.oyzh.easyshell.firebird.object.FirebirdColumn;
+import cn.oyzh.easyshell.influxdb.object.InfluxdbColumn;
+import cn.oyzh.easyshell.influxdb.object.InfluxdbTable;
 import cn.oyzh.easyshell.questdb.object.QuestdbColumn;
 import cn.oyzh.easyshell.questdb.object.QuestdbTable;
 import cn.oyzh.easyshell.hive.object.HiveTable;
@@ -1215,6 +1217,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case CRATEDB -> "/tabs/cratedb/table/shellCrateDBTableOptions.fxml";
             case TDENGINE -> "/tabs/tdengine/table/shellTdengineTableOptions.fxml";
             case QUESTDB -> "/tabs/questdb/table/shellQuestdbTableOptions.fxml";
+            case INFLUXDB -> null;
             case PHOENIX -> "/tabs/phoenix/table/shellPhoenixTableOptions.fxml";
             default -> throw new UnsupportedOperationException("Unsupported table design dialect: " + this.getDialect());
         };
@@ -1252,6 +1255,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case CRATEDB -> "/tabs/cratedb/table/shellCrateDBTableColumnExtra.fxml";
             case TDENGINE -> "/tabs/tdengine/table/shellTdengineTableColumnExtra.fxml";
             case QUESTDB -> "/tabs/questdb/table/shellQuestdbTableColumnExtra.fxml";
+            case INFLUXDB -> null;
             case PHOENIX -> "/tabs/phoenix/table/shellPhoenixTableColumnExtra.fxml";
             default -> throw new UnsupportedOperationException("Unsupported table design dialect: " + this.getDialect());
         };
@@ -1289,6 +1293,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case TRINO -> new TrinoTable();
             case TDENGINE -> new TdengineTable();
             case QUESTDB -> new QuestdbTable();
+            case INFLUXDB -> new InfluxdbTable();
             case PHOENIX -> new PhoenixTable();
             default -> throw new UnsupportedOperationException("Unsupported table design dialect: " + this.getDialect());
         };
@@ -1326,6 +1331,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case TRINO -> new TrinoColumn();
             case TDENGINE -> new TdengineColumn();
             case QUESTDB -> new QuestdbColumn();
+            case INFLUXDB -> new InfluxdbColumn();
             case PHOENIX -> new PhoenixColumn();
             default -> throw new UnsupportedOperationException("Unsupported table design dialect: " + this.getDialect());
         };
@@ -1363,6 +1369,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case TRINO -> new DBIndexBase(DBDialect.TRINO);
             case TDENGINE -> new TdengineIndex();
             case QUESTDB -> new DBIndexBase(DBDialect.QUESTDB);
+            case INFLUXDB -> new DBIndexBase(DBDialect.INFLUXDB);
             case PHOENIX -> new PhoenixIndex();
             default -> throw new UnsupportedOperationException("Unsupported table design dialect: " + this.getDialect());
         };
@@ -1398,6 +1405,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case PHOENIX -> new PhoenixForeignKey();
             case CLICKHOUSE -> new ClickhouseForeignKey();
             case TDENGINE -> throw new UnsupportedOperationException("TDengine does not support foreign keys");
+            case INFLUXDB -> throw new UnsupportedOperationException("InfluxDB does not support foreign keys");
             default -> throw new UnsupportedOperationException("Unsupported table design dialect: " + this.getDialect());
         };
     }

@@ -1,0 +1,30 @@
+name: easyshell-influxdb
+
+services:
+  influxdb:
+    # InfluxDB 1.8 单节点（服务端口 8086，无认证；EasyShell 按专用协议通过 InfluxDB JDBC 驱动接入）
+    # 国内可经 docker.1panel.live / docker.m.daocloud.io 等镜像源拉取并重打标签，见 docker.txt
+    image: influxdb:1.8
+    container_name: easyshell-influxdb
+    hostname: influxdb
+    environment:
+      INFLUXDB_HTTP_AUTH_ENABLED: "false"
+      INFLUXDB_REPORTING_DISABLED: "true"
+      INFLUXDB_DATA_QUERY_LOG_ENABLED: "false"
+      TZ: Asia/Shanghai
+    ports:
+      # 宿主机 18086 对应容器 8086（自动化测试默认端口 18086）
+      - "18086:8086"
+    volumes:
+      - easyshell-influxdb-data:/var/lib/influxdb
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8086/ping >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    restart: unless-stopped
+
+volumes:
+  easyshell-influxdb-data:
+    name: easyshell-influxdb-data

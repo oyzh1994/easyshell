@@ -7,6 +7,7 @@ import cn.oyzh.easyshell.cratedb.ShellCrateDBClient;
 import cn.oyzh.easyshell.phoenix.ShellPhoenixClient;
 import cn.oyzh.easyshell.tdengine.ShellTdengineClient;
 import cn.oyzh.easyshell.firebird.ShellFirebirdClient;
+import cn.oyzh.easyshell.influxdb.ShellInfluxdbClient;
 import cn.oyzh.easyshell.questdb.ShellQuestdbClient;
 import cn.oyzh.easyshell.hive.ShellHiveClient;
 import cn.oyzh.easyshell.trino.ShellTrinoClient;
@@ -63,6 +64,8 @@ public final class ShellDataAdapters {
     private static final ShellDataAdapter FIREBIRD = new FirebirdDataAdapter();
 
     private static final ShellDataAdapter QUESTDB = new QuestdbDataAdapter();
+
+    private static final ShellDataAdapter INFLUXDB = new InfluxdbDataAdapter();
 
     private static final ShellDataAdapter PHOENIX = new PhoenixDataAdapter();
     private static final ShellDataAdapter HIVE = new HiveDataAdapter();
@@ -153,6 +156,9 @@ public final class ShellDataAdapters {
         }
         if (client instanceof ShellQuestdbClient) {
             return QUESTDB;
+        }
+        if (client instanceof ShellInfluxdbClient) {
+            return INFLUXDB;
         }
         if (client instanceof ShellPhoenixClient) {
             return PHOENIX;
@@ -262,6 +268,9 @@ public final class ShellDataAdapters {
         }
         if (dialect == DBDialect.QUESTDB) {
             return QUESTDB;
+        }
+        if (dialect == DBDialect.INFLUXDB) {
+            return INFLUXDB;
         }
         if (dialect == DBDialect.PHOENIX) {
             return PHOENIX;
@@ -387,6 +396,9 @@ public final class ShellDataAdapters {
         }
         if (dialect == DBDialect.QUESTDB) {
             return ShellPrototype.QUESTDB;
+        }
+        if (dialect == DBDialect.INFLUXDB) {
+            return ShellPrototype.INFLUXDB;
         }
         if (dialect == DBDialect.PHOENIX) {
             return ShellPrototype.PHOENIX;

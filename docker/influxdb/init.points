@@ -1,0 +1,6 @@
+object_test,host=node-1,region=east,status=ACTIVE usage=30.5,value=100i,active=true,remark="root node" 1767322800000000000
+object_test,host=node-2,region=east,status=NEW usage=12.25,value=10i,active=false,remark="child \"one\"" 1767322860000000000
+object_test,host=node-3,region=west,status=CLOSED usage=0.0,value=0i,active=false,remark="closed, with comma" 1767322920000000000
+complex_types,host=node-1,region=east c_float=1.5,c_double=3.141592653589793,c_int=345678i,c_bigint=1234567890123i,c_bool=true,c_text="text with \"quote\"",c_date="2026-01-02T00:00:00Z",c_datetime="2026-01-02T03:04:05Z" 1767322980000000000
+cpu,host=node-1,region=east usage=41.5,idle=58.5 1767323040000000000
+cpu,host=node-2,region=west usage=72.0,idle=28.0 1767323100000000000

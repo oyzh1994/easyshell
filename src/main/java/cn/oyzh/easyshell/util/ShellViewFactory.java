@@ -94,6 +94,8 @@ import cn.oyzh.easyshell.controller.connect.trino.ShellAddTrinoConnectController
 import cn.oyzh.easyshell.controller.connect.trino.ShellUpdateTrinoConnectController;
 import cn.oyzh.easyshell.controller.connect.hive.ShellUpdateHiveConnectController;
 import cn.oyzh.easyshell.controller.connect.questdb.ShellUpdateQuestdbConnectController;
+import cn.oyzh.easyshell.controller.connect.influxdb.ShellAddInfluxdbConnectController;
+import cn.oyzh.easyshell.controller.connect.influxdb.ShellUpdateInfluxdbConnectController;
 import cn.oyzh.easyshell.controller.connect.duckdb.ShellUpdateDuckdbConnectController;
 import cn.oyzh.easyshell.controller.connect.clickhouse.ShellAddClickhouseConnectController;
 import cn.oyzh.easyshell.controller.connect.tdengine.ShellAddTdengineConnectController;
@@ -839,6 +841,22 @@ public class ShellViewFactory {
     public static void addQuestdbConnect(ShellGroup group) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellAddQuestdbConnectController.class, StageManager.getPrimaryStage());
+            adapter.setProp("group", group);
+            adapter.display();
+        } catch (Exception ex) {
+            JulLog.error("Exception caught", ex);
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
+     * 新增InfluxDB连接
+     *
+     * @param group 分组
+     */
+    public static void addInfluxdbConnect(ShellGroup group) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellAddInfluxdbConnectController.class, StageManager.getPrimaryStage());
             adapter.setProp("group", group);
             adapter.display();
         } catch (Exception ex) {
@@ -1854,6 +1872,22 @@ public class ShellViewFactory {
     public static void updateQuestdbConnect(ShellConnect connect) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellUpdateQuestdbConnectController.class, StageManager.getPrimaryStage());
+            adapter.setProp("shellConnect", connect);
+            adapter.display();
+        } catch (Exception ex) {
+            JulLog.error("Exception caught", ex);
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
+     * 修改InfluxDB连接
+     *
+     * @param connect 连接
+     */
+    public static void updateInfluxdbConnect(ShellConnect connect) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellUpdateInfluxdbConnectController.class, StageManager.getPrimaryStage());
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {

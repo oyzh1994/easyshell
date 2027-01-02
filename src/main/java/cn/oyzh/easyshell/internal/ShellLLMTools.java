@@ -6,6 +6,7 @@ import cn.oyzh.common.log.JulUtil;
 import cn.oyzh.easyshell.ShellConst;
 import cn.oyzh.easyshell.firebird.ShellFirebirdClient;
 import cn.oyzh.easyshell.phoenix.ShellPhoenixClient;
+import cn.oyzh.easyshell.influxdb.ShellInfluxdbClient;
 import cn.oyzh.easyshell.questdb.ShellQuestdbClient;
 import cn.oyzh.easyshell.iris.ShellIrisClient;
 import cn.oyzh.easyshell.derby.ShellDerbyClient;
@@ -919,7 +920,7 @@ public class ShellLLMTools implements LLMTools {
     @Tool(name = "create_connection",
             value = "Create and persist a new EasyShell connection without connecting to it. Existing connections are never modified or deleted.")
     public String createConnection(
-@P(name = "type", value = "Connection type: ssh, sftp, ftp, s3, webdav, ipmi, smb, local, telnet, serial, rlogin, rsh, mosh, rdp, vnc, mysql, mariadb, tidb, dolt, greatsql, clickhouse, tdengine, oceanbase, polardbx, dameng, firebird, questdb, phoenix, hive, oracle, sqlite, h2, hsqldb, derby, mongodb, redis, valkey, tendis, kvrocks, garnet, dragonfly, or zookeeper") String type,
+@P(name = "type", value = "Connection type: ssh, sftp, ftp, s3, webdav, ipmi, smb, local, telnet, serial, rlogin, rsh, mosh, rdp, vnc, mysql, mariadb, tidb, dolt, greatsql, clickhouse, tdengine, oceanbase, polardbx, dameng, firebird, questdb, influxdb, phoenix, hive, oracle, sqlite, h2, hsqldb, derby, mongodb, redis, valkey, tendis, kvrocks, garnet, dragonfly, or zookeeper") String type,
             @P(name = "name", value = "Display name for the new connection") String name,
             @P(name = "host", value = "Host or address. For SQLite use the database file path. Ignored for Local and Serial.") String host,
             @P(name = "port", value = "Port, ignored when the host already contains a port or for Local, Serial, and SQLite", required = false) Integer port,
@@ -2219,6 +2220,7 @@ public class ShellLLMTools implements LLMTools {
             case "dm", "dameng" -> "dameng";
             case "firebird", "fb" -> "firebird";
             case "questdb", "qdb" -> "questdb";
+            case "influxdb", "influx", "influxql" -> "influxdb";
             case "phoenix", "apachephoenix" -> "phoenix";
             case "hive", "hiveserver2", "hs2" -> "hive";
             case "trino", "presto", "prestosql" -> "trino";
@@ -2428,6 +2430,7 @@ public class ShellLLMTools implements LLMTools {
                 || client instanceof ShellDamengClient
                 || client instanceof ShellFirebirdClient
                 || client instanceof ShellQuestdbClient
+                || client instanceof ShellInfluxdbClient
                 || client instanceof ShellPhoenixClient
                 || client instanceof ShellHiveClient
                 || client instanceof ShellTrinoClient
@@ -2508,6 +2511,9 @@ public class ShellLLMTools implements LLMTools {
             }
             if (client instanceof ShellQuestdbClient questdbClient) {
                 return questdbClient.selectVersion();
+            }
+            if (client instanceof ShellInfluxdbClient influxdbClient) {
+                return influxdbClient.selectVersion();
             }
             if (client instanceof ShellPhoenixClient phoenixClient) {
                 return phoenixClient.selectVersion();

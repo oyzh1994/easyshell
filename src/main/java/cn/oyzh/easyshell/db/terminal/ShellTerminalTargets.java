@@ -7,6 +7,8 @@ import cn.oyzh.easyshell.phoenix.ShellPhoenixClient;
 import cn.oyzh.easyshell.iris.ShellIrisClient;
 import cn.oyzh.easyshell.terminal.iris.IrisTerminalPane;
 import cn.oyzh.easyshell.access.ShellAccessClient;
+import cn.oyzh.easyshell.influxdb.ShellInfluxdbClient;
+import cn.oyzh.easyshell.terminal.influxdb.ShellInfluxdbTerminalPane;
 import cn.oyzh.easyshell.questdb.ShellQuestdbClient;
 import cn.oyzh.easyshell.terminal.questdb.ShellQuestdbTerminalPane;
 import cn.oyzh.easyshell.hive.ShellHiveClient;
@@ -326,6 +328,12 @@ public final class ShellTerminalTargets {
                 if (item.getDialect() == DBDialect.TDENGINE) {
                     TdengineTerminalPane pane = new TdengineTerminalPane();
                     pane.init((ShellTdengineClient) client, scope);
+                    return finish(pane);
+                }
+                // InfluxDB：数据库终端
+                if (item.getDialect() == DBDialect.INFLUXDB) {
+                    ShellInfluxdbTerminalPane pane = new ShellInfluxdbTerminalPane();
+                    pane.init((ShellInfluxdbClient) client, scope);
                     return finish(pane);
                 }
                 // QuestDB：数据库终端

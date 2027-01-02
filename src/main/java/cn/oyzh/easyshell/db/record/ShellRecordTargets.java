@@ -40,6 +40,10 @@ import cn.oyzh.easyshell.duckdb.object.DuckdbRecordPrimaryKey;
 import cn.oyzh.easyshell.hive.object.HiveRecord;
 import cn.oyzh.easyshell.trino.object.TrinoRecord;
 import cn.oyzh.easyshell.trino.object.TrinoRecordFilter;
+import cn.oyzh.easyshell.influxdb.object.InfluxdbColumn;
+import cn.oyzh.easyshell.influxdb.object.InfluxdbRecord;
+import cn.oyzh.easyshell.influxdb.object.InfluxdbRecordFilter;
+import cn.oyzh.easyshell.influxdb.object.InfluxdbRecordPrimaryKey;
 import cn.oyzh.easyshell.questdb.object.QuestdbColumn;
 import cn.oyzh.easyshell.questdb.object.QuestdbRecord;
 import cn.oyzh.easyshell.questdb.object.QuestdbRecordFilter;
@@ -294,6 +298,7 @@ public final class ShellRecordTargets {
             case TDENGINE -> new TdengineRecord(columns(columns));
             case CRATEDB -> new CrateDBRecord(columns(columns));
             case QUESTDB -> new QuestdbRecord(columns(columns));
+            case INFLUXDB -> new InfluxdbRecord(columns(columns));
             case PHOENIX -> new PhoenixRecord(columns(columns));
             case HIVE -> new HiveRecord(columns(columns));
             case TRINO -> new TrinoRecord(columns(columns));
@@ -336,6 +341,7 @@ public final class ShellRecordTargets {
             case CRATEDB -> new CrateDBRecordFilter();
             case TDENGINE -> new TdengineRecordFilter();
             case QUESTDB -> new QuestdbRecordFilter();
+            case INFLUXDB -> new InfluxdbRecordFilter();
             case PHOENIX -> new PhoenixRecordFilter();
             case TRINO -> new TrinoRecordFilter();
             default -> null;
@@ -537,6 +543,12 @@ public final class ShellRecordTargets {
         if (record instanceof QuestdbRecord r && column instanceof QuestdbColumn c) {
             QuestdbRecordPrimaryKey key = new QuestdbRecordPrimaryKey();
             key.init(c, r);
+            return key;
+        }
+        if (record instanceof InfluxdbRecord r && column instanceof InfluxdbColumn c) {
+            InfluxdbRecordPrimaryKey key = new InfluxdbRecordPrimaryKey();
+            key.init(c, r);
+            key.setOriginalRecord(r.getOriginalRecordData());
             return key;
         }
         return null;

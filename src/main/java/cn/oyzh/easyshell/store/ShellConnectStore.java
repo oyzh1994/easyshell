@@ -442,6 +442,17 @@ public class ShellConnectStore extends JdbcStandardStore<ShellConnect> {
     }
 
     /**
+     * 加载influxdb类型连接
+     *
+     * @return influxdb类型连接
+     */
+    public List<ShellConnect> loadInfluxdbType() {
+        SelectParam selectParam = new SelectParam();
+        List<ShellConnect> connects = super.selectList(selectParam);
+        return connects.stream().filter(ShellConnect::isInfluxdbType).collect(Collectors.toList());
+    }
+
+    /**
      * 加载hive类型连接
      *
      * @return hive类型连接
@@ -647,7 +658,8 @@ public class ShellConnectStore extends JdbcStandardStore<ShellConnect> {
                 || connect.isPhoenixType()
                 || connect.isHiveType()
                 || connect.isTrinoType()
-                || connect.isTdengineType();
+                || connect.isTdengineType()
+                || connect.isInfluxdbType();
     }
 
     @Override

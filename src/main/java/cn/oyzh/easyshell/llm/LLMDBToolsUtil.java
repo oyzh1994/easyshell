@@ -6,6 +6,7 @@ import cn.oyzh.common.json.JSONUtil;
 import cn.oyzh.common.util.HexUtil;
 import cn.oyzh.easyshell.query.firebird.ShellFirebirdQueryResult;
 import cn.oyzh.easyshell.query.hsqldb.ShellHsqldbQueryResult;
+import cn.oyzh.easyshell.query.influxdb.ShellInfluxdbQueryResult;
 import cn.oyzh.easyshell.query.questdb.ShellQuestdbQueryResult;
 import cn.oyzh.easyshell.query.iris.ShellIrisExecuteResult;
 import cn.oyzh.easyshell.query.h2.ShellH2QueryResult;
@@ -522,6 +523,11 @@ public final class LLMDBToolsUtil {
                 && questdbResult.getRecords() != null
                 && !questdbResult.getRecords().isEmpty()) {
             return formatRows(questdbResult.columnList(), questdbResult.getRecords(), result);
+        }
+        if (result instanceof ShellInfluxdbQueryResult influxdbResult
+                && influxdbResult.getRecords() != null
+                && !influxdbResult.getRecords().isEmpty()) {
+            return formatRows(influxdbResult.columnList(), influxdbResult.getRecords(), result);
         }
         if (result instanceof ShellIrisExecuteResult irisResult
                 && irisResult.getRecords() != null

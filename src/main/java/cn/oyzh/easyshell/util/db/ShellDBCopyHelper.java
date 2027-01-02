@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.util.db;
 
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.influxdb.ShellInfluxdbHelper;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBDialect;
@@ -55,7 +56,12 @@ public class ShellDBCopyHelper {
             if (!builder.isEmpty()) {
                 builder.append('.');
             }
-            builder.append(DBUtil.wrap(segment, dialect));
+            if (dialect == DBDialect.INFLUXDB) {
+                // InfluxQL 标识符使用双引号并以反斜杠转义，与通用 SQL 双写引号规则不同
+                builder.append(ShellInfluxdbHelper.quote(segment));
+            } else {
+                builder.append(DBUtil.wrap(segment, dialect));
+            }
         }
         return builder.toString();
     }

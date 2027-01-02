@@ -61,6 +61,7 @@ import cn.oyzh.easyshell.query.ShellQueryEditor;
 import cn.oyzh.easyshell.query.access.ShellAccessQueryEditor;
 import cn.oyzh.easyshell.query.db2.ShellDb2QueryEditor;
 import cn.oyzh.easyshell.query.firebird.ShellFirebirdQueryEditor;
+import cn.oyzh.easyshell.query.influxdb.ShellInfluxdbQueryEditor;
 import cn.oyzh.easyshell.query.questdb.ShellQuestdbQueryEditor;
 import cn.oyzh.easyshell.query.hive.ShellHiveQueryEditor;
 import cn.oyzh.easyshell.query.trino.ShellTrinoQueryEditor;
@@ -242,6 +243,7 @@ public interface ShellViewTarget<C extends ShellBaseClient & DBClient> extends D
             case CLICKHOUSE -> new ShellClickhouseQueryEditor();
             case CRATEDB -> new ShellCrateDBQueryEditor();
             case QUESTDB -> new ShellQuestdbQueryEditor();
+            case INFLUXDB -> new ShellInfluxdbQueryEditor();
             case PHOENIX -> new ShellPhoenixQueryEditor();
             case HIVE -> new ShellHiveQueryEditor();
             case TRINO -> new ShellTrinoQueryEditor();
@@ -280,7 +282,7 @@ public interface ShellViewTarget<C extends ShellBaseClient & DBClient> extends D
             return false;
         }
         return switch (dialect) {
-            case MYSQL, MARIADB, TIDB, DOLT, GREATSQL, H2, HSQLDB, DERBY, SQLITE, ACCESS, OCEANBASE, POLARDBX, CLICKHOUSE, IRIS, CRATEDB, COCKROACHDB, QUESTDB, PHOENIX, HIVE, TRINO -> false;
+            case MYSQL, MARIADB, TIDB, DOLT, GREATSQL, H2, HSQLDB, DERBY, SQLITE, ACCESS, OCEANBASE, POLARDBX, CLICKHOUSE, IRIS, CRATEDB, COCKROACHDB, QUESTDB, PHOENIX, HIVE, TRINO, INFLUXDB -> false;
             default -> true;
         };
     }

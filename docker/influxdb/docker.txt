@@ -1,0 +1,82 @@
+# InfluxDB Docker 环境
+
+以下命令在 `docker/influxdb` 目录执行（Git Bash / WSL / Linux 均可）。
+
+## 1. 拉取镜像（国内源）
+
+```bash
+docker pull docker.1panel.live/library/influxdb:1.8
+docker tag docker.1panel.live/library/influxdb:1.8 influxdb:1.8
+```
+
+说明：
+
+- 镜像为 InfluxDB 1.8.x（官方 `influxdb:1.8`，约 250MB），也可尝试 `docker.m.daocloud.io/library/influxdb:1.8`。
+- EasyShell 对 InfluxDB 采用**专用协议**并通过外置 JDBC 驱动接入：驱动坐标 `net.suteren.jdbc.influxdb:influxdb-jdbc:0.2.6`（驱动类 `net.suteren.jdbc.influxdb.InfluxDbDriver`，已在 `drivers.json` 登记，支持自动下载）；业务代码通过 JDBC `Connection`/`Statement`/`ResultSet` 执行 InfluxQL，不直连 HTTP 端点。
+- 容器关闭认证（`INFLUXDB_HTTP_AUTH_ENABLED=false`），与测试默认账号 `admin`/空密码一致；如需开启认证，在 compose 中改为 `true` 并通过环境变量 `INFLUXDB_ADMIN_USER`/`INFLUXDB_ADMIN_PASSWORD` 初始化管理员。
+
+## 2. 启动
+
+```bash
+docker compose -f docker-compose.yml up -d
+docker compose -f docker-compose.yml ps
+```
+
+说明：
+
+- 启动单个实例 `easyshell-influxdb`，宿主机 `18086` 映射容器 `8086`。
+- 数据持久化到命名卷 `easyshell-influxdb-data`（容器内 `/var/lib/influxdb`）。
+- 健康检查通过容器内 `curl http://127.0.0.1:8086/ping` 探测；`/ping` 返回 204 即就绪。
+
+## 3. 初始化测试对象
+
+```bash
+bash init.sh
+```
+
+- `init.sh` 逐行执行 `init.sql`（InfluxQL：DROP/CREATE DATABASE），再通过 HTTP `/write?db=demo&precision=ns` 写入 `init.points` 的行协议样例数据（`object_test`、`complex_types`、`cpu` 三个 measurement）。
+- 脚本可重复执行：先删除同名数据库再重建，样例数据随数据库重建。
+- 可通过环境变量 `INFLUXDB_URL`（默认 `http://127.0.0.1:18086`）、`INFLUXDB_USER`、`INFLUXDB_PASSWORD` 指向其他实例；开启认证时按需传入账号密码。
+- 也可以直接用 EasyShell 的 InfluxDB 连接执行 `init.sql` 中的 InfluxQL，并在查询/终端中用行协议工具写入样例数据（InfluxDB 不支持标准 SQL 的 INSERT）。
+
+## 4. 连接
+
+```text
+主机：127.0.0.1
+端口：18086
+数据库：demo
+用户：admin
+密码：（空，认证关闭）
+协议：InfluxDB（专用协议，经 JDBC 驱动接入）
+JDBC URL：jdbc:influxdb:http://127.0.0.1:18086
+驱动：net.suteren.jdbc.influxdb:influxdb-jdbc:0.2.6（首次使用可在驱动页安装/自动下载）
+```
+
+## 5. 验证
+
+```bash
+curl -i http://127.0.0.1:18086/ping
+curl -G http://127.0.0.1:18086/query --data-urlencode 'q=SHOW DATABASES'
+curl -G http://127.0.0.1:18086/query --data-urlencode 'db=demo' --data-urlencode 'q=SHOW MEASUREMENTS'
+curl -G http://127.0.0.1:18086/query --data-urlencode 'db=demo' --data-urlencode 'q=SELECT COUNT("value") FROM "object_test"'
+```
+
+说明：以上命令仅用于验证容器内 InfluxDB 服务本身已就绪；EasyShell 运行期通过 InfluxDB JDBC 驱动连接，集成测试前需确保驱动 `influxdb-jdbc-0.2.6.jar` 已安装到 EasyShell 驱动目录（`drivers/influxdb-jdbc-remote-0.2.6/` 或驱动页自动下载）。
+
+预期：`/ping` 返回 204；`SHOW DATABASES` 包含 `_internal` 与 `demo`；`SHOW MEASUREMENTS` 包含 `cpu`、`complex_types`、`object_test`；`COUNT("value")` 为 3。
+
+## 6. 自动化测试
+
+```bash
+# 在仓库根目录执行（PowerShell 下 -Dtest 必须加引号）
+mvn -o -q "-Dtest=InfluxdbClientIntegrationTest,InfluxdbDataWorkflowIntegrationTest,InfluxdbQueryAndUiIntegrationTest,InfluxdbQaMatrixTest,InfluxdbIntegrationArchitectureTest" test
+```
+
+- 默认连接 `127.0.0.1:18086`，可用系统属性（如 `-Dinfluxdb.port=18086`）或环境变量 `INFLUXDB_HOST`、`INFLUXDB_PORT`、`INFLUXDB_USER`、`INFLUXDB_PASSWORD` 覆盖。
+- 集成测试会自建临时数据库（`infl_it_db*`、`infl_dw_*`、`infl_ui_db`、`infl_qa_db*`）并在结束时清理，不会删除 `demo` 与 `_internal`。
+
+## 7. 清理
+
+```bash
+docker compose -f docker-compose.yml down -v
+```

@@ -6,6 +6,7 @@ import cn.oyzh.easyshell.clickhouse.ShellClickhouseClient;
 import cn.oyzh.easyshell.tdengine.ShellTdengineClient;
 import cn.oyzh.easyshell.cratedb.ShellCrateDBClient;
 import cn.oyzh.easyshell.firebird.ShellFirebirdClient;
+import cn.oyzh.easyshell.influxdb.ShellInfluxdbClient;
 import cn.oyzh.easyshell.questdb.ShellQuestdbClient;
 import cn.oyzh.easyshell.hive.ShellHiveClient;
 import cn.oyzh.easyshell.trino.ShellTrinoClient;
@@ -209,6 +210,8 @@ public class ShellClientUtil {
             client = new ShellFirebirdClient(connect);
         } else if (connect.isQuestdbType()) {
             client = new ShellQuestdbClient(connect);
+        } else if (connect.isInfluxdbType()) {
+            client = new ShellInfluxdbClient(connect);
         } else if (connect.isHiveType()) {
             client = new ShellHiveClient(connect);
         } else if (connect.isTrinoType()) {
