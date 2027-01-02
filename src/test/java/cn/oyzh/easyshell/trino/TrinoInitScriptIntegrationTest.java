@@ -6,10 +6,12 @@ import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.query.trino.ShellTrinoExecuteResult;
 import cn.oyzh.easyshell.trino.object.TrinoColumn;
 import cn.oyzh.easyshell.trino.object.TrinoTable;
+import cn.oyzh.easyshell.trino.object.TrinoView;
 import cn.oyzh.easyshell.util.trino.ShellTrinoColumnUtil;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBTableSelectParam;
+import cn.oyzh.fx.db.param.DBViewSelectParam;
 import cn.oyzh.fx.db.query.DBQueryResult;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import org.junit.AfterClass;
@@ -32,7 +34,7 @@ import static org.junit.Assert.assertTrue;
  * Trino 初始化脚本通过查询页执行链路（DBSqlParser + executeSql）的真库验证。
  * <p>
  * 覆盖 Docker 环境 {@code docker/trino/init.sql} 的幂等重建、catalog/schema 作用域、
- * 样例表与样例数据行数。
+ * 样例表、视图与样例数据行数。
  *
  * @author oyzh
  * @since 2027-01-02
@@ -88,6 +90,8 @@ public class TrinoInitScriptIntegrationTest {
 
         assertEquals(6L, count("SELECT COUNT(*) FROM \"memory\".\"default\".\"object_test\""));
         assertEquals(1L, count("SELECT COUNT(*) FROM \"memory\".\"default\".\"complex_types\""));
+        assertEquals(6L, count("SELECT COUNT(*) FROM \"memory\".\"default\".\"v_object_test\""));
+        assertEquals(3L, count("SELECT COUNT(*) FROM \"postgresql\".\"public\".\"pg_object_test\""));
 
         DBTableSelectParam tableParam = new DBTableSelectParam(CATALOG, SCHEMA);
         tableParam.setTableName("object_test");
@@ -104,6 +108,16 @@ public class TrinoInitScriptIntegrationTest {
                 "SELECT name, amount FROM \"memory\".\"default\".\"object_test\" ORDER BY id LIMIT 1");
         assertFalse(result.getRecords().isEmpty());
         assertEquals("alpha", result.getRecords().getFirst().getValue("name"));
+
+        TrinoView view = client.selectView(new DBViewSelectParam(CATALOG, SCHEMA, "v_object_test"));
+        assertNotNull(view);
+        assertEquals(CATALOG, view.getDbName());
+        assertEquals(SCHEMA, view.getSchema());
+        assertEquals("v_object_test", view.getName());
+        assertNotNull(view.getColumns());
+        assertEquals(5, view.getColumns().size());
+        assertNotNull("简单投影视图应生成基表更新映射", view.getUpdateMapping());
+        assertTrue(client.showCreateView(view).toUpperCase().contains("CREATE VIEW"));
     }
 
     private static String property(String key, String env, String defaultValue) {

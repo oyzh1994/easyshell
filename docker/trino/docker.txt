@@ -18,9 +18,9 @@ docker tag docker.m.daocloud.io/trinodb/trino:435 trinodb/trino:435
 docker compose -f docker-compose.yml up -d
 ```
 
-- 不挂载任何本地文件，也不覆盖镜像内置 `/etc/trino/catalog`，直接沿用 `memory` / `tpch` / `tpcds` / `jmx` 四个 catalog。
-- 端口映射：容器 8080 → 宿主 18081。
-- 单节点无需额外 worker；首次启动约 20~40 秒，`curl http://127.0.0.1:18081/v1/info` 返回 200 即就绪。
+- Trino 沿用镜像内置 `memory` / `tpch` / `tpcds` / `jmx` catalog，并通过 `catalog/postgresql.properties` 挂载一个 `postgresql` catalog；配套启动 `postgresql` 服务（容器 `easyshell-trino-pg`，`postgres:16`，端口 `15439:5432`，库 `trino_demo`，用户 `trino`、密码 `trino@2026`，数据卷 `easyshell-trino-pg-data`）。
+- 端口映射：Trino 容器 8080 → 宿主 18081，PostgreSQL 容器 5432 → 宿主 15439。
+- 单节点无需额外 worker；首次启动约 20~40 秒，`curl http://127.0.0.1:18081/v1/info` 返回 200 且 PostgreSQL 就绪后即可。
 
 ## 3. 初始化测试对象（不挂载文件）
 
@@ -30,7 +30,7 @@ docker exec -i easyshell-trino \
 ```
 
 - `memory` 连接器为纯内存，容器重启后数据清空，重启后需重新执行本步。
-- 脚本先 `DROP TABLE IF EXISTS` 再建表，可重复执行。
+- 脚本先 `DROP TABLE IF EXISTS` 再建表，可重复执行；同时幂等重建 `memory.default.object_test`、`memory.default.complex_types`、视图 `memory.default.v_object_test`，以及 `"postgresql"."public"."pg_object_test"`（3 列 3 行）。
 
 ## 4. 连接
 
@@ -48,15 +48,17 @@ JDBC URL：jdbc:trino://127.0.0.1:18081/memory/default
 
 - Trino 的 JDBC URL 路径为 `catalog/schema`，本项目里把 `{database}` 填成 `memory/default` 即可。
 - 内置 `tpch`/`tpcds` catalog 含标准基准数据（如 `tpch.tiny.nation`），可用于只读查询基准。
+- 验证表设计加字段：EasyShell 连接数据库填 `postgresql/public`（或新建同主机连接），展开 `postgresql` → `public` → `pg_object_test`，打开表设计 → 字段 → 新增字段（如 `extra_note` / `VARCHAR`）→ 预览应显示 `ALTER TABLE "postgresql"."public"."pg_object_test" ADD COLUMN "extra_note" varchar` → 保存后重新打开设计页应看到新列，原 3 行数据保留、新列为 NULL。
+- `memory` connector 不支持 `ALTER TABLE ... ADD COLUMN`，对 `memory/default` 的 `object_test` 做同样操作仍会报 `This connector does not support adding columns`，这是 connector 能力限制而非 EasyShell bug。
 
 ## 5. 验证
 
 ```bash
-printf 'SELECT count(*) FROM memory.default.object_test;\n' | \
+printf 'SELECT count(*) FROM memory.default.object_test; SELECT count(*) FROM memory.default.v_object_test; SELECT count(*) FROM "postgresql"."public"."pg_object_test";\n' | \
   docker exec -i easyshell-trino trino --server localhost:8080 --catalog memory --schema default
 ```
 
-预期返回 6。
+预期分别返回 6、6、3（object_test 6 行，v_object_test 视图 6 行，pg_object_test 3 行）。
 
 ## 6. 清理
 

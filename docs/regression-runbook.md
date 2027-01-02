@@ -59,7 +59,7 @@ docker ps --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'
 | openGauss / Kingbase / 达梦 | `docker/opengauss/docker.txt`、`docker/kingbase/docker.txt`、`docker/dameng/docker.txt` | `15434` / `15433` / `15237` |
 | QuestDB（本地 jar，非 Docker） | `/home/oyzh/.easyshell_dev/questdb-server/{root,root2}`（`questdb-10.4.0.jar`）；启动参数 `--add-exports=java.base/jdk.internal.vm=ALL-UNNAMED --enable-native-access=ALL-UNNAMED -jar questdb-10.4.0.jar -d .`（工作目录为各实例 root） | 源实例 http `19000` / PG `18812`；目标实例 http `19001` / PG `18813`；`easyshell / QuestDB@2026`，库 `qdb`；`root2/conf/server.conf` 需关闭 `line.tcp.enabled=false`、`http.min.enabled=false` |
 | Hive（Docker） | `docker/hive/docker.txt`、`docker/hive/docker-compose.yml` | `127.0.0.1:10000`（HiveServer2/JDBC），Web UI `10002`；账号 `hive` 空密码，库 `default`，容器 `easyshell-hive`，镜像 `apache/hive:4.0.1` |
-| Trino（Docker） | `docker/trino/docker.txt`、`docker/trino/docker-compose.yml`、`docker/trino/init.sql` | `127.0.0.1:18081`（容器 `8080` HTTP/JDBC），容器 `easyshell-trino`，镜像 `trinodb/trino:435`；Catalog `memory`、Schema `default`，用户任意；JDBC URL `jdbc:trino://127.0.0.1:18081/memory/default`；驱动 `io.trino:trino-jdbc:484`（`io.trino.jdbc.TrinoDriver`） |
+| Trino（Docker） | `docker/trino/docker.txt`、`docker/trino/docker-compose.yml`、`docker/trino/init.sql`、`docker/trino/catalog/postgresql.properties` | `127.0.0.1:18081`（容器 `8080` HTTP/JDBC），容器 `easyshell-trino`，镜像 `trinodb/trino:435`；默认作用域 `memory/default`，加字段用 `postgresql/public`（配套 `easyshell-trino-pg` postgres:16，15439）；用户任意；驱动 `io.trino:trino-jdbc:484`（`io.trino.jdbc.TrinoDriver`） |
 | SQL Server / DB2 | `docker/sqlserver/README.md`、`docker/db2/README.md` | `14333` / `15000`（DB2 首次启动约 5~10 分钟） |
 | Oracle | `docker/oracle/README.md` | 23c `31521`，11g `21521`；不提供 compose 时可走 README 的 `docker run` |
 | 文件协议（S3/SFTP/SMB/WebDAV） | `docker/s3/*.txt`、`docker/ssh/docker.txt`、`docker/smb/docker.txt`、`docker/ftp/docker.txt` | 测试端点默认值见 `qa/file/FileEndpoints.java` 或 `-Dfile.connects=<json>` |
@@ -412,10 +412,10 @@ mvn -o "-Dtest=ShellAddConnectGuidFxmlTest,ShellDriverFxmlTest,LLMToolsLiveRegre
 docker ps --filter name=easyshell-trino
 docker exec -i easyshell-trino trino --server localhost:8080 --catalog memory --schema default < docker/trino/init.sql
 
-# 真库客户端、数据工作流、初始化脚本、架构、DDL/视图工具、QA 矩阵、GUI（8 类 57 个测试）
-JAVA_HOME=<jdk> mvn -o -q -Dtest='ShellTrinoViewUtilTest,TrinoDdlUtilTest,TrinoClientIntegrationTest,TrinoIntegrationArchitectureTest,TrinoInitScriptIntegrationTest,TrinoDataWorkflowIntegrationTest,TrinoQaMatrixTest,TrinoGuiIntegrationTest' test
+# 真库客户端、加字段、数据工作流、初始化脚本、架构、DDL/视图工具、QA 矩阵、GUI（9 类 53 个测试）
+JAVA_HOME=<jdk> mvn -o -q -Dtest='ShellTrinoViewUtilTest,TrinoDdlUtilTest,TrinoClientIntegrationTest,TrinoAlterTableIntegrationTest,TrinoIntegrationArchitectureTest,TrinoInitScriptIntegrationTest,TrinoDataWorkflowIntegrationTest,TrinoQaMatrixTest,TrinoGuiIntegrationTest' test
 
-# 共享守卫（会与上面共 147 个测试一起覆盖；新增表单后需同步 ShellDriverFxmlTest 的代理/跳板表单数量）
+# 共享守卫（会与上面共 143 个测试一起覆盖；新增表单后需同步 ShellDriverFxmlTest 的代理/跳板表单数量）
 JAVA_HOME=<jdk> mvn -o -q -Dtest='I18nResourceIntegrityTest,ShellDriverFxmlTest,ShellProtocolDriverTest,DesignTabCompletionArchitectureTest,ShellTreeArchitectureTest,ShellDBPopupArchitectureTest,ShellAddConnectGuidFxmlTest,QueryIndexScopeTest,JdbcCompatManifestTest' test
 
 # 参数收窄/契约空实现审计（已登记 trino -> ShellTrinoClient；Trino 剩余项均为不支持的对象族/能力）

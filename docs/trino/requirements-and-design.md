@@ -5,7 +5,7 @@
 - **目标**：把 Trino 作为与 Oracle / MySQL / PostgreSQL / Hive 等平级的一等数据库协议接入 EasyShell，使用 `ShellPrototype.TRINO`、`DBDialect.TRINO`、`SqlDatabase.TRINO`、`ShellTrinoClient` 自有客户端、连接配置/管理器、对象模型、DDL 生成器、树节点、标签页、连接页、查询补全、终端、数据工作流与 LLM 工具；**不写入通用 JDBC 兼容协议（`TAG_COMPAT`）**，不复用通用 JDBC 的模板、渲染与执行路径。
 - **驱动**：`io.trino:trino-jdbc:484`（`io.trino.jdbc.TrinoDriver`），在 `resources/driver/drivers.json` 中独立声明 `trino-jdbc`（`type=TRINO`、`tags=[standard]`、`urlPatterns=[jdbc:trino://{host}:{port}/{database}]`、默认端口 `8080`、`license=Apache-2.0`、`dependencyMode=declared`），不进入通用 JDBC 兼容模板 `templates`。
 - **作用域**：Trino 使用三层结构 `catalog.schema.object`，连接 URL 路径为 `catalog/schema`；客户端把 `{database}` 解释为 `catalog`、`schema` 作为二级模式，对应 `DBDialect.TRINO.supportDatabase=true`、`supportSchema=true`、`connectByDatabase=false`，`scopeName()` 统一输出 `catalog/schema`。
-- **非目标/边界**：Trino 是查询引擎，能力取决于 connector。本项目 Docker 验证环境使用 `memory` connector，其表为 append-only，不支持行级 `UPDATE/DELETE/TRUNCATE`、列结构变更、`PRIMARY KEY`、索引/触发器/函数/过程/序列/事件/类型、`CREATE/DROP CATALOG`、`DEFAULT` 列值；EasyShell 对这些能力在树分组、页面、客户端方法与 QA 矩阵中显式隐藏、返回空或抛出明确异常，不静默伪造成功。
+- **非目标/边界**：Trino 是查询引擎，能力取决于 connector。默认 `memory` connector 的表为 append-only，不支持行级 `UPDATE/DELETE/TRUNCATE`、列结构变更、`PRIMARY KEY`、索引/触发器/函数/过程/序列/事件/类型、`CREATE/DROP CATALOG`、`DEFAULT` 列值；EasyShell 对这些能力在树分组、页面、客户端方法与 QA 矩阵中显式隐藏、返回空或抛出明确异常，不静默伪造成功。Docker 环境额外提供 `postgresql` catalog（PostgreSQL 16 容器 `easyshell-trino-pg`）用于验证 `ALTER TABLE ... ADD COLUMN` 等结构变更；EasyShell 的行级更新/删除仍按 append-only 现状保持只读拒绝。
 - **图标**：`TrinoSVGGlyph`（fx-base/fx-plus）+ 纯 `<path>` 的 `/fx-svg/database/trino.svg`；连接引导页卡片、类型下拉、树根节点与连接列表统一使用。
 
 ## 2. Trino 435 特性调研（真库实测）
@@ -16,7 +16,7 @@
 | 元数据 | `SHOW CATALOGS`、`SHOW SCHEMAS FROM "catalog"`、`SHOW TABLES FROM "catalog"."schema"`、`information_schema.tables`（`BASE TABLE`/`VIEW`）、`DESCRIBE "catalog"."schema"."name"`、`SHOW CREATE TABLE`、`SHOW CREATE VIEW`、`SHOW COLUMNS` 信息 | `ShellTrinoClient` 直接查询 `information_schema.tables` 获取表/视图与注释；`DESCRIBE` 解析 `Column/Type/Extra/Comment`；`selectTable`/`selectView` 单对象非 full 也加载详情 |
 | SQL 方言 | 双引号标识符、单引号字符串（内部单引号双写，反斜杠不是转义符）、无 `#` 行注释；分页**必须** `OFFSET m LIMIT n`（`LIMIT n OFFSET m` 语法报错）；三段限定名 `"catalog"."schema"."table"` | `base-common` 新增 `SqlDatabase.TRINO`、`TrinoSqlDialect`、`SqlLexicalProfile.TRINO` 并注册到 `SqlDialects`（`trino`/`TRINO`/`presto`）；fx-db 新增 `DBDialect.TRINO`，同步 `JdbcDriverUtil`/`DBBaseSqlParser`/`DBColumnUtil`/`DBUtil`/`DBDataUtil` |
 | 表 DDL | `CREATE TABLE "catalog"."schema"."table" (...)`；列类型如 `TINYINT/SMALLINT/INTEGER/BIGINT/REAL/DOUBLE/DECIMAL(p,s)/BOOLEAN/VARCHAR(n)/CHAR(n)/VARBINARY/DATE/TIMESTAMP(p)/ARRAY(...)/MAP(...)/ROW(...)`；表注释 `COMMENT ON TABLE ... IS '...'`；**不支持列 DEFAULT** | `TrinoDdlUtil` + `TrinoTableCreateSqlGenerator`/`TrinoTableAlertSqlGenerator`；基础类型由 `ShellTrinoColumnUtil.toDdlType` 输出大写规范形式（`DECIMAL(12, 2)`、`VARCHAR(64)`、`TIMESTAMP(3)`），复杂类型保留 `fullType` |
-| 表 ALTER / 改名 / 克隆 | `ALTER TABLE ... RENAME TO "catalog"."schema"."new"` 可用；`ALTER TABLE ... ADD/DROP/RENAME/ALTER COLUMN` 在 memory connector 不支持并显式报错；`COMMENT ON TABLE` 可用；`SHOW CREATE TABLE` 表头为不带引号的两段名 | `alterTableStatements` 生成增/删/改列与注释语句（旧列快照保留 `isDeleted()` 列才能生成 `DROP COLUMN`），真实执行由 connector 拒绝并保留原数据；改名/克隆/清空/截断/删除均走客户端并记录能力边界 |
+| 表 ALTER / 改名 / 克隆 | `ALTER TABLE ... RENAME TO "catalog"."schema"."new"` 可用；`ADD COLUMN` 在 `postgresql` catalog 成功并保留已有数据，在 `memory` connector 显式报错 `This connector does not support adding columns`；`DROP/RENAME/ALTER COLUMN` 随 connector 变化；`COMMENT ON TABLE` 可用；`SHOW CREATE TABLE` 表头为不带引号的两段名 | `alterTableStatements` 生成增/删/改列与注释语句（旧列快照保留 `isDeleted()` 列才能生成 `DROP COLUMN`），执行链路统一走 `ShellTrinoClient.alertTable`；改名/克隆/清空/截断/删除均走客户端并记录能力边界 |
 | Schema 生命周期 | `CREATE SCHEMA "catalog"."schema"`、`DROP SCHEMA ... CASCADE` 可用；`ALTER SCHEMA "catalog"."old" RENAME TO "new"`（新名**不带 catalog**）在 memory connector 返回 `This connector does not support renaming schemas` | `alterSchema` 按正确语法发 SQL，真实响应返回 false/抛明确 connector 能力错误；`supportSchemaRename()=false` |
 | 视图 | `CREATE VIEW "catalog"."schema"."v" SECURITY DEFINER AS ...`、`CREATE OR REPLACE VIEW`、`ALTER VIEW ... RENAME TO "new"`（新名不带 catalog，带三段会语法错误）、`DROP VIEW [IF EXISTS]`、`SHOW CREATE VIEW` | `ShellTrinoViewCreate/AlertSqlGenerator`、`TrinoView`/`TrinoViewUpdateMapping`；`ShellTrinoViewUtil` 按单引号字符串/双引号标识符词法解析简单单表投影视图（`SELECT *`、显式列/别名、可选 WHERE/ORDER BY），聚合/连接/表达式/子查询视图保持只读 |
 | 记录 | append-only：已有记录只读，支持追加 `INSERT` 与批量导入；memory connector 不支持 `UPDATE/DELETE/TRUNCATE`；`INSERT ... VALUES` 支持 `ARRAY[...]`、`MAP(ARRAY[...], ARRAY[...])`、`ROW(...)`、`DECIMAL`、`TIMESTAMP` 字面量 | `ShellTrinoClient.selectRecords` 强制已有记录只读、分页用 `OFFSET` 在前 `LIMIT` 在后；`insertRecord`/`insertBatch` 支持多类型/复杂类型；`updateRecord`/`deleteRecord` 抛 `ShellException`；`TrinoRecord`/`TrinoRecordProperty` 只读属性 |
@@ -72,22 +72,24 @@
 
 ## 5. Docker 环境与连接
 
-- **容器**：`easyshell-trino`（`docker/trino/docker-compose.yml`，镜像 `trinodb/trino:435`，端口 `18081:8080`，单节点 coordinator+worker，不挂载本地 catalog 配置，沿用镜像内置 `memory/tpch/tpcds/jmx`，健康检查 `/v1/info` 约 20~40 秒就绪）。
-- **连接**：`127.0.0.1:18081`，Catalog `memory`，Schema `default`，用户 `trino`（Trino 默认不校验，可留空），空密码；JDBC URL `jdbc:trino://127.0.0.1:18081/memory/default`。
+- **容器**：`easyshell-trino`（`docker/trino/docker-compose.yml`，镜像 `trinodb/trino:435`，端口 `18081:8080`，单节点 coordinator+worker，沿用镜像内置 `memory/tpch/tpcds/jmx`，并挂载 `docker/trino/catalog/postgresql.properties` 提供 `postgresql` catalog；健康检查 `/v1/info` 约 20~40 秒就绪）。配套 PostgreSQL 容器 `easyshell-trino-pg`（`postgres:16`，端口 `15439:5432`，库 `trino_demo`，用户 `trino`、密码 `trino@2026`，卷 `easyshell-trino-pg-data`）。
+- **连接**：`127.0.0.1:18081`，用户 `trino`（Trino 默认不校验，可留空），空密码。`memory` catalog 的作用域数据库填 `memory/default`（URL `jdbc:trino://127.0.0.1:18081/memory/default`）；验证加字段用 `postgresql` catalog，作用域数据库填 `postgresql/public`（URL `jdbc:trino://127.0.0.1:18081/postgresql/public`）。
 - **驱动**：`io.trino:trino-jdbc:484`（`io.trino.jdbc.TrinoDriver`），本地开发目录 `~/.easyshell_dev/drivers/trino-jdbc-remote-484/trino-jdbc-484.jar` 与 `meta.json`（`id=trino-jdbc`、`type=TRINO`、`driverClass=io.trino.jdbc.TrinoDriver`、`jarFile=trino-jdbc-484.jar`）。容器服务端 435 与 JDBC 驱动 484 独立版本兼容。
-- **初始化**：`docker/trino/init.sql` 幂等重建 `memory.default.object_test`（5 列 6 行）与 `memory.default.complex_types`（2 列 1 行），`TrinoInitScriptIntegrationTest` 通过查询页执行链路连续执行两次并校验元数据与样例行；其余集成测试在独立 `memory.trino_it_*` schema 创建对象并清理，不污染 default。
+- **初始化**：`docker/trino/init.sql` 幂等重建 `memory.default.object_test`（5 列 6 行）、`memory.default.complex_types`（2 列 1 行）、简单投影视图 `memory.default.v_object_test`（6 行）及表 `"postgresql"."public"."pg_object_test"`（3 列 3 行：id/name/amount）；`TrinoInitScriptIntegrationTest` 通过查询页执行链路连续执行两次并校验元数据、样例行与 PG 夹具行数；其余集成测试在独立 schema 创建对象并清理，不污染 default。
+- **加字段验证**：EasyShell 连 `postgresql/public` → 展开 `postgresql` catalog / `public` schema / `pg_object_test` → 打开表设计 → 字段页新增列（如 `extra_note`，类型 `VARCHAR`）→ 预览应为 `ALTER TABLE "postgresql"."public"."pg_object_test" ADD COLUMN "extra_note" varchar` → 保存后重新打开设计页或刷新表应看到新列；原 3 行数据保留，`extra_note` 为 NULL。`memory` catalog 的 `object_test` 同样操作仍报 `This connector does not support adding columns`（正常能力限制）。
 
 ## 6. 自动化测试与验证
 
-Trino 专项 8 个测试类共 **57 个测试全部通过（0 failure / 0 error / 0 skip）**；共享守卫 9 个测试类共 **90 个测试全部通过**；合计 **147 个测试 0 失败 0 错误 0 跳过**（`mvn -o -q clean test -Dtest=...`，2027-01-02）。
+Trino 专项 9 个测试类共 **53 个测试全部通过（0 failure / 0 error / 0 skip）**；共享守卫 9 个测试类共 **90 个测试全部通过**；合计 **143 个测试 0 失败 0 错误 0 跳过**（`mvn -o -q clean test -Dtest=...`，2027-01-02）。
 
 | 测试类 | 执行数 | 内容与结果 |
 | --- | --- | --- |
-| `TrinoClientIntegrationTest` | 8 | 每方法重建独立 schema；连接/catalog 元数据、schema 生命周期与 connector 限制、表设计回读/克隆/不支持 ALTER、append-only 记录与显式拒绝、视图 replace/rename/记录追加、SQL 执行/EXPLAIN/结果分类、不支持对象与 feature flags、select 参数收窄（name-only/table-only/schema/组合/不匹配）；8/8 PASS |
+| `TrinoClientIntegrationTest` | 9 | 每方法重建独立 schema；连接/catalog 元数据、schema 生命周期与 connector 限制、表设计回读/克隆/不支持 ALTER、append-only 记录与显式拒绝、视图 replace/rename/记录追加、SQL 执行/EXPLAIN/结果分类、终端作用域简写执行、不支持对象与 feature flags、select 参数收窄（name-only/table-only/schema/组合/不匹配）；9/9 PASS |
 | `TrinoDataWorkflowIntegrationTest` | 6 | 适配器注册与能力元数据、查询结果导出与 CSV/JSON 导入读回、含空字段/引号 CSV 导入、dump→runSqlFile 恢复对象与数据、dump 视图恢复到另一 schema、跨 schema 表/视图传输（复杂 ARRAY/MAP 验证）；6/6 PASS |
 | `TrinoQaMatrixTest` | 6 | 作用域与方言解析（`trino`/`TRINO`/`presto`、双引号/单引号/无 `#` 注释）、复杂类型 array/map/row/decimal/timestamp 往返与元数据、支持/不支持 SQL 矩阵、中文/空格/单引号/双引号标识符与特殊表名、简单/表达式/JOIN 视图追加与只读边界、双连接并发隔离；6/6 PASS |
 | `TrinoGuiIntegrationTest` | 5 | 图标/Glyph/SVG 纯 path、连接页默认 8080 与 `memory/default`/更新页、引导页 Trino 卡（递归查找 `TrinoSVGGlyph`）、10 个专用/共享 FXML 控制器加载、表选项占位与列扩展默认值/自增隐藏、真实树（root→catalog→schema→Tables/Views/Queries/Terminal 4 分组）、表记录只读+追加、视图映射追加、查询目标方言/`memory/trino_gui` 作用域/导出操作绑定/`SELECT *` 追加与更新删除拒绝、终端目标 `ShellTrinoTerminalPane` 绑定 client/作用域、补全索引范围含表和视图；5/5 PASS |
-| `TrinoInitScriptIntegrationTest` | 1 | 通过 `DBSqlParser + executeSql` 两次执行 `docker/trino/init.sql`（幂等）、表 6 行/复杂表 1 行、`object_test` 5 列元数据与首行查询；1/1 PASS |
+| `TrinoInitScriptIntegrationTest` | 1 | 通过 `DBSqlParser + executeSql` 两次执行 `docker/trino/init.sql`（幂等）、表 6 行/复杂表 1 行/视图 6 行/PG 夹具表 3 行、`object_test` 5 列元数据与首行查询、`v_object_test` 元数据/更新映射与 `SHOW CREATE VIEW`；1/1 PASS |
+| `TrinoAlterTableIntegrationTest` | 1 | `postgresql` catalog 真库加字段：`selectTable` 回读 3 列 → `alertTable` 生成并执行 `ADD COLUMN` → 回读 4 列含 `extra_note`、原 2 行保留、追加带新列记录查询成功；同时断言 `updateRecord`/`deleteRecord` 仍抛 `ShellException`（更新、删除保持 append-only 现状）；1/1 PASS |
 | `TrinoIntegrationArchitectureTest` | 6 | base 方言/词法、`DBDialect`/URL 推断/引号包裹、原型/连接判定、`TrinoSVGGlyph` 与 SVG 纯 path、`drivers.json` 为 standard 非 compat、about/guid/FXML 接线、专用协议不引用 `ShellJdbcClient`/`jdbcCompat`/反引号、schema 树 4 分组不含索引、数据层无 Hive 分区残留、63 类专用源码与资源存在；6/6 PASS |
 | `TrinoDdlUtilTest` | 10 | 建表三段引用与双引号、无列拒绝、创建生成器写入 SqlBuilder、改表生成改名/增删改列/类型/注释、无变更空语句、alert 生成器拼接、视图创建/replace、视图生成器、`SHOW CREATE` 规范化与视图 SQL 提取、基础/复杂列类型；10/10 PASS |
 | `ShellTrinoViewUtilTest` | 9 | 通配投影、显式列、别名+过滤、表别名通配、CREATE VIEW 头、引号关键字列、拒绝复杂视图、单引号转义字符串解析、拒绝表达式投影；9/9 PASS |
@@ -106,7 +108,7 @@ Trino 专项 8 个测试类共 **57 个测试全部通过（0 failure / 0 error 
 
 ## 7. 已知能力边界（显式失败/只读，非静默成功）
 
-- **memory connector append-only**：已有记录只读；`UPDATE`/`DELETE`/`TRUNCATE`、列 `ADD/DROP/RENAME/ALTER`、`PRIMARY KEY`、`DEFAULT` 列值在 memory connector 明确报错并被测试断言数据保留；其他 connector（Hive/Iceberg/JDBC catalog）能力随 connector 变化，当前容器无法覆盖。
+- **connector 能力边界**：`memory` connector 为 append-only，已有记录只读，`UPDATE`/`DELETE`/`TRUNCATE`、列 `ADD/DROP/RENAME/ALTER`、`PRIMARY KEY`、`DEFAULT` 列值均明确报错并被测试断言数据保留；`postgresql` connector 已实测支持 `ALTER TABLE ADD COLUMN` 与 SQL 级 UPDATE/DELETE，但 EasyShell `ShellTrinoClient.updateRecord/deleteRecord` 按当前产品行为仍统一拒绝，记录层保持只读追加；其他 connector（Hive/Iceberg 等）能力随 connector 变化。
 - **对象族限制**：索引/检查约束/外键/触发器/函数存储过程/序列/事件/类型/枚举/自增主键等不支持，客户端选择方法返回空集合，schema 树仅展示 Tables/Views/Queries/Terminal 四分组，DDL 与设计页面隐藏不适用入口。
 - **Schema 改名**：SQL 已按 Trino 语法生成，但 memory connector 返回 `This connector does not support renaming schemas`；`supportSchemaRename()` 为 false。
 - **查询与视图追加范围**：沿用现有框架 `DBBaseSqlParser.isFullColumn` 约定，仅识别 `SELECT *`（不把 `SELECT id, name` 视作完整字段投影）；`SELECT *` 的单表与简单单表投影视图可追加，部分列/连接/聚合/表达式/子查询/复杂视图只读；视图追加映射到基表，已有记录只读，更新/删除抛 `ShellException`。

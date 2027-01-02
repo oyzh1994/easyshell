@@ -212,6 +212,11 @@ public class TrinoIntegrationArchitectureTest {
         String viewFactory = text("util/ShellViewFactory.java");
         assertTrue(viewFactory.contains("addTrinoConnect"));
         assertTrue(viewFactory.contains("updateTrinoConnect"));
+        int trinoUpdateStart = viewFactory.indexOf("public static void updateTrinoConnect");
+        int trinoUpdateEnd = viewFactory.indexOf("\n    }", trinoUpdateStart);
+        assertTrue("Trino修改连接入口必须传递控制器读取的 shellConnect 属性",
+                trinoUpdateStart >= 0 && trinoUpdateEnd > trinoUpdateStart
+                        && viewFactory.substring(trinoUpdateStart, trinoUpdateEnd).contains("setProp(\"shellConnect\", connect)"));
 
         String llmText = Files.readString(RESOURCES.resolve("llm/trino_tool.txt"), StandardCharsets.UTF_8);
         assertTrue(llmText, llmText.contains("catalog/schema"));

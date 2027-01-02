@@ -200,6 +200,9 @@ public class TrinoClientIntegrationTest {
         assertEquals(CATALOG, client.databaseName(null));
         assertEquals(SCHEMA, client.schemaName(null, null));
         assertEquals("foo", client.schemaName("memory/foo", null));
+        assertEquals(SCHEMA, client.schemaName(SCOPE, SCOPE));
+        assertEquals(SCHEMA, client.schemaName(null, SCOPE));
+        assertEquals(SCHEMA, client.schemaName(SCOPE, null));
         assertEquals("other", client.databaseName("other/foo"));
         assertEquals("default", client.defaultSchema("tpch"));
         assertFalse(client.supportDatabaseComment());
@@ -597,6 +600,18 @@ public class TrinoClientIntegrationTest {
         DBQueryResults<? extends DBQueryResult> bad = client.executeSql(CATALOG, SCHEMA, "SELECT * FROM table_not_exists");
         assertFalse(bad.isSuccess());
         assertNotNull(bad.getErrMsg());
+    }
+
+    @Test
+    public void terminalScopeShorthandExecution() {
+        exec("CREATE TABLE t_scope_ctx (id integer)");
+        exec("INSERT INTO t_scope_ctx VALUES (1)");
+        // 终端执行时会把 catalog/schema 作用域同时作为 database 与 schema 传入
+        DBQueryResults<? extends DBQueryResult> results = client.executeSql(SCOPE, SCOPE, "SELECT id FROM t_scope_ctx");
+        assertTrue(String.valueOf(results.getErrMsg()), results.isSuccess());
+        DBQueryResult result = results.getResults().getLast();
+        assertEquals(1, result.getRecords().size());
+        assertEquals(1, ((Number) result.getRecords().getFirst().getValue("id")).intValue());
     }
 
     @Test

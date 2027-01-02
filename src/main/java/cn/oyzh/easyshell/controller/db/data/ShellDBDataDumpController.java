@@ -188,6 +188,8 @@ public class ShellDBDataDumpController extends AbstractShellDBDataController {
         } else {
             name = StringUtil.blankToDefault(database, "dump");
         }
+        // 作用域可能为 catalog/schema（如 Trino 的 memory/default），文件名不能包含路径分隔符
+        name = name.replace('/', '_').replace('\\', '_');
         name += full ? "_full" : "_structure";
         return appendDumpExtension(name, extension);
     }

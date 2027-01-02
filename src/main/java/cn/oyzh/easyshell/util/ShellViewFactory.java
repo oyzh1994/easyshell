@@ -887,7 +887,7 @@ public class ShellViewFactory {
     public static void updateHiveConnect(ShellConnect connect) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellUpdateHiveConnectController.class, StageManager.getPrimaryStage());
-            adapter.setProp("connect", connect);
+            adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {
             JulLog.error("Exception caught", ex);
@@ -919,7 +919,7 @@ public class ShellViewFactory {
     public static void updateTrinoConnect(ShellConnect connect) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellUpdateTrinoConnectController.class, StageManager.getPrimaryStage());
-            adapter.setProp("connect", connect);
+            adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {
             JulLog.error("Exception caught", ex);

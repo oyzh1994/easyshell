@@ -464,6 +464,22 @@ public class ShellDriverFxmlTest {
         }
         assertEquals(96, proxyForms);
         assertEquals(74, jumpForms);
+
+        // 所有“修改连接”入口必须传递到控制器读取的 shellConnect 属性，避免窗口只显示默认值
+        String factory = Files.readString(Paths.get("src/main/java/cn/oyzh/easyshell/util/ShellViewFactory.java"), StandardCharsets.UTF_8);
+        java.util.regex.Matcher matcher = java.util.regex.Pattern
+                .compile("public static void update\\w*Connect\\s*\\([^)]*\\)\\s*\\{([\\s\\S]*?)\\n    \\}")
+                .matcher(factory);
+        int updateMethods = 0;
+        while (matcher.find()) {
+            updateMethods++;
+            String body = matcher.group(1);
+            assertTrue("修改连接入口未传递 shellConnect 属性: " + body,
+                    body.contains("\"shellConnect\""));
+            assertFalse("修改连接入口不应继续传递旧的 connect 属性: " + body,
+                    body.contains("setProp(\"connect\""));
+        }
+        assertTrue("未扫描到修改连接入口", updateMethods > 50);
     }
 
     /**

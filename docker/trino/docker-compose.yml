@@ -1,6 +1,27 @@
 name: easyshell-trino
 
 services:
+  postgresql:
+    # 供 Trino postgresql catalog 使用：该 connector 支持 ALTER TABLE ADD COLUMN，用于验证表结构加字段。
+    image: postgres:16
+    container_name: easyshell-trino-pg
+    hostname: postgresql
+    environment:
+      POSTGRES_DB: trino_demo
+      POSTGRES_USER: trino
+      POSTGRES_PASSWORD: trino@2026
+    ports:
+      # 仅用于直接连接 PostgreSQL 排查，Trino 容器通过 compose 网络 postgresql:5432 访问。
+      - "15439:5432"
+    volumes:
+      - easyshell-trino-pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U trino -d trino_demo"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
   trino:
     # Trino 单节点（coordinator + worker 同进程），国内镜像经 docker.m.daocloud.io 拉取后重打标签，见 docker.txt
     image: trinodb/trino:435
@@ -11,5 +32,15 @@ services:
     ports:
       # 8080 为 Trino JDBC/HTTP 端口
       - "18081:8080"
-    # 不挂载任何本地文件，也不覆盖 /etc/trino：直接沿用镜像内置的 memory / tpch / tpcds / jmx catalog
+    volumes:
+      # 仅挂载额外 postgresql catalog 配置文件，保留镜像内置 memory/tpch/tpcds/jmx catalog。
+      # postgresql catalog 支持 ALTER TABLE ADD COLUMN；memory catalog 不支持结构变更。
+      - ./catalog/postgresql.properties:/etc/trino/catalog/postgresql.properties:ro
+    depends_on:
+      postgresql:
+        condition: service_healthy
     restart: unless-stopped
+
+volumes:
+  easyshell-trino-pg-data:
+    name: easyshell-trino-pg-data

@@ -62,6 +62,22 @@ public class ShellDBDataDumpControllerTest {
     }
 
     /**
+     * Trino 的 catalog/schema 作用域含路径分隔符时必须转换为下划线，
+     * 否则保存对话框会把 memory/default 当作子目录导致无法保存
+     */
+    @Test
+    public void scopeSlashIsReplacedWithUnderscoreInDefaultName() {
+        assertEquals("memory_default_full.sql",
+                ShellDBDataDumpController.defaultDumpFileName("memory/default", null, 1, true, "sql"));
+        assertEquals("memory_default_structure.sql",
+                ShellDBDataDumpController.defaultDumpFileName("memory/default", null, 1, false, "sql"));
+        assertEquals("a_b_full.sql",
+                ShellDBDataDumpController.defaultDumpFileName("a\\b", null, 1, true, "sql"));
+        assertEquals("bad_name_full.sql",
+                ShellDBDataDumpController.defaultDumpFileName("demo", "bad/name", 2, true, "sql"));
+    }
+
+    /**
      * 表级转储正常取表名，表名空时同样兜底
      */
     @Test

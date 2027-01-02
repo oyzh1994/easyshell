@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.data.trino.handler;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.data.trino.ShellTrinoDataSqlUtil;
 import cn.oyzh.easyshell.db.data.adapter.TrinoDataAdapter;
+import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.trino.ShellTrinoClient;
 import cn.oyzh.easyshell.trino.ShellTrinoHelper;
 import cn.oyzh.easyshell.trino.generator.table.TrinoTableCreateSqlGenerator;
@@ -168,7 +169,16 @@ public class ShellTrinoDataTransportHandler extends DBDataTransportHandler<Strin
         view.setDefinition(this.rewriteViewDefinition(source.getDefinition(),
                 sourceDb, sourceSchema, targetDb, targetSchema));
         this.targetClient.dropViewIfExists(view);
-        this.targetClient.createView(new DBViewCreateParam<>(view));
+        try {
+            this.targetClient.createView(new DBViewCreateParam<>(view));
+        } catch (ShellException ex) {
+            // 目标 connector 不支持创建视图时仅在消息框提示，不做额外操作
+            if (ex.getMessage() != null && ex.getMessage().toLowerCase().contains("does not support creating views")) {
+                this.message(ex.getMessage());
+                return;
+            }
+            throw ex;
+        }
     }
 
     /**

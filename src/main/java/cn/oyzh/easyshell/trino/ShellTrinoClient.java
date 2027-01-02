@@ -298,7 +298,18 @@ public class ShellTrinoClient implements ShellBaseClient, DBClient {
      */
     public String schemaName(String database, String schema) {
         if (StringUtil.isNotBlank(schema)) {
-            return schema.trim();
+            String value = schema.trim();
+            // 通用层（如终端执行上下文）可能把 catalog/schema 作用域整体作为 schema 传入，
+            // 这里按 / 拆出真正的 schema，避免编码后带 %2F 导致 Trino JDBC 拒绝 URL
+            int index = value.lastIndexOf('/');
+            if (index >= 0) {
+                String parsed = value.substring(index + 1).trim();
+                if (StringUtil.isNotBlank(parsed)) {
+                    return parsed;
+                }
+            } else if (!StringUtil.equalsIgnoreCase(value, this.connectName())) {
+                return value;
+            }
         }
         if (StringUtil.isNotBlank(database)) {
             String value = database.trim();
