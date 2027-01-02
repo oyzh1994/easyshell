@@ -51,6 +51,7 @@ docker ps --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'
 | Tendis | `docker compose -f docker/tendis/docker-compose.yml up -d`；`docker/tendis/README.md` | `127.0.0.1:16381`，密码 `123456`，用户留空；样例数据 `python3 docker/tendis/seed.py`（`sample-data.txt`，幂等且逐项校验）；镜像为 amd64，Apple Silicon 需在 x86 Docker 主机运行或做 TCP 转发 |
 | Garnet | `docker compose -f docker/garnet/docker-compose.yml up -d`；`docker/garnet/README.md` | `127.0.0.1:16383`，密码 `123456`，用户留空；16 DB，启用 `--lua` 与 `--metrics-sampling-freq 1`；样例数据 `python3 docker/garnet/seed.py`（`sample-data.txt`，幂等且逐项校验）；镜像支持 amd64/arm64 |
 | KVRocks | `docker compose -f docker/kvrocks/docker-compose.yml up -d`；`docker/kvrocks/README.md` | `127.0.0.1:16382`（容器 6666），密码 `123456`，用户留空，16 个 Redis 兼容库；样例数据 `python3 docker/kvrocks/seed.py`（`sample-data.txt`，幂等且逐项校验）；`MOVE`/跨库 `COPY` 按能力门控禁用 |
+| KiviDB | `docker compose -f docker/kividb/docker-compose.yml up -d`；`docker/kividb/README.md` | `127.0.0.1:16390`（容器 6380），密码 `123456`，用户留空，16 个库；`kividb_version` 展示版本，Lua 命令按能力拒绝 |
 | MongoDB | `docker compose -f docker/mongo/mongo-compose.yml up -d`；`docker/mongo/docker.txt` | `127.0.0.1:27017`，`admin / mongo@2026` |
 | PostgreSQL | `docker/postgresql/docker.txt` | `127.0.0.1:15432`（`QaDefaults` 前缀 `PG`/`POSTGRESQL`） |
 | MySQL / MariaDB / GreatSQL | `docker/mysql/mysql.txt`、`docker/mariadb/mariadb.txt`、`docker/greatsql/docker.txt` | `33306` / `33307` / `13307` |

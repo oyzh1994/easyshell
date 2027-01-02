@@ -1,0 +1,9 @@
+services:
+  # KiviDB 单机版：127.0.0.1:16390，密码 123456，16 个 Redis 兼容库
+  kividb:
+    image: kividb/kividb:latest
+    container_name: easyshell-kividb
+    restart: unless-stopped
+    command: ["--bind", "0.0.0.0", "--protected-mode", "no", "--requirepass", "123456", "--databases", "16"]
+    ports:
+      - "16390:6380"

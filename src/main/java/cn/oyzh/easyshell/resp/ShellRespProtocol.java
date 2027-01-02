@@ -42,7 +42,11 @@ public enum ShellRespProtocol {
     /**
      * Dragonfly
      */
-    DRAGONFLY("dragonfly", "Dragonfly", ShellPrototype.DRAGONFLY, true, false, false, false, false, CopyMode.DUMP_RESTORE, ObjectMode.ALWAYS_NULL);
+    DRAGONFLY("dragonfly", "Dragonfly", ShellPrototype.DRAGONFLY, true, false, false, false, false, CopyMode.DUMP_RESTORE, ObjectMode.ALWAYS_NULL),
+    /**
+     * KiviDB
+     */
+    KIVIDB("kividb", "KiviDB", ShellPrototype.KIVIDB, true, false, false, false, false, CopyMode.STANDARD, ObjectMode.STANDARD);
 
     /**
      * COPY 行为
@@ -100,6 +104,20 @@ public enum ShellRespProtocol {
             "json.get", "99.0.0",
             "json.set", "99.0.0",
             "object freq", "99.0.0"
+    );
+
+    /**
+     * KiviDB 不支持的命令/子命令
+     */
+    private static final Map<String, String> KIVIDB_UNSUPPORTED_COMMANDS = Map.of(
+            "eval", "99.0.0",
+            "eval_ro", "99.0.0",
+            "evalsha", "99.0.0",
+            "evalsha_ro", "99.0.0",
+            "script", "99.0.0",
+            "function", "99.0.0",
+            "fcall", "99.0.0",
+            "fcall_ro", "99.0.0"
     );
 
     /**
@@ -223,6 +241,9 @@ public enum ShellRespProtocol {
         }
         if (this == GARNET) {
             return GARNET_UNSUPPORTED_COMMANDS.get(normalized);
+        }
+        if (this == KIVIDB) {
+            return KIVIDB_UNSUPPORTED_COMMANDS.get(normalized);
         }
         return null;
     }

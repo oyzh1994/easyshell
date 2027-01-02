@@ -516,6 +516,23 @@ public class ShellViewFactory {
     }
 
     /**
+     * 新增kividb连接
+     *
+     * @param group 分组
+     */
+    public static void addKiviDBConnect(ShellGroup group) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellAddRespConnectController.class, StageManager.getPrimaryStage());
+            adapter.setProp("group", group);
+            adapter.setProp("prototype", ShellPrototype.KIVIDB);
+            adapter.display();
+        } catch (Exception ex) {
+            JulLog.error("Exception caught", ex);
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
      * 新增kvrocks连接
      *
      * @param group 分组
@@ -1458,6 +1475,22 @@ public class ShellViewFactory {
      * @param connect 连接
      */
     public static void updateGarnetConnect(ShellConnect connect) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellUpdateRespConnectController.class, StageManager.getPrimaryStage());
+            adapter.setProp("shellConnect", connect);
+            adapter.display();
+        } catch (Exception ex) {
+            JulLog.error("Exception caught", ex);
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
+     * 修改kividb连接
+     *
+     * @param connect 连接
+     */
+    public static void updateKiviDBConnect(ShellConnect connect) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellUpdateRespConnectController.class, StageManager.getPrimaryStage());
             adapter.setProp("shellConnect", connect);

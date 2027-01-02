@@ -1110,6 +1110,20 @@
 			"dependencyMode": "pom"
 		},
 		{
+			"id": "kividb",
+			"name": "KiviDB",
+			"protocols": [
+				"kividb"
+			],
+			"tags": [
+				"standard"
+			],
+			"version": "8.1.0",
+			"maven": "redis.clients:jedis:{version}",
+			"driverClass": "redis.clients.jedis.RedisClient",
+			"dependencyMode": "pom"
+		},
+		{
 			"id": "serial",
 			"name": "Serial port",
 			"protocols": [

@@ -162,7 +162,7 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
                 ShellRespViewFactory.exportData(this.value, null);
             });
             items.add(exportData);
-        } else if (this.isKVRocksType()) {
+        } else if (this.isKVRocksType() || this.isKiviDBType()) {
             FXMenuItem transportData = MenuItemHelper.transportData(() -> {
                 ShellRespViewFactory.transportData(this.value, null);
             });
@@ -607,6 +607,15 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
     }
 
     /**
+     * 是否KiviDB类型
+     *
+     * @return 结果
+     */
+    public boolean isKiviDBType() {
+        return value.isKiviDBType();
+    }
+
+    /**
      * 是否Dragonfly类型
      *
      * @return 结果
@@ -967,6 +976,8 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
             ShellViewFactory.updateGarnetConnect(this.value);
         } else if (this.isKVRocksType()) {
             ShellViewFactory.updateKVRocksConnect(this.value);
+        } else if (this.isKiviDBType()) {
+            ShellViewFactory.updateKiviDBConnect(this.value);
         } else if (this.isDragonflyType()) {
             ShellViewFactory.updateDragonflyConnect(this.value);
         } else if (this.isRedisType()) {

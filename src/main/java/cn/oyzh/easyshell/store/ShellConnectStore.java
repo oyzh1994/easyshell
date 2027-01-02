@@ -179,6 +179,17 @@ public class ShellConnectStore extends JdbcStandardStore<ShellConnect> {
     }
 
     /**
+     * 加载KiviDB类型
+     *
+     * @return KiviDB类型连接
+     */
+    public List<ShellConnect> loadKiviDBType() {
+        SelectParam selectParam = new SelectParam();
+        List<ShellConnect> connects = super.selectList(selectParam);
+        return connects.stream().filter(ShellConnect::isKiviDBType).collect(Collectors.toList());
+    }
+
+    /**
      * 加载dragonfly类型
      *
      * @return dragonfly类型连接
@@ -595,7 +606,7 @@ public class ShellConnectStore extends JdbcStandardStore<ShellConnect> {
                 || connect.isValkeyType()
                 || connect.isTendisType()
                 || connect.isGarnetType()
-                || connect.isKVRocksType()
+                || connect.isKVRocksType() || connect.isKiviDBType()
                 || connect.isDragonflyType()
                 || connect.isZKType()
                 || connect.isEtcdType()
@@ -665,7 +676,7 @@ public class ShellConnectStore extends JdbcStandardStore<ShellConnect> {
         }
         boolean hasZKType = connects.stream().anyMatch(ShellConnect::isZKType);
         boolean hasSSHType = connects.stream().anyMatch(ShellConnect::isSSHType);
-        boolean hasSSLType = connects.stream().anyMatch(connect -> connect.isRedisType() || connect.isValkeyType() || connect.isTendisType() || connect.isGarnetType() || connect.isKVRocksType() || connect.isDragonflyType() || connect.isMongoType());
+        boolean hasSSLType = connects.stream().anyMatch(connect -> connect.isRedisType() || connect.isValkeyType() || connect.isTendisType() || connect.isGarnetType() || connect.isKVRocksType() || connect.isKiviDBType() || connect.isDragonflyType() || connect.isMongoType());
         ConfigGroup configGroup = new ConfigGroup();
         List<Runnable> tasks = new ArrayList<>();
         tasks.add(() -> configGroup.jumpConfigMap = this.jumpConfigStore.loadGroupByIid());
@@ -690,7 +701,7 @@ public class ShellConnectStore extends JdbcStandardStore<ShellConnect> {
             if (connect.isSSHType()) {
                 connect.setX11Config(configGroup.x11ConfigMap.get(id));
                 connect.setTunnelingConfigs(configGroup.tunnelingConfigMap.getOrDefault(id, new ArrayList<>()));
-            } else if (connect.isRedisType() || connect.isValkeyType() || connect.isTendisType() || connect.isGarnetType() || connect.isKVRocksType() || connect.isDragonflyType() || connect.isMongoType()) {
+            } else if (connect.isRedisType() || connect.isValkeyType() || connect.isTendisType() || connect.isGarnetType() || connect.isKVRocksType() || connect.isKiviDBType() || connect.isDragonflyType() || connect.isMongoType()) {
                 connect.setSslConfig(configGroup.sslConfigMap.get(id));
             } else if (connect.isZKType()) {
                 connect.setSaslConfig(configGroup.zkSaslConfigMap.get(id));
@@ -709,7 +720,7 @@ public class ShellConnectStore extends JdbcStandardStore<ShellConnect> {
             if (model.isSSHType()) {
                 this.x11ConfigStore.deleteByIid(model.getId());
                 this.tunnelingConfigStore.deleteByIid(model.getId());
-            } else if (model.isRedisType() || model.isValkeyType() || model.isTendisType() || model.isGarnetType() || model.isKVRocksType() || model.isDragonflyType() || model.isMongoType()) {
+            } else if (model.isRedisType() || model.isValkeyType() || model.isTendisType() || model.isGarnetType() || model.isKVRocksType() || model.isKiviDBType() || model.isDragonflyType() || model.isMongoType()) {
                 this.sslConfigStore.deleteByIid(model.getId());
             } else if (model.isZKType()) {
                 this.zkAuthStore.deleteByIid(model.getId());
@@ -775,7 +786,7 @@ public class ShellConnectStore extends JdbcStandardStore<ShellConnect> {
                         this.tunnelingConfigStore.replace(tunnelingConfig);
                     }
                 }
-            } else if (model.isRedisType() || model.isValkeyType() || model.isTendisType() || model.isGarnetType() || model.isKVRocksType() || model.isDragonflyType() || model.isMongoType()) {
+            } else if (model.isRedisType() || model.isValkeyType() || model.isTendisType() || model.isGarnetType() || model.isKVRocksType() || model.isKiviDBType() || model.isDragonflyType() || model.isMongoType()) {
                 // ssl处理
                 ShellSSLConfig sslConfig = model.getSslConfig();
                 if (sslConfig != null) {
@@ -861,7 +872,7 @@ public class ShellConnectStore extends JdbcStandardStore<ShellConnect> {
                         this.tunnelingConfigStore.replace(tunnelingConfig);
                     }
                 }
-            } else if (model.isRedisType() || model.isValkeyType() || model.isTendisType() || model.isGarnetType() || model.isKVRocksType() || model.isDragonflyType() || model.isMongoType()) {
+            } else if (model.isRedisType() || model.isValkeyType() || model.isTendisType() || model.isGarnetType() || model.isKVRocksType() || model.isKiviDBType() || model.isDragonflyType() || model.isMongoType()) {
                 // ssl处理
                 ShellSSLConfig sslConfig = model.getSslConfig();
                 if (sslConfig != null) {

@@ -195,7 +195,7 @@ public class ShellRespInfoProp {
      * @return 实际版本号
      */
     public String getDisplayVersion() {
-        String[] propNames = {"valkey_version", "kvrocks_version", "garnet_version", "dragonfly_version", "version", "redis_version"};
+        String[] propNames = {"kividb_version", "pika_version", "dicedb_version", "redka_version", "valkey_version", "kvrocks_version", "garnet_version", "dragonfly_version", "version", "redis_version"};
         for (String propName : propNames) {
             String version = this.getProp("server", propName);
             if (StringUtil.isNotBlank(version)) {

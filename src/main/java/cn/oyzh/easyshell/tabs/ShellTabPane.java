@@ -443,6 +443,8 @@ public class ShellTabPane extends RichTabPane implements FXEventListener {
                 tab = ShellRespTab.of(connect);
             } else if (connect.isKVRocksType()) {
                 tab = ShellRespTab.of(connect);
+            } else if (connect.isKiviDBType()) {
+                tab = ShellRespTab.of(connect);
             } else if (connect.isDragonflyType()) {
                 tab = ShellRespTab.of(connect);
             } else if (connect.isZKType()) {

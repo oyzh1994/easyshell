@@ -79,6 +79,11 @@ public class ShellPrototype {
     public static final String DRAGONFLY = "Dragonfly";
 
     /**
+     * KiviDB 连接类型
+     */
+    public static final String KIVIDB = "KiviDB";
+
+    /**
      * Telnet 连接类型
      */
    public static final String TELNET = "Telnet";
