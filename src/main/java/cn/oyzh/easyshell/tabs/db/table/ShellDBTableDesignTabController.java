@@ -332,21 +332,29 @@ public class ShellDBTableDesignTabController extends ParentTabController {
         this.columnExtraBox.clearChild();
         this.options = null;
         this.columnExtraController = null;
-        FXMLResult optionResult = FXMLLoaderExt.loadFromUrl(this.target.tableOptionsFxml());
-        if (optionResult.getController() instanceof ShellDBTableOptions tableOptions) {
-            this.options = tableOptions;
-            if (optionResult.getNode() instanceof Node node) {
-                this.optionsBox.addChild(node);
+        String optionsFxml = this.target.tableOptionsFxml();
+        if (StringUtil.isNotBlank(optionsFxml)) {
+            FXMLResult optionResult = FXMLLoaderExt.loadFromUrl(optionsFxml);
+            if (optionResult.getController() instanceof ShellDBTableOptions tableOptions) {
+                this.options = tableOptions;
+                if (optionResult.getNode() instanceof Node node) {
+                    this.optionsBox.addChild(node);
+                }
             }
+        } else {
+            this.tabPane.removeTab(this.optionsTab);
         }
-        FXMLResult extraResult = FXMLLoaderExt.loadFromUrl(this.target.tableColumnExtraFxml());
-        if (extraResult.getController() instanceof ShellDBTableColumnExtraController<?, ?> extraController) {
-            this.columnExtraController = extraController;
-            extraController.parent(this);
-            this.attachTab(extraController);
-        }
-        if (extraResult.getNode() instanceof Node node) {
-            this.columnExtraBox.addChild(node);
+        String extraFxml = this.target.tableColumnExtraFxml();
+        if (StringUtil.isNotBlank(extraFxml)) {
+            FXMLResult extraResult = FXMLLoaderExt.loadFromUrl(extraFxml);
+            if (extraResult.getController() instanceof ShellDBTableColumnExtraController<?, ?> extraController) {
+                this.columnExtraController = extraController;
+                extraController.parent(this);
+                this.attachTab(extraController);
+            }
+            if (extraResult.getNode() instanceof Node node) {
+                this.columnExtraBox.addChild(node);
+            }
         }
     }
 

@@ -2,7 +2,7 @@ name: easyshell-influxdb
 
 services:
   influxdb:
-    # InfluxDB 1.8 单节点（HTTP API 8086，无认证；EasyShell 按专用协议接入，不走 JDBC）
+    # InfluxDB 1.8 单节点（服务端口 8086，无认证；EasyShell 按专用协议通过 InfluxDB JDBC 驱动接入）
     # 国内可经 docker.1panel.live / docker.m.daocloud.io 等镜像源拉取并重打标签，见 docker.txt
     image: influxdb:1.8
     container_name: easyshell-influxdb

@@ -31,7 +31,10 @@ import cn.oyzh.fx.db.record.DBRecord;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.terminal.DBTerminalPane;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.InfluxDBSVGGlyph;
+import cn.oyzh.i18n.I18nHelper;
 import javafx.application.Platform;
+import javafx.scene.control.Menu;
+import javafx.scene.control.MenuItem;
 import org.junit.AfterClass;
 import org.junit.Assume;
 import org.junit.Before;
@@ -205,14 +208,29 @@ public class InfluxdbQueryAndUiIntegrationTest {
 
             ShellDBTablesTreeItem<?> tableGroup = (ShellDBTablesTreeItem<?>) dbItem.getChildren().get(0);
             tableGroup.loadChildSync();
+            List<String> tableGroupMenuTexts = tableGroup.getMenuItems().stream().map(MenuItem::getText).toList();
+            assertTrue("表分组应统一提供新增表入口: " + tableGroupMenuTexts, tableGroupMenuTexts.contains(I18nHelper.addTable()));
             ShellInfluxdbTableTreeItem tableItem = tableGroup.unfilteredChildren().stream()
                     .filter(item -> item instanceof ShellInfluxdbTableTreeItem)
                     .map(item -> (ShellInfluxdbTableTreeItem) item)
                     .filter(item -> TABLE.equals(item.tableName()))
                     .findFirst().orElse(null);
             assertNotNull("树中应存在 measurement 节点", tableItem);
-            assertTrue("measurement 菜单项应包含记录/导出/转储/克隆等: " + tableItem.getMenuItems().size(),
-                    tableItem.getMenuItems().size() >= 7);
+            List<MenuItem> tableMenu = tableItem.getMenuItems();
+            assertTrue("measurement 菜单项应与其他数据库对齐: " + tableMenu.size(), tableMenu.size() >= 10);
+            List<String> menuTexts = tableMenu.stream().map(MenuItem::getText).toList();
+            assertTrue("应包含清空表: " + menuTexts, menuTexts.contains(I18nHelper.clearTable()));
+            assertTrue("应包含截断表: " + menuTexts, menuTexts.contains(I18nHelper.truncateTable()));
+            assertTrue("应包含设计表入口（保存时再提示不支持）: " + menuTexts, menuTexts.contains(I18nHelper.designTable()));
+            assertTrue("应包含复制对象菜单: " + menuTexts, menuTexts.contains(I18nHelper.copy()));
+            Menu cloneMenu = tableMenu.stream()
+                    .filter(item -> item instanceof Menu)
+                    .map(item -> (Menu) item)
+                    .filter(item -> I18nHelper.cloneTable().equals(item.getText()))
+                    .findFirst().orElse(null);
+            assertNotNull("应包含克隆表菜单", cloneMenu);
+            assertEquals("InfluxDB 仅支持含数据克隆，不应提供仅结构克隆", 1, cloneMenu.getItems().size());
+            assertEquals(I18nHelper.data(), cloneMenu.getItems().getFirst().getText());
 
             // 记录页：分页查询、新增、更新、删除
             List<? extends DBColumn> columns = tableItem.columns();

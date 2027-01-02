@@ -5,8 +5,8 @@ import cn.oyzh.fx.db.conn.DBConnConfig;
 /**
  * InfluxDB 连接配置。
  * <p>
- * 独立于通用 JDBC 兼容模式：InfluxDB 通过 HTTP API 访问，
- * 配置在标准 host/port/database/user/password 之外保留可覆盖的完整 HTTP 地址。
+ * 独立于通用 JDBC 兼容模式：InfluxDB 专用协议通过外置 JDBC 驱动建立连接，
+ * 配置在标准 host/port/database/user/password 之外保留可覆盖的完整 JDBC URL。
  *
  * @author oyzh
  * @since 2027-01-02
@@ -14,23 +14,23 @@ import cn.oyzh.fx.db.conn.DBConnConfig;
 public class ShellInfluxdbConnConfig extends DBConnConfig {
 
     /**
-     * HTTP 基础地址（为空时由 {@link ShellInfluxdbHelper#baseUrl(ShellInfluxdbConnConfig)} 拼装）
+     * JDBC URL（为空时由 {@link ShellInfluxdbHelper#baseUrl(ShellInfluxdbConnConfig)} 拼装）
      */
     private String url;
 
     /**
-     * 获取 HTTP 基础地址
+     * 获取 JDBC URL
      *
-     * @return HTTP 基础地址
+     * @return JDBC URL
      */
     public String getUrl() {
         return this.url;
     }
 
     /**
-     * 设置 HTTP 基础地址
+     * 设置 JDBC URL
      *
-     * @param url HTTP 基础地址
+     * @param url JDBC URL
      */
     public void setUrl(String url) {
         this.url = url;

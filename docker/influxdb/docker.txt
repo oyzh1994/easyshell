@@ -12,7 +12,7 @@ docker tag docker.1panel.live/library/influxdb:1.8 influxdb:1.8
 说明：
 
 - 镜像为 InfluxDB 1.8.x（官方 `influxdb:1.8`，约 250MB），也可尝试 `docker.m.daocloud.io/library/influxdb:1.8`。
-- EasyShell 对 InfluxDB 采用**专用协议**（HTTP API `/query`、`/write`、`/ping`），不依赖任何 JDBC 驱动，不在 `drivers.json` 登记 JDBC 驱动，也不需要安装外部驱动 jar。
+- EasyShell 对 InfluxDB 采用**专用协议**并通过外置 JDBC 驱动接入：驱动坐标 `net.suteren.jdbc.influxdb:influxdb-jdbc:0.2.6`（驱动类 `net.suteren.jdbc.influxdb.InfluxDbDriver`，已在 `drivers.json` 登记，支持自动下载）；业务代码通过 JDBC `Connection`/`Statement`/`ResultSet` 执行 InfluxQL，不直连 HTTP 端点。
 - 容器关闭认证（`INFLUXDB_HTTP_AUTH_ENABLED=false`），与测试默认账号 `admin`/空密码一致；如需开启认证，在 compose 中改为 `true` 并通过环境变量 `INFLUXDB_ADMIN_USER`/`INFLUXDB_ADMIN_PASSWORD` 初始化管理员。
 
 ## 2. 启动
@@ -47,7 +47,9 @@ bash init.sh
 数据库：demo
 用户：admin
 密码：（空，认证关闭）
-协议：InfluxDB（专用 HTTP 协议，非 JDBC）
+协议：InfluxDB（专用协议，经 JDBC 驱动接入）
+JDBC URL：jdbc:influxdb:http://127.0.0.1:18086
+驱动：net.suteren.jdbc.influxdb:influxdb-jdbc:0.2.6（首次使用可在驱动页安装/自动下载）
 ```
 
 ## 5. 验证
@@ -58,6 +60,8 @@ curl -G http://127.0.0.1:18086/query --data-urlencode 'q=SHOW DATABASES'
 curl -G http://127.0.0.1:18086/query --data-urlencode 'db=demo' --data-urlencode 'q=SHOW MEASUREMENTS'
 curl -G http://127.0.0.1:18086/query --data-urlencode 'db=demo' --data-urlencode 'q=SELECT COUNT("value") FROM "object_test"'
 ```
+
+说明：以上命令仅用于验证容器内 InfluxDB 服务本身已就绪；EasyShell 运行期通过 InfluxDB JDBC 驱动连接，集成测试前需确保驱动 `influxdb-jdbc-0.2.6.jar` 已安装到 EasyShell 驱动目录（`drivers/influxdb-jdbc-remote-0.2.6/` 或驱动页自动下载）。
 
 预期：`/ping` 返回 204；`SHOW DATABASES` 包含 `_internal` 与 `demo`；`SHOW MEASUREMENTS` 包含 `cpu`、`complex_types`、`object_test`；`COUNT("value")` 为 3。
 

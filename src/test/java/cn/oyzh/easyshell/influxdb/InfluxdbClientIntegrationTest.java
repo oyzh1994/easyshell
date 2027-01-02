@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.influxdb;
 
+import cn.oyzh.easyshell.db.record.ShellRecordTargets;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.influxdb.object.InfluxdbColumn;
 import cn.oyzh.easyshell.influxdb.object.InfluxdbDatabase;
@@ -21,6 +22,7 @@ import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBRecordUpdateParam;
 import cn.oyzh.fx.db.param.DBRenameParam;
+import cn.oyzh.fx.db.param.DBTableAlertParam;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.fx.db.param.DBTableSelectParam;
 import cn.oyzh.fx.db.query.DBQueryResult;
@@ -51,7 +53,7 @@ import static org.junit.Assert.assertTrue;
 /**
  * InfluxDB 专用协议客户端真库集成测试。
  * <p>
- * 覆盖 HTTP API 连接、数据库生命周期、measurement 元数据、InfluxQL 查询与多语句、
+ * 覆盖 InfluxDB JDBC 连接、数据库生命周期、measurement 元数据、InfluxQL 查询与多语句、
  * 行协议写入、记录增删改查、重命名/克隆/清空/删除以及不支持能力的明确异常。
  *
  * @author oyzh
@@ -146,9 +148,16 @@ public class InfluxdbClientIntegrationTest {
         assertFalse(client.supportCatalogs());
         assertFalse(client.supportSchemas());
         assertFalse(client.isSupportFeature(null));
-        assertEquals("http://127.0.0.1:" + PORT, ShellInfluxdbHelper.baseUrl(
+        assertEquals("jdbc:influxdb:http://127.0.0.1:" + PORT, ShellInfluxdbHelper.baseUrl(
                 ShellInfluxdbHelper.connConfig(client.getShellConnect())));
-        assertThrows(Exception.class, () -> client.createTable(new DBTableCreateParam<>(new InfluxdbTable("x"))));
+        Exception createDesign = assertThrows(Exception.class,
+                () -> client.createTable(new DBTableCreateParam<>(new InfluxdbTable("x"))));
+        assertTrue("表设计保存时应提示不支持建表: " + createDesign.getMessage(),
+                createDesign.getMessage() != null && createDesign.getMessage().contains("CREATE TABLE"));
+        Exception alterDesign = assertThrows(Exception.class,
+                () -> client.alertTable(new DBTableAlertParam<>(new InfluxdbTable("x"))));
+        assertTrue("表设计保存时应提示不支持改表: " + alterDesign.getMessage(),
+                alterDesign.getMessage() != null && alterDesign.getMessage().contains("ALTER TABLE"));
         assertTrue(client.selectIndexes(null).isEmpty());
         assertTrue(client.selectViews(null).isEmpty());
         assertTrue(client.selectTriggers(null).isEmpty());
@@ -318,6 +327,95 @@ public class InfluxdbClientIntegrationTest {
         deleteParam.setRecord(updated.getOriginalRecordData());
         assertEquals(1, client.deleteRecord(deleteParam));
         assertEquals(3, client.selectRecordCount(param));
+    }
+
+    @Test
+    public void updateByPrimaryKeyPreservesColumns() throws Exception {
+        DBRecordSelectParam<InfluxdbColumn, InfluxdbRecordPrimaryKey> param =
+                new DBRecordSelectParam<>(TEST_DB, null, MEASUREMENT);
+        param.setColumns(client.selectColumns(new DBColumnSelectParam(TEST_DB, null, MEASUREMENT)));
+        InfluxdbRecord target = client.selectRecords(param).stream()
+                .filter(r -> "srv1".equals(String.valueOf(r.getValue("host")))).findFirst().orElseThrow();
+        Timestamp targetTime = (Timestamp) target.getValue("time");
+        DBColumn timeColumn = param.getColumns().stream()
+                .filter(c -> "time".equals(c.getName())).findFirst().orElseThrow();
+        DBColumn usageColumn = param.getColumns().stream()
+                .filter(c -> "usage".equals(c.getName())).findFirst().orElseThrow();
+        DBColumn regionColumn = param.getColumns().stream()
+                .filter(c -> "region".equals(c.getName())).findFirst().orElseThrow();
+
+        // 记录页只携带主键与变更列，客户端需补齐原记录其余字段
+        InfluxdbRecordPrimaryKey key = (InfluxdbRecordPrimaryKey) ShellRecordTargets.createKey(timeColumn, target);
+        DBRecordData changed = new DBRecordData();
+        changed.put(usageColumn, 88.5);
+        DBRecordUpdateParam<InfluxdbRecordPrimaryKey> update = new DBRecordUpdateParam<>(null, null);
+        update.setTableName(MEASUREMENT);
+        update.setPrimaryKey(key);
+        update.setUpdateRecord(changed);
+        assertEquals(1, client.updateRecord(update));
+        assertEquals(3, client.selectRecordCount(param));
+        InfluxdbRecord fieldUpdated = client.selectRecords(param).stream()
+                .filter(r -> targetTime.equals(r.getValue("time"))).findFirst().orElseThrow();
+        assertEquals(88.5, ((Number) fieldUpdated.getValue("usage")).doubleValue(), 0.001);
+        assertEquals(87.5, ((Number) fieldUpdated.getValue("idle")).doubleValue(), 0.001);
+        assertEquals(8L, ((Number) fieldUpdated.getValue("cores")).longValue());
+        assertEquals(Boolean.TRUE, fieldUpdated.getValue("alive"));
+        assertEquals("srv1", String.valueOf(fieldUpdated.getValue("host")));
+        assertEquals("china", String.valueOf(fieldUpdated.getValue("region")));
+
+        // 仅修改标签列时也应保留全部字段并迁移到新序列
+        InfluxdbRecordPrimaryKey tagKey = (InfluxdbRecordPrimaryKey) ShellRecordTargets.createKey(timeColumn, fieldUpdated);
+        DBRecordData tagChanged = new DBRecordData();
+        tagChanged.put(regionColumn, "us");
+        DBRecordUpdateParam<InfluxdbRecordPrimaryKey> tagUpdate = new DBRecordUpdateParam<>(null, null);
+        tagUpdate.setTableName(MEASUREMENT);
+        tagUpdate.setPrimaryKey(tagKey);
+        tagUpdate.setUpdateRecord(tagChanged);
+        assertEquals(1, client.updateRecord(tagUpdate));
+        assertEquals(3, client.selectRecordCount(param));
+        InfluxdbRecord tagUpdated = client.selectRecords(param).stream()
+                .filter(r -> targetTime.equals(r.getValue("time"))).findFirst().orElseThrow();
+        assertEquals("us", String.valueOf(tagUpdated.getValue("region")));
+        assertEquals(88.5, ((Number) tagUpdated.getValue("usage")).doubleValue(), 0.001);
+        assertEquals(87.5, ((Number) tagUpdated.getValue("idle")).doubleValue(), 0.001);
+        assertEquals(8L, ((Number) tagUpdated.getValue("cores")).longValue());
+        assertEquals(Boolean.TRUE, tagUpdated.getValue("alive"));
+    }
+
+    @Test
+    public void insertWithoutTimeCanBeSelectedByKey() throws Exception {
+        List<InfluxdbColumn> columns = client.selectColumns(new DBColumnSelectParam(TEST_DB, null, MEASUREMENT));
+        InfluxdbColumn timeColumn = columns.stream().filter(c -> "time".equals(c.getName())).findFirst().orElseThrow();
+        InfluxdbRecordPrimaryKey key = new InfluxdbRecordPrimaryKey();
+        key.setColumn(timeColumn);
+        key.setColumnName("time");
+        DBRecordInsertParam<InfluxdbRecordPrimaryKey> insert = new DBRecordInsertParam<>(null, null);
+        insert.setTableName(MEASUREMENT);
+        insert.setPrimaryKey(key);
+        DBRecordData data = new DBRecordData();
+        for (InfluxdbColumn column : columns) {
+            switch (column.getName()) {
+                case "host" -> data.put(column, "srv9");
+                case "region" -> data.put(column, "eu");
+                case "usage" -> data.put(column, 3.5);
+                case "idle" -> data.put(column, 1.5);
+                case "cores" -> data.put(column, 2L);
+                case "alive" -> data.put(column, true);
+                default -> {
+                }
+            }
+        }
+        insert.setRecord(data);
+        assertEquals(1, client.insertRecord(insert));
+        assertNotNull(key.data());
+        DBRecordSelectParam<DBColumn, InfluxdbRecordPrimaryKey> selectParam =
+                new DBRecordSelectParam<>(TEST_DB, null, MEASUREMENT);
+        selectParam.setPrimaryKey(key);
+        selectParam.setColumns(new ArrayList<>(columns));
+        InfluxdbRecord created = client.selectRecord(selectParam);
+        assertNotNull(created);
+        assertEquals("srv9", String.valueOf(created.getValue("host")));
+        assertEquals(3.5, ((Number) created.getValue("usage")).doubleValue(), 0.001);
     }
 
     @Test

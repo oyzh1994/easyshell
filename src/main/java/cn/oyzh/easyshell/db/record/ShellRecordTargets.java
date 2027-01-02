@@ -544,6 +544,7 @@ public final class ShellRecordTargets {
         if (record instanceof InfluxdbRecord r && column instanceof InfluxdbColumn c) {
             InfluxdbRecordPrimaryKey key = new InfluxdbRecordPrimaryKey();
             key.init(c, r);
+            key.setOriginalRecord(r.getOriginalRecordData());
             return key;
         }
         return null;

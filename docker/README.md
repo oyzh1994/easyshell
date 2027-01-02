@@ -29,7 +29,7 @@ docker build -t rlogin-server -f rlogin.dockerfile .
 - CrateDB：`cratedb/docker.txt`（Compose：`cratedb/docker-compose.yml`，PostgreSQL 线协议端口 `15436`，HTTP 端口 `14200`，初始化脚本：`cratedb/init.sql`）
 - CockroachDB：`cockroachdb/docker.txt`（Compose：`cockroachdb/docker-compose.yml`，PostgreSQL 线协议端口 `26257`，DB Console 端口 `18080`，初始化脚本：`cockroachdb/init.sql`）
 - QuestDB：`questdb/docker.txt`（Compose：`questdb/docker-compose.yml`，PostgreSQL 线协议端口 18812，初始化脚本：`questdb/init.sql`）
-- InfluxDB：`influxdb/docker.txt`（Compose：`influxdb/docker-compose.yml`，HTTP API 端口 `18086`，镜像 `influxdb:1.8`，初始化脚本：`influxdb/init.sql` + 行协议 `init.points`）
+- InfluxDB：`influxdb/docker.txt`（Compose：`influxdb/docker-compose.yml`，服务端口映射 `18086->8086`，镜像 `influxdb:1.8`，初始化脚本：`influxdb/init.sql` + 行协议 `init.points`，EasyShell 通过 InfluxDB JDBC 驱动接入）
 - Trino：`trino/docker.txt`（Compose：`trino/docker-compose.yml`，JDBC/HTTP 端口 18080，内置 memory/tpch catalog，初始化脚本：`trino/init.sql`）
 - Apache Hive：`hive/docker.txt`（Compose：`hive/docker-compose.yml`，HiveServer2/JDBC 端口 10000，Web UI 10002，镜像 `apache/hive:4.0.1`，账号 `hive` 空密码，库 `default`，初始化脚本：`hive/init.sql`）
 - TDengine：`tdengine/docker.txt`（Compose：`tdengine/docker-compose.yml`，镜像 `3.3.6.0`，WebSocket 端口 16041，初始化脚本：`tdengine/init.sql`）

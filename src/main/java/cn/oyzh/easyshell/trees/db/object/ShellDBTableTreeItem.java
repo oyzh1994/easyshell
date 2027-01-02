@@ -505,7 +505,9 @@ public abstract class ShellDBTableTreeItem<V extends RichTreeItemValue, T extend
     public List<MenuItem> getMenuItems() {
         List<MenuItem> items = new ArrayList<>();
         items.add(MenuItemHelper.openTable(this::open));
-        items.add(MenuItemHelper.designTable(this::design));
+        if (this.designSupported()) {
+            items.add(MenuItemHelper.designTable(this::design));
+        }
         if (this.renameSupported()) {
             items.add(MenuItemHelper.renameTable(this::rename));
         }
@@ -522,9 +524,10 @@ public abstract class ShellDBTableTreeItem<V extends RichTreeItemValue, T extend
         // 克隆表：包含数据、仅结构
         if (this.cloneSupported()) {
             Menu cloneMenu = MenuItemHelper.menu(I18nHelper.cloneTable(), new CopySVGGlyph());
-            cloneMenu.getItems().addAll(
-                    MenuItemHelper.menuItem(this.cloneWithDataText(), () -> this.cloneObject(true)),
-                    MenuItemHelper.menuItem(this.cloneStructureText(), () -> this.cloneObject(false)));
+            cloneMenu.getItems().add(MenuItemHelper.menuItem(this.cloneWithDataText(), () -> this.cloneObject(true)));
+            if (this.cloneStructureSupported()) {
+                cloneMenu.getItems().add(MenuItemHelper.menuItem(this.cloneStructureText(), () -> this.cloneObject(false)));
+            }
             items.add(cloneMenu);
         }
         if (this.infoSupported()) {
@@ -533,6 +536,15 @@ public abstract class ShellDBTableTreeItem<V extends RichTreeItemValue, T extend
         this.appendMenuItems(items);
         ShellDBCopyHelper.appendObjectMenu(items, this, this.tableName());
         return items;
+    }
+
+    /**
+     * 是否支持设计表
+     *
+     * @return 结果
+     */
+    protected boolean designSupported() {
+        return true;
     }
 
     /**
@@ -568,6 +580,15 @@ public abstract class ShellDBTableTreeItem<V extends RichTreeItemValue, T extend
      * @return 结果
      */
     protected boolean cloneSupported() {
+        return true;
+    }
+
+    /**
+     * 是否支持仅结构克隆
+     *
+     * @return 结果
+     */
+    protected boolean cloneStructureSupported() {
         return true;
     }
 

@@ -10,22 +10,16 @@ import cn.oyzh.easyshell.util.influxdb.ShellInfluxdbViewFactory;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.param.DBRenameParam;
 import cn.oyzh.fx.db.table.DBTable;
-import cn.oyzh.fx.plus.gui.menu.MenuItemHelper;
-import cn.oyzh.fx.plus.gui.svg.glyph.CopySVGGlyph;
 import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 import cn.oyzh.i18n.I18nHelper;
-import javafx.scene.control.Menu;
-import javafx.scene.control.MenuItem;
-
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * InfluxDB 表（measurement）节点。
  * <p>
- * measurement 没有表设计页，因此菜单不提供「设计表」；
- * 支持打开记录、重命名（SELECT INTO 重建）、清空（DELETE FROM）、删除（DROP MEASUREMENT）、
- * 转储、导出、克隆（含数据）与表信息。
+ * 菜单统一由 {@link ShellDBTableTreeItem} 生成，仅关闭引擎不支持的仅结构克隆；支持打开记录、
+ * 设计表、重命名（SELECT INTO 重建）、清空/截断（两者均以 DELETE FROM 清空全部点）、
+ * 删除（DROP MEASUREMENT）、转储、导出、克隆（仅含数据）、表信息与复制对象名称。
+ * 表设计入口与其他数据库保持一致，InfluxDB 无建表/改表 DDL，保存时由客户端返回不支持提示。
  *
  * @author oyzh
  * @since 2027-01-02
@@ -44,24 +38,15 @@ public class ShellInfluxdbTableTreeItem extends ShellDBTableTreeItem<ShellDBTabl
     }
 
     @Override
-    public List<MenuItem> getMenuItems() {
-        List<MenuItem> items = new ArrayList<>();
-        items.add(MenuItemHelper.openTable(this::open));
-        items.add(MenuItemHelper.renameTable(this::rename));
-        items.add(MenuItemHelper.clearTable(this::clear));
-        items.add(MenuItemHelper.deleteTable(this::delete));
-        items.add(MenuItemHelper.separator());
-        items.add(MenuItemHelper.dumpData(this::dump));
-        items.add(MenuItemHelper.exportData(this::export));
-        if (this.cloneSupported()) {
-            Menu cloneMenu = MenuItemHelper.menu(I18nHelper.cloneTable(), new CopySVGGlyph());
-            cloneMenu.getItems().add(MenuItemHelper.menuItem(this.cloneWithDataText(), () -> this.cloneObject(true)));
-            items.add(cloneMenu);
-        }
-        if (this.infoSupported()) {
-            items.add(MenuItemHelper.tableInfo(this::showInfo));
-        }
-        return items;
+    protected boolean designSupported() {
+        // 为统一交互开放表设计；measurement 字段/标签由写入点隐式决定，保存时由客户端提示不支持 CREATE/ALTER
+        return true;
+    }
+
+    @Override
+    protected boolean cloneStructureSupported() {
+        // InfluxDB 没有独立于数据点的表结构，无法仅克隆结构
+        return false;
     }
 
     @Override
@@ -105,10 +90,5 @@ public class ShellInfluxdbTableTreeItem extends ShellDBTableTreeItem<ShellDBTabl
     @Override
     protected String cloneWithDataText() {
         return I18nHelper.data();
-    }
-
-    @Override
-    public String cloneStructureText() {
-        return I18nHelper.structure();
     }
 }

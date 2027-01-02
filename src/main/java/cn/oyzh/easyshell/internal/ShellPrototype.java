@@ -261,7 +261,7 @@ public class ShellPrototype {
     public static final String QUESTDB = "QuestDB";
 
     /**
-     * InfluxDB 连接类型（专用协议，HTTP API 接入）
+     * InfluxDB 连接类型（专用协议，JDBC 驱动接入）
      */
     public static final String INFLUXDB = "InfluxDB";
 

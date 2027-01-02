@@ -15,8 +15,8 @@ import java.util.List;
 /**
  * InfluxDB 查询结果。
  * <p>
- * InfluxDB 通过 HTTP API 返回 JSON（series/columns/values），没有 JDBC ResultSet，
- * 结果列与记录由客户端解析后直接填充；空结果集（如 SELECT 不存在的 measurement）也视为成功。
+ * InfluxDB 专用客户端通过 JDBC {@code ResultSet} 读取结果后转换为结果列与记录并直接填充；
+ * 空结果集（如 SELECT 不存在的 measurement）也视为成功。
  *
  * @author oyzh
  * @since 2027-01-02
@@ -57,7 +57,7 @@ public class ShellInfluxdbQueryResult extends DBExecuteResult<DBColumn, Influxdb
 
     @Override
     protected DBColumns<DBColumn> parseColumns(ResultSet resultSet) throws Exception {
-        throw new UnsupportedOperationException("InfluxDB query results are parsed from HTTP JSON");
+        throw new UnsupportedOperationException("InfluxDB query results are populated by the InfluxDB JDBC client");
     }
 
     @Override

@@ -14,8 +14,8 @@ import java.util.List;
 /**
  * InfluxDB 表（measurement）分组节点。
  * <p>
- * measurement 由写入数据点隐式创建，没有 CREATE TABLE DDL，因此不提供「新增表」入口；
- * 可在表记录页直接新增记录来产生新的 measurement。
+ * 统一提供「新增表」入口打开表设计页；measurement 由写入数据点隐式创建，
+ * 没有 CREATE TABLE DDL，保存时由客户端返回不支持提示。
  *
  * @author oyzh
  * @since 2027-01-02
@@ -35,12 +35,6 @@ public class ShellInfluxdbTablesTreeItem extends ShellDBTablesTreeItem<ShellInfl
     protected List<? extends DBTable> selectItems() {
         DBTableSelectParam param = new DBTableSelectParam(this.dbName(), this.schema());
         return new ArrayList<>(this.client().selectTables(param));
-    }
-
-    @Override
-    protected MenuItem createAddMenuItem() {
-        // InfluxDB 没有 CREATE MEASUREMENT，隐藏新增表菜单
-        return null;
     }
 
     @Override

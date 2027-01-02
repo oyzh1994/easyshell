@@ -696,6 +696,33 @@
 			"autoDownload": true
 		},
 		{
+			"id": "influxdb-jdbc",
+			"name": "InfluxDB",
+			"type": "INFLUXDB",
+			"protocols": [
+				"jdbc"
+			],
+			"tags": [
+				"standard"
+			],
+			"aliases": [
+				"influxdb",
+				"influx",
+				"influxql"
+			],
+			"maven": "net.suteren.jdbc.influxdb:influxdb-jdbc:0.2.6",
+			"latestVersion": "0.2.6",
+			"versionPrefix": "0.",
+			"jarFile": "influxdb-jdbc-0.2.6.jar",
+			"driverClass": "net.suteren.jdbc.influxdb.InfluxDbDriver",
+			"urlPatterns": [
+				"jdbc:influxdb:http://{host}:{port}"
+			],
+			"defaultPort": 8086,
+			"license": "Apache-2.0",
+			"autoDownload": true
+		},
+		{
 			"id": "hive-jdbc",
 			"name": "Apache Hive",
 			"type": "HIVE",

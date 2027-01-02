@@ -13,6 +13,9 @@ import cn.oyzh.easyshell.tabs.db.record.ShellDBRecordTab;
 import cn.oyzh.easyshell.tabs.db.record.ShellDBRecordTabController;
 import cn.oyzh.easyshell.tabs.db.terminal.ShellDBTerminalTab;
 import cn.oyzh.easyshell.tabs.db.terminal.ShellDBTerminalTabController;
+import cn.oyzh.easyshell.tabs.db.table.ShellDBTableDesignTab;
+import cn.oyzh.easyshell.tabs.db.table.ShellDBTableDesignTabController;
+import cn.oyzh.easyshell.fx.db.ShellDBEditor;
 import cn.oyzh.easyshell.tabs.influxdb.ShellInfluxdbTabPane;
 import cn.oyzh.easyshell.tabs.influxdb.home.ShellInfluxdbHomeTab;
 import cn.oyzh.easyshell.tabs.influxdb.home.ShellInfluxdbHomeTabController;
@@ -24,9 +27,13 @@ import cn.oyzh.easyshell.trees.influxdb.table.ShellInfluxdbTableTreeItem;
 import cn.oyzh.easyshell.util.influxdb.ShellInfluxdbColumnUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.param.DBTableAlertParam;
+import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.fx.db.query.DBQueryResults;
+import cn.oyzh.fx.db.ui.DBStatusTableView;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.DatabaseSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.InfluxDBSVGGlyph;
+import cn.oyzh.fx.plus.gui.tabs.RichTabPane;
 import javafx.scene.Scene;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
@@ -50,6 +57,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -197,7 +205,7 @@ public class InfluxdbGuiIntegrationTest {
                 assertEquals("InfluxDB", textOf(getField(homeController, "type")));
                 String version = textOf(getField(homeController, "version"));
                 assertTrue("主页签版本应来自真实服务: " + version, version.contains("1.8"));
-                assertEquals("http://" + HOST + ":" + PORT, textOf(getField(homeController, "url")));
+                assertEquals("jdbc:influxdb:http://" + HOST + ":" + PORT, textOf(getField(homeController, "url")));
                 assertEquals(DATABASE, textOf(getField(homeController, "database")));
                 assertEquals("false", textOf(getField(homeController, "readOnly")));
 
@@ -319,6 +327,81 @@ public class InfluxdbGuiIntegrationTest {
                 return null;
             });
 
+            // 统一表设计页：已有 measurement 与新增表均能打开，保留字段/预览页签，保存时才由客户端提示不支持
+            runOnFx(() -> {
+                paneRef.get().openTableDesign(TABLE, dbItemRef.get());
+                return null;
+            });
+
+            await("measurement 表设计页签加载", () -> {
+                ShellDBTableDesignTab designTab = findDesignTab(paneRef.get(), TABLE);
+                if (designTab == null || designTab.controller() == null) {
+                    return false;
+                }
+                Object initialized = getFieldQuietly(designTab.controller(), "initialized");
+                DBStatusTableView<?> columnTable = (DBStatusTableView<?>) getFieldQuietly(designTab.controller(), "columnTable");
+                return Boolean.TRUE.equals(initialized) && columnTable != null && !columnTable.getItems().isEmpty();
+            }, 15000);
+
+            runOnFx(() -> {
+                ShellDBTableDesignTab designTab = findDesignTab(paneRef.get(), TABLE);
+                assertNotNull("应成功打开已有 measurement 的统一表设计页", designTab);
+                ShellDBTableDesignTabController controller = designTab.controller();
+                DBStatusTableView<?> columnTable = (DBStatusTableView<?>) getField(controller, "columnTable");
+                assertEquals("表设计页应加载 measurement 的字段集合", 5, columnTable.getItems().size());
+                RichTabPane designTabs = (RichTabPane) getField(controller, "tabPane");
+                assertEquals("仅保留字段与预览页签，隐藏索引/外键/触发器/检查/选项/注释页签",
+                        2, designTabs.getTabs().size());
+                ShellDBEditor preview = (ShellDBEditor) getField(controller, "preview");
+                assertTrue("预览应提示不支持表设计 DDL: " + textOf(preview),
+                        textOf(preview).contains("InfluxDB does not support table design"));
+                // 保存链路已存在提示：校验通过后由客户端 ALTER TABLE 抛出不支持提示
+                Method validate = ShellDBTableDesignTabController.class.getDeclaredMethod("validate");
+                validate.setAccessible(true);
+                assertEquals(Boolean.TRUE, validate.invoke(controller));
+                Method alertParam = ShellDBTableDesignTabController.class.getDeclaredMethod("alertParam");
+                alertParam.setAccessible(true);
+                DBTableAlertParam<?> param = (DBTableAlertParam<?>) alertParam.invoke(controller);
+                Exception save = assertThrows(Exception.class, () -> designTab.target().alterTableDesign(TABLE, param));
+                assertTrue("已有表设计保存应提示不支持改表: " + save.getMessage(),
+                        save.getMessage() != null && save.getMessage().contains("ALTER TABLE"));
+                return null;
+            });
+
+            runOnFx(() -> {
+                paneRef.get().openTableDesign(null, dbItemRef.get());
+                return null;
+            });
+
+            await("新增表设计页签加载", () -> {
+                ShellDBTableDesignTab designTab = findDesignTab(paneRef.get(), null);
+                if (designTab == null || designTab.controller() == null) {
+                    return false;
+                }
+                return Boolean.TRUE.equals(getFieldQuietly(designTab.controller(), "initialized"));
+            }, 15000);
+
+            runOnFx(() -> {
+                ShellDBTableDesignTab designTab = findDesignTab(paneRef.get(), null);
+                assertNotNull("应成功打开新增表的统一表设计页", designTab);
+                ShellDBTableDesignTabController controller = designTab.controller();
+                DBStatusTableView<?> columnTable = (DBStatusTableView<?>) getField(controller, "columnTable");
+                assertTrue("新增表设计页初始字段为空", columnTable.getItems().isEmpty());
+                RichTabPane designTabs = (RichTabPane) getField(controller, "tabPane");
+                assertEquals("新增表设计页仅保留字段与预览页签", 2, designTabs.getTabs().size());
+                // 新增表设计保存时由客户端 CREATE TABLE 抛出不支持提示
+                Method validate = ShellDBTableDesignTabController.class.getDeclaredMethod("validate");
+                validate.setAccessible(true);
+                assertEquals(Boolean.TRUE, validate.invoke(controller));
+                Method createParam = ShellDBTableDesignTabController.class.getDeclaredMethod("createParam");
+                createParam.setAccessible(true);
+                DBTableCreateParam<?> param = (DBTableCreateParam<?>) createParam.invoke(controller);
+                Exception save = assertThrows(Exception.class, () -> designTab.target().createTableDesign(param));
+                assertTrue("新增表设计保存应提示不支持建表: " + save.getMessage(),
+                        save.getMessage() != null && save.getMessage().contains("CREATE TABLE"));
+                return null;
+            });
+
             // 打开终端标签页，验证终端面板类型与客户端绑定
             runOnFx(() -> {
                 paneRef.get().openTerminal(dbItemRef.get());
@@ -363,6 +446,18 @@ public class InfluxdbGuiIntegrationTest {
                 });
             }
         }
+    }
+
+    private static ShellDBTableDesignTab findDesignTab(ShellInfluxdbTabPane tabPane, String tableName) {
+        for (Tab tab : tabPane.getTabs()) {
+            if (tab instanceof ShellDBTableDesignTab designTab) {
+                String current = designTab.controller() == null ? null : designTab.tableName();
+                if (tableName == null ? current == null : tableName.equals(current)) {
+                    return designTab;
+                }
+            }
+        }
+        return null;
     }
 
     private static Object getField(Object target, String name) throws Exception {

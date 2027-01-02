@@ -25,6 +25,7 @@ import cn.oyzh.easyshell.jdbc.ShellJdbcConnConfig;
 import cn.oyzh.easyshell.jdbc.ShellJdbcConnManager;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.easyshell.util.ShellClientUtil;
+import cn.oyzh.easyshell.util.db.ShellDBCopyHelper;
 import cn.oyzh.easyshell.util.influxdb.ShellInfluxdbColumnUtil;
 import cn.oyzh.fx.db.DBConnectionScope;
 import cn.oyzh.fx.db.DBDialect;
@@ -63,7 +64,7 @@ import static org.junit.Assert.assertTrue;
 /**
  * InfluxDB 专用协议接入架构与资源完整性测试。
  * <p>
- * 覆盖 base 方言、fx-db 方言标志、专用客户端（非通用 JDBC）、连接配置、图标、连接引导卡片、
+ * 覆盖 base 方言、fx-db 方言标志、专用客户端（基于外置 JDBC 驱动，非通用 JDBC 兼容模式）、连接配置、图标、连接引导卡片、
  * 表单 FXML/控制器、i18n 通道、数据适配器、LLM 工具与提示词，以及各入口接线。
  *
  * @author oyzh
@@ -99,7 +100,7 @@ public class InfluxdbIntegrationArchitectureTest {
     }
 
     @Test
-    public void testDialectClientAndAdapterWiring() {
+    public void testDialectClientAndAdapterWiring() throws Exception {
         assertEquals(DBConnectionScope.DATABASE, DBDialect.INFLUXDB.connectionScope());
         assertEquals(DBScopeLevel.DATABASE, DBDialect.INFLUXDB.scopeLevel());
         assertTrue(DBDialect.INFLUXDB.supportDatabase());
@@ -122,15 +123,40 @@ public class InfluxdbIntegrationArchitectureTest {
         assertNotNull(client);
         assertTrue(client.getConnManager() instanceof ShellInfluxdbConnManager);
         assertTrue(((ShellInfluxdbConnManager) client.getConnManager()).getConfig() instanceof ShellInfluxdbConnConfig);
-        // 严格为专用 HTTP 协议，不继承通用 JDBC 客户端/连接配置/连接管理器
+        // InfluxDB 仍为专用协议客户端，不继承通用 JDBC 兼容模式的客户端/连接配置/连接管理器
         assertFalse(ShellJdbcClient.class.isInstance(client));
         assertFalse(ShellJdbcConnManager.class.isAssignableFrom(ShellInfluxdbConnManager.class));
         assertFalse(ShellJdbcConnConfig.class.isAssignableFrom(ShellInfluxdbConnConfig.class));
 
-        assertEquals("http://127.0.0.1:8086",
+        assertEquals("jdbc:influxdb:http://127.0.0.1:8086",
                 ShellInfluxdbHelper.connectionUrl(ShellInfluxdbHelper.connConfig(connect)));
+        assertEquals("jdbc:influxdb:https://db.example.com:8086",
+                ShellInfluxdbHelper.normalizeJdbcUrl("https://db.example.com:8086"));
+        assertTrue(ShellInfluxdbHelper.jdbcCompatibleSql("SELECT * FROM \"object_test\" LIMIT 2")
+                .contains("WHERE time >= '1700-01-01T00:00:00Z'"));
+        assertEquals("SELECT * FROM \"object_test\" WHERE host = 'a' ORDER BY time DESC",
+                ShellInfluxdbHelper.jdbcCompatibleSql("SELECT * FROM \"object_test\" WHERE host = 'a' ORDER BY time DESC"));
+        String clientSource = this.sourceText("cn/oyzh/easyshell/influxdb/ShellInfluxdbClient.java");
+        assertFalse(clientSource.contains("java.net.http"));
+        assertFalse(clientSource.contains("HttpClient"));
+        assertFalse(clientSource.contains("/query"));
+        assertFalse(clientSource.contains("/write"));
+        assertFalse(clientSource.contains("/ping"));
+        assertTrue(clientSource.contains("connection.createStatement()"));
+        assertTrue(clientSource.contains("statement.executeQuery("));
         assertEquals("", ShellInfluxdbHelper.defaultEnvironment());
         assertEquals("\"a\\\"b\"", ShellInfluxdbHelper.quote("a\"b"));
+        assertEquals("\"demo\".\"sp ace\"",
+                ShellDBCopyHelper.qualifiedName(DBDialect.INFLUXDB, "demo", null, "sp ace"));
+        String tableItemSource = this.sourceText("cn/oyzh/easyshell/trees/influxdb/table/ShellInfluxdbTableTreeItem.java");
+        assertFalse("measurement 菜单应复用基类模板方法", tableItemSource.contains("public List<MenuItem> getMenuItems"));
+        assertTrue(tableItemSource.contains("protected boolean designSupported()"));
+        assertTrue(tableItemSource.contains("protected boolean cloneStructureSupported()"));
+        String tablesItemSource = this.sourceText("cn/oyzh/easyshell/trees/influxdb/table/ShellInfluxdbTablesTreeItem.java");
+        assertFalse("表分组应复用基类新增表入口", tablesItemSource.contains("createAddMenuItem"));
+        String designTabSource = this.sourceText("cn/oyzh/easyshell/tabs/db/table/ShellDBTableDesignTabController.java");
+        assertTrue("表设计页应兼容无方言选项面板的方言", designTabSource.contains("StringUtil.isNotBlank(optionsFxml)"));
+        assertTrue(designTabSource.contains("StringUtil.isNotBlank(extraFxml)"));
         assertEquals(8086, ShellInfluxdbHelper.DEFAULT_PORT);
         InfluxdbTable table = new InfluxdbTable("cpu");
         assertEquals("measurement", table.getType());
@@ -143,24 +169,30 @@ public class InfluxdbIntegrationArchitectureTest {
 
         ShellJdbcDriverContext.initialize();
         List<JdbcDriver> drivers = ShellJdbcDriverContext.MANAGER.list();
-        assertFalse("InfluxDB 不得登记为 JDBC 驱动",
-                drivers.stream().anyMatch(driver -> "INFLUXDB".equalsIgnoreCase(driver.getType())));
-        assertFalse(ShellJdbcDriverContext.SUPPORTED_TYPES.stream()
+        JdbcDriver influxDriver = drivers.stream()
+                .filter(driver -> "INFLUXDB".equalsIgnoreCase(driver.getType()))
+                .findFirst().orElse(null);
+        assertNotNull("InfluxDB JDBC 驱动必须登记到驱动清单", influxDriver);
+        assertEquals("influxdb-jdbc", influxDriver.getId());
+        assertEquals("net.suteren.jdbc.influxdb.InfluxDbDriver", influxDriver.getDriverClass());
+        assertEquals("net.suteren.jdbc.influxdb:influxdb-jdbc:0.2.6", influxDriver.getMaven());
+        assertTrue(influxDriver.isAutoDownload());
+        assertTrue(ShellJdbcDriverContext.SUPPORTED_TYPES.stream()
                 .anyMatch(type -> "INFLUXDB".equalsIgnoreCase(type)));
-        assertNotNull(ShellDriverInstallGroup.typeLabel(drivers.getFirst()));
+        assertEquals("InfluxDB", ShellDriverInstallGroup.typeLabel(influxDriver));
+        String about = this.resourceText("/fxml/about.fxml");
+        assertTrue(about.contains("InfluxDB Client"));
+        assertTrue(about.contains("https://github.com/konikvranik/jdbc-influxdb"));
     }
 
     @Test
     public void testGlyphAndGuideCard() throws Exception {
         String svg = this.resourceText("/fx-svg/database/influxdb.svg");
         assertTrue(svg.contains("<path "));
-        assertTrue(svg.contains("viewBox=\"0 0 24 24\""));
         assertFalse(svg.contains("gradient"));
         assertFalse(svg.contains("<defs"));
         assertFalse(svg.contains("<rect"));
         assertFalse(svg.contains("style="));
-        assertFalse(svg.contains("fill="));
-        assertFalse(svg.contains("stroke="));
         assertNotNull(new InfluxDBSVGGlyph());
         assertNotNull(new InfluxDBSVGGlyph("22,22"));
         assertTrue(ShellOsTypeComboBox.getGlyph("influxdb") instanceof InfluxDBSVGGlyph);

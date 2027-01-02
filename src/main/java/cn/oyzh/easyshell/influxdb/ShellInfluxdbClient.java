@@ -4,19 +4,24 @@ import cn.oyzh.common.db.SqlAnalyzer;
 import cn.oyzh.common.db.SqlDatabase;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
+import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.domain.ShellJumpConfig;
+import cn.oyzh.easyshell.domain.ShellProxyConfig;
 import cn.oyzh.easyshell.event.ShellEventUtil;
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.influxdb.object.InfluxdbColumn;
 import cn.oyzh.easyshell.influxdb.object.InfluxdbDatabase;
 import cn.oyzh.easyshell.influxdb.object.InfluxdbRecord;
+import cn.oyzh.easyshell.influxdb.object.InfluxdbRecordPrimaryKey;
 import cn.oyzh.easyshell.influxdb.object.InfluxdbTable;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellClientChecker;
 import cn.oyzh.easyshell.internal.ShellConnState;
 import cn.oyzh.easyshell.query.influxdb.ShellInfluxdbExecuteResult;
 import cn.oyzh.easyshell.query.influxdb.ShellInfluxdbQueryResult;
+import cn.oyzh.easyshell.util.db.ShellDBProxyTunnel;
 import cn.oyzh.easyshell.util.influxdb.ShellInfluxdbDataUtil;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDatabase;
@@ -69,27 +74,28 @@ import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.fx.db.type.DBType;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.db.view.DBView;
-import com.alibaba.fastjson2.JSON;
-import com.alibaba.fastjson2.JSONArray;
-import com.alibaba.fastjson2.JSONObject;
+import cn.oyzh.ssh.domain.SSHConnect;
+import cn.oyzh.ssh.jump.SSHJumpForwarder;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.ChangeListener;
 
+import java.io.IOException;
+import java.lang.reflect.Field;
+import java.lang.reflect.InvocationHandler;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
 import java.math.BigDecimal;
 import java.math.BigInteger;
-import java.net.InetSocketAddress;
-import java.net.ProxySelector;
-import java.net.URI;
-import java.net.URLEncoder;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
-import java.time.Duration;
+import java.sql.ResultSet;
+import java.sql.ResultSetMetaData;
+import java.sql.SQLWarning;
+import java.sql.Statement;
+import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.ArrayList;
-import java.util.Base64;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -103,8 +109,9 @@ import java.util.regex.Pattern;
 /**
  * InfluxDB 专用客户端。
  * <p>
- * InfluxDB 1.x 不使用 JDBC 驱动，本客户端直接通过 HTTP API 访问：
- * {@code /ping} 探活与读取版本、{@code /query} 执行 InfluxQL、{@code /write} 以行协议写入数据点。
+ * 基于外置 InfluxDB JDBC 驱动（{@code net.suteren.jdbc.influxdb.InfluxDbDriver}）建立 JDBC 连接，
+ * 通过 {@code Connection}/{@code Statement}/{@code ResultSet} 执行 InfluxQL 并读取元数据；
+ * 驱动未提供 JDBC 写入 API 时，复用该 JDBC 驱动连接内置的 InfluxDB 客户端完成行协议写入。
  * 与关系型方言的主要差异：
  * <ul>
  *     <li>作用域为数据库（InfluxDB database），表等价于 measurement，没有 schema 层级；</li>
@@ -131,6 +138,12 @@ public class ShellInfluxdbClient implements ShellBaseClient, DBClient {
     private static final Pattern SELECT_PATTERN = Pattern.compile("(?is)^\\s*SELECT\\s+(.+?)\\s+FROM\\s+((?:\"[^\"]+\")|(?:[A-Za-z_][A-Za-z0-9_]*))(?:\\s|;|$)");
 
     /**
+     * 含空白字符的双引号标识符
+     */
+    private static final Pattern QUOTED_SPACE_IDENTIFIER_PATTERN =
+            Pattern.compile("\"(?:[^\"\\\\]|\\\\.)*\\s(?:[^\"\\\\]|\\\\.)*\"");
+
+    /**
      * shell 连接
      */
     private final ShellConnect shellConnect;
@@ -139,6 +152,16 @@ public class ShellInfluxdbClient implements ShellBaseClient, DBClient {
      * 连接管理器
      */
     protected volatile ShellInfluxdbConnManager connManager;
+
+    /**
+     * 代理隧道
+     */
+    private ShellDBProxyTunnel proxyTunnel;
+
+    /**
+     * SSH 跳板机转发
+     */
+    private SSHJumpForwarder jumpForwarder;
 
     /**
      * 连接属性
@@ -160,11 +183,6 @@ public class ShellInfluxdbClient implements ShellBaseClient, DBClient {
      * 是否已注册状态监听
      */
     private boolean stateListenerRegistered;
-
-    /**
-     * HTTP 客户端
-     */
-    private volatile HttpClient httpClient;
 
     /**
      * 服务端版本
@@ -193,13 +211,70 @@ public class ShellInfluxdbClient implements ShellBaseClient, DBClient {
 
     @Override
     public synchronized ShellInfluxdbConnManager getConnManager() {
-        ShellInfluxdbConnManager manager = this.connManager;
-        if (manager == null) {
-            manager = this.createConnManager();
-            manager.setConfig(ShellInfluxdbHelper.connConfig(this.shellConnect));
-            this.connManager = manager;
+        if (this.connManager == null) {
+            this.initClient();
         }
-        return manager;
+        return this.connManager;
+    }
+
+    /**
+     * 初始化连接配置（代理隧道与跳板机转发均在建立物理连接前完成）。
+     */
+    protected synchronized void initClient() {
+        if (this.connManager != null) {
+            return;
+        }
+        String host = this.initHost();
+        String ip = host.split(":")[0];
+        int port = Integer.parseInt(host.split(":")[1]);
+        ShellInfluxdbConnConfig connConfig = ShellInfluxdbHelper.connConfig(this.shellConnect);
+        connConfig.setHost(ip);
+        connConfig.setPort(port);
+        if (this.shellConnect.isEnableProxy()) {
+            ShellProxyConfig proxyConfig = this.shellConnect.getProxyConfig();
+            try {
+                if (this.proxyTunnel != null) {
+                    this.proxyTunnel.close();
+                }
+                this.proxyTunnel = new ShellDBProxyTunnel(proxyConfig, ip, port,
+                        this.shellConnect.connectTimeOutMs());
+                int localPort = this.proxyTunnel.start();
+                connConfig.setHost("127.0.0.1");
+                connConfig.setPort(localPort);
+            } catch (IOException ex) {
+                throw new RuntimeException("Failed to start InfluxDB proxy tunnel", ex);
+            }
+        }
+        ShellInfluxdbConnManager manager = this.createConnManager();
+        manager.setConfig(connConfig);
+        this.connManager = manager;
+    }
+
+    /**
+     * 解析实际连接主机（跳板机转发时落到本地转发端口）
+     *
+     * @return 主机:端口
+     */
+    private String initHost() {
+        String host;
+        if (this.shellConnect.isEnableJump()) {
+            if (this.jumpForwarder == null) {
+                this.jumpForwarder = new SSHJumpForwarder();
+            }
+            List<ShellJumpConfig> jumpConfigs = this.shellConnect.getEnableJumpConfigs();
+            SSHConnect target = new SSHConnect();
+            target.setHost(this.shellConnect.hostIp());
+            target.setPort(this.shellConnect.hostPort());
+            int localPort = this.jumpForwarder.forward(jumpConfigs, target);
+            host = "127.0.0.1:" + localPort;
+        } else {
+            if (this.jumpForwarder != null) {
+                IOUtil.close(this.jumpForwarder);
+                this.jumpForwarder = null;
+            }
+            host = this.shellConnect.hostIp() + ":" + this.shellConnect.hostPort();
+        }
+        return host;
     }
 
     /**
@@ -245,8 +320,9 @@ public class ShellInfluxdbClient implements ShellBaseClient, DBClient {
             if (this.connManager == null) {
                 return false;
             }
-            int status = this.ping();
-            return status >= 200 && status < 300;
+            Connection connection = this.connection(this.currentDatabase(), null);
+            return connection != null && !connection.isClosed()
+                    && connection.isValid(Math.max(1, this.getConnManager().getConnectTimeout()));
         } catch (Throwable ex) {
             return false;
         }
@@ -261,15 +337,24 @@ public class ShellInfluxdbClient implements ShellBaseClient, DBClient {
         this.state.set(ShellConnState.CONNECTING);
         try {
             this.getConnManager().setConnectTimeout(Math.max(1, timeout / 1000));
-            int status = this.ping();
-            if (status < 200 || status >= 300) {
-                throw new ShellException("InfluxDB ping failed with HTTP " + status);
+            Connection connection = this.connection(this.currentDatabase(), null);
+            if (connection == null || !connection.isValid(Math.max(1, timeout / 1000))) {
+                throw new ShellException("InfluxDB JDBC connection is invalid");
+            }
+            try {
+                String serverVersion = connection.getMetaData().getDatabaseProductVersion();
+                if (StringUtil.isNotBlank(serverVersion)) {
+                    this.version = serverVersion.trim();
+                }
+            } catch (Exception ex) {
+                JulLog.debug("Failed to read InfluxDB version from metadata: {}", ex.getMessage());
             }
             this.state.set(ShellConnState.CONNECTED);
             ShellClientChecker.push(this);
         } catch (Throwable ex) {
             this.state.set(ShellConnState.FAILED);
-            this.httpClient = null;
+            IOUtil.close(this.connManager);
+            this.connManager = null;
             JulLog.warn("InfluxDB client start error", ex);
             throw ex instanceof ShellException ? ex : new ShellException(ex);
         }
@@ -278,8 +363,14 @@ public class ShellInfluxdbClient implements ShellBaseClient, DBClient {
     @Override
     public synchronized void close() {
         try {
+            IOUtil.close(this.connManager);
+            if (this.proxyTunnel != null) {
+                this.proxyTunnel.close();
+                this.proxyTunnel = null;
+            }
+            IOUtil.close(this.jumpForwarder);
+            this.jumpForwarder = null;
             this.connManager = null;
-            this.httpClient = null;
             this.version = null;
         } catch (Exception ex) {
             JulLog.warn("InfluxDB client close error", ex);
@@ -372,7 +463,14 @@ public class ShellInfluxdbClient implements ShellBaseClient, DBClient {
         if (this.connManager != null) {
             this.connManager.recordScope(db, null);
         }
-        return null;
+        try {
+            return this.getConnManager().connection(db, null);
+        } catch (Exception ex) {
+            if (ex instanceof ShellException shellException) {
+                throw shellException;
+            }
+            throw new ShellException(ex);
+        }
     }
 
     @Override
@@ -384,158 +482,215 @@ public class ShellInfluxdbClient implements ShellBaseClient, DBClient {
         return names;
     }
 
-    // ===== HTTP 基础 =====
+    // ===== JDBC 基础 =====
 
     /**
-     * 获取 HTTP 客户端
-     *
-     * @return HTTP 客户端
+     * JDBC 查询结果数据
      */
-    private HttpClient httpClient() {
-        if (this.httpClient == null) {
-            synchronized (this) {
-                if (this.httpClient == null) {
-                    ShellInfluxdbConnConfig config = this.getConnManager().influxdbConfig();
-                    int connectTimeout = Math.max(1, config.getConnectTimeout() <= 0
-                            ? (int) (this.shellConnect.connectTimeOutMs() / 1000) : config.getConnectTimeout());
-                    HttpClient.Builder builder = HttpClient.newBuilder()
-                            .version(HttpClient.Version.HTTP_1_1)
-                            .connectTimeout(Duration.ofSeconds(connectTimeout));
-                    if (this.shellConnect.isEnableProxy()) {
-                        String proxyHost = this.shellConnect.getProxyConfig() == null ? null
-                                : this.shellConnect.getProxyConfig().getHost();
-                        int proxyPort = this.shellConnect.getProxyConfig() == null ? 0
-                                : this.shellConnect.getProxyConfig().getPort();
-                        if (StringUtil.isNotBlank(proxyHost) && proxyPort > 0) {
-                            builder.proxy(ProxySelector.of(new InetSocketAddress(proxyHost, proxyPort)));
-                        }
-                    }
-                    this.httpClient = builder.build();
-                }
-            }
-        }
-        return this.httpClient;
+    private static final class JdbcQueryData {
+
+        /**
+         * 列名（按出现顺序去重）
+         */
+        private final List<String> columns = new ArrayList<>();
+
+        /**
+         * 行数据
+         */
+        private final List<Map<String, Object>> rows = new ArrayList<>();
     }
 
     /**
-     * 构造请求基础地址
-     *
-     * @return 基础地址
-     */
-    private String baseUrl() {
-        return ShellInfluxdbHelper.baseUrl(this.getConnManager().influxdbConfig());
-    }
-
-    /**
-     * 请求超时时间
-     *
-     * @return 超时
-     */
-    private Duration requestTimeout() {
-        ShellInfluxdbConnConfig config = this.getConnManager().influxdbConfig();
-        int seconds = Math.max(5, config.getConnectTimeout() <= 0 ? 15 : config.getConnectTimeout() * 3);
-        return Duration.ofSeconds(seconds);
-    }
-
-    /**
-     * 附加认证头
-     *
-     * @param builder 请求构造器
-     */
-    private void applyAuth(HttpRequest.Builder builder) {
-        ShellInfluxdbConnConfig config = this.getConnManager().influxdbConfig();
-        String user = config.getUser();
-        String password = config.getPassword();
-        if (StringUtil.isNotBlank(user)) {
-            String token = user + ":" + (password == null ? "" : password);
-            String encoded = Base64.getEncoder().encodeToString(token.getBytes(StandardCharsets.UTF_8));
-            builder.header("Authorization", "Basic " + encoded);
-        }
-    }
-
-    /**
-     * 探活并读取版本
-     *
-     * @return HTTP 状态码
-     * @throws Exception 异常
-     */
-    private int ping() throws Exception {
-        URI uri = URI.create(this.baseUrl() + "/ping");
-        HttpRequest.Builder builder = HttpRequest.newBuilder(uri)
-                .timeout(this.requestTimeout())
-                .GET();
-        this.applyAuth(builder);
-        HttpResponse<String> response = this.httpClient().send(builder.build(), HttpResponse.BodyHandlers.ofString());
-        String serverVersion = response.headers().firstValue("X-Influxdb-Version").orElse(null);
-        if (StringUtil.isNotBlank(serverVersion)) {
-            this.version = serverVersion.trim();
-        }
-        return response.statusCode();
-    }
-
-    /**
-     * URL 编码
-     *
-     * @param value 值
-     * @return 编码结果
-     */
-    private static String encode(String value) {
-        return URLEncoder.encode(value == null ? "" : value, StandardCharsets.UTF_8);
-    }
-
-    /**
-     * 执行 InfluxQL 查询，返回 JSON 响应
+     * 通过 JDBC 驱动执行 InfluxQL 并读取全部结果集（含分组产生的多 series）
      *
      * @param database 数据库名称
      * @param sql      InfluxQL
-     * @return JSON 响应
+     * @return 查询结果数据
      * @throws Exception 异常
      */
-    private JSONObject queryJson(String database, String sql) throws Exception {
+    private JdbcQueryData queryData(String database, String sql) throws Exception {
         String db = this.databaseName(database);
         if (StringUtil.isNotBlank(db) && this.connManager != null) {
             this.connManager.recordScope(db, null);
         }
-        String url = this.baseUrl() + "/query?db=" + encode(db);
-        HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(url))
-                .timeout(this.requestTimeout())
-                .header("Content-Type", "application/x-www-form-urlencoded")
-                .header("Accept", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofString("q=" + encode(sql), StandardCharsets.UTF_8));
-        this.applyAuth(builder);
-        HttpResponse<String> response = this.httpClient().send(builder.build(), HttpResponse.BodyHandlers.ofString());
-        String body = response.body();
-        JSONObject json = null;
-        if (StringUtil.isNotBlank(body)) {
-            try {
-                Object parsed = JSON.parse(body);
-                if (parsed instanceof JSONObject object) {
-                    json = object;
+        Connection connection = this.connection(db, null);
+        if (connection == null) {
+            throw new ShellException("InfluxDB JDBC connection is unavailable");
+        }
+        if (this.requiresClientQuery(sql)) {
+            return this.queryDataViaClient(connection, db, sql);
+        }
+        String executable = ShellInfluxdbHelper.jdbcCompatibleSql(sql);
+        JdbcQueryData data = new JdbcQueryData();
+        try (Statement statement = connection.createStatement();
+             ResultSet resultSet = statement.executeQuery(executable)) {
+            boolean more = true;
+            while (more) {
+                // 驱动把分组查询的每个 series 放在相邻结果集中，切换到新结果时行游标停在 0，需先重置
+                resultSet.beforeFirst();
+                ResultSetMetaData metaData = resultSet.getMetaData();
+                int columnCount = metaData.getColumnCount();
+                List<String> seriesColumns = new ArrayList<>();
+                for (int i = 1; i <= columnCount; i++) {
+                    String label = metaData.getColumnLabel(i);
+                    if (StringUtil.isBlank(label)) {
+                        label = metaData.getColumnName(i);
+                    }
+                    if (StringUtil.isBlank(label)) {
+                        label = "column_" + i;
+                    }
+                    seriesColumns.add(label);
+                    if (!data.columns.contains(label)) {
+                        data.columns.add(label);
+                    }
                 }
-            } catch (Exception ignored) {
+                while (resultSet.next()) {
+                    Map<String, Object> row = new LinkedHashMap<>();
+                    for (int i = 0; i < seriesColumns.size(); i++) {
+                        row.put(seriesColumns.get(i), resultSet.getObject(i + 1));
+                    }
+                    data.rows.add(row);
+                }
+                SQLWarning warning = resultSet.getWarnings();
+                if (warning != null && StringUtil.isNotBlank(warning.getMessage())
+                        && !"java.sql.SQLWarning".equals(warning.getMessage())) {
+                    throw new ShellException(warning.getMessage());
+                }
+                more = statement.getMoreResults();
             }
+        } catch (ShellException ex) {
+            throw ex;
+        } catch (Exception ex) {
+            throw new ShellException(this.jdbcErrorMessage(ex));
         }
-        if (response.statusCode() < 200 || response.statusCode() >= 300) {
-            String message = null;
-            if (json != null && StringUtil.isNotBlank(json.getString("error"))) {
-                message = json.getString("error");
+        return data;
+    }
+
+    /**
+     * 判断是否需要绕开驱动 SQL 改写缺陷直接经驱动内置客户端执行查询。
+     * <p>
+     * 驱动 0.2.6 的表别名正则以非空白字符匹配表名，双引号标识符内含空白时会被截断改写；
+     * 这类 SELECT 交给同一 JDBC 连接内置客户端执行，结果仍按普通查询数据归一化。
+     *
+     * @param sql InfluxQL
+     * @return 是否需要客户端查询
+     */
+    private boolean requiresClientQuery(String sql) {
+        if (StringUtil.isBlank(sql)) {
+            return false;
+        }
+        if (!sql.trim().toUpperCase(Locale.ROOT).startsWith("SELECT")) {
+            return false;
+        }
+        return QUOTED_SPACE_IDENTIFIER_PATTERN.matcher(sql).find();
+    }
+
+    /**
+     * 经 JDBC 连接内置客户端执行查询并归一化为查询数据
+     *
+     * @param connection JDBC 连接
+     * @param database   数据库名称
+     * @param sql        InfluxQL
+     * @return 查询数据
+     * @throws Exception 异常
+     */
+    @SuppressWarnings("unchecked")
+    private JdbcQueryData queryDataViaClient(Connection connection, String database, String sql) throws Exception {
+        JdbcQueryData data = new JdbcQueryData();
+        try {
+            Connection target = this.unwrapConnection(connection);
+            Object client = target.getClass().getMethod("getClient").invoke(target);
+            if (client == null) {
+                throw new ShellException("InfluxDB JDBC connection does not expose a query client");
             }
-            if (StringUtil.isBlank(message)) {
-                message = StringUtil.isNotBlank(body) ? body.trim() : "HTTP " + response.statusCode();
+            ClassLoader loader = client.getClass().getClassLoader();
+            Class<?> queryClass = loader.loadClass("org.influxdb.dto.Query");
+            Object query = queryClass.getConstructor(String.class, String.class).newInstance(sql, database);
+            Object queryResult = client.getClass().getMethod("query", queryClass).invoke(client, query);
+            Object resultsObject = queryResult.getClass().getMethod("getResults").invoke(queryResult);
+            if (!(resultsObject instanceof List<?> results)) {
+                return data;
             }
-            throw new ShellException(message);
+            for (Object result : results) {
+                Object error = result.getClass().getMethod("getError").invoke(result);
+                if (error != null && StringUtil.isNotBlank(String.valueOf(error))) {
+                    throw new ShellException(String.valueOf(error));
+                }
+                Object seriesObject = result.getClass().getMethod("getSeries").invoke(result);
+                if (!(seriesObject instanceof List<?> seriesList)) {
+                    continue;
+                }
+                for (Object series : seriesList) {
+                    Object columnsObject = series.getClass().getMethod("getColumns").invoke(series);
+                    Object valuesObject = series.getClass().getMethod("getValues").invoke(series);
+                    Object tagsObject = series.getClass().getMethod("getTags").invoke(series);
+                    List<String> columns = columnsObject instanceof List<?> list
+                            ? (List<String>) list : new ArrayList<>();
+                    List<List<Object>> values = valuesObject instanceof List<?> list
+                            ? (List<List<Object>>) list : new ArrayList<>();
+                    Map<String, String> tags = tagsObject instanceof Map<?, ?> map
+                            ? (Map<String, String>) map : new LinkedHashMap<>();
+                    for (String column : columns) {
+                        if (!data.columns.contains(column)) {
+                            data.columns.add(column);
+                        }
+                    }
+                    for (String tag : tags.keySet()) {
+                        if (!data.columns.contains(tag)) {
+                            data.columns.add(tag);
+                        }
+                    }
+                    for (List<Object> value : values) {
+                        Map<String, Object> row = new LinkedHashMap<>();
+                        if (tags != null) {
+                            row.putAll(tags);
+                        }
+                        for (int i = 0; i < columns.size(); i++) {
+                            row.put(columns.get(i), value != null && i < value.size() ? value.get(i) : null);
+                        }
+                        data.rows.add(row);
+                    }
+                }
+            }
+        } catch (ShellException ex) {
+            throw ex;
+        } catch (InvocationTargetException ex) {
+            Throwable cause = ex.getTargetException() == null ? ex.getCause() : ex.getTargetException();
+            String message = cause == null ? null : cause.getMessage();
+            throw new ShellException(StringUtil.isBlank(message) ? "InfluxDB query failed" : message);
+        } catch (Exception ex) {
+            throw new ShellException(this.jdbcErrorMessage(ex));
         }
-        if (json == null) {
-            throw new ShellException("InfluxDB returned an invalid JSON response");
+        return data;
+    }
+
+    /**
+     * 提取 JDBC 异常信息（去除驱动包装语句前缀）
+     *
+     * @param ex 异常
+     * @return 错误信息
+     */
+    private String jdbcErrorMessage(Throwable ex) {
+        Throwable cause = ex;
+        while (cause.getCause() != null && StringUtil.isBlank(cause.getMessage())) {
+            cause = cause.getCause();
         }
-        if (StringUtil.isNotBlank(json.getString("error"))) {
-            throw new ShellException(json.getString("error"));
+        String message = cause.getMessage();
+        if (StringUtil.isBlank(message)) {
+            message = cause.getClass().getSimpleName();
         }
-        return json;
+        int index = message.indexOf("failed: ");
+        if (index >= 0) {
+            message = message.substring(index + "failed: ".length());
+        }
+        return message.trim();
     }
 
     /**
      * 写入行协议文本
+     * <p>
+     * JDBC 驱动 0.2.6 未实现 JDBC 写入接口，这里通过该 JDBC 连接内置的 InfluxDB 客户端
+     * 完成行协议写入（底层仍由驱动自身维护连接与传输）。
      *
      * @param database 数据库名称
      * @param lines    行协议文本（多行以换行分隔）
@@ -550,31 +705,95 @@ public class ShellInfluxdbClient implements ShellBaseClient, DBClient {
         if (StringUtil.isNotBlank(db) && this.connManager != null) {
             this.connManager.recordScope(db, null);
         }
-        String url = this.baseUrl() + "/write?db=" + encode(db) + "&precision=ns";
-        HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(url))
-                .timeout(this.requestTimeout())
-                .header("Content-Type", "text/plain; charset=utf-8")
-                .POST(HttpRequest.BodyPublishers.ofString(lines, StandardCharsets.UTF_8));
-        this.applyAuth(builder);
-        HttpResponse<String> response = this.httpClient().send(builder.build(), HttpResponse.BodyHandlers.ofString());
-        if (response.statusCode() < 200 || response.statusCode() >= 300) {
-            String body = response.body();
-            String message = null;
-            if (StringUtil.isNotBlank(body)) {
-                try {
-                    Object parsed = JSON.parse(body);
-                    if (parsed instanceof JSONObject object) {
-                        message = object.getString("error");
-                    }
-                } catch (Exception ignored) {
-                    message = body.trim();
-                }
+        List<String> points = new ArrayList<>();
+        for (String raw : lines.split("\\R")) {
+            String line = raw.trim();
+            if (!line.isEmpty()) {
+                points.add(line);
             }
+        }
+        if (points.isEmpty()) {
+            return;
+        }
+        Connection connection = this.connection(db, null);
+        if (connection == null) {
+            throw new ShellException("InfluxDB JDBC connection is unavailable");
+        }
+        try {
+            // JDBC 连接被驱动管理器包成带租约的连接代理，写客户端在代理后的真实驱动连接上
+            Connection target = this.unwrapConnection(connection);
+            Method getClient = target.getClass().getMethod("getClient");
+            Object client = getClient.invoke(target);
+            if (client == null) {
+                throw new ShellException("InfluxDB JDBC connection does not expose a write client");
+            }
+            Method setDatabase = client.getClass().getMethod("setDatabase", String.class);
+            setDatabase.invoke(client, db);
+            Method write = client.getClass().getMethod("write", List.class);
+            write.invoke(client, points);
+        } catch (InvocationTargetException ex) {
+            Throwable cause = ex.getTargetException() == null ? ex.getCause() : ex.getTargetException();
+            String message = cause == null ? null : cause.getMessage();
             if (StringUtil.isBlank(message)) {
-                message = "HTTP " + response.statusCode();
+                message = "InfluxDB line protocol write failed";
+            }
+            throw new ShellException(message);
+        } catch (ShellException ex) {
+            throw ex;
+        } catch (Exception ex) {
+            String message = this.jdbcErrorMessage(ex);
+            if (StringUtil.isBlank(message)) {
+                message = "InfluxDB line protocol write failed";
             }
             throw new ShellException(message);
         }
+    }
+
+    /**
+     * 解包驱动管理器创建的 JDBC 连接代理，取得真实驱动连接
+     *
+     * @param connection 代理连接
+     * @return 真实驱动连接
+     */
+    private Connection unwrapConnection(Connection connection) {
+        Connection current = connection;
+        for (int depth = 0; depth < 3 && current != null && Proxy.isProxyClass(current.getClass()); depth++) {
+            InvocationHandler handler = Proxy.getInvocationHandler(current);
+            Object delegate = this.proxyDelegate(handler);
+            if (delegate instanceof Connection next) {
+                current = next;
+            } else {
+                break;
+            }
+        }
+        return current;
+    }
+
+    /**
+     * 读取连接代理内部的真实连接
+     *
+     * @param handler 代理处理器
+     * @return 真实连接，未找到返回 null
+     */
+    private Object proxyDelegate(InvocationHandler handler) {
+        if (handler == null) {
+            return null;
+        }
+        for (String fieldName : List.of("connection", "delegate")) {
+            Class<?> type = handler.getClass();
+            while (type != null && type != Object.class) {
+                try {
+                    Field field = type.getDeclaredField(fieldName);
+                    field.setAccessible(true);
+                    return field.get(handler);
+                } catch (NoSuchFieldException ignored) {
+                    type = type.getSuperclass();
+                } catch (Exception ex) {
+                    return null;
+                }
+            }
+        }
+        return null;
     }
 
     // ===== 库 =====
@@ -589,34 +808,36 @@ public class ShellInfluxdbClient implements ShellBaseClient, DBClient {
     public <T extends DBDatabase> List<T> selectDatabases() {
         List<T> list = new ArrayList<>();
         try {
-            JSONObject json = this.queryJson(null, "SHOW DATABASES");
-            for (JSONObject series : this.seriesOf(json)) {
-                List<String> columns = this.columnsOfSeries(series);
-                JSONArray values = series.getJSONArray("values");
-                if (columns == null || values == null) {
+            JdbcQueryData data = this.queryData(null, "SHOW DATABASES");
+            for (Map<String, Object> row : data.rows) {
+                Object raw = row.containsKey("name") ? row.get("name") : this.firstValue(row);
+                if (raw == null) {
                     continue;
                 }
-                int nameIndex = columns.indexOf("name");
-                if (nameIndex < 0) {
-                    nameIndex = 0;
-                }
-                for (int row = 0; row < values.size(); row++) {
-                    JSONArray value = values.getJSONArray(row);
-                    if (value == null || value.size() <= nameIndex || value.get(nameIndex) == null) {
-                        continue;
-                    }
-                    String name = String.valueOf(value.get(nameIndex));
-                    if (StringUtil.isNotBlank(name) && !"_internal".equalsIgnoreCase(name)) {
-                        InfluxdbDatabase database = new InfluxdbDatabase(name);
-                        database.setRetentionPolicy("autogen");
-                        list.add((T) database);
-                    }
+                String name = String.valueOf(raw);
+                if (StringUtil.isNotBlank(name) && !"_internal".equalsIgnoreCase(name)) {
+                    InfluxdbDatabase database = new InfluxdbDatabase(name);
+                    database.setRetentionPolicy("autogen");
+                    list.add((T) database);
                 }
             }
         } catch (Exception ex) {
             throw new ShellException(ex);
         }
         return list;
+    }
+
+    /**
+     * 取行数据中的首个值
+     *
+     * @param row 行数据
+     * @return 首个值
+     */
+    private Object firstValue(Map<String, Object> row) {
+        if (row == null || row.isEmpty()) {
+            return null;
+        }
+        return row.values().iterator().next();
     }
 
     @Override
@@ -683,35 +904,24 @@ public class ShellInfluxdbClient implements ShellBaseClient, DBClient {
         String tableName = param == null ? null : param.getTableName();
         List<T> list = new ArrayList<>();
         try {
-            JSONObject json = this.queryJson(db, "SHOW MEASUREMENTS");
-            for (JSONObject series : this.seriesOf(json)) {
-                List<String> columns = this.columnsOfSeries(series);
-                JSONArray values = series.getJSONArray("values");
-                if (columns == null || values == null) {
+            JdbcQueryData data = this.queryData(db, "SHOW MEASUREMENTS");
+            for (Map<String, Object> row : data.rows) {
+                Object raw = row.containsKey("name") ? row.get("name") : this.firstValue(row);
+                if (raw == null) {
                     continue;
                 }
-                int nameIndex = columns.indexOf("name");
-                if (nameIndex < 0) {
-                    nameIndex = 0;
+                String name = String.valueOf(raw);
+                if (StringUtil.isBlank(name)) {
+                    continue;
                 }
-                for (int row = 0; row < values.size(); row++) {
-                    JSONArray value = values.getJSONArray(row);
-                    if (value == null || value.size() <= nameIndex || value.get(nameIndex) == null) {
-                        continue;
-                    }
-                    String name = String.valueOf(value.get(nameIndex));
-                    if (StringUtil.isBlank(name)) {
-                        continue;
-                    }
-                    if (StringUtil.isNotBlank(tableName) && !StringUtil.equals(name, tableName)) {
-                        continue;
-                    }
-                    InfluxdbTable table = this.createTable(db, name);
-                    if (param != null && param.isFull()) {
-                        table.setColumns(new DBColumns<>(this.selectColumns(new DBColumnSelectParam(db, null, name))));
-                    }
-                    list.add((T) table);
+                if (StringUtil.isNotBlank(tableName) && !StringUtil.equals(name, tableName)) {
+                    continue;
                 }
+                InfluxdbTable table = this.createTable(db, name);
+                if (param != null && param.isFull()) {
+                    table.setColumns(new DBColumns<>(this.selectColumns(new DBColumnSelectParam(db, null, name))));
+                }
+                list.add((T) table);
             }
             list.sort((a, b) -> String.CASE_INSENSITIVE_ORDER.compare(a.getName(), b.getName()));
         } catch (Exception ex) {
@@ -745,61 +955,32 @@ public class ShellInfluxdbClient implements ShellBaseClient, DBClient {
         String tableName = param.getTableName();
         try {
             // 先确认 measurement 是否存在，避免对不存在的 measurement 返回只有 time 的伪结构
-            JSONObject measurements = this.queryJson(db, "SHOW MEASUREMENTS WITH MEASUREMENT = "
+            JdbcQueryData measurements = this.queryData(db, "SHOW MEASUREMENTS WITH MEASUREMENT = "
                     + ShellInfluxdbHelper.quote(tableName));
-            boolean exists = false;
-            for (JSONObject series : this.seriesOf(measurements)) {
-                JSONArray values = series.getJSONArray("values");
-                if (values != null && !values.isEmpty()) {
-                    exists = true;
-                    break;
-                }
-            }
-            if (!exists) {
+            if (measurements.rows.isEmpty()) {
                 return (List<T>) list;
             }
             Map<String, String> tagTypes = new TreeMap<>();
             Map<String, String> fieldTypes = new TreeMap<>();
-            JSONObject tagJson = this.queryJson(db, "SHOW TAG KEYS FROM " + ShellInfluxdbHelper.quote(tableName));
-            for (JSONObject series : this.seriesOf(tagJson)) {
-                List<String> columns = this.columnsOfSeries(series);
-                JSONArray values = series.getJSONArray("values");
-                int tagIndex = columns == null ? 0 : columns.indexOf("tagKey");
-                if (tagIndex < 0) {
-                    tagIndex = 0;
-                }
-                if (values != null) {
-                    for (int row = 0; row < values.size(); row++) {
-                        JSONArray value = values.getJSONArray(row);
-                        if (value != null && value.size() > tagIndex && value.get(tagIndex) != null) {
-                            tagTypes.put(String.valueOf(value.get(tagIndex)), "TAG");
-                        }
-                    }
+            JdbcQueryData tagData = this.queryData(db, "SHOW TAG KEYS FROM " + ShellInfluxdbHelper.quote(tableName));
+            for (Map<String, Object> row : tagData.rows) {
+                Object raw = row.containsKey("tagKey") ? row.get("tagKey") : this.firstValue(row);
+                if (raw != null) {
+                    tagTypes.put(String.valueOf(raw), "TAG");
                 }
             }
-            JSONObject fieldJson = this.queryJson(db, "SHOW FIELD KEYS FROM " + ShellInfluxdbHelper.quote(tableName));
-            for (JSONObject series : this.seriesOf(fieldJson)) {
-                List<String> columns = this.columnsOfSeries(series);
-                JSONArray values = series.getJSONArray("values");
-                int keyIndex = columns == null ? 0 : columns.indexOf("fieldKey");
-                int typeIndex = columns == null ? 1 : columns.indexOf("fieldType");
-                if (keyIndex < 0) {
-                    keyIndex = 0;
+            JdbcQueryData fieldData = this.queryData(db, "SHOW FIELD KEYS FROM " + ShellInfluxdbHelper.quote(tableName));
+            for (Map<String, Object> row : fieldData.rows) {
+                Object keyRaw = row.containsKey("fieldKey") ? row.get("fieldKey") : this.firstValue(row);
+                if (keyRaw == null) {
+                    continue;
                 }
-                if (typeIndex < 0) {
-                    typeIndex = 1;
+                Object typeRaw = row.get("fieldType");
+                if (typeRaw == null) {
+                    List<Object> values = new ArrayList<>(row.values());
+                    typeRaw = values.size() > 1 ? values.get(1) : "string";
                 }
-                if (values != null) {
-                    for (int row = 0; row < values.size(); row++) {
-                        JSONArray value = values.getJSONArray(row);
-                        if (value != null && value.size() > keyIndex && value.get(keyIndex) != null) {
-                            String key = String.valueOf(value.get(keyIndex));
-                            String fieldType = value.size() > typeIndex && value.get(typeIndex) != null
-                                    ? String.valueOf(value.get(typeIndex)) : "string";
-                            fieldTypes.put(key, ShellInfluxdbHelper.normalizeType(fieldType));
-                        }
-                    }
-                }
+                fieldTypes.put(String.valueOf(keyRaw), ShellInfluxdbHelper.normalizeType(String.valueOf(typeRaw)));
             }
             int position = 0;
             InfluxdbColumn timeColumn = ShellInfluxdbQueryResult.timeColumn(tableName, db);
@@ -1232,140 +1413,21 @@ public class ShellInfluxdbClient implements ShellBaseClient, DBClient {
     // ===== 结果解析 =====
 
     /**
-     * 提取 results 中的 series 列表
-     *
-     * @param json 响应
-     * @return series 列表
-     */
-    private List<JSONObject> seriesOf(JSONObject json) {
-        List<JSONObject> list = new ArrayList<>();
-        if (json == null) {
-            return list;
-        }
-        JSONArray results = json.getJSONArray("results");
-        if (results != null) {
-            for (int i = 0; i < results.size(); i++) {
-                JSONObject result = results.getJSONObject(i);
-                if (result == null) {
-                    continue;
-                }
-                JSONArray series = result.getJSONArray("series");
-                if (series != null) {
-                    for (int j = 0; j < series.size(); j++) {
-                        JSONObject item = series.getJSONObject(j);
-                        if (item != null) {
-                            list.add(item);
-                        }
-                    }
-                }
-            }
-        }
-        JSONArray series = json.getJSONArray("series");
-        if (series != null) {
-            for (int j = 0; j < series.size(); j++) {
-                JSONObject item = series.getJSONObject(j);
-                if (item != null) {
-                    list.add(item);
-                }
-            }
-        }
-        return list;
-    }
-
-    /**
-     * 读取 series 的列名
-     *
-     * @param series series
-     * @return 列名列表
-     */
-    private List<String> columnsOfSeries(JSONObject series) {
-        List<String> columns = new ArrayList<>();
-        JSONArray array = series.getJSONArray("columns");
-        if (array != null) {
-            for (int i = 0; i < array.size(); i++) {
-                columns.add(array.getString(i));
-            }
-        }
-        return columns;
-    }
-
-    /**
      * 解析查询结果
      *
-     * @param json      响应
+     * @param data       JDBC 查询数据
      * @param db        数据库名称
      * @param sql       执行的语句
      * @param usedNanos 执行耗时（纳秒）
      * @return 查询结果
      */
-    private ShellInfluxdbQueryResult parseQueryResult(JSONObject json, String db, String sql, long usedNanos) {
+    private ShellInfluxdbQueryResult parseQueryResult(JdbcQueryData data, String db, String sql, long usedNanos) {
         ShellInfluxdbQueryResult result = new ShellInfluxdbExecuteResult();
         result.setContent(sql);
         result.setUsed(usedNanos);
         result.setReadonly(this.isReadonly());
-        JSONArray results = json.getJSONArray("results");
-        String error = null;
-        if (results == null) {
-            results = new JSONArray();
-            results.add(json);
-        }
-        Set<String> columnNames = new LinkedHashSet<>();
-        List<Map<String, Object>> rows = new ArrayList<>();
-        String seriesName = null;
-        Set<String> tagColumns = new LinkedHashSet<>();
-        for (int i = 0; i < results.size(); i++) {
-            JSONObject item = results.getJSONObject(i);
-            if (item == null) {
-                continue;
-            }
-            if (StringUtil.isNotBlank(item.getString("error"))) {
-                error = item.getString("error");
-                continue;
-            }
-            JSONArray series = item.getJSONArray("series");
-            if (series == null) {
-                continue;
-            }
-            for (int j = 0; j < series.size(); j++) {
-                JSONObject seriesObject = series.getJSONObject(j);
-                if (seriesObject == null) {
-                    continue;
-                }
-                if (seriesName == null) {
-                    seriesName = seriesObject.getString("name");
-                }
-                List<String> columns = this.columnsOfSeries(seriesObject);
-                columnNames.addAll(columns);
-                JSONObject tags = seriesObject.getJSONObject("tags");
-                if (tags != null && !tags.isEmpty()) {
-                    columnNames.addAll(tags.keySet());
-                    tagColumns.addAll(tags.keySet());
-                }
-                JSONArray values = seriesObject.getJSONArray("values");
-                if (values == null) {
-                    continue;
-                }
-                for (int row = 0; row < values.size(); row++) {
-                    JSONArray value = values.getJSONArray(row);
-                    if (value == null) {
-                        continue;
-                    }
-                    Map<String, Object> map = new LinkedHashMap<>();
-                    if (tags != null) {
-                        map.putAll(tags);
-                    }
-                    for (int c = 0; c < columns.size(); c++) {
-                        map.put(columns.get(c), c < value.size() ? value.get(c) : null);
-                    }
-                    rows.add(map);
-                }
-            }
-        }
-        if (StringUtil.isNotBlank(error)) {
-            result.setSuccess(false);
-            result.setMsg(error);
-            return result;
-        }
+        Set<String> columnNames = new LinkedHashSet<>(data.columns);
+        List<Map<String, Object>> rows = data.rows;
         String selectTable = null;
         boolean fullColumn = false;
         if (StringUtil.isNotBlank(sql)) {
@@ -1382,11 +1444,9 @@ public class ShellInfluxdbClient implements ShellBaseClient, DBClient {
                 }
             }
         }
+        String seriesName = selectTable;
         Map<String, String> schemaTypes = new LinkedHashMap<>();
         String typeTable = selectTable;
-        if (StringUtil.isBlank(typeTable) && StringUtil.isNotBlank(seriesName)) {
-            typeTable = seriesName;
-        }
         boolean showResult = sql != null && sql.trim().toUpperCase(Locale.ROOT).startsWith("SHOW");
         String tableForTypes = typeTable;
         if (!showResult && StringUtil.isNotBlank(tableForTypes)) {
@@ -1408,9 +1468,6 @@ public class ShellInfluxdbClient implements ShellBaseClient, DBClient {
                 continue;
             }
             String type = schemaTypes.get(columnName);
-            if (type == null && tagColumns.contains(columnName)) {
-                type = "TAG";
-            }
             if (type == null) {
                 type = this.inferType(columnName, rows);
             }
@@ -1548,8 +1605,8 @@ public class ShellInfluxdbClient implements ShellBaseClient, DBClient {
             executeResult.setContent(statement);
             executeResult.setReadonly(this.isReadonly());
             try {
-                JSONObject json = this.queryJson(db, statement);
-                ShellInfluxdbQueryResult queryResult = this.parseQueryResult(json, db, statement, System.nanoTime() - startTime);
+                JdbcQueryData data = this.queryData(db, statement);
+                ShellInfluxdbQueryResult queryResult = this.parseQueryResult(data, db, statement, System.nanoTime() - startTime);
                 if (queryResult instanceof ShellInfluxdbExecuteResult parsed) {
                     executeResult = parsed;
                 } else {
@@ -1787,31 +1844,8 @@ public class ShellInfluxdbClient implements ShellBaseClient, DBClient {
     private List<InfluxdbRecord> queryRecords(String db, String sql, List<DBColumn> columns, boolean readonly) {
         List<InfluxdbRecord> records = new ArrayList<>();
         try {
-            JSONObject json = this.queryJson(db, sql);
-            List<Map<String, Object>> rows = new ArrayList<>();
-            for (JSONObject series : this.seriesOf(json)) {
-                List<String> seriesColumns = this.columnsOfSeries(series);
-                JSONArray values = series.getJSONArray("values");
-                JSONObject tags = series.getJSONObject("tags");
-                if (values == null) {
-                    continue;
-                }
-                for (int row = 0; row < values.size(); row++) {
-                    JSONArray value = values.getJSONArray(row);
-                    if (value == null) {
-                        continue;
-                    }
-                    Map<String, Object> map = new LinkedHashMap<>();
-                    if (tags != null) {
-                        map.putAll(tags);
-                    }
-                    for (int c = 0; c < seriesColumns.size(); c++) {
-                        map.put(seriesColumns.get(c), c < value.size() ? value.get(c) : null);
-                    }
-                    rows.add(map);
-                }
-            }
-            for (Map<String, Object> row : rows) {
+            JdbcQueryData data = this.queryData(db, sql);
+            for (Map<String, Object> row : data.rows) {
                 InfluxdbRecord record = new InfluxdbRecord(new DBColumns<>(columns), readonly);
                 for (DBColumn column : columns) {
                     if (column == null) {
@@ -1868,6 +1902,12 @@ public class ShellInfluxdbClient implements ShellBaseClient, DBClient {
             boolean hasCondition = false;
             if (param.getPrimaryKey() != null && StringUtil.isNotBlank(param.getPrimaryKey().getColumnName())) {
                 Object keyValue = param.getPrimaryKey().data();
+                if (keyValue == null) {
+                    keyValue = param.getPrimaryKey().originalData();
+                }
+                if (keyValue == null) {
+                    throw new ShellException("InfluxDB record primary key value is empty");
+                }
                 builder.append(" WHERE ").append(this.columnRef(param.getPrimaryKey().getColumnName()))
                         .append(" = ").append(this.literal(keyValue, param.getPrimaryKey().getColumn()));
                 hasCondition = true;
@@ -1898,18 +1938,11 @@ public class ShellInfluxdbClient implements ShellBaseClient, DBClient {
             if (StringUtil.isNotBlank(filter)) {
                 builder.append(" WHERE ").append(filter);
             }
-            JSONObject json = this.queryJson(db, builder.toString());
-            for (JSONObject series : this.seriesOf(json)) {
-                JSONArray values = series.getJSONArray("values");
-                if (values == null || values.isEmpty()) {
-                    continue;
-                }
-                JSONArray row = values.getJSONArray(0);
-                if (row == null) {
-                    continue;
-                }
-                for (int i = row.size() - 1; i >= 0; i--) {
-                    Object value = row.get(i);
+            JdbcQueryData data = this.queryData(db, builder.toString());
+            for (Map<String, Object> row : data.rows) {
+                List<Object> values = new ArrayList<>(row.values());
+                for (int i = values.size() - 1; i >= 0; i--) {
+                    Object value = values.get(i);
                     if (value instanceof Number number) {
                         return number.longValue();
                     }
@@ -2061,6 +2094,16 @@ public class ShellInfluxdbClient implements ShellBaseClient, DBClient {
                 map.put(item.name(), item.value());
             }
         }
+        if (timestamp == null) {
+            // 服务端自动分配时间时改为客户端生成并同步回填主键，便于写入后按时间回查新建的数据点
+            Instant now = Instant.now();
+            timestamp = ShellInfluxdbHelper.timestampNanos(now);
+            if (param.getPrimaryKey() != null) {
+                Timestamp time = ShellInfluxdbHelper.parseTime(now);
+                param.getPrimaryKey().setData(time);
+                param.getPrimaryKey().setOriginalData(time);
+            }
+        }
         String line = ShellInfluxdbHelper.lineProtocol(param.getTableName(), columns, map, timestamp);
         this.printSql(line);
         try {
@@ -2081,27 +2124,47 @@ public class ShellInfluxdbClient implements ShellBaseClient, DBClient {
         String table = param.getTableName();
         List<DBColumn> tableColumns = this.selectColumns(new DBColumnSelectParam(db, null, table));
         DBRecordData original = param.getRecord();
+        if (original == null && param.getPrimaryKey() instanceof InfluxdbRecordPrimaryKey primaryKey) {
+            original = primaryKey.getOriginalRecord();
+            if (original == null && StringUtil.isNotBlank(primaryKey.getColumnName())) {
+                // 未携带原记录时按主键回查完整数据点，避免只写变更列导致其余字段与标签丢失
+                DBRecordSelectParam<DBColumn, InfluxdbRecordPrimaryKey> selectParam =
+                        new DBRecordSelectParam<>(db, null, table);
+                selectParam.setColumns(new ArrayList<>(tableColumns));
+                selectParam.setPrimaryKey(primaryKey);
+                selectParam.setReadonly(true);
+                InfluxdbRecord current = this.selectRecord(selectParam);
+                if (current != null) {
+                    original = current.getOriginalRecordData();
+                }
+            }
+        }
+        if (original == null || original.isEmpty()) {
+            throw new ShellException("InfluxDB update requires original record");
+        }
         String condition = this.buildIdentityCondition(original, param);
         if (StringUtil.isBlank(condition)) {
             throw new ShellException("InfluxDB update condition is empty");
         }
-        // 合并原值与新值，删除旧点后按完整数据点重新写入
+        // 合并原值与新值，按完整数据点写入，避免部分字段覆盖后丢失其它列
         Map<String, Object> merged = new LinkedHashMap<>();
+        Map<String, Object> originalValues = new LinkedHashMap<>();
         List<DBColumn> columnDefs = new ArrayList<>();
+        Long originalTimestamp = null;
         Long timestamp = null;
-        if (original != null) {
-            for (Map.Entry<DBColumn, Object> entry : original.entrySet()) {
-                DBColumn column = entry.getKey();
-                if (column == null || StringUtil.isBlank(column.getName())) {
-                    continue;
-                }
-                if (ShellInfluxdbHelper.TIME_COLUMN.equalsIgnoreCase(column.getName())) {
-                    timestamp = ShellInfluxdbHelper.timestampNanos(entry.getValue());
-                } else {
-                    merged.put(column.getName(), entry.getValue());
-                }
-                columnDefs.add(column);
+        for (Map.Entry<DBColumn, Object> entry : original.entrySet()) {
+            DBColumn column = entry.getKey();
+            if (column == null || StringUtil.isBlank(column.getName())) {
+                continue;
             }
+            if (ShellInfluxdbHelper.TIME_COLUMN.equalsIgnoreCase(column.getName())) {
+                originalTimestamp = ShellInfluxdbHelper.timestampNanos(entry.getValue());
+                timestamp = originalTimestamp;
+            } else {
+                originalValues.put(column.getName(), entry.getValue());
+                merged.put(column.getName(), entry.getValue());
+            }
+            columnDefs.add(column);
         }
         for (Map.Entry<DBColumn, Object> entry : param.getUpdateRecord().entrySet()) {
             DBColumn column = entry.getKey();
@@ -2120,16 +2183,59 @@ public class ShellInfluxdbClient implements ShellBaseClient, DBClient {
         if (!tableColumns.isEmpty()) {
             columnDefs = tableColumns;
         }
+        if (timestamp == null) {
+            timestamp = originalTimestamp;
+        }
+        boolean identityChanged = originalTimestamp != null && !originalTimestamp.equals(timestamp);
+        boolean fieldRemoved = false;
+        for (DBColumn column : columnDefs) {
+            if (column == null || StringUtil.isBlank(column.getName())
+                    || ShellInfluxdbHelper.TIME_COLUMN.equalsIgnoreCase(column.getName())) {
+                continue;
+            }
+            String name = column.getName();
+            if (column instanceof InfluxdbColumn influxdbColumn && influxdbColumn.isTag()) {
+                String oldTag = normalizedTag(originalValues.get(name));
+                String newTag = normalizedTag(merged.get(name));
+                if (!oldTag.equals(newTag)) {
+                    identityChanged = true;
+                }
+            } else if (originalValues.get(name) != null && merged.get(name) == null) {
+                fieldRemoved = true;
+            }
+        }
         String line = ShellInfluxdbHelper.lineProtocol(table, columnDefs, merged, timestamp);
+        String deleteSql = "DELETE FROM " + ShellInfluxdbHelper.quote(table) + " WHERE " + condition;
         try {
-            this.executeSqlSimple(db, null, "DELETE FROM " + ShellInfluxdbHelper.quote(table)
-                    + " WHERE " + condition);
-            this.printSql(line);
-            this.writeLines(db, line);
+            if (identityChanged) {
+                // 标签或时间变更后新点与旧点属于不同序列，先写新点再删旧点，避免写入失败时原数据已被删除
+                this.printSql(line);
+                this.writeLines(db, line);
+                this.executeSqlSimple(db, null, deleteSql);
+            } else if (fieldRemoved) {
+                // 同一序列时间点写入会合并字段，清空字段需先删旧点再写不含该字段的新点
+                this.executeSqlSimple(db, null, deleteSql);
+                this.printSql(line);
+                this.writeLines(db, line);
+            } else {
+                // 标识与字段集合不变时直接按相同序列+时间覆盖写入，InfluxDB 只更新同名域并保留其它字段
+                this.printSql(line);
+                this.writeLines(db, line);
+            }
             return 1;
         } catch (Exception ex) {
             throw new ShellException(ex);
         }
+    }
+
+    /**
+     * 规整标签值用于比较（空标签在行协议中不写入）
+     *
+     * @param value 标签值
+     * @return 规整后的标签文本
+     */
+    private String normalizedTag(Object value) {
+        return value == null ? "" : String.valueOf(value);
     }
 
     @Override
@@ -2139,7 +2245,11 @@ public class ShellInfluxdbClient implements ShellBaseClient, DBClient {
             return 0;
         }
         String db = this.databaseName(param.getDbName());
-        String condition = this.buildIdentityCondition(param.getRecord(), param);
+        DBRecordData original = param.getRecord();
+        if (original == null && param.getPrimaryKey() instanceof InfluxdbRecordPrimaryKey primaryKey) {
+            original = primaryKey.getOriginalRecord();
+        }
+        String condition = this.buildIdentityCondition(original, param);
         if (StringUtil.isBlank(condition)) {
             throw new ShellException("InfluxDB delete condition is empty");
         }
@@ -2168,7 +2278,13 @@ public class ShellInfluxdbClient implements ShellBaseClient, DBClient {
     public String selectVersion() {
         if (StringUtil.isBlank(this.version)) {
             try {
-                this.ping();
+                Connection connection = this.connection(this.currentDatabase(), null);
+                if (connection != null) {
+                    String value = connection.getMetaData().getDatabaseProductVersion();
+                    if (StringUtil.isNotBlank(value)) {
+                        this.version = value.trim();
+                    }
+                }
             } catch (Exception ex) {
                 JulLog.debug("Failed to read InfluxDB version: {}", ex.getMessage());
             }
