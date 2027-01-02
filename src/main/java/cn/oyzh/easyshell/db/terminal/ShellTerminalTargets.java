@@ -10,6 +10,8 @@ import cn.oyzh.easyshell.access.ShellAccessClient;
 import cn.oyzh.easyshell.questdb.ShellQuestdbClient;
 import cn.oyzh.easyshell.terminal.questdb.ShellQuestdbTerminalPane;
 import cn.oyzh.easyshell.hive.ShellHiveClient;
+import cn.oyzh.easyshell.trino.ShellTrinoClient;
+import cn.oyzh.easyshell.terminal.trino.ShellTrinoTerminalPane;
 import cn.oyzh.easyshell.terminal.hive.ShellHiveTerminalPane;
 import cn.oyzh.easyshell.clickhouse.ShellClickhouseClient;
 import cn.oyzh.easyshell.tdengine.ShellTdengineClient;
@@ -147,6 +149,9 @@ public final class ShellTerminalTargets {
                 // 不能直接取 dbName()：模式节点没有库维度，沿父链拿到的是所属库名，
                 // 终端会把库名当成模式名（提示符显示库、语句限定也按库名补模式）。
                 String schema = item.schema();
+                if (item.getDialect() == DBDialect.TRINO) {
+                    return schema != null ? item.dataScope() : item.dbName();
+                }
                 return schema != null ? schema : item.dbName();
             }
 
@@ -333,6 +338,12 @@ public final class ShellTerminalTargets {
                 if (item.getDialect() == DBDialect.HIVE) {
                     ShellHiveTerminalPane pane = new ShellHiveTerminalPane();
                     pane.init((ShellHiveClient) client, scope);
+                    return finish(pane);
+                }
+                // Trino：schema 终端，作用域为 catalog/schema
+                if (item.getDialect() == DBDialect.TRINO) {
+                    ShellTrinoTerminalPane pane = new ShellTrinoTerminalPane();
+                    pane.init((ShellTrinoClient) client, scope);
                     return finish(pane);
                 }
                 // SQLite：数据库终端

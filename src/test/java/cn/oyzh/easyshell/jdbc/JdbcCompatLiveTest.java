@@ -275,34 +275,6 @@ public class JdbcCompatLiveTest {
     }
 
     /**
-     * Trino：单节点 coordinator，memory catalog 查询与建表读写基准。
-     */
-    @Test
-    public void trino() throws Throwable {
-        Assume.assumeTrue("Trino not reachable", reachable(18080));
-        try (ShellJdbcClient client = open("trino-jdbc", "435",
-                "jdbc:trino://127.0.0.1:18080/memory/default", "trino", null)) {
-            assertTrue("product=" + client.selectProduct(),
-                    client.selectProduct().toLowerCase().contains("trino"));
-            assertNotNull(client.selectVersion());
-            assertEquals(6L, number(client.executeSingleSql("memory", null,
-                    "SELECT count(*) AS c FROM memory.default.object_test"), "c"));
-
-            long start = System.nanoTime();
-            client.executeSqlSimple("memory", null, "DROP TABLE IF EXISTS memory.default.compat_it_t");
-            client.executeSqlSimple("memory", null,
-                    "CREATE TABLE memory.default.compat_it_t (id bigint, name varchar(50))");
-            client.executeSqlSimple("memory", null,
-                    "INSERT INTO memory.default.compat_it_t VALUES (1, 'a'), (2, 'b'), (3, 'c')");
-            assertEquals(3L, number(client.executeSingleSql("memory", null,
-                    "SELECT count(*) AS c FROM memory.default.compat_it_t"), "c"));
-            System.out.println("[bench] trino create+insert+query = "
-                    + (System.nanoTime() - start) / 1_000_000 + " ms");
-            client.executeSqlSimple("memory", null, "DROP TABLE memory.default.compat_it_t");
-        }
-    }
-
-    /**
      * Apache Derby：嵌入式内存库连接、查询与建表读写基准。
      */
     @Test

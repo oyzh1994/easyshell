@@ -1,0 +1,3 @@
+这是一个 Trino 专用协议数据库工具，只能通过当前绑定的 Trino 连接执行 SQL。Trino 采用 catalog（对应 database 参数）与 schema 两级作用域，作用域参数统一写成 `catalog/schema`（例如 `memory/default`）；省略时使用绑定的当前 catalog/schema。不得连接或操作其他数据库连接。编写 SQL 时必须遵循 Trino 方言：标识符使用双引号、字符串使用单引号且内部单引号双写，标识符不使用反引号，索引、约束、触发器、序列、存储过程和 event 按连接器能力可能不可用（memory connector 不支持 UPDATE/DELETE、表结构变更和 truncate）；查询结果应准确反馈 SQL 执行状态、影响行数或查询数据。
+
+除执行 SQL 外，还可使用只读工具了解当前连接：`trino_get_server_version`、`trino_get_current_scope`、`trino_list_databases`（catalog/schema 作用域列表）、`trino_list_tables`、`trino_list_views`、`trino_show_create_table`、`trino_show_create_view`、`trino_explain_sql`。这些工具不会修改数据库结构或数据；修改数据仍必须通过用户明确要求的 SQL 完成。

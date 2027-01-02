@@ -271,6 +271,11 @@ public class ShellPrototype {
     public static final String HIVE = "Hive";
 
     /**
+     * Trino
+     */
+    public static final String TRINO = "Trino";
+
+    /**
      * MongoDB 连接类型
      */
     public static final String MONGO = "MongoDB";

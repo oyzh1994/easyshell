@@ -90,6 +90,8 @@ import cn.oyzh.easyshell.controller.connect.access.ShellAddAccessConnectControll
 import cn.oyzh.easyshell.controller.connect.duckdb.ShellAddDuckdbConnectController;
 import cn.oyzh.easyshell.controller.connect.questdb.ShellAddQuestdbConnectController;
 import cn.oyzh.easyshell.controller.connect.hive.ShellAddHiveConnectController;
+import cn.oyzh.easyshell.controller.connect.trino.ShellAddTrinoConnectController;
+import cn.oyzh.easyshell.controller.connect.trino.ShellUpdateTrinoConnectController;
 import cn.oyzh.easyshell.controller.connect.hive.ShellUpdateHiveConnectController;
 import cn.oyzh.easyshell.controller.connect.questdb.ShellUpdateQuestdbConnectController;
 import cn.oyzh.easyshell.controller.connect.duckdb.ShellUpdateDuckdbConnectController;
@@ -885,6 +887,38 @@ public class ShellViewFactory {
     public static void updateHiveConnect(ShellConnect connect) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellUpdateHiveConnectController.class, StageManager.getPrimaryStage());
+            adapter.setProp("connect", connect);
+            adapter.display();
+        } catch (Exception ex) {
+            JulLog.error("Exception caught", ex);
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
+     * 新增Trino连接
+     *
+     * @param group 分组
+     */
+    public static void addTrinoConnect(ShellGroup group) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellAddTrinoConnectController.class, StageManager.getPrimaryStage());
+            adapter.setProp("group", group);
+            adapter.display();
+        } catch (Exception ex) {
+            JulLog.error("Exception caught", ex);
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
+     * 修改Trino连接
+     *
+     * @param connect 连接
+     */
+    public static void updateTrinoConnect(ShellConnect connect) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellUpdateTrinoConnectController.class, StageManager.getPrimaryStage());
             adapter.setProp("connect", connect);
             adapter.display();
         } catch (Exception ex) {

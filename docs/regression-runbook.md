@@ -1,6 +1,6 @@
 # EasyShell 回归测试清单与结果记录
 
-> 更新日期：2026-12-27
+> 更新日期：2027-01-02
 > 适用范围：`easyshell` 活动代码及其依赖的 `base`、`fx-base` 模块。
 > 原则：只跑受影响模块与协议矩阵，不执行全量 `mvn test`；`SKIP` 不算已验证；连接拒绝、容器未启动不得按通过记录。
 
@@ -59,6 +59,7 @@ docker ps --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'
 | openGauss / Kingbase / 达梦 | `docker/opengauss/docker.txt`、`docker/kingbase/docker.txt`、`docker/dameng/docker.txt` | `15434` / `15433` / `15237` |
 | QuestDB（本地 jar，非 Docker） | `/home/oyzh/.easyshell_dev/questdb-server/{root,root2}`（`questdb-10.4.0.jar`）；启动参数 `--add-exports=java.base/jdk.internal.vm=ALL-UNNAMED --enable-native-access=ALL-UNNAMED -jar questdb-10.4.0.jar -d .`（工作目录为各实例 root） | 源实例 http `19000` / PG `18812`；目标实例 http `19001` / PG `18813`；`easyshell / QuestDB@2026`，库 `qdb`；`root2/conf/server.conf` 需关闭 `line.tcp.enabled=false`、`http.min.enabled=false` |
 | Hive（Docker） | `docker/hive/docker.txt`、`docker/hive/docker-compose.yml` | `127.0.0.1:10000`（HiveServer2/JDBC），Web UI `10002`；账号 `hive` 空密码，库 `default`，容器 `easyshell-hive`，镜像 `apache/hive:4.0.1` |
+| Trino（Docker） | `docker/trino/docker.txt`、`docker/trino/docker-compose.yml`、`docker/trino/init.sql` | `127.0.0.1:18081`（容器 `8080` HTTP/JDBC），容器 `easyshell-trino`，镜像 `trinodb/trino:435`；Catalog `memory`、Schema `default`，用户任意；JDBC URL `jdbc:trino://127.0.0.1:18081/memory/default`；驱动 `io.trino:trino-jdbc:484`（`io.trino.jdbc.TrinoDriver`） |
 | SQL Server / DB2 | `docker/sqlserver/README.md`、`docker/db2/README.md` | `14333` / `15000`（DB2 首次启动约 5~10 分钟） |
 | Oracle | `docker/oracle/README.md` | 23c `31521`，11g `21521`；不提供 compose 时可走 README 的 `docker run` |
 | 文件协议（S3/SFTP/SMB/WebDAV） | `docker/s3/*.txt`、`docker/ssh/docker.txt`、`docker/smb/docker.txt`、`docker/ftp/docker.txt` | 测试端点默认值见 `qa/file/FileEndpoints.java` 或 `-Dfile.connects=<json>` |
@@ -403,3 +404,22 @@ mvn -o "-Dtest=ShellAddConnectGuidFxmlTest,ShellDriverFxmlTest,LLMToolsLiveRegre
 | 2027-01-01 | Dragonfly 真实 JavaFX GUI 集成 | `ShellDragonflyGuiIntegrationTest`(3) | **3/3 PASS** | 真实 Stage + `ShellDragonflyTreeView`/`ShellDragonflyTabPane`：16 个 db 节点加载；展开 db0 与键列表扫描 8 种键类型、字符串键内存信息 N/A 降级不抛异常；打开 string/hash 键页、终端页、服务页、查询页、订阅页并验证服务页 5 个子控制器、客户端列表非空、服务版本 `df-v1.27.1` 渲染 |
 | 2027-01-01 | Dragonfly 共享回归 | `ShellAddConnectGuidFxmlTest`(6)、`ShellDriverFxmlTest`(7)、`LLMToolsLiveRegressionTest`(9，2 SKIP)、`JdbcCompatManifestTest`(4)、`I18nResourceIntegrityTest`(12)、`ShellProtocolDriverTest`(19) | **57 个中 55 PASS / 0 FAIL / 2 SKIP** | 引导页计数 57→58、OTHER 7→8 并加入 `dragonfly`；驱动表单 proxy 84→86、jump 62→64；LLM 规格/工具列表加入 `ShellDragonflyLLMTools`；协议清单加入 `dragonfly`；8 语言 i18n 完整；2 个 SKIP 为 `LLMToolsLiveRegressionTest` 的 `zookeeperToolReflectsRealNodeChanges` 与 `mongoToolReflectsRealDatabaseChanges`（需 `-Dllm.live=true` 的外部 ZK/Mongo 联调，与 Dragonfly 无关） |
 | 2027-01-01 | Dragonfly 质量门禁 | `git diff --check`、`mvn -o -q -DskipTests test-compile`、样式扫描 | 0 错误 / 编译通过 | 新文件 `@since 2027-01-01`、`@author oyzh`；清理生成代码 54 个文件 `printStackTrace()` 为 `JulLog.warn`，去除 `var`/全限定符；Dragonfly 新增文件 LF 且无尾随空白 |
+
+### Trino 专用协议回归（需先按 `docker/trino/docker.txt` 启动容器并导入 `init.sql`）
+
+```bash
+# 容器与样例数据
+docker ps --filter name=easyshell-trino
+docker exec -i easyshell-trino trino --server localhost:8080 --catalog memory --schema default < docker/trino/init.sql
+
+# 真库客户端、数据工作流、初始化脚本、架构、DDL/视图工具、QA 矩阵、GUI（8 类 57 个测试）
+JAVA_HOME=<jdk> mvn -o -q -Dtest='ShellTrinoViewUtilTest,TrinoDdlUtilTest,TrinoClientIntegrationTest,TrinoIntegrationArchitectureTest,TrinoInitScriptIntegrationTest,TrinoDataWorkflowIntegrationTest,TrinoQaMatrixTest,TrinoGuiIntegrationTest' test
+
+# 共享守卫（会与上面共 147 个测试一起覆盖；新增表单后需同步 ShellDriverFxmlTest 的代理/跳板表单数量）
+JAVA_HOME=<jdk> mvn -o -q -Dtest='I18nResourceIntegrityTest,ShellDriverFxmlTest,ShellProtocolDriverTest,DesignTabCompletionArchitectureTest,ShellTreeArchitectureTest,ShellDBPopupArchitectureTest,ShellAddConnectGuidFxmlTest,QueryIndexScopeTest,JdbcCompatManifestTest' test
+
+# 参数收窄/契约空实现审计（已登记 trino -> ShellTrinoClient；Trino 剩余项均为不支持的对象族/能力）
+python3 tools/dbclient-param-audit.py --silent-entries
+```
+
+注意：`target/classes/fxml/connect/resp/*` 属于旧分支 `mvn clean` 未清理时残留的构建产物，若 `ShellDriverFxmlTest#connectFormsLoadSharedPanes` 报 `resp` 控制器 ClassNotFound，先执行 `mvn clean` 再跑测试（源资源目录已无 `resp` 表单）。

@@ -117,6 +117,11 @@ import cn.oyzh.easyshell.query.access.ShellAccessQueryUtil;
 import cn.oyzh.easyshell.query.questdb.ShellQuestdbQueryUtil;
 import cn.oyzh.easyshell.hive.ShellHiveClient;
 import cn.oyzh.easyshell.query.hive.ShellHiveQueryUtil;
+import cn.oyzh.easyshell.trino.ShellTrinoClient;
+import cn.oyzh.easyshell.query.trino.ShellTrinoQueryUtil;
+import cn.oyzh.easyshell.trino.object.TrinoTable;
+import cn.oyzh.easyshell.trino.object.TrinoView;
+import cn.oyzh.easyshell.db.data.adapter.TrinoDataAdapter;
 import cn.oyzh.easyshell.query.sqlite.ShellSqliteQueryUtil;
 import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerQueryUtil;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
@@ -224,6 +229,7 @@ public class ShellDBTerminalCompleteHandler implements TerminalCompleteHandler<D
     private String scope(DBTerminalPane terminal) {
         return switch (terminal.terminalName()) {
 case "mysql", "mariadb", "tidb", "dolt", "greatsql", "oceanbase", "polardbx", "clickhouse", "tdengine", "cratedb", "hive" -> terminal.getDbName();
+            case "trino" -> TrinoDataAdapter.scopeName(terminal.getDbName(), terminal.getSchema());
             case "dameng", "db2", "oracle", "firebird", "phoenix" -> terminal.getSchema();
             case "postgresql" -> PostgresqlDataAdapter.scopeName(terminal.getDbName(), terminal.getSchema());
             case "opengauss" -> OpenGaussDataAdapter.scopeName(terminal.getDbName(), terminal.getSchema());
@@ -409,6 +415,14 @@ case "mysql", "mariadb", "tidb", "dolt", "greatsql", "oceanbase", "polardbx", "c
                     ShellHiveQueryUtil.useScope(c, scope);
                 }
             }
+            case "trino" -> {
+                ShellTrinoClient c = (ShellTrinoClient) client;
+                if (StringUtil.isBlank(scope)) {
+                    ShellTrinoQueryUtil.updateIndex(c);
+                } else {
+                    ShellTrinoQueryUtil.useScope(c, scope);
+                }
+            }
             case "clickhouse" -> {
                 ShellClickhouseClient c = (ShellClickhouseClient) client;
                 if (StringUtil.isBlank(scope)) {
@@ -546,6 +560,10 @@ case "mysql", "mariadb", "tidb", "dolt", "greatsql", "oceanbase", "polardbx", "c
                     names(ShellHiveQueryUtil.getDatabases(connectId), Function.identity(), DBSqlQueryPromptCategory.DATABASE),
                     names(ShellHiveQueryUtil.getTables(connectId), Function.identity(), DBSqlQueryPromptCategory.TABLE),
                     names(ShellHiveQueryUtil.getViews(connectId), Function.identity(), DBSqlQueryPromptCategory.VIEW));
+            case "trino" -> combine(
+                    names(ShellTrinoQueryUtil.getSchemas(connectId), schema -> schema.getName(), DBSqlQueryPromptCategory.DATABASE),
+                    names(ShellTrinoQueryUtil.getTables(connectId, scope), TrinoTable::getName, DBSqlQueryPromptCategory.TABLE),
+                    names(ShellTrinoQueryUtil.getViews(connectId, scope), TrinoView::getName, DBSqlQueryPromptCategory.VIEW));
             case "clickhouse" -> combine(
                     names(ShellClickhouseQueryUtil.getDatabases(connectId), Function.identity(), DBSqlQueryPromptCategory.DATABASE),
                     names(ShellClickhouseQueryUtil.getTables(connectId), Function.identity(), DBSqlQueryPromptCategory.TABLE),

@@ -19,6 +19,8 @@ import cn.oyzh.easyshell.firebird.generator.table.FirebirdTableAlertSqlGenerator
 import cn.oyzh.easyshell.questdb.generator.table.QuestdbTableAlertSqlGenerator;
 import cn.oyzh.easyshell.questdb.generator.table.QuestdbTableCreateSqlGenerator;
 import cn.oyzh.easyshell.hive.generator.table.HiveTableCreateSqlGenerator;
+import cn.oyzh.easyshell.trino.generator.table.TrinoTableCreateSqlGenerator;
+import cn.oyzh.easyshell.trino.generator.table.TrinoTableAlertSqlGenerator;
 import cn.oyzh.easyshell.hive.generator.table.HiveTableAlertSqlGenerator;
 import cn.oyzh.easyshell.firebird.generator.table.FirebirdTableCreateSqlGenerator;
 import cn.oyzh.easyshell.iris.generator.table.IrisTableAlertSqlGenerator;
@@ -188,6 +190,9 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
         if (dialect == DBDialect.HIVE) {
             return "STRING";
         }
+        if (dialect == DBDialect.TRINO) {
+            return "VARCHAR";
+        }
         if (dialect == DBDialect.DERBY) {
             return "VARCHAR(255)";
         }
@@ -349,6 +354,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
             case QUESTDB -> DBTableCreateSqlGenerator.generateSqlSingle(param, QuestdbTableCreateSqlGenerator.class);
             case PHOENIX -> DBTableCreateSqlGenerator.generateSqlSingle(param, PhoenixTableCreateSqlGenerator.class);
             case HIVE -> DBTableCreateSqlGenerator.generateSqlSingle(param, HiveTableCreateSqlGenerator.class);
+            case TRINO -> DBTableCreateSqlGenerator.generateSqlSingle(param, TrinoTableCreateSqlGenerator.class);
             default -> throw new UnsupportedOperationException("Unsupported table design dialect: " + this.getDialect());
         };
     }
@@ -390,6 +396,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
             case QUESTDB -> DBTableAlertSqlGenerator.generateSqlSingle(param, QuestdbTableAlertSqlGenerator.class);
             case PHOENIX -> DBTableAlertSqlGenerator.generateSqlSingle(param, PhoenixTableAlertSqlGenerator.class);
             case HIVE -> DBTableAlertSqlGenerator.generateSqlSingle(param, HiveTableAlertSqlGenerator.class);
+            case TRINO -> DBTableAlertSqlGenerator.generateSqlSingle(param, TrinoTableAlertSqlGenerator.class);
             default -> throw new UnsupportedOperationException("Unsupported table design dialect: " + this.getDialect());
         };
     }
@@ -477,7 +484,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
                 || dialect == DBDialect.POSTGRESQL || dialect == DBDialect.OPENGAUSS || dialect == DBDialect.KINGBASE || dialect == DBDialect.ORACLE
                 || dialect == DBDialect.SQLSERVER || dialect == DBDialect.DB2
                 || dialect == DBDialect.DAMENG || dialect == DBDialect.FIREBIRD || dialect == DBDialect.CRATEDB
-                || dialect == DBDialect.COCKROACHDB || dialect == DBDialect.PHOENIX;
+                || dialect == DBDialect.COCKROACHDB || dialect == DBDialect.PHOENIX || dialect == DBDialect.TRINO;
     }
 
     /**
@@ -524,7 +531,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
      * @return 是否支持
      */
     default boolean supportIndex(DBTable table) {
-        if (this.getDialect() == DBDialect.HIVE) {
+        if (this.getDialect() == DBDialect.HIVE || this.getDialect() == DBDialect.TRINO) {
             return false;
         }
         if (this.getDialect() != DBDialect.TDENGINE) {
@@ -539,7 +546,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
      * @return 是否支持
      */
     default boolean supportCheck() {
-        if (this.getDialect() == DBDialect.QUESTDB || this.getDialect() == DBDialect.PHOENIX || this.getDialect() == DBDialect.HIVE) {
+        if (this.getDialect() == DBDialect.QUESTDB || this.getDialect() == DBDialect.PHOENIX || this.getDialect() == DBDialect.HIVE || this.getDialect() == DBDialect.TRINO) {
             return false;
         }
         return this.isSupportCheckFeature();
@@ -554,7 +561,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
      * @return 是否支持
      */
     default boolean supportIndex() {
-        return this.getDialect() != DBDialect.QUESTDB && this.getDialect() != DBDialect.HIVE;
+        return this.getDialect() != DBDialect.QUESTDB && this.getDialect() != DBDialect.HIVE && this.getDialect() != DBDialect.TRINO;
     }
 
     /**
@@ -571,7 +578,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
                 && dialect != DBDialect.TDENGINE
                 && dialect != DBDialect.CRATEDB
                 && dialect != DBDialect.QUESTDB
-                && dialect != DBDialect.PHOENIX && dialect != DBDialect.HIVE;
+                && dialect != DBDialect.PHOENIX && dialect != DBDialect.HIVE && dialect != DBDialect.TRINO;
     }
 
     /**
@@ -591,7 +598,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
                 || dialect == DBDialect.COCKROACHDB
                 || dialect == DBDialect.TDENGINE
                 || dialect == DBDialect.QUESTDB
-                || dialect == DBDialect.PHOENIX || dialect == DBDialect.HIVE) {
+                || dialect == DBDialect.PHOENIX || dialect == DBDialect.HIVE || dialect == DBDialect.TRINO) {
             return false;
         }
         if (dialect == DBDialect.DUCKDB) {

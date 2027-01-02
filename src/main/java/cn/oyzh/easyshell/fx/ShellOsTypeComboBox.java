@@ -68,6 +68,7 @@ import cn.oyzh.fx.plus.gui.svg.glyph.database.ClickhouseSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.CrateDBSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.TDengineSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.QuestDBSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.database.TrinoSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.PhoenixSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.HiveSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.SqliteSVGGlyph;
@@ -143,6 +144,7 @@ public class ShellOsTypeComboBox extends FXComboBox<String> {
         this.addItem(ShellPrototype.QUESTDB);
         this.addItem(ShellPrototype.PHOENIX);
         this.addItem(ShellPrototype.HIVE);
+        this.addItem(ShellPrototype.TRINO);
         this.addItem(ShellPrototype.JDBC);
         this.addItem(ShellPrototype.H2);
         this.addItem(ShellPrototype.HSQLDB);
@@ -270,6 +272,8 @@ public class ShellOsTypeComboBox extends FXComboBox<String> {
             super.select(ShellPrototype.PHOENIX);
         } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.HIVE)) {
             super.select(ShellPrototype.HIVE);
+        } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.TRINO)) {
+            super.select(ShellPrototype.TRINO);
         } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.JDBC)) {
             super.select(ShellPrototype.JDBC);
         } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.H2)) {
@@ -379,6 +383,7 @@ public class ShellOsTypeComboBox extends FXComboBox<String> {
             case "questdb" -> new QuestDBSVGGlyph();
             case "phoenix" -> new PhoenixSVGGlyph();
             case "hive" -> new HiveSVGGlyph();
+            case "trino" -> new TrinoSVGGlyph();
             case "jdbc", "generic-jdbc" -> new JdbcSVGGlyph();
             case "h2" -> new H2SVGGlyph();
             case "hsqldb" -> new HSqlDBSVGGlyph();

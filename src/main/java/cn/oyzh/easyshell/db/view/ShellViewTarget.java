@@ -20,6 +20,8 @@ import cn.oyzh.easyshell.questdb.generator.view.QuestdbViewAlertSqlGenerator;
 import cn.oyzh.easyshell.questdb.generator.view.QuestdbViewCreateSqlGenerator;
 import cn.oyzh.easyshell.hive.generator.view.HiveViewCreateSqlGenerator;
 import cn.oyzh.easyshell.hive.generator.view.HiveViewAlertSqlGenerator;
+import cn.oyzh.easyshell.trino.generator.view.TrinoViewCreateSqlGenerator;
+import cn.oyzh.easyshell.trino.generator.view.TrinoViewAlertSqlGenerator;
 import cn.oyzh.easyshell.iris.generator.view.IrisViewAlertSqlGenerator;
 import cn.oyzh.easyshell.iris.generator.view.IrisViewCreateSqlGenerator;
 import cn.oyzh.easyshell.dameng.generator.view.DamengViewAlertSqlGenerator;
@@ -61,6 +63,7 @@ import cn.oyzh.easyshell.query.db2.ShellDb2QueryEditor;
 import cn.oyzh.easyshell.query.firebird.ShellFirebirdQueryEditor;
 import cn.oyzh.easyshell.query.questdb.ShellQuestdbQueryEditor;
 import cn.oyzh.easyshell.query.hive.ShellHiveQueryEditor;
+import cn.oyzh.easyshell.query.trino.ShellTrinoQueryEditor;
 import cn.oyzh.easyshell.query.iris.ShellIrisQueryEditor;
 import cn.oyzh.easyshell.query.dameng.ShellDamengQueryEditor;
 import cn.oyzh.easyshell.query.duckdb.ShellDuckdbQueryEditor;
@@ -241,6 +244,7 @@ public interface ShellViewTarget<C extends ShellBaseClient & DBClient> extends D
             case QUESTDB -> new ShellQuestdbQueryEditor();
             case PHOENIX -> new ShellPhoenixQueryEditor();
             case HIVE -> new ShellHiveQueryEditor();
+            case TRINO -> new ShellTrinoQueryEditor();
             default -> null;
         };
     }
@@ -276,7 +280,7 @@ public interface ShellViewTarget<C extends ShellBaseClient & DBClient> extends D
             return false;
         }
         return switch (dialect) {
-            case MYSQL, MARIADB, TIDB, DOLT, GREATSQL, H2, HSQLDB, DERBY, SQLITE, ACCESS, OCEANBASE, POLARDBX, CLICKHOUSE, IRIS, CRATEDB, COCKROACHDB, QUESTDB, PHOENIX, HIVE -> false;
+            case MYSQL, MARIADB, TIDB, DOLT, GREATSQL, H2, HSQLDB, DERBY, SQLITE, ACCESS, OCEANBASE, POLARDBX, CLICKHOUSE, IRIS, CRATEDB, COCKROACHDB, QUESTDB, PHOENIX, HIVE, TRINO -> false;
             default -> true;
         };
     }
@@ -344,6 +348,7 @@ public interface ShellViewTarget<C extends ShellBaseClient & DBClient> extends D
             case QUESTDB -> DBViewCreateSqlGenerator.generateSqlSingle(param, QuestdbViewCreateSqlGenerator.class);
             case PHOENIX -> DBViewCreateSqlGenerator.generateSqlSingle(param, PhoenixViewCreateSqlGenerator.class);
             case HIVE -> DBViewCreateSqlGenerator.generateSqlSingle(param, HiveViewCreateSqlGenerator.class);
+            case TRINO -> DBViewCreateSqlGenerator.generateSqlSingle(param, TrinoViewCreateSqlGenerator.class);
             default -> throw new UnsupportedOperationException("View create preview is not supported by " + this.getDialect());
         };
     }
@@ -386,6 +391,7 @@ public interface ShellViewTarget<C extends ShellBaseClient & DBClient> extends D
             case QUESTDB -> DBViewAlertSqlGenerator.generateSqlSingle(param, QuestdbViewAlertSqlGenerator.class);
             case PHOENIX -> DBViewAlertSqlGenerator.generateSqlSingle(param, PhoenixViewAlertSqlGenerator.class);
             case HIVE -> DBViewAlertSqlGenerator.generateSqlSingle(param, HiveViewAlertSqlGenerator.class);
+            case TRINO -> DBViewAlertSqlGenerator.generateSqlSingle(param, TrinoViewAlertSqlGenerator.class);
             default -> throw new UnsupportedOperationException("View alert preview is not supported by " + this.getDialect());
         };
     }

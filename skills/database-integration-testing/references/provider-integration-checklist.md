@@ -176,3 +176,18 @@ namespace + schema 双层模型的方言时重点检查：
 - **测试环境**：Docker 容器 `easyshell-hive`（`apache/hive:4.0.1`，`10000:10000`/`10002:10002`，账号 `hive` 空密码，
   库 `default`，数据卷 `easyshell-hive-data`）；测试属性 `hive.host/port/user/password/database`，启动等待 healthy；
   GUI 测试 `HiveGuiIntegrationTest` 需覆盖真实树/记录/查询目标/终端与所有 Hive 专用 FXML。
+
+## 10. Trino engine caveats
+
+详见 `docs/trino/requirements-and-design.md` 与 `client-integration-test-matrix.md` 的「2027-01-02 Trino 专用协议接入与真库矩阵」。
+接入或审计 Trino 时重点检查：
+
+- **专用协议**：`ShellTrinoClient` 独立实现，不进入通用 JDBC `TAG_COMPAT`；`ShellPrototype.TRINO` / `DBDialect.TRINO` / `SqlDatabase.TRINO` 全链路映射；`driver/drivers.json` 声明 `trino-jdbc`（`type=TRINO`、`tags=[standard]`、`io.trino:trino-jdbc:484`、URL `jdbc:trino://{host}:{port}/{database}`、默认端口 8080），`{database}` 填 `catalog/schema`；本地驱动目录 `~/.easyshell_dev/drivers/trino-jdbc-remote-484/` 需要 jar 与 `meta.json`。
+- **作用域与语法**：`supportDatabase=true`（catalog）、`supportSchema=true`（schema）；标识符用双引号包裹、字面量用单引号且内部单引号双写；分页必须 `OFFSET m LIMIT n`；schema 改名 `ALTER SCHEMA "catalog"."old" RENAME TO "new"`（新名不带 catalog）。
+- **连接头限制**：Trino JDBC 把 schema 放进 `X-Trino-Schema` HTTP 头，含中文/不可打印字符会被 HTTP 客户端拒绝；`ShellTrinoClient.connection` 对非 ASCII schema 传 null，SQL 中始终显式写 `"catalog"."schema"."object"` 限定名。
+- **结果归属与可更新判断**：`DBExecuteResult.parseResult` 的 `fillColumnSource` 会把 JDBC schema 写入 `column.dbName`；Trino 查询结果必须由 `ShellTrinoClient.executeSql` 写回执行 catalog/schema，`resolveQueryWriteTarget` 优先采用执行 catalog/schema；查询追加沿用 `DBBaseSqlParser.isFullColumn` 仅识别 `SELECT *` 的完整字段投影约定，部分列/聚合/连接/复杂视图保持只读。
+- **复杂类型与数据字面量**：`ARRAY/MAP/ROW/DECIMAL/TIMESTAMP` 通过 `ShellTrinoDataUtil` 生成 Trino 字面量；JDBC `Object[]` 结果在 `valueStandardization` 中转换为 `Arrays.asList`，否则数组退化为单元素；`stripTimeZone` 需保留日期中的 `-`，只剥离时间末尾时区后缀；`ShellTrinoColumnUtil.toDdlType` 输出大写规范基础类型（如 `DECIMAL(12, 2)`、`VARCHAR(64)`、`TIMESTAMP(3)`），复杂类型保留 `fullType`。
+- **DDL / dump / export**：`TrinoTableCreateSqlGenerator`/`TrinoTableAlertSqlGenerator` 优先使用 `param.getDbName()` 否则回退 `table.dbName`（保留 catalog）；`TrinoDdlUtil.alterTableStatements` 旧列快照需包含被删除列；`SHOW CREATE TABLE` 表头仅两段且不带引号，dump 前用 `TrinoDdlUtil.qualifyShowCreateTable` 改写为带引号的三段限定名；单对象 dump 需先判表、不存在则按 `dumpView` 输出 `DROP VIEW IF EXISTS` + `TrinoViewCreateSqlGenerator.createView`；`ShellTrinoDataFormatter.tableReference` 输出 `"catalog"."schema"."table"`。
+- **记录与视图**：memory connector 表 append-only（已有记录只读、`UPDATE/DELETE/TRUNCATE` 抛 `ShellException`，支持 `INSERT`）；`ShellTrinoViewUtil` 按单引号字符串/双引号标识符修正词法解析简单单表投影视图（`SELECT *`/别名/WHERE/ORDER BY）并映射写入基表，已有记录只读，聚合/连接/表达式视图只读；`ShellTrinoSchemaTreeItem` 必须实现 `newTableNode/newViewNode/newTable/newView`，分组固定 Tables/Views/Queries/Terminal。
+- **共享层**：`fx-base` `DBDialect.TRINO` 必须加入 `DBUtil.isSqlDialect`、`JdbcDriverUtil.guessUrlPatterns`/`inferType`、`DBBaseSqlParser`、`DBColumnUtil`、`DBDataUtil`；图标 `TrinoSVGGlyph` + `/fx-svg/database/trino.svg`（纯 path）；FXML 连接页默认端口 8080、数据库 `memory/default`、连接引导页 Trino 卡；`ShellDriverFxmlTest` 的代理/跳板表单数量随新增连接表单同步更新（当前 96/74）。
+- **测试环境**：`easyshell-trino`（`trinodb/trino:435`，`18081:8080`，`memory/default`）；`docker/trino/init.sql` 幂等重建 `object_test`、`complex_types`；Trino 专项 8 类 57 测试 + 共享守卫 9 类 90 测试 = 147 全通过；`tools/dbclient-param-audit.py` 已登记 Trino。

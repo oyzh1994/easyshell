@@ -715,3 +715,21 @@ confirm the real database endpoint was reached.
   验证结果：契约 17/17、记录 1/1、QA 12 lane 全通过。
 - PostgreSQL 虚拟生成列测试使用 PG18（15435）；PolarDB-X 实例级函数删除需
   ``DROP FUNCTION IF EXISTS `mysql`.`fn` ``。
+
+## 2027-01-02 Trino 专用协议接入与真库矩阵
+
+- 范围与结果：Trino 作为独立协议接入（`ShellTrinoClient`，不进入通用 JDBC 兼容模板），真库测试 8 类 57 个（0 fail/error/skip），共享守卫 9 类 90 个全通过（合计 147）；矩阵覆盖复杂类型往返、中文/空格/引号标识符、视图只读边界与简单视图映射追加、数据导入导出/dump/runSqlFile/transport、双连接隔离、GUI 真实树/查询/终端/FXML。
+- `ShellTrinoClient` 关键坑（Trino 435 实测）：
+  - **分页顺序**：Trino 不接受 `LIMIT n OFFSET m`，必须 `OFFSET m LIMIT n`；`selectRecords` 先生成 OFFSET 再 LIMIT。
+  - **Schema 改名**：`ALTER SCHEMA "catalog"."old" RENAME TO "new"`，新名不再带 catalog；给新名带 catalog 会报语法错误而不是 connector 能力错误。
+  - **查询结果归属**：`DBExecuteResult.parseResult` 的 `fillColumnSource` 会把 JDBC schema 写入 `column.dbName`，而 Trino 查询结果需要三元 `catalog/schema/table` 归属；`ShellTrinoClient.executeSql` 必须把结果列强制写回执行 catalog/schema，`resolveQueryWriteTarget` 优先取执行 catalog/schema，否则结果页 `isUpdatable` 恒 false / 追加目标取错作用域。
+  - **非 ASCII schema 头**：Trino JDBC 通过 HTTP `X-Trino-Schema` 发送 schema，含中文（或不可打印字符）会被 HTTP 客户端拒绝；建立底层连接时对非 ASCII schema 传 null（客户端 SQL 显式使用 `"catalog"."schema"` 三段限定名），测试覆盖中文/空格/引号对象名。
+  - **时间字面量剥离时区**：`ShellTrinoDataUtil.stripTimeZone` 不能把日期里的 `-` 当时间时区分隔符；先识别日期前缀（`yyyy-MM-dd`）与时间部分，再剥离末尾 `±HH:mm`/时区后缀，避免 `2026-01-02 03:04:05` 被截成 `2026-01`。
+  - **复杂类型数组绑定**：JDBC 返回 `Object[]` 时 `valueStandardization` 必须规整为 `Arrays.asList`，否则数组字面量退化为单元素；跨 schema transport 验证 `cardinality(tags)=2`、`props['k']=7`。
+  - **三段表引用与 SHOW CREATE 改写**：`ShellTrinoDataFormatter.tableReference(columns)` 按列 `dbName/schema/tableName` 输出 `"catalog"."schema"."table"`；`SHOW CREATE TABLE` 表头不带引号且仅两段，dump/runSqlFile 前用 `TrinoDdlUtil.qualifyShowCreateTable` 改写为带引号三段限定名；单对象 dump 先判表、不存在再按视图 dump。
+  - **共享层 `DBUtil.isSqlDialect`**：新增方言必须同步加入 `fx-base` 的 `DBUtil.isSqlDialect`，否则记录过滤值不加单引号（`WHERE name = beta` 被 Trino 当列名）。
+  - **Schema 树节点**：`ShellTrinoSchemaTreeItem` 必须实现 `newTableNode/newViewNode/newTable/newView`，否则 Tables/Views 分组构造 null 节点导致 GUI 树无表。
+  - **列变更旧快照**：`TrinoDdlUtil.alterTableStatements` 的旧列快照需保留 `isDeleted()` 列，否则 `effectiveColumns` 过滤后删列 DDL 丢失。
+- 能力边界（真库实测，显式失败/只读而非静默成功）：memory connector 不支持 `UPDATE/DELETE/TRUNCATE`、列 `ADD/DROP/RENAME/ALTER`、`PRIMARY KEY`、索引/触发器/函数/过程/序列/事件/类型、`CREATE/DROP CATALOG`、`DEFAULT` 列值；`ALTER SCHEMA RENAME` 返回 connector 不支持；查询结果追加沿用框架约定仅 `SELECT *`（`DBBaseSqlParser.isFullColumn`）完整字段的单表/简单投影视图可追加，已有记录只读，`updateRecord/deleteRecord` 抛 `ShellException`；聚合/连接/表达式视图只读。
+- 参数收窄与审计：`tools/dbclient-param-audit.py` 已登记 `("trino", "ShellTrinoClient")`；`--silent-entries` 中 Trino 剩余 43 项均为 DBClient 默认空实现且 Trino 不支持的对象族/能力（如 sequence/routine/event/type/trigger/owner/charset），`selectTables/selectViews/selectColumns` 已按 `DBTableSelectParam/DBViewSelectParam/DBColumnSelectParam` 的 schema、对象名收窄；`viewColumns` 委托 `selectColumns` 被脚本标为 `getTableName` 缺失属误报。
+- 测试环境：`docker/trino/docker-compose.yml`（`easyshell-trino`，`trinodb/trino:435`，`18081:8080`，`memory/default`），本地驱动 `~/.easyshell_dev/drivers/trino-jdbc-remote-484/trino-jdbc-484.jar`；`docker/trino/init.sql` 幂等重建 `object_test`(6 行) 与 `complex_types`(1 行) 并由 `TrinoInitScriptIntegrationTest` 经查询执行链路验证。

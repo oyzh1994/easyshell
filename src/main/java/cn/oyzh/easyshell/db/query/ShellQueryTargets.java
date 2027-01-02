@@ -79,6 +79,14 @@ import cn.oyzh.easyshell.util.questdb.ShellQuestdbViewFactory;
 import cn.oyzh.easyshell.hive.object.HiveRecord;
 import cn.oyzh.easyshell.hive.object.HiveRecordPrimaryKey;
 import cn.oyzh.easyshell.query.hive.ShellHiveQueryEditor;
+import cn.oyzh.easyshell.db.data.adapter.TrinoDataAdapter;
+import cn.oyzh.easyshell.trino.object.TrinoRecord;
+import cn.oyzh.easyshell.trino.object.TrinoRecordPrimaryKey;
+import cn.oyzh.easyshell.query.trino.ShellTrinoQueryEditor;
+import cn.oyzh.easyshell.query.trino.ShellTrinoExecuteResult;
+import cn.oyzh.easyshell.query.trino.ShellTrinoQueryUtil;
+import cn.oyzh.easyshell.trees.trino.schema.ShellTrinoSchemaTreeItem;
+import cn.oyzh.easyshell.util.trino.ShellTrinoViewFactory;
 import cn.oyzh.easyshell.query.hive.ShellHiveQueryResult;
 import cn.oyzh.easyshell.query.hive.ShellHiveQueryUtil;
 import cn.oyzh.easyshell.trees.hive.database.ShellHiveDatabaseTreeItem;
@@ -1330,6 +1338,53 @@ public final class ShellQueryTargets {
                         exportTable.columns(result.columnList());
                         exportTable.setRecords(records(result));
                         ShellMysqlViewFactory.exportData(item.client(), result.dbName(), null, 1, exportTable);
+                    });
+        }
+        if (source instanceof ShellTrinoSchemaTreeItem item) {
+            String scope = TrinoDataAdapter.scopeName(item.dbName(), item.schema());
+            return builder(item, DBDialect.TRINO, item.connectName(), scope)
+                    .editor(ShellTrinoQueryEditor::new)
+                    .executor(item::executeSql)
+                    .explainer(item::explainSql)
+                    .singleExecutor(item::executeSingleSql)
+                    .infoId(() -> item.connect().getId())
+                    .indexScope(scope)
+                    .indexReady(indexReady(() -> ShellTrinoQueryUtil.index(item.connect().getId()), scope))
+                    .index(() -> ShellTrinoQueryUtil.useScope(item.client(), scope))
+                    .refreshIndex(() -> ShellTrinoQueryUtil.refreshIndex(item.client()))
+                    .save(query -> {
+                        query.setDbName(item.dbName());
+                        query.setSchema(item.schema());
+                        query.setIid(item.connect().getId());
+                        boolean result;
+                        if (query.isNew()) {
+                            result = ShellQueryStore.INSTANCE.insert(query);
+                            if (result) {
+                                item.getQueryTypeChild().addQuery(query);
+                            }
+                        } else {
+                            result = ShellQueryStore.INSTANCE.update(query);
+                        }
+                        return result;
+                    })
+                    .insert((record, result) -> {
+                        TrinoRecord r = (TrinoRecord) record;
+                        item.client().insertQueryRecord((ShellTrinoExecuteResult) result, r.getRecordData());
+                    })
+                    .update((record, result) -> {
+                        throw new ShellException("Trino does not support updating records");
+                    })
+                    .delete((record, result) -> {
+                        throw new ShellException("Trino does not support deleting records");
+                    })
+                    .export((result, name) -> {
+                        ShellDBDataExportTable exportTable = new ShellDBDataExportTable();
+                        exportTable.setSelected(true);
+                        exportTable.setName(StringUtil.isBlank(name) ? "query_result" : name);
+                        exportTable.columns(result.columnList());
+                        exportTable.setRecords(records(result));
+                        ShellTrinoViewFactory.exportData(item.client(),
+                                TrinoDataAdapter.scopeName(result.dbName(), result.schema()), null, 1, exportTable);
                     });
         }
         if (source instanceof ShellHiveDatabaseTreeItem item) {
@@ -3670,6 +3725,9 @@ public final class ShellQueryTargets {
             // 保持同一规则；否则查询结果页修改单元格后 apply 按钮不会启用。
             if (this.dialect == DBDialect.JDBC) {
                 return StringUtil.isNotBlank(result.schema()) ? result.schema() : result.dbName();
+            }
+            if (this.dialect == DBDialect.TRINO) {
+                return TrinoDataAdapter.scopeName(result.dbName(), result.schema());
             }
             return this.dialect == DBDialect.MYSQL || this.dialect == DBDialect.MARIADB || this.dialect == DBDialect.TIDB || this.dialect == DBDialect.DOLT
                     || this.dialect == DBDialect.GREATSQL || this.dialect == DBDialect.POLARDBX

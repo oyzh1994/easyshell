@@ -865,17 +865,18 @@
 		},
 		{
 			"id": "trino-jdbc",
-			"name": "Trino (JDBC)",
+			"name": "Trino",
 			"type": "TRINO",
 			"protocols": [
 				"jdbc"
 			],
 			"tags": [
-				"compat"
+				"standard"
 			],
 			"aliases": [
 				"trino",
-				"presto"
+				"presto",
+				"trino-jdbc"
 			],
 			"maven": "io.trino:trino-jdbc:484",
 			"latestVersion": "484",

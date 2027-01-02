@@ -204,6 +204,9 @@ public final class ShellDataCapabilitiesRegistry {
         // Hive 仅支持表与视图（无索引/外键/触发器/函数/过程），数据文件使用 SQL 格式
         map.put(DBDialect.HIVE, new ShellDataCapabilities(DBDialect.HIVE,
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, TABLE_OBJECTS, "sql", "sql", true));
+        // Trino 仅支持表与视图（无索引/外键/触发器/函数/过程/序列），数据文件使用 SQL 格式
+        map.put(DBDialect.TRINO, new ShellDataCapabilities(DBDialect.TRINO,
+                "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, TABLE_OBJECTS, "sql", "sql", true));
         map.put(DBDialect.IRIS, new ShellDataCapabilities(DBDialect.IRIS,
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, IRIS_OBJECTS, "sql", "sql", false));
         map.put(DBDialect.DB2, new ShellDataCapabilities(DBDialect.DB2,

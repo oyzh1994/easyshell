@@ -185,6 +185,8 @@ public class ShellConnectTextField extends SelectTextFiled<ShellConnect> {
             this.connects = store.loadFirebirdType();
         } else if (ShellPrototype.QUESTDB.equalsIgnoreCase(this.filterMode)) {
             this.connects = store.loadQuestdbType();
+        } else if (ShellPrototype.TRINO.equalsIgnoreCase(this.filterMode)) {
+            this.connects = store.loadTrinoType();
         } else if (ShellPrototype.PHOENIX.equalsIgnoreCase(this.filterMode)) {
             this.connects = store.loadPhoenixType();
         } else if (ShellPrototype.HIVE.equalsIgnoreCase(this.filterMode)) {

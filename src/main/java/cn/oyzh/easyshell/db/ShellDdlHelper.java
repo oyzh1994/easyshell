@@ -838,7 +838,7 @@ public class ShellDdlHelper {
             case ORACLE -> 30;
             case POSTGRESQL, OPENGAUSS, KINGBASE, COCKROACHDB -> 63;
             case MYSQL, MARIADB, TIDB, GREATSQL, OCEANBASE, POLARDBX, DOLT -> 64;
-            case SQLSERVER, DB2, DAMENG, HIVE -> 128;
+            case SQLSERVER, DB2, DAMENG, HIVE, TRINO -> 128;
             case FIREBIRD, QUESTDB -> 63;
             case IRIS -> 128;
             case DERBY -> 128;

@@ -54,6 +54,7 @@ CLIENTS = [
     ("h2", "ShellH2Client"),
     ("sqlite", "ShellSqliteClient"),
     ("dameng", "ShellDamengClient"),
+    ("trino", "ShellTrinoClient"),
 ]
 
 # 参数类型 -> 必须参与收窄的字段。

@@ -12,6 +12,7 @@ import cn.oyzh.fx.plus.gui.svg.glyph.database.TDengineSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.DamengSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.FirebirdSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.QuestDBSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.database.TrinoSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.PhoenixSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.HiveSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.IrisSVGGlyph;
@@ -135,6 +136,7 @@ public class ShellDriverInfoTableColumn extends FXTableColumn<JdbcDriver, JdbcDr
             case "QUESTDB" -> new QuestDBSVGGlyph();
             case "PHOENIX" -> new PhoenixSVGGlyph();
             case "HIVE" -> new HiveSVGGlyph();
+            case "TRINO" -> new TrinoSVGGlyph();
             case "IRIS" -> new IrisSVGGlyph();
             case "POSTGRESQL" -> new PostgreSQLSVGGlyph();
             case "OPENGAUSS" -> new OpenGuassSVGGlyph();

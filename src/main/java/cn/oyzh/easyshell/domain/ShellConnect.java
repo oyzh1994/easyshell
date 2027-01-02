@@ -1645,6 +1645,16 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
     }
 
     /**
+     * 是否 Trino 类型
+     *
+     * @return 结果
+     */
+    @JSONField(serialize = false, deserialize = false)
+    public boolean isTrinoType() {
+        return StringUtil.equalsAnyIgnoreCase(this.type, ShellPrototype.TRINO);
+    }
+
+    /**
      * 是否 ClickHouse 类型
      *
      * @return 结果

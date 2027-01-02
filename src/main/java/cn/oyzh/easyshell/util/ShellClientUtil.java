@@ -8,6 +8,7 @@ import cn.oyzh.easyshell.cratedb.ShellCrateDBClient;
 import cn.oyzh.easyshell.firebird.ShellFirebirdClient;
 import cn.oyzh.easyshell.questdb.ShellQuestdbClient;
 import cn.oyzh.easyshell.hive.ShellHiveClient;
+import cn.oyzh.easyshell.trino.ShellTrinoClient;
 import cn.oyzh.easyshell.iris.ShellIrisClient;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
@@ -210,6 +211,8 @@ public class ShellClientUtil {
             client = new ShellQuestdbClient(connect);
         } else if (connect.isHiveType()) {
             client = new ShellHiveClient(connect);
+        } else if (connect.isTrinoType()) {
+            client = new ShellTrinoClient(connect);
         } else if (connect.isIrisType()) {
             client = new ShellIrisClient(connect);
         } else if (connect.isPostgresqlType()) {

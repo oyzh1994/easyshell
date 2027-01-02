@@ -36,6 +36,7 @@ import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.tidb.ShellTidbClient;
 import cn.oyzh.easyshell.clickhouse.ShellClickhouseClient;
 import cn.oyzh.easyshell.hive.ShellHiveClient;
+import cn.oyzh.easyshell.trino.ShellTrinoClient;
 import cn.oyzh.easyshell.tdengine.ShellTdengineClient;
 import cn.oyzh.easyshell.dolt.ShellDoltClient;
 import cn.oyzh.easyshell.greatsql.ShellGreatsqlClient;
@@ -2220,6 +2221,7 @@ public class ShellLLMTools implements LLMTools {
             case "questdb", "qdb" -> "questdb";
             case "phoenix", "apachephoenix" -> "phoenix";
             case "hive", "hiveserver2", "hs2" -> "hive";
+            case "trino", "presto", "prestosql" -> "trino";
             case "oracle" -> "oracle";
             case "sqlite" -> "sqlite";
             case "h2" -> "h2";
@@ -2428,6 +2430,7 @@ public class ShellLLMTools implements LLMTools {
                 || client instanceof ShellQuestdbClient
                 || client instanceof ShellPhoenixClient
                 || client instanceof ShellHiveClient
+                || client instanceof ShellTrinoClient
                 || client instanceof ShellIrisClient
                 || client instanceof ShellDerbyClient
                 || client instanceof ShellOracleClient
@@ -2469,6 +2472,9 @@ public class ShellLLMTools implements LLMTools {
             }
             if (client instanceof ShellHiveClient hiveClient) {
                 return hiveClient.selectVersion();
+            }
+            if (client instanceof ShellTrinoClient trinoClient) {
+                return trinoClient.selectVersion();
             }
             if (client instanceof ShellClickhouseClient clickhouseClient) {
                 return clickhouseClient.selectVersion();

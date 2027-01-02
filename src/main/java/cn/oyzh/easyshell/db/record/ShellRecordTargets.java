@@ -38,6 +38,8 @@ import cn.oyzh.easyshell.duckdb.object.DuckdbRecord;
 import cn.oyzh.easyshell.duckdb.object.DuckdbRecordFilter;
 import cn.oyzh.easyshell.duckdb.object.DuckdbRecordPrimaryKey;
 import cn.oyzh.easyshell.hive.object.HiveRecord;
+import cn.oyzh.easyshell.trino.object.TrinoRecord;
+import cn.oyzh.easyshell.trino.object.TrinoRecordFilter;
 import cn.oyzh.easyshell.questdb.object.QuestdbColumn;
 import cn.oyzh.easyshell.questdb.object.QuestdbRecord;
 import cn.oyzh.easyshell.questdb.object.QuestdbRecordFilter;
@@ -294,6 +296,7 @@ public final class ShellRecordTargets {
             case QUESTDB -> new QuestdbRecord(columns(columns));
             case PHOENIX -> new PhoenixRecord(columns(columns));
             case HIVE -> new HiveRecord(columns(columns));
+            case TRINO -> new TrinoRecord(columns(columns));
             default -> null;
         };
     }
@@ -334,6 +337,7 @@ public final class ShellRecordTargets {
             case TDENGINE -> new TdengineRecordFilter();
             case QUESTDB -> new QuestdbRecordFilter();
             case PHOENIX -> new PhoenixRecordFilter();
+            case TRINO -> new TrinoRecordFilter();
             default -> null;
         };
     }

@@ -68,7 +68,7 @@ public class ShellAddConnectGuidFxmlTest {
         assertTrue(root instanceof FXVBox);
 
         Parent sectionBox = sectionBox(result);
-        assertEquals(62, allCards(sectionBox).size());
+        assertEquals(63, allCards(sectionBox).size());
         assertEquals(6, sectionBox.lookupAll(".connect-guide-section").size());
         assertEquals(7, root.lookupAll(".connect-guide-category").size());
         assertTrue(root.lookup(".connect-guide-search") instanceof FXTextField);
@@ -100,7 +100,7 @@ public class ShellAddConnectGuidFxmlTest {
         assertEquals(ShellI18nHelper.connectGuidSubtitle(), subtitle.text);
         assertNotNull(empty);
         assertEquals(ShellI18nHelper.connectGuidEmpty(), empty.getText());
-        assertTrue(resultCount.text.contains("62"));
+        assertTrue(resultCount.text.contains("63"));
         assertTrue(selection.text.contains("SSH"));
 
         // 默认选中 ssh
@@ -142,7 +142,7 @@ public class ShellAddConnectGuidFxmlTest {
         assertTrue(sectionBox.lookup(".connect-guide-empty").isManaged());
 
         runOnFx(search::clear);
-        assertEquals(62, visibleCards(sectionBox).size());
+        assertEquals(63, visibleCards(sectionBox).size());
         assertFalse(sectionBox.lookup(".connect-guide-empty").isManaged());
 
         // etcd 属于「其他」分类，与 Redis/Valkey/Zookeeper/MQTT/HTTP 同组
@@ -155,12 +155,12 @@ public class ShellAddConnectGuidFxmlTest {
 
         FXRadioButton database = category(root, "DATABASE");
         runOnFx(database::fire);
-        assertEquals(31, visibleCards(sectionBox).size());
+        assertEquals(32, visibleCards(sectionBox).size());
         assertTrue(visibleCards(sectionBox).stream()
                 .allMatch(node -> "DATABASE".equals(node.getParent().getParent().getUserData())));
 
         runOnFx(category(root, "ALL")::fire);
-        assertEquals(62, visibleCards(sectionBox).size());
+        assertEquals(63, visibleCards(sectionBox).size());
     }
 
     /**
@@ -179,7 +179,7 @@ public class ShellAddConnectGuidFxmlTest {
                         "hsqldb", "http", "ipmi", "iris", "jdbc", "kingbase", "kvrocks", "local", "mariadb", "memcached", "mongodb", "mosh",
                         "mqtt", "mysql", "oceanbase", "opengauss", "oracle", "phoenix", "polardbx", "postgresql", "questdb", "rdp", "redis",
                         "rlogin", "rsh", "s3", "s3_cos", "s3_minio", "s3_obs", "s3_oss", "serial",
-                        "sftp", "smb", "sqlite", "sqlserver", "ssh", "tdengine", "telnet", "tendis", "tidb", "valkey",
+                        "sftp", "smb", "sqlite", "sqlserver", "ssh", "tdengine", "telnet", "tendis", "tidb", "trino", "valkey",
                         "vnc", "webdav", "wsl", "zookeeper")
                 .stream().sorted().toList();
         List<String> cardIds = allCards(sectionBox).stream()
