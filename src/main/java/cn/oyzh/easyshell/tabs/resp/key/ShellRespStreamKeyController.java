@@ -139,8 +139,10 @@ public class ShellRespStreamKeyController extends ShellRespRowKeyController<Shel
 
     @Override
     protected void clearRow() {
-        this.nodeData.clear();
-        this.nodeData.disable();
+        if (this.nodeData != null) {
+            this.nodeData.clear();
+            this.nodeData.disable();
+        }
     }
 
     /**
@@ -154,7 +156,7 @@ public class ShellRespStreamKeyController extends ShellRespRowKeyController<Shel
             this.expandPane.expand();
         } else {
             NodeGroupUtil.display(this.getTab(), "stream_list");
-            this.nodeData.setFlexHeight("100% - 410");
+            this.nodeData.setFlexHeight("100% - 412");
             this.expandPane.collapse();
         }
     }

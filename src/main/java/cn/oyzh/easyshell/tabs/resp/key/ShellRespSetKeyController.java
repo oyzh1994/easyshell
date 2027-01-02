@@ -126,6 +126,28 @@ public class ShellRespSetKeyController extends ShellRespRowKeyController<ShellRe
         }
     }
 
+    /**
+     * 刷新行
+     */
+    @FXML
+    private void reloadRow() {
+        // 放弃保存
+        if (this.treeItem.isDataUnsaved() && !MessageBox.confirm(I18nHelper.unsavedAndContinue(), this.getWindow())) {
+            return;
+        }
+        StageManager.showMask(this.getWindow(), () -> {
+            try {
+                // 刷新数据
+                if (this.treeItem.reloadRow()) {
+                    this.initRow(this.treeItem.currentRow());
+                }
+            } catch (Exception ex) {
+                JulLog.error("Exception caught", ex);
+                MessageBox.exception(ex, this.getWindow());
+            }
+        });
+    }
+
     @FXML
     @Override
     protected void saveKeyValue() {

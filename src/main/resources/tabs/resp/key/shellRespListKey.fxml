@@ -83,7 +83,7 @@
         </DeleteSVGGlyph>
         <ExpandListSVGLabel fx:id="expandPane" onMousePrimaryClicked="#expendList">
             <HBox.margin>
-                <Insets left="5" top="6"/>
+                <Insets left="5" top="5"/>
             </HBox.margin>
         </ExpandListSVGLabel>
         <PageBox onJumpFired="#pageJump" onSettingClicked="#pageSetting" fx:id="pagePane" realHeight="22"
@@ -91,7 +91,7 @@
                  onLastClicked="#lastPage"
                  onPrevClicked="#prevPage" onNextClicked="#nextPage" hideIfLessPage="false">
             <HBox.margin>
-                <Insets left="5" top="4"/>
+                <Insets left="5"/>
             </HBox.margin>
         </PageBox>
     </FXHBox>

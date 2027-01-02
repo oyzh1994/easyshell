@@ -60,10 +60,16 @@ public class ShellRespHashKeyController extends ShellRespRowKeyController<ShellR
     private SVGGlyph fieldRedo;
 
     /**
-     * redis数据保存按钮
+     * 字段数据保存按钮
      */
     @FXML
     private SVGGlyph saveNodeData;
+
+    /**
+     * 值数据保存按钮
+     */
+    @FXML
+    private SVGGlyph saveNodeValue;
 
     /**
      * 字段名
@@ -419,6 +425,8 @@ public class ShellRespHashKeyController extends ShellRespRowKeyController<ShellR
         this.fieldAction.disableProperty().bind(this.nodeData.disabledProperty());
         // 操作绑定
         this.dataAction.disableProperty().bind(this.nodeData.disableProperty());
+        // 值保存按钮状态与字段保存按钮保持一致
+        this.saveNodeValue.disableProperty().bind(this.saveNodeData.disabledProperty());
     }
 
     //    /**

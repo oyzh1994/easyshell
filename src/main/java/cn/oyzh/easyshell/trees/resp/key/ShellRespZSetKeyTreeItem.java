@@ -250,6 +250,35 @@ public class ShellRespZSetKeyTreeItem extends ShellRespRowKeyTreeItem<ShellRespZ
     }
 
     @Override
+    public boolean reloadRow() {
+        try {
+            String member = this.currentRow.getValue();
+            if (this.isCoordinateView()) {
+                List<ShellRespGeoCoordinate> coordinates = this.client().geopos(this.dbIndex(), this.key(), member);
+                if (coordinates != null && !coordinates.isEmpty() && coordinates.get(0) != null) {
+                    ShellRespGeoCoordinate coordinate = coordinates.get(0);
+                    if (coordinate.getLatitude() != null && coordinate.getLongitude() != null) {
+                        this.currentRow.setLatitude(coordinate.getLatitude());
+                        this.currentRow.setLongitude(coordinate.getLongitude());
+                        return true;
+                    }
+                }
+                return false;
+            }
+            Double score = this.client().zscore(this.dbIndex(), this.key(), member);
+            if (score != null) {
+                this.currentRow.setScore(score);
+                return true;
+            }
+            return false;
+        } catch (Exception ex) {
+            JulLog.error("Exception caught", ex);
+            MessageBox.exception(ex, this.getWindow());
+            return false;
+        }
+    }
+
+    @Override
     public ShellRespZSetValue.RespZSetRow rawValue() {
         return this.currentRow;
     }

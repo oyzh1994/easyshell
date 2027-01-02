@@ -83,14 +83,14 @@
         </DeleteSVGGlyph>
         <ExpandListSVGLabel fx:id="expandPane" onMousePrimaryClicked="#expendList">
             <HBox.margin>
-                <Insets left="5" top="6"/>
+                <Insets left="5" top="5"/>
             </HBox.margin>
         </ExpandListSVGLabel>
         <PageBox onJumpFired="#pageJump" onSettingClicked="#pageSetting" fx:id="pagePane" realHeight="22"
                  onFirstClicked="#firstPage" onLastClicked="#lastPage"
                  onPrevClicked="#prevPage" onNextClicked="#nextPage" hideIfLessPage="false">
             <HBox.margin>
-                <Insets left="5" top="4"/>
+                <Insets left="5"/>
             </HBox.margin>
         </PageBox>
     </FXHBox>
@@ -162,6 +162,12 @@
                         <Insets left="5"/>
                     </HBox.margin>
                 </EditorFormatTypeTextField>
+                <SaveSVGGlyph fx:id="saveNodeValue" disable="true" tipText="%base.saveTip1"
+                              onMousePrimaryClicked="#saveKeyValue">
+                    <HBox.margin>
+                        <Insets left="5" top="4"/>
+                    </HBox.margin>
+                </SaveSVGGlyph>
                 <UndoSVGGlyph disable="true" fx:id="dataUndo" tipText="%base.undoTip1"
                               onMousePrimaryClicked="#dataUndo">
                     <HBox.margin>
@@ -184,6 +190,11 @@
                         <Insets left="5" top="4"/>
                     </HBox.margin>
                 </ClearSVGGlyph>
+                <RefreshSVGGlyph onMousePrimaryClicked="#reloadRow">
+                    <HBox.margin>
+                        <Insets left="5" top="4"/>
+                    </HBox.margin>
+                </RefreshSVGGlyph>
             </FXHBox>
             <ShellDataEditor groupId="dataToBig" disable="true" flexHeight="100% - 45" flexWidth="100% - 4"
                              fx:id="nodeData"

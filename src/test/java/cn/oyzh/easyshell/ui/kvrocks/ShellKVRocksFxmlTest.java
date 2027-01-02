@@ -210,7 +210,7 @@ public class ShellKVRocksFxmlTest {
                 "coordinateKeyController", "keyExtraController");
         verify("/tabs/resp/key/shellRespStringKey.fxml", "format", "saveNodeData", "dataUndo", "dataRedo",
                 "binary", "filter", "nodeData");
-        verify("/tabs/resp/key/shellRespHashKey.fxml", "filter", "listTable", "hashField", "nodeData");
+        verify("/tabs/resp/key/shellRespHashKey.fxml", "filter", "listTable", "hashField", "nodeData", "fieldAction", "dataAction", "saveNodeData", "saveNodeValue");
         verify("/tabs/resp/key/shellRespListKey.fxml", "filter", "listTable", "nodeData");
         verify("/tabs/resp/key/shellRespSetKey.fxml", "filter", "listTable", "nodeData");
         verify("/tabs/resp/key/shellRespZSetKey.fxml", "reverseView", "filter", "listTable", "scoreVal", "nodeData");

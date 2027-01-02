@@ -78,14 +78,14 @@
         </DeleteSVGGlyph>
         <ExpandListSVGLabel fx:id="expandPane" onMousePrimaryClicked="#expendList">
             <HBox.margin>
-                <Insets left="5" top="6"/>
+                <Insets left="5" top="5"/>
             </HBox.margin>
         </ExpandListSVGLabel>
         <PageBox onJumpFired="#pageJump" onSettingClicked="#pageSetting" fx:id="pagePane" realHeight="22"
                  onFirstClicked="#firstPage" onLastClicked="#lastPage"
                  onPrevClicked="#prevPage" onNextClicked="#nextPage" hideIfLessPage="false">
             <HBox.margin>
-                <Insets left="5" top="4"/>
+                <Insets left="5"/>
             </HBox.margin>
         </PageBox>
     </FXHBox>
@@ -95,7 +95,7 @@
         </VBox.margin>
     </FXText>
     <ShellDataEditor editable="false" formatType="JSON" disable="true" fx:id="nodeData"
-                     flexHeight="100% - 410"
+                     flexHeight="100% - 412"
                      flexWidth="100% - 4">
         <VBox.margin>
             <Insets left="2" top="2"/>

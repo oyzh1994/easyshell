@@ -118,6 +118,17 @@ public class ShellRespSetKeyTreeItem extends ShellRespRowKeyTreeItem<ShellRespSe
     }
 
     @Override
+    public boolean reloadRow() {
+        try {
+            return this.client().sismember(this.dbIndex(), this.key(), this.currentRow.getValue());
+        } catch (Exception ex) {
+            JulLog.error("Exception caught", ex);
+            MessageBox.exception(ex, this.getWindow());
+            return false;
+        }
+    }
+
+    @Override
     public boolean checkRowExists() {
         if (this.isDataUnsaved()) {
             String rowValue = this.data().getValue();
