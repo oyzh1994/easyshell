@@ -50,6 +50,7 @@ import cn.oyzh.easyshell.valkey.ShellValkeyClient;
 import cn.oyzh.easyshell.tendis.ShellTendisClient;
 import cn.oyzh.easyshell.garnet.ShellGarnetClient;
 import cn.oyzh.easyshell.kvrocks.ShellKVRocksClient;
+import cn.oyzh.easyshell.dicedb.ShellDiceDBClient;
 import cn.oyzh.easyshell.store.ShellConnectStore;
 import cn.oyzh.easyshell.store.ShellFileCollectStore;
 import cn.oyzh.easyshell.store.ShellGroupStore;
@@ -2441,6 +2442,7 @@ public class ShellLLMTools implements LLMTools {
                 || client instanceof ShellTendisClient
                 || client instanceof ShellGarnetClient
                 || client instanceof ShellKVRocksClient
+                || client instanceof ShellDiceDBClient
                 || client instanceof ShellDragonflyClient;
     }
 
@@ -2537,6 +2539,9 @@ public class ShellLLMTools implements LLMTools {
             }
             if (client instanceof ShellKVRocksClient kvrocksClient) {
                 return kvrocksClient.getServerVersion();
+            }
+            if (client instanceof ShellDiceDBClient dicedbClient) {
+                return dicedbClient.getServerVersion();
             }
             if (client instanceof ShellDragonflyClient dragonflyClient) {
                 String info = dragonflyClient.info("server");

@@ -1,0 +1,13 @@
+services:
+  # DiceDB 单机版：127.0.0.1:16392，无认证，16 个库
+  # 默认配置会加载 RocksDB spill module 并在部分环境触发 SIGILL，这里挂载最小配置绕过
+  dicedb:
+    image: dicedb/dicedb:latest
+    container_name: easyshell-dicedb
+    restart: unless-stopped
+    entrypoint: ["dicedb-server"]
+    command: ["/etc/dicedb/dicedb.conf"]
+    volumes:
+      - ./dicedb.conf:/etc/dicedb/dicedb.conf:ro
+    ports:
+      - "16392:6379"

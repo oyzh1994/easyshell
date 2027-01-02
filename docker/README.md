@@ -41,6 +41,7 @@ docker build -t rlogin-server -f rlogin.dockerfile .
 - Tendis：`tendis/README.md`（TendisPlus 单机，Compose：`tendis/docker-compose.yml`，端口 `16381`，密码 `123456`，样例数据：`tendis/sample-data.txt` + `tendis/seed.py`）
 - Garnet：`garnet/README.md`（Microsoft Garnet 单机 2.2.15 / Redis 7.4.3 兼容，Compose：`garnet/docker-compose.yml`，端口 `16383`，密码 `123456`，16 DB，启用 Lua 与指标采样，样例数据：`garnet/sample-data.txt` + `garnet/seed.py`）
 - KVRocks：`kvrocks/README.md`（Apache KVRocks 单机，Compose：`kvrocks/docker-compose.yml`，端口 `16382`，密码 `123456`，16 个 Redis 兼容库，样例数据：`kvrocks/sample-data.txt` + `kvrocks/seed.py`）
+- DiceDB：`dicedb/README.md`（DiceDB 单机 `1.0.0`，Redis `7.2.4` 兼容，Compose：`dicedb/docker-compose.yml`，端口 `16392`，无认证，16 个库）
 - Dragonfly：`dragonfly/README.md`（单节点、认证 default/123456、ACL，Compose：`dragonfly/docker-compose.yml`；无认证 16379 与认证 16381，需 `--proactor_threads=2`）
 - IPMI：`ipmi/README.md`（OpenIPMI ipmi_sim 模拟 BMC，Compose：`ipmi/docker-compose.yml`，UDP 623；支持 RMCP+ 会话、传感器/SEL/FRU/机箱状态、电源控制与识别灯、SOL 串口控制台）
 - etcd（v3 / v2）：`etcd/README.md`（etcd v3.5.17，Compose：`etcd/docker-compose.yml`；v3 无认证 2379 与认证 2381 root/123456，v2 无认证 23790 与认证 23792 root/123456）

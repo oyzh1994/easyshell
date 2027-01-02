@@ -42,7 +42,11 @@ public enum ShellRespProtocol {
     /**
      * Dragonfly
      */
-    DRAGONFLY("dragonfly", "Dragonfly", ShellPrototype.DRAGONFLY, true, false, false, false, false, CopyMode.DUMP_RESTORE, ObjectMode.ALWAYS_NULL);
+    DRAGONFLY("dragonfly", "Dragonfly", ShellPrototype.DRAGONFLY, true, false, false, false, false, CopyMode.DUMP_RESTORE, ObjectMode.ALWAYS_NULL),
+    /**
+     * DiceDB
+     */
+    DICEDB("dicedb", "DiceDB", ShellPrototype.DICEDB, true, false, false, false, false, CopyMode.STANDARD, ObjectMode.STANDARD);
 
     /**
      * COPY 行为
@@ -100,6 +104,21 @@ public enum ShellRespProtocol {
             "json.get", "99.0.0",
             "json.set", "99.0.0",
             "object freq", "99.0.0"
+    );
+
+    /**
+     * DiceDB 不支持的命令/子命令
+     */
+    private static final Map<String, String> DICEDB_UNSUPPORTED_COMMANDS = Map.ofEntries(
+            Map.entry("json.get", "99.0.0"),
+            Map.entry("json.set", "99.0.0"),
+            Map.entry("json.del", "99.0.0"),
+            Map.entry("json.type", "99.0.0"),
+            Map.entry("bf.add", "99.0.0"),
+            Map.entry("bf.exists", "99.0.0"),
+            Map.entry("bf.card", "99.0.0"),
+            Map.entry("bf.info", "99.0.0"),
+            Map.entry("bf.reserve", "99.0.0")
     );
 
     /**
@@ -223,6 +242,9 @@ public enum ShellRespProtocol {
         }
         if (this == GARNET) {
             return GARNET_UNSUPPORTED_COMMANDS.get(normalized);
+        }
+        if (this == DICEDB) {
+            return DICEDB_UNSUPPORTED_COMMANDS.get(normalized);
         }
         return null;
     }
