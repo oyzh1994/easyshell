@@ -1,0 +1,12 @@
+services:
+  # Pika 单机版：127.0.0.1:16391，密码 123456，8 个 Redis 兼容库（Pika 数据库数上限为 8，16 会启动失败）
+  pika:
+    image: pikadb/pika:latest
+    container_name: easyshell-pika
+    restart: unless-stopped
+    environment:
+      - PIKA_PORT=9221
+      - PIKA_REQUIREPASS=123456
+      - PIKA_DATABASES=8
+    ports:
+      - "16391:9221"

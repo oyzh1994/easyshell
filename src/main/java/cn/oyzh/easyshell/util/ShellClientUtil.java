@@ -62,6 +62,7 @@ import cn.oyzh.easyshell.valkey.ShellValkeyClient;
 import cn.oyzh.easyshell.tendis.ShellTendisClient;
 import cn.oyzh.easyshell.garnet.ShellGarnetClient;
 import cn.oyzh.easyshell.kvrocks.ShellKVRocksClient;
+import cn.oyzh.easyshell.pika.ShellPikaClient;
 import cn.oyzh.easyshell.dragonfly.ShellDragonflyClient;
 // vnc入口切回jfxvnc 2.x实现（vnc包），旧的vnc1实现保留源码、仅移除入口引用
 //import cn.oyzh.easyshell.vnc1.ShellVNCClient;
@@ -149,6 +150,8 @@ public class ShellClientUtil {
             client = new ShellGarnetClient(connect);
         } else if (connect.isKVRocksType()) {
             client = new ShellKVRocksClient(connect);
+        } else if (connect.isPikaType()) {
+            client = new ShellPikaClient(connect);
         } else if (connect.isDragonflyType()) {
             client = new ShellDragonflyClient(connect);
         } else if (connect.isRedisType()) {

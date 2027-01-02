@@ -1335,6 +1335,16 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
     }
 
     /**
+     * 是否Pika类型
+     *
+     * @return 结果
+     */
+    @JSONField(serialize = false, deserialize = false)
+    public boolean isPikaType() {
+        return ShellPrototype.PIKA.equalsIgnoreCase(this.type);
+    }
+
+    /**
      * 是否Dragonfly类型
      *
      * @return 结果

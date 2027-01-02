@@ -82,7 +82,7 @@ public class ShellRespHomeTabController extends RichTabController {
             ShellRespInfoProp prop = new ShellRespInfoProp();
             prop.parse(this.client.info(null));
             this.version.text(prop.getDisplayVersion());
-            this.mode.text(prop.getRespMode());
+            this.mode.text(prop.getRespMode() == null ? "standalone" : prop.getRespMode());
             try {
                 this.role.text(String.valueOf(this.client.role().getFirst()));
             } catch (Exception ex) {

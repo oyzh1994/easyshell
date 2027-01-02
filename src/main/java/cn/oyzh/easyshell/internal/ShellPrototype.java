@@ -79,6 +79,11 @@ public class ShellPrototype {
     public static final String DRAGONFLY = "Dragonfly";
 
     /**
+     * Pika 连接类型
+     */
+    public static final String PIKA = "Pika";
+
+    /**
      * Telnet 连接类型
      */
    public static final String TELNET = "Telnet";

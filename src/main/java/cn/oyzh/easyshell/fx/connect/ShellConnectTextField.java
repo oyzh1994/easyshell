@@ -137,6 +137,7 @@ public class ShellConnectTextField extends SelectTextFiled<ShellConnect> {
             this.connects.addAll(store.loadTendisType());
             this.connects.addAll(store.loadGarnetType());
             this.connects.addAll(store.loadKVRocksType());
+            this.connects.addAll(store.loadPikaType());
             this.connects.addAll(store.loadDragonflyType());
         } else if (ShellPrototype.REDIS.equalsIgnoreCase(this.filterMode)) {
             this.connects = store.loadRedisType();
@@ -148,6 +149,8 @@ public class ShellConnectTextField extends SelectTextFiled<ShellConnect> {
             this.connects = store.loadGarnetType();
         } else if (ShellPrototype.KVROCKS.equalsIgnoreCase(this.filterMode)) {
             this.connects = store.loadKVRocksType();
+        } else if (ShellPrototype.PIKA.equalsIgnoreCase(this.filterMode)) {
+            this.connects = store.loadPikaType();
         } else if (ShellPrototype.DRAGONFLY.equalsIgnoreCase(this.filterMode)) {
             this.connects = store.loadDragonflyType();
         } else if (ShellPrototype.ZOOKEEPER.equalsIgnoreCase(this.filterMode)) {

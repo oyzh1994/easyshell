@@ -42,7 +42,11 @@ public enum ShellRespProtocol {
     /**
      * Dragonfly
      */
-    DRAGONFLY("dragonfly", "Dragonfly", ShellPrototype.DRAGONFLY, true, false, false, false, false, CopyMode.DUMP_RESTORE, ObjectMode.ALWAYS_NULL);
+    DRAGONFLY("dragonfly", "Dragonfly", ShellPrototype.DRAGONFLY, true, false, false, false, false, CopyMode.DUMP_RESTORE, ObjectMode.ALWAYS_NULL),
+    /**
+     * Pika
+     */
+    PIKA("pika", "Pika", ShellPrototype.PIKA, true, true, true, false, false, CopyMode.STANDARD, ObjectMode.ALWAYS_NULL);
 
     /**
      * COPY 行为
@@ -100,6 +104,45 @@ public enum ShellRespProtocol {
             "json.get", "99.0.0",
             "json.set", "99.0.0",
             "object freq", "99.0.0"
+    );
+
+    /**
+     * Pika 不支持的命令/子命令
+     */
+    private static final Map<String, String> PIKA_UNSUPPORTED_COMMANDS = Map.ofEntries(
+            Map.entry("role", "99.0.0"),
+            Map.entry("copy", "99.0.0"),
+            Map.entry("move", "99.0.0"),
+            Map.entry("rename", "99.0.0"),
+            Map.entry("dump", "99.0.0"),
+            Map.entry("restore", "99.0.0"),
+            Map.entry("object encoding", "99.0.0"),
+            Map.entry("object idletime", "99.0.0"),
+            Map.entry("object refcount", "99.0.0"),
+            Map.entry("object freq", "99.0.0"),
+            Map.entry("memory usage", "99.0.0"),
+            Map.entry("json.get", "99.0.0"),
+            Map.entry("json.set", "99.0.0"),
+            Map.entry("eval", "99.0.0"),
+            Map.entry("eval_ro", "99.0.0"),
+            Map.entry("evalsha", "99.0.0"),
+            Map.entry("evalsha_ro", "99.0.0"),
+            Map.entry("script", "99.0.0"),
+            Map.entry("function", "99.0.0"),
+            Map.entry("fcall", "99.0.0"),
+            Map.entry("fcall_ro", "99.0.0"),
+            Map.entry("command", "99.0.0"),
+            Map.entry("command info", "99.0.0"),
+            Map.entry("command list", "99.0.0"),
+            Map.entry("command docs", "99.0.0"),
+            Map.entry("command getkeys", "99.0.0"),
+            Map.entry("client id", "99.0.0"),
+            Map.entry("acl", "99.0.0"),
+            Map.entry("acl whoami", "99.0.0"),
+            Map.entry("acl list", "99.0.0"),
+            Map.entry("zmscore", "99.0.0"),
+            Map.entry("module list", "99.0.0"),
+            Map.entry("debug object", "99.0.0")
     );
 
     /**
@@ -224,6 +267,9 @@ public enum ShellRespProtocol {
         if (this == GARNET) {
             return GARNET_UNSUPPORTED_COMMANDS.get(normalized);
         }
+        if (this == PIKA) {
+            return PIKA_UNSUPPORTED_COMMANDS.get(normalized);
+        }
         return null;
     }
 
@@ -242,7 +288,7 @@ public enum ShellRespProtocol {
      * @return 结果
      */
     public boolean supportsCommandList() {
-        return this != DRAGONFLY;
+        return this != DRAGONFLY && this != PIKA;
     }
 
     /**
@@ -251,7 +297,7 @@ public enum ShellRespProtocol {
      * @return 结果
      */
     public boolean supportsCommandDocs() {
-        return this != DRAGONFLY;
+        return this != DRAGONFLY && this != PIKA;
     }
 
     /**
@@ -260,7 +306,7 @@ public enum ShellRespProtocol {
      * @return 结果
      */
     public boolean supportsCommandGetKeys() {
-        return this != DRAGONFLY;
+        return this != DRAGONFLY && this != PIKA;
     }
 
     /**
@@ -282,6 +328,10 @@ public enum ShellRespProtocol {
         if (this == VALKEY) {
             String version = infoProp.getProp("server", "valkey_version");
             return StringUtil.isBlank(version) ? infoProp.getRedisVersion() : version;
+        }
+        if (this == PIKA) {
+            // Pika 4 未上报 redis_version，以 Redis 7.0 作为命令能力兼容基线，具体差异由协议命令表门控
+            return "7.0.0";
         }
         if (this == DRAGONFLY) {
             String version = infoProp.getRedisVersion();
