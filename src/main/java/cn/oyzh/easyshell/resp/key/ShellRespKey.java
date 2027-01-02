@@ -131,6 +131,15 @@ public class ShellRespKey implements Comparable<ShellRespKey>, ObjectCopier<Shel
     }
 
     /**
+     * 是否向量集合键
+     *
+     * @return 结果
+     */
+    public boolean isVectorKey() {
+        return ShellRespKeyType.VECTOR == this.type;
+    }
+
+    /**
      * 获取数据库索引
      *
      * @return 数据库索引
@@ -380,6 +389,16 @@ public class ShellRespKey implements Comparable<ShellRespKey>, ObjectCopier<Shel
     }
 
     /**
+     * 以向量集合方式设置键值
+     *
+     * @param dimension 维度
+     * @param rows      行集合
+     */
+    public void valueOfVector(Integer dimension, List<ShellRespVectorSetValue.RespVectorRow> rows) {
+        this.setValue(ShellRespVectorSetValue.valueOf(dimension, rows));
+    }
+
+    /**
      * 以hash方式设置键值
      *
      * @param values 键值映射
@@ -490,6 +509,20 @@ public class ShellRespKey implements Comparable<ShellRespKey>, ObjectCopier<Shel
             this.setValue(value);
         }
         return (ShellRespStringValue) value;
+    }
+
+    /**
+     * 转换为向量集合值
+     *
+     * @return 向量集合值
+     */
+    public ShellRespVectorSetValue asVectorSetValue() {
+        ShellRespKeyValue<?> value = this.getValue();
+        if (value == null) {
+            value = new ShellRespVectorSetValue();
+            this.setValue(value);
+        }
+        return (ShellRespVectorSetValue) value;
     }
 
     /**

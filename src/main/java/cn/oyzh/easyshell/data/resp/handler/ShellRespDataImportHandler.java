@@ -13,6 +13,8 @@ import cn.oyzh.easyshell.resp.key.ShellRespListValue;
 import cn.oyzh.easyshell.resp.key.ShellRespSetValue;
 import cn.oyzh.easyshell.resp.key.ShellRespStreamValue;
 import cn.oyzh.easyshell.resp.key.ShellRespZSetValue;
+import cn.oyzh.easyshell.resp.key.ShellRespVectorSetValue;
+import cn.oyzh.easyshell.util.resp.ShellRespVectorUtil;
 import cn.oyzh.fx.db.data.handler.DataImportHandler;
 import cn.oyzh.store.file.FileColumns;
 import cn.oyzh.store.file.FileHelper;
@@ -398,6 +400,17 @@ public class ShellRespDataImportHandler extends DataImportHandler {
                 }
             }
             this.client.hmset(dbIndex, key, hash);
+        } else if (respKey.isVectorKey()) {
+            List<ShellRespVectorSetValue.RespVectorRow> rows = respKey.asVectorSetValue().getValue();
+            if (CollectionUtil.isNotEmpty(rows)) {
+                for (ShellRespVectorSetValue.RespVectorRow row : rows) {
+                    float[] vector = ShellRespVectorUtil.parseVector(row.getVector());
+                    if (vector == null) {
+                        continue;
+                    }
+                    this.client.vadd(dbIndex, key, vector, row.getValue(), row.getAttributes());
+                }
+            }
         } else if (respKey.isStreamKey()) {
             List<ShellRespStreamValue.RespStreamRow> rows = respKey.asStreamValue().getValue();
             if (CollectionUtil.isNotEmpty(rows)) {

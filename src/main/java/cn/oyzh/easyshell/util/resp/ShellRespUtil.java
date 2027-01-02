@@ -46,6 +46,9 @@ public class ShellRespUtil {
         if (!keyTypes.contains("json") && node.isJsonKey()) {
             return true;
         }
+        if (!keyTypes.contains("vector") && node.isVectorKey()) {
+            return true;
+        }
         return !keyTypes.contains("string") && node.isStringKey();
     }
 }

@@ -28,6 +28,7 @@ public class ShellRespKeyFilterTypeComboBox extends FXComboBox<String> implement
         this.addItem("ZSET");
         this.addItem("HASH");
         this.addItem("STREAM");
+        this.addItem("VECTOR");
         return this.getItems();
     }
 

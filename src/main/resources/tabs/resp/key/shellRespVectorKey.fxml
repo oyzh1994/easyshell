@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import cn.oyzh.easyshell.fx.resp.ShellRespKeyRowTableView?>
+<?import cn.oyzh.easyshell.fx.ShellDataEditor?>
+<?import cn.oyzh.fx.plus.gui.page.PageBox?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.AddSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.ClearSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.CopySVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.DeleteSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.PasteSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.RedoSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.RefreshSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.RenameSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.SaveSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.SearchSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.UndoSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.label.ExpandListSVGLabel?>
+<?import cn.oyzh.fx.plus.gui.text.field.ClearableTextField?>
+<?import cn.oyzh.fx.plus.controls.box.FXHBox?>
+<?import cn.oyzh.fx.plus.controls.box.FXVBox?>
+<?import cn.oyzh.fx.plus.controls.pane.FXSplitPane?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableColumn?>
+<?import cn.oyzh.fx.plus.controls.text.FXText?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableView?>
+<FXVBox flexWidth="100%" flexHeight="100% - 30" xmlns:fx="http://javafx.com/fxml/1"
+        fx:controller="cn.oyzh.easyshell.tabs.resp.key.ShellRespVectorKeyController">
+    <FXHBox groupId="vector_list" realHeight="30" flexWidth="100%">
+        <RefreshSVGGlyph tipText="%base.refreshTip1" onMousePrimaryClicked="#reloadKey">
+            <HBox.margin>
+                <Insets left="5"/>
+            </HBox.margin>
+        </RefreshSVGGlyph>
+        <RenameSVGGlyph tipText="%base.rename" onMousePrimaryClicked="#renameKey">
+            <HBox.margin>
+                <Insets left="5"/>
+            </HBox.margin>
+        </RenameSVGGlyph>
+        <CopySVGGlyph tipText="%base.copy" onMousePrimaryClicked="#copyKey">
+            <HBox.margin>
+                <Insets left="5"/>
+            </HBox.margin>
+        </CopySVGGlyph>
+        <ClearableTextField fx:id="filter" tipText="%base.filterKWTip" realHeight="22" prefWidth="200">
+            <HBox.margin>
+                <Insets left="5" top="-5"/>
+            </HBox.margin>
+        </ClearableTextField>
+        <padding>
+            <Insets top="7"/>
+        </padding>
+    </FXHBox>
+    <ShellRespKeyRowTableView groupId="vector_list" flexWidth="100% - 4" realHeight="255" fx:id="listTable"
+                               fixedCellSize="25">
+        <columnResizePolicy>
+            <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+        </columnResizePolicy>
+        <columns>
+            <FXTableColumn flexWidth="30%" text="%base.member" valueName="value"/>
+            <FXTableColumn flexWidth="45%" text="%shell.resp.vector" valueName="vector"/>
+            <FXTableColumn text="%shell.resp.attributes" valueName="attributes"/>
+        </columns>
+        <VBox.margin>
+            <Insets left="2"/>
+        </VBox.margin>
+    </ShellRespKeyRowTableView>
+    <FXHBox realHeight="24">
+        <CopySVGGlyph onMousePrimaryClicked="#copyRow">
+            <HBox.margin>
+                <Insets left="5" top="5"/>
+            </HBox.margin>
+        </CopySVGGlyph>
+        <AddSVGGlyph onMousePrimaryClicked="#addRow">
+            <HBox.margin>
+                <Insets left="5" top="5"/>
+            </HBox.margin>
+        </AddSVGGlyph>
+        <DeleteSVGGlyph onMousePrimaryClicked="#deleteRow">
+            <HBox.margin>
+                <Insets left="5" top="5"/>
+            </HBox.margin>
+        </DeleteSVGGlyph>
+        <SearchSVGGlyph tipText="%shell.resp.vectorSearch" onMousePrimaryClicked="#search">
+            <HBox.margin>
+                <Insets left="5" top="5"/>
+            </HBox.margin>
+        </SearchSVGGlyph>
+        <ExpandListSVGLabel fx:id="expandPane" onMousePrimaryClicked="#expendList">
+            <HBox.margin>
+                <Insets left="5" top="5"/>
+            </HBox.margin>
+        </ExpandListSVGLabel>
+        <PageBox onJumpFired="#pageJump" onSettingClicked="#pageSetting" fx:id="pagePane" realHeight="22"
+                 onFirstClicked="#firstPage" onLastClicked="#lastPage"
+                 onPrevClicked="#prevPage" onNextClicked="#nextPage" hideIfLessPage="false">
+            <HBox.margin>
+                <Insets left="5"/>
+            </HBox.margin>
+        </PageBox>
+    </FXHBox>
+    <FXSplitPane fx:id="splitPane" flexWidth="100%" flexHeight="100% - 310" orientation="VERTICAL"
+                 dividerPositions="0.32,0.66">
+        <FXVBox flexWidth="100%">
+            <FXText text="%base.member">
+                <VBox.margin>
+                    <Insets top="5" left="5"/>
+                </VBox.margin>
+            </FXText>
+            <FXHBox groupId="vector_data" disable="true" realHeight="24" flexWidth="100%" fx:id="memberAction">
+                <SaveSVGGlyph fx:id="saveMember" disable="true" tipText="%base.saveTip1"
+                              onMousePrimaryClicked="#saveKeyValue">
+                    <HBox.margin>
+                        <Insets left="5" top="4"/>
+                    </HBox.margin>
+                </SaveSVGGlyph>
+                <UndoSVGGlyph disable="true" fx:id="memberUndo" tipText="%base.undoTip1"
+                              onMousePrimaryClicked="#memberUndo">
+                    <HBox.margin>
+                        <Insets left="5" top="4"/>
+                    </HBox.margin>
+                </UndoSVGGlyph>
+                <RedoSVGGlyph disable="true" fx:id="memberRedo" tipText="%base.redoTip1"
+                              onMousePrimaryClicked="#memberRedo">
+                    <HBox.margin>
+                        <Insets left="5" top="4"/>
+                    </HBox.margin>
+                </RedoSVGGlyph>
+                <PasteSVGGlyph onMousePrimaryClicked="#pasteMember" tipText="%base.pasteTip1">
+                    <HBox.margin>
+                        <Insets left="5" top="4"/>
+                    </HBox.margin>
+                </PasteSVGGlyph>
+                <ClearSVGGlyph onMousePrimaryClicked="#clearMember">
+                    <HBox.margin>
+                        <Insets left="5" top="4"/>
+                    </HBox.margin>
+                </ClearSVGGlyph>
+                <RefreshSVGGlyph onMousePrimaryClicked="#reloadRow">
+                    <HBox.margin>
+                        <Insets left="5" top="4"/>
+                    </HBox.margin>
+                </RefreshSVGGlyph>
+            </FXHBox>
+            <ShellDataEditor groupId="vector_data" disable="true" flexHeight="100% - 45" flexWidth="100% - 4"
+                             fx:id="memberField" onKeyPressed="#onKeyDataKeyPressed">
+                <VBox.margin>
+                    <Insets left="2" top="2"/>
+                </VBox.margin>
+            </ShellDataEditor>
+        </FXVBox>
+        <FXVBox flexWidth="100%">
+            <FXText text="%shell.resp.vector">
+                <VBox.margin>
+                    <Insets top="5" left="5"/>
+                </VBox.margin>
+            </FXText>
+            <FXHBox groupId="vector_data" disable="true" realHeight="24" flexWidth="100%" fx:id="dataAction">
+                <SaveSVGGlyph fx:id="saveNodeData" disable="true" tipText="%base.saveTip1"
+                              onMousePrimaryClicked="#saveKeyValue">
+                    <HBox.margin>
+                        <Insets left="5" top="4"/>
+                    </HBox.margin>
+                </SaveSVGGlyph>
+                <UndoSVGGlyph disable="true" fx:id="dataUndo" tipText="%base.undoTip1"
+                              onMousePrimaryClicked="#dataUndo">
+                    <HBox.margin>
+                        <Insets left="5" top="4"/>
+                    </HBox.margin>
+                </UndoSVGGlyph>
+                <RedoSVGGlyph disable="true" fx:id="dataRedo" tipText="%base.redoTip1"
+                              onMousePrimaryClicked="#dataRedo">
+                    <HBox.margin>
+                        <Insets left="5" top="4"/>
+                    </HBox.margin>
+                </RedoSVGGlyph>
+                <PasteSVGGlyph onMousePrimaryClicked="#pasteData" tipText="%base.pasteTip1">
+                    <HBox.margin>
+                        <Insets left="5" top="4"/>
+                    </HBox.margin>
+                </PasteSVGGlyph>
+                <ClearSVGGlyph onMousePrimaryClicked="#clearData">
+                    <HBox.margin>
+                        <Insets left="5" top="4"/>
+                    </HBox.margin>
+                </ClearSVGGlyph>
+                <RefreshSVGGlyph onMousePrimaryClicked="#reloadRow">
+                    <HBox.margin>
+                        <Insets left="5" top="4"/>
+                    </HBox.margin>
+                </RefreshSVGGlyph>
+            </FXHBox>
+            <ShellDataEditor groupId="vector_data" disable="true" flexHeight="100% - 45" flexWidth="100% - 4"
+                             fx:id="nodeData" onKeyPressed="#onKeyDataKeyPressed">
+                <VBox.margin>
+                    <Insets left="2" top="2"/>
+                </VBox.margin>
+            </ShellDataEditor>
+        </FXVBox>
+        <FXVBox flexWidth="100%">
+            <FXText text="%shell.resp.attributes">
+                <VBox.margin>
+                    <Insets top="5" left="5"/>
+                </VBox.margin>
+            </FXText>
+            <FXHBox groupId="vector_data" disable="true" realHeight="24" flexWidth="100%" fx:id="attributeAction">
+                <SaveSVGGlyph fx:id="saveNodeValue" disable="true" tipText="%base.saveTip1"
+                              onMousePrimaryClicked="#saveKeyValue">
+                    <HBox.margin>
+                        <Insets left="5" top="4"/>
+                    </HBox.margin>
+                </SaveSVGGlyph>
+                <UndoSVGGlyph disable="true" fx:id="attributeUndo" tipText="%base.undoTip1"
+                              onMousePrimaryClicked="#attributeUndo">
+                    <HBox.margin>
+                        <Insets left="5" top="4"/>
+                    </HBox.margin>
+                </UndoSVGGlyph>
+                <RedoSVGGlyph disable="true" fx:id="attributeRedo" tipText="%base.redoTip1"
+                              onMousePrimaryClicked="#attributeRedo">
+                    <HBox.margin>
+                        <Insets left="5" top="4"/>
+                    </HBox.margin>
+                </RedoSVGGlyph>
+                <PasteSVGGlyph onMousePrimaryClicked="#pasteAttribute" tipText="%base.pasteTip1">
+                    <HBox.margin>
+                        <Insets left="5" top="4"/>
+                    </HBox.margin>
+                </PasteSVGGlyph>
+                <ClearSVGGlyph onMousePrimaryClicked="#clearAttribute">
+                    <HBox.margin>
+                        <Insets left="5" top="4"/>
+                    </HBox.margin>
+                </ClearSVGGlyph>
+                <RefreshSVGGlyph onMousePrimaryClicked="#reloadRow">
+                    <HBox.margin>
+                        <Insets left="5" top="4"/>
+                    </HBox.margin>
+                </RefreshSVGGlyph>
+            </FXHBox>
+            <ShellDataEditor groupId="vector_data" disable="true" flexHeight="100% - 45" flexWidth="100% - 4"
+                             fx:id="attributeData" onKeyPressed="#onKeyDataKeyPressed">
+                <VBox.margin>
+                    <Insets left="2" top="2"/>
+                </VBox.margin>
+            </ShellDataEditor>
+        </FXVBox>
+    </FXSplitPane>
+</FXVBox>

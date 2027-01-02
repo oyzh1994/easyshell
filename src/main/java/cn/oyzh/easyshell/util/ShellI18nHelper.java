@@ -11531,5 +11531,107 @@ public class ShellI18nHelper {
         return I18nResourceBundle.i18nString("shell.resp.title.zSetMemberAdd");
     }
 
+    /**
+     * 获取向量类型名称
+     *
+     * @return 文本
+     */
+    public static String vector() {
+        return I18nResourceBundle.i18nString("shell.resp.vector");
+    }
+
+    /**
+     * 获取属性名称
+     *
+     * @return 文本
+     */
+    public static String attributes() {
+        return I18nResourceBundle.i18nString("shell.resp.attributes");
+    }
+
+    /**
+     * 获取向量相似搜索标题
+     *
+     * @return 文本
+     */
+    public static String vectorSearch() {
+        return I18nResourceBundle.i18nString("shell.resp.vectorSearch");
+    }
+
+    /**
+     * 获取按成员搜索
+     *
+     * @return 文本
+     */
+    public static String vectorSearchByElement() {
+        return I18nResourceBundle.i18nString("shell.resp.vectorSearchByElement");
+    }
+
+    /**
+     * 获取按向量搜索
+     *
+     * @return 文本
+     */
+    public static String vectorSearchByVector() {
+        return I18nResourceBundle.i18nString("shell.resp.vectorSearchByVector");
+    }
+
+    /**
+     * 获取向量信息
+     *
+     * @param dimension 维度
+     * @param count     成员数
+     * @return 文本
+     */
+    public static String vectorInfo(Object dimension, Object count) {
+        return text("shell.resp.vectorInfo", dimension, count);
+    }
+
+    /**
+     * 获取向量格式错误提示
+     *
+     * @return 文本
+     */
+    public static String vectorInvalid() {
+        return I18nResourceBundle.i18nString("shell.resp.vectorInvalid");
+    }
+
+    /**
+     * 获取向量维度不匹配提示
+     *
+     * @param need   需要数量
+     * @param actual 实际数量
+     * @return 文本
+     */
+    public static String vectorDimMismatch(Object need, Object actual) {
+        return text("shell.resp.vectorDimMismatch", need, actual);
+    }
+
+    /**
+     * 获取向量搜索空结果提示
+     *
+     * @return 文本
+     */
+    public static String vectorSearchEmpty() {
+        return I18nResourceBundle.i18nString("shell.resp.vectorSearchEmpty");
+    }
+
+    /**
+     * 获取添加向量成员标题
+     *
+     * @return 文本
+     */
+    public static String shellRespTitleVectorMemberAdd() {
+        return I18nResourceBundle.i18nString("shell.resp.title.vectorMemberAdd");
+    }
+
+    /**
+     * 获取向量相似搜索标题
+     *
+     * @return 文本
+     */
+    public static String shellRespTitleVectorSearch() {
+        return I18nResourceBundle.i18nString("shell.resp.title.vectorSearch");
+    }
 
 }

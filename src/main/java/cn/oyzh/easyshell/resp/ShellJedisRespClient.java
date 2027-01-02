@@ -13,6 +13,8 @@ import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.exception.ShellReadonlyOperationException;
 import cn.oyzh.easyshell.exception.resp.ShellRespClusterOperationException;
 import cn.oyzh.easyshell.exception.resp.ShellRespSentinelOperationException;
+import cn.oyzh.easyshell.exception.resp.ShellRespUnsupportedCommandException;
+import cn.oyzh.easyshell.resp.key.ShellRespVectorSearchResult;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellClientChecker;
 import cn.oyzh.easyshell.internal.ShellConnState;
@@ -53,6 +55,8 @@ import redis.clients.jedis.json.Path2;
 import redis.clients.jedis.params.GeoAddParams;
 import redis.clients.jedis.params.RestoreParams;
 import redis.clients.jedis.params.ScanParams;
+import redis.clients.jedis.params.VAddParams;
+import redis.clients.jedis.params.VSimParams;
 import redis.clients.jedis.params.XAddParams;
 import redis.clients.jedis.resps.CommandDocument;
 import redis.clients.jedis.resps.CommandInfo;
@@ -145,6 +149,16 @@ public class ShellJedisRespClient implements ShellRespClient {
      * 数据库数量
      */
     private Integer databases;
+
+    /**
+     * 是否支持向量集合（懒加载缓存）
+     */
+    private Boolean vectorSetSupported;
+
+    /**
+     * 是否支持 VISMEMBER（懒加载缓存）
+     */
+    private Boolean vismemberSupported;
 
     /**
      * 服务属性
@@ -722,6 +736,8 @@ public class ShellJedisRespClient implements ShellRespClient {
         if (this.infoProp != null) {
             this.infoProp = null;
         }
+        this.vectorSetSupported = null;
+        this.vismemberSupported = null;
     }
 
     /**
@@ -2490,6 +2506,194 @@ public class ShellJedisRespClient implements ShellRespClient {
             result.add(coordinate == null ? null : new ShellRespGeoCoordinate(coordinate.getLongitude(), coordinate.getLatitude()));
         }
         return result;
+    }
+
+    /* ==================== 向量集合 ==================== */
+
+    @Override
+    public boolean supportsVectorSet() {
+        // 仅 Redis 8+ 原生支持向量集合；Garnet 的向量预览在当前镜像中缺少原生 DiskANN 库，VADD 无法执行
+        if (this.protocol != ShellRespProtocol.REDIS) {
+            return false;
+        }
+        if (Boolean.TRUE.equals(this.vectorSetSupported)) {
+            return true;
+        }
+        // 优先根据版本判断，避免连接刚建立或 COMMAND INFO 暂时失败时把不支持结果缓存下来
+        try {
+            if (ShellRespVersionUtil.isSupported(this.getServerVersion(), "8.0.0")) {
+                this.vectorSetSupported = true;
+                return true;
+            }
+        } catch (Exception ignore) {
+            // 版本信息不可用时继续使用命令探测
+        }
+        try {
+            Map<String, ShellRespCommandInfo> infos = this.commandInfoView("VADD");
+            if (infos != null && infos.values().stream().anyMatch(Objects::nonNull)) {
+                this.vectorSetSupported = true;
+                return true;
+            }
+        } catch (Exception ignore) {
+            // 探测失败按不支持处理，且不缓存失败结果，后续可重新探测
+        }
+        return false;
+    }
+
+    @Override
+    public boolean supportsVismember() {
+        if (!this.supportsVectorSet()) {
+            return false;
+        }
+        if (Boolean.TRUE.equals(this.vismemberSupported)) {
+            return true;
+        }
+        try {
+            boolean supported;
+            if (this.protocol == ShellRespProtocol.REDIS) {
+                supported = ShellRespVersionUtil.isSupported(this.getServerVersion(), "8.2.0");
+            } else {
+                Map<String, ShellRespCommandInfo> infos = this.commandInfoView("VISMEMBER");
+                supported = infos != null && infos.values().stream().anyMatch(Objects::nonNull);
+            }
+            if (supported) {
+                this.vismemberSupported = true;
+            }
+            return supported;
+        } catch (Exception ignore) {
+            return false;
+        }
+    }
+
+    /**
+     * 检查向量集合命令支持
+     *
+     * @param command 命令
+     */
+    private void checkVectorSetSupported(String command) {
+        this.throwSentinelException();
+        if (!this.supportsVectorSet()) {
+            throw new ShellRespUnsupportedCommandException(this.getServerVersion(), "8.0.0", command);
+        }
+    }
+
+    @Override
+    public boolean vadd(Integer dbIndex, String key, float[] vector, String member, String attributes) {
+        this.checkVectorSetSupported("vadd");
+        VAddParams params = new VAddParams();
+        if (StringUtil.isNotEmpty(attributes)) {
+            params.setAttr(attributes);
+        }
+        this.execute(dbIndex, this.commandObjects.vadd(key, vector, member, params));
+        return true;
+    }
+
+    @Override
+    public long vcard(Integer dbIndex, String key) {
+        this.checkVectorSetSupported("vcard");
+        Long value = this.execute(dbIndex, this.commandObjects.vcard(key));
+        return value == null ? 0 : value;
+    }
+
+    @Override
+    public long vdim(Integer dbIndex, String key) {
+        this.checkVectorSetSupported("vdim");
+        Long value = this.execute(dbIndex, this.commandObjects.vdim(key));
+        return value == null ? 0 : value;
+    }
+
+    @Override
+    public List<String> vrandmember(Integer dbIndex, String key, int count) {
+        this.checkVectorSetSupported("vrandmember");
+        if (count <= 0) {
+            return Collections.emptyList();
+        }
+        List<String> list = this.execute(dbIndex, this.commandObjects.vrandmember(key, count));
+        return list == null ? Collections.emptyList() : list;
+    }
+
+    @Override
+    public List<Double> vemb(Integer dbIndex, String key, String member) {
+        this.checkVectorSetSupported("vemb");
+        List<Double> list = this.execute(dbIndex, this.commandObjects.vemb(key, member));
+        return list == null ? Collections.emptyList() : list;
+    }
+
+    @Override
+    public String vgetattr(Integer dbIndex, String key, String member) {
+        this.checkVectorSetSupported("vgetattr");
+        return this.execute(dbIndex, this.commandObjects.vgetattr(key, member));
+    }
+
+    @Override
+    public boolean vsetattr(Integer dbIndex, String key, String member, String attributes) {
+        this.checkVectorSetSupported("vsetattr");
+        Boolean result = this.execute(dbIndex, this.commandObjects.vsetattr(key, member, attributes == null ? "" : attributes));
+        return Boolean.TRUE.equals(result);
+    }
+
+    @Override
+    public boolean vrem(Integer dbIndex, String key, String member) {
+        this.checkVectorSetSupported("vrem");
+        Boolean result = this.execute(dbIndex, this.commandObjects.vrem(key, member));
+        return Boolean.TRUE.equals(result);
+    }
+
+    @Override
+    public boolean vismember(Integer dbIndex, String key, String member) {
+        this.checkVectorSetSupported("vismember");
+        if (!this.supportsVismember()) {
+            throw new ShellRespUnsupportedCommandException(this.getServerVersion(), "8.2.0", "vismember");
+        }
+        Boolean result = this.execute(dbIndex, this.commandObjects.vismember(key, member));
+        return Boolean.TRUE.equals(result);
+    }
+
+    /**
+     * 转换向量搜索结果并补齐属性
+     *
+     * @param dbIndex db索引
+     * @param key     键
+     * @param scores  分数映射
+     * @return 搜索结果
+     */
+    private List<ShellRespVectorSearchResult> toVectorSearchResults(Integer dbIndex, String key, Map<String, Double> scores) {
+        if (scores == null || scores.isEmpty()) {
+            return Collections.emptyList();
+        }
+        List<ShellRespVectorSearchResult> results = new ArrayList<>(scores.size());
+        for (Map.Entry<String, Double> entry : scores.entrySet()) {
+            String attributes = null;
+            try {
+                attributes = this.execute(dbIndex, this.commandObjects.vgetattr(key, entry.getKey()));
+            } catch (Exception ex) {
+                JulLog.warn("Get vector attributes error, key: " + key + ", member: " + entry.getKey(), ex);
+            }
+            results.add(new ShellRespVectorSearchResult(entry.getKey(), entry.getValue(), attributes));
+        }
+        return results;
+    }
+
+    @Override
+    public List<ShellRespVectorSearchResult> vsimByElement(Integer dbIndex, String key, String element, int count) {
+        this.checkVectorSetSupported("vsim");
+        VSimParams params = new VSimParams();
+        if (count > 0) {
+            params.count(count);
+        }
+        Map<String, Double> scores = this.execute(dbIndex, this.commandObjects.vsimByElementWithScores(key, element, params));
+        return this.toVectorSearchResults(dbIndex, key, scores);
+    }
+
+    @Override
+    public List<ShellRespVectorSearchResult> vsimByVector(Integer dbIndex, String key, float[] vector, int count) {
+        this.checkVectorSetSupported("vsim");
+        VSimParams params = new VSimParams();
+        if (count > 0) {
+            params.count(count);
+        }
+        Map<String, Double> scores = this.execute(dbIndex, this.commandObjects.vsimWithScores(key, vector, params));
+        return this.toVectorSearchResults(dbIndex, key, scores);
     }
 
     /* ==================== 流 ==================== */

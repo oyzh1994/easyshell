@@ -369,6 +369,9 @@ public class ShellRespKeysTreeItem extends ShellRespTreeItem<ShellRespKeysTreeIt
         if (respKey.isJsonKey()) {
             return new ShellRespJsonKeyTreeItem(respKey, this);
         }
+        if (respKey.isVectorKey()) {
+            return new ShellRespVectorKeyTreeItem(respKey, this);
+        }
         return null;
     }
 

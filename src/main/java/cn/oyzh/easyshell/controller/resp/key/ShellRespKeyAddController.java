@@ -8,6 +8,8 @@ import cn.oyzh.easyshell.fx.resp.ShellRespKeyTypeComboBox;
 import cn.oyzh.easyshell.resp.ShellRespClient;
 import cn.oyzh.easyshell.resp.ShellRespKeyType;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
+import cn.oyzh.easyshell.util.resp.ShellRespVectorUtil;
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.editor.incubator.Editor;
 import cn.oyzh.fx.plus.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.gui.text.field.DecimalTextField;
@@ -80,6 +82,30 @@ public class ShellRespKeyAddController extends StageController {
      */
     @FXML
     private FXVBox jsonBox;
+
+    /**
+     * vector组件
+     */
+    @FXML
+    private FXVBox vectorBox;
+
+    /**
+     * 向量成员
+     */
+    @FXML
+    private Editor vectorMember;
+
+    /**
+     * 向量值
+     */
+    @FXML
+    private Editor vectorValue;
+
+    /**
+     * 向量属性
+     */
+    @FXML
+    private Editor vectorAttributes;
 
     /**
      * list组件
@@ -213,6 +239,8 @@ public class ShellRespKeyAddController extends StageController {
             editor = (Editor) this.setBox.lookup("Editor");
         } else if (this.hashBox.isVisible()) {
             editor = (Editor) CollectionUtil.get(this.hashBox.lookupAll("Editor"), 1);
+        } else if (this.vectorBox.isVisible()) {
+            editor = this.vectorValue;
         } else if (this.coordinateBox.isVisible()) {
             editor = (Editor) this.coordinateBox.lookup("Editor");
         } else {
@@ -237,6 +265,9 @@ public class ShellRespKeyAddController extends StageController {
         Editor editor7 = (Editor) CollectionUtil.get(this.hashBox.lookupAll("Editor"), 1);
         Editor editor8 = (Editor) this.coordinateBox.lookup("Editor");
         Editor editor9 = (Editor) this.streamBox.lookup("JsonEditor");
+        Editor editor10 = this.vectorMember;
+        Editor editor11 = this.vectorValue;
+        Editor editor12 = this.vectorAttributes;
         editors.add(editor1);
         editors.add(editor2);
         editors.add(editor3);
@@ -246,6 +277,9 @@ public class ShellRespKeyAddController extends StageController {
         editors.add(editor7);
         editors.add(editor8);
         editors.add(editor9);
+        editors.add(editor10);
+        editors.add(editor11);
+        editors.add(editor12);
         return editors;
     }
 
@@ -264,7 +298,7 @@ public class ShellRespKeyAddController extends StageController {
     @FXML
     private void addKey() {
         // 获取键值
-        int type = this.type.getSelectedIndex();
+        String type = this.type.getValue();
         String key = this.key.getTextTrim();
         int dbIndex = this.dbIndex;
         try {
@@ -282,37 +316,20 @@ public class ShellRespKeyAddController extends StageController {
                 return;
             }
             boolean result = false;
-            // String keyType = "";
-            if (type == 0) {
-                result = this.addStringNode(dbIndex, key);
-                // keyType = "STRING";
-            } else if (type == 1) {
-                result = this.addSetNode(dbIndex, key);
-                // keyType = "SET";
-            } else if (type == 2) {
-                result = this.addZSetNode(dbIndex, key);
-                // keyType = "ZSET";
-            } else if (type == 3) {
-                result = this.addListNode(dbIndex, key);
-                // keyType = "LIST";
-            } else if (type == 4) {
-                result = this.addHashNode(dbIndex, key);
-                // keyType = "HASH";
-            } else if (type == 5) {
-                result = this.addStreamNode(dbIndex, key);
-                // keyType = "STREAM";
-            } else if (type == 6) {
-                result = this.addJsonNode(dbIndex, key);
-                // keyType = "JSON";
-            } else if (type == 7) {
-                result = this.addHyLogNode(dbIndex, key);
-                // keyType = "HYPERLOGLOG/STRING";
-            } else if (type == 8) {
-                result = this.addGEONode(dbIndex, key);
-                // keyType = "GEO/ZSET";
-            } else if (type == 9) {
-                result = this.addBitNode(dbIndex, key);
-                // keyType = "BITMAP/STRING";
+            switch (type) {
+                case "STRING" -> result = this.addStringNode(dbIndex, key);
+                case "SET" -> result = this.addSetNode(dbIndex, key);
+                case "ZSET" -> result = this.addZSetNode(dbIndex, key);
+                case "LIST" -> result = this.addListNode(dbIndex, key);
+                case "HASH" -> result = this.addHashNode(dbIndex, key);
+                case "STREAM" -> result = this.addStreamNode(dbIndex, key);
+                case "JSON" -> result = this.addJsonNode(dbIndex, key);
+                case "VECTOR" -> result = this.addVectorNode(dbIndex, key);
+                case "HYPERLOGLOG" -> result = this.addHyLogNode(dbIndex, key);
+                case "COORDINATE" -> result = this.addGEONode(dbIndex, key);
+                case "BITMAP" -> result = this.addBitNode(dbIndex, key);
+                default -> {
+                }
             }
             if (!result) {
                 MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
@@ -496,6 +513,32 @@ public class ShellRespKeyAddController extends StageController {
     }
 
     /**
+     * 添加向量键
+     *
+     * @param dbIndex 数据库索引
+     * @param key     键名称
+     * @return 结果
+     */
+    private boolean addVectorNode(int dbIndex, String key) {
+        if (!this.client.supportsVectorSet()) {
+            MessageBox.warn(ShellI18nHelper.vectorInvalid(), this.getWindow());
+            return false;
+        }
+        String member = this.vectorMember.getText();
+        if (StringUtil.isBlank(member)) {
+            MessageBox.tipMsg(I18nHelper.contentCanNotEmpty(), this.vectorMember);
+            return false;
+        }
+        float[] vector = ShellRespVectorUtil.parseVector(this.vectorValue.getText());
+        if (vector == null) {
+            MessageBox.warn(ShellI18nHelper.vectorInvalid(), this.getWindow());
+            return false;
+        }
+        String attributes = this.vectorAttributes.getText();
+        return this.client.vadd(dbIndex, key, vector, member, attributes);
+    }
+
+    /**
      * 添加bit键
      *
      * @param dbIndex 数据库索引
@@ -554,25 +597,28 @@ public class ShellRespKeyAddController extends StageController {
             if (this.root == null) {
                 return;
             }
-            if (newValue.intValue() == 0) {
+            String type = this.type.getValue();
+            if ("STRING".equals(type)) {
                 this.mutexes.visible(this.stringBox);
-            } else if (newValue.intValue() == 1) {
+            } else if ("SET".equals(type)) {
                 this.mutexes.visible(this.setBox);
-            } else if (newValue.intValue() == 2) {
+            } else if ("ZSET".equals(type)) {
                 this.mutexes.visible(this.zSetBox);
-            } else if (newValue.intValue() == 3) {
+            } else if ("LIST".equals(type)) {
                 this.mutexes.visible(this.listBox);
-            } else if (newValue.intValue() == 4) {
+            } else if ("HASH".equals(type)) {
                 this.mutexes.visible(this.hashBox);
-            } else if (newValue.intValue() == 5) {
+            } else if ("STREAM".equals(type)) {
                 this.mutexes.visible(this.streamBox);
-            } else if (newValue.intValue() == 6) {
+            } else if ("JSON".equals(type)) {
                 this.mutexes.visible(this.jsonBox);
-            } else if (newValue.intValue() == 7) {
+            } else if ("VECTOR".equals(type)) {
+                this.mutexes.visible(this.vectorBox);
+            } else if ("HYPERLOGLOG".equals(type)) {
                 this.mutexes.visible(this.hylogBox);
-            } else if (newValue.intValue() == 8) {
+            } else if ("COORDINATE".equals(type)) {
                 this.mutexes.visible(this.coordinateBox);
-            } else if (newValue.intValue() == 9) {
+            } else if ("BITMAP".equals(type)) {
                 this.mutexes.visible(this.bitBox);
             }
             this.root.parentAutosize();
@@ -592,7 +638,8 @@ public class ShellRespKeyAddController extends StageController {
                 this.streamBox,
                 this.stringBox,
                 this.jsonBox,
-                this.hylogBox);
+                this.hylogBox,
+                this.vectorBox);
         this.stage.hideOnEscape();
         super.onWindowShown(event);
         this.client = this.getProp("client");

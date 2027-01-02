@@ -23,7 +23,10 @@ public class ShellRespKeyTypeComboBox extends FXComboBox<String> implements I18n
     public ShellRespKeyType getType() {
         String type = this.getValue();
         if (type != null) {
-            return ShellRespKeyType.valueOf(type.substring(0, type.indexOf("(")));
+            try {
+                return ShellRespKeyType.valueOf(type);
+            } catch (Exception ignore) {
+            }
         }
         return null;
     }
@@ -35,7 +38,10 @@ public class ShellRespKeyTypeComboBox extends FXComboBox<String> implements I18n
      */
     public void select(ShellRespKeyType type) {
         if (type != null) {
-            this.select(type.ordinal());
+            int index = this.getItems().indexOf(type.name());
+            if (index >= 0) {
+                this.select(index);
+            }
         }
     }
 

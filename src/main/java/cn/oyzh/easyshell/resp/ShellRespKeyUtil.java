@@ -17,6 +17,8 @@ import cn.oyzh.easyshell.resp.key.ShellRespSetValue;
 import cn.oyzh.easyshell.resp.key.ShellRespStreamValue;
 import cn.oyzh.easyshell.resp.key.ShellRespStringValue;
 import cn.oyzh.easyshell.resp.key.ShellRespZSetValue;
+import cn.oyzh.easyshell.resp.key.ShellRespVectorSetValue;
+import cn.oyzh.easyshell.util.resp.ShellRespVectorUtil;
 import cn.oyzh.i18n.I18nResourceBundle;
 import cn.oyzh.i18n.I18nHelper;
 import com.alibaba.fastjson2.JSONArray;
@@ -187,6 +189,21 @@ public class ShellRespKeyUtil {
                 list.add(map);
             }
             result = JSONUtil.toJson(list);
+        } else if (respKey.isVectorKey()) {  // vector
+            ShellRespVectorSetValue value = respKey.asVectorSetValue();
+            List<ShellRespVectorSetValue.RespVectorRow> rows = value.getValue();
+            if (CollectionUtil.isEmpty(rows)) {
+                return null;
+            }
+            List<Map<String, Object>> list = new ArrayList<>(rows.size());
+            for (ShellRespVectorSetValue.RespVectorRow row : rows) {
+                Map<String, Object> map = new HashMap<>();
+                map.put("value", row.getValue());
+                map.put("vector", row.getVector());
+                map.put("attributes", row.getAttributes());
+                list.add(map);
+            }
+            result = JSONUtil.toJson(list);
         } else if (respKey.isStreamKey()) {  // stream
             ShellRespStreamValue value = respKey.asStreamValue();
             List<ShellRespStreamValue.RespStreamRow> rows = value.getValue();
@@ -313,6 +330,33 @@ public class ShellRespKeyUtil {
             return respKey;
         }
 
+        // vector
+        if (type == ShellRespKeyType.VECTOR) {
+            ShellRespKey respKey = new ShellRespKey();
+            respKey.setType(ShellRespKeyType.VECTOR);
+            List<ShellRespVectorSetValue.RespVectorRow> list = new ArrayList<>();
+            Integer dimension = null;
+            if (StringUtil.isNotBlank(value)) {
+                JSONArray array = JSONUtil.parseArray(value);
+                for (int i = 0; i < array.size(); i++) {
+                    JSONObject object = array.getJSONObject(i);
+                    String vector = object.getString("vector");
+                    float[] parsed = ShellRespVectorUtil.parseVector(vector);
+                    if (parsed != null) {
+                        if (dimension == null) {
+                            dimension = parsed.length;
+                        }
+                        if (parsed.length != dimension) {
+                            return null;
+                        }
+                    }
+                    list.add(new ShellRespVectorSetValue.RespVectorRow(object.getString("value"), vector, object.getString("attributes")));
+                }
+            }
+            respKey.valueOfVector(dimension, list);
+            return respKey;
+        }
+
         // stream
         if (type == ShellRespKeyType.STREAM) {
             ShellRespKey respKey = new ShellRespKey();
@@ -413,6 +457,18 @@ public class ShellRespKeyUtil {
                 }
             }
             client.hmset(dbIndex, key, hash);
+        } else if (respKey.isVectorKey()) {// vector
+            ShellRespVectorSetValue value = respKey.asVectorSetValue();
+            List<ShellRespVectorSetValue.RespVectorRow> rows = value.getValue();
+            if (CollectionUtil.isNotEmpty(rows)) {
+                for (ShellRespVectorSetValue.RespVectorRow row : rows) {
+                    float[] vector = ShellRespVectorUtil.parseVector(row.getVector());
+                    if (vector == null) {
+                        continue;
+                    }
+                    client.vadd(dbIndex, key, vector, row.getValue(), row.getAttributes());
+                }
+            }
         } else if (respKey.isStreamKey()) {// stream
             ShellRespStreamValue value = respKey.asStreamValue();
             List<ShellRespStreamValue.RespStreamRow> rows = value.getValue();
@@ -462,6 +518,21 @@ public class ShellRespKeyUtil {
             List<String> value = client.zrange(dbIndex, key);
             List<Double> scores = client.zmscore_ext(dbIndex, key, ArrayUtil.toArray(value, String.class));
             respKey.valueOfZSet(value, scores);
+        } else if (respKey.isVectorKey()) {// vector
+            long card = client.vcard(dbIndex, key);
+            int dimension = (int) client.vdim(dbIndex, key);
+            List<ShellRespVectorSetValue.RespVectorRow> rows = new ArrayList<>();
+            if (card > 0) {
+                List<String> members = client.vrandmember(dbIndex, key, (int) Math.min(card, Integer.MAX_VALUE));
+                if (CollectionUtil.isNotEmpty(members)) {
+                    for (String member : members) {
+                        List<Double> vector = client.vemb(dbIndex, key, member);
+                        String attributes = client.vgetattr(dbIndex, key, member);
+                        rows.add(new ShellRespVectorSetValue.RespVectorRow(member, ShellRespVectorUtil.formatVector(vector), attributes));
+                    }
+                }
+            }
+            respKey.valueOfVector(dimension, rows);
         } else if (respKey.isStreamKey()) {// stream
             respKey.valueOfStream(client.xrange(dbIndex, key));
         }
@@ -713,6 +784,7 @@ public class ShellRespKeyUtil {
         switch (type) {
             case ShellRespKeyType.STRING,
                  ShellRespKeyType.JSON,
+                 ShellRespKeyType.VECTOR,
                  ShellRespKeyType.LIST,
                  ShellRespKeyType.SET,
                  ShellRespKeyType.ZSET,

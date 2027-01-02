@@ -7,6 +7,7 @@ import cn.oyzh.easyshell.fx.svg.glyph.resp.SetSVGGlyph;
 import cn.oyzh.easyshell.fx.svg.glyph.resp.StreamSVGGlyph;
 import cn.oyzh.easyshell.fx.svg.glyph.resp.StringSVGGlyph;
 import cn.oyzh.easyshell.fx.svg.glyph.resp.ZSetSVGGlyph;
+import cn.oyzh.easyshell.fx.svg.glyph.resp.VectorSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.key.KeySVGGlyph;
 import cn.oyzh.fx.plus.gui.tree.view.RichTreeItemValue;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
@@ -53,6 +54,8 @@ public class ShellRespKeyTreeItemValue extends RichTreeItemValue {
                 super.graphic(new ZSetSVGGlyph());
             } else if (this.item().isJsonKey()) {
                 super.graphic(new JsonSVGGlyph());
+            } else if (this.item().isVectorKey()) {
+                super.graphic(new VectorSVGGlyph());
             } else if (this.item().isHashKey()) {
                 super.graphic(new HashSVGGlyph());
             } else if (this.item().isStreamKey()) {
@@ -93,6 +96,9 @@ public class ShellRespKeyTreeItemValue extends RichTreeItemValue {
         }
         if (this.item().isStreamKey()) {
             return Color.valueOf("#95a5a6");
+        }
+        if (this.item().isVectorKey()) {
+            return Color.valueOf("#00b894");
         }
         return Color.FORESTGREEN;
     }

@@ -7,6 +7,7 @@ import cn.oyzh.easyshell.trees.resp.key.ShellRespListKeyTreeItem;
 import cn.oyzh.easyshell.trees.resp.key.ShellRespSetKeyTreeItem;
 import cn.oyzh.easyshell.trees.resp.key.ShellRespStreamKeyTreeItem;
 import cn.oyzh.easyshell.trees.resp.key.ShellRespStringKeyTreeItem;
+import cn.oyzh.easyshell.trees.resp.key.ShellRespVectorKeyTreeItem;
 import cn.oyzh.easyshell.trees.resp.key.ShellRespZSetKeyTreeItem;
 import cn.oyzh.fx.plus.gui.tabs.ParentTabController;
 import cn.oyzh.fx.plus.gui.tabs.SubTabController;
@@ -77,6 +78,12 @@ public class ShellRespKeyDataController extends ParentTabController {
     private ShellRespStringKeyController stringKeyController;
 
     /**
+     * 向量集合键
+     */
+    @FXML
+    private ShellRespVectorKeyController vectorKeyController;
+
+    /**
      * stream键
      */
     @FXML
@@ -122,6 +129,10 @@ public class ShellRespKeyDataController extends ParentTabController {
         } else if (treeItem instanceof ShellRespJsonKeyTreeItem item1) {
             this.jsonKeyController.init(item1);
             Node node = this.dataRoot.getContent().lookup("#jsonKey");
+            NodeUtil.display(node);
+        } else if (treeItem instanceof ShellRespVectorKeyTreeItem item1) {
+            this.vectorKeyController.init(item1);
+            Node node = this.dataRoot.getContent().lookup("#vectorKey");
             NodeUtil.display(node);
         } else if (treeItem instanceof ShellRespZSetKeyTreeItem item1) {
             if (item1.isCoordinateView()) {
@@ -180,6 +191,9 @@ public class ShellRespKeyDataController extends ParentTabController {
         if (this.treeItem instanceof ShellRespJsonKeyTreeItem) {
             return this.jsonKeyController;
         }
+        if (this.treeItem instanceof ShellRespVectorKeyTreeItem) {
+            return this.vectorKeyController;
+        }
         if (this.treeItem instanceof ShellRespZSetKeyTreeItem item1) {
             if (item1.isCoordinateView()) {
                 return this.zsetKeyController;
@@ -234,6 +248,7 @@ public class ShellRespKeyDataController extends ParentTabController {
                 this.stringKeyController,
                 this.streamKeyController,
                 this.coordinateKeyController,
+                this.vectorKeyController,
                 this.keyExtraController
         );
     }

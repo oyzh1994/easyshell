@@ -106,6 +106,9 @@ public abstract class ShellRespRowKeyTreeItem<R extends ShellRespKeyRow> extends
         if (this.value.isStreamKey()) {
             return (List<R>) this.value.asStreamValue().getValue();
         }
+        if (this.value.isVectorKey()) {
+            return (List<R>) this.value.asVectorSetValue().getValue();
+        }
         return Collections.emptyList();
     }
 

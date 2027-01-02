@@ -364,6 +364,52 @@
             </FXVBox>
         </FXHBox>
     </FXVBox>
+    <FXVBox fx:id="vectorBox" flexWidth="100%" flexHeight="100% - 330" managedBindVisible="true" visible="false">
+        <InfoLabel text="%base.member">
+            <VBox.margin>
+                <Insets left="30" top="10"/>
+            </VBox.margin>
+        </InfoLabel>
+        <Editor fx:id="vectorMember" realHeight="60" tipText="%base.contentTip1" flexWidth="100% - 140">
+            <VBox.margin>
+                <Insets left="30" top="5"/>
+            </VBox.margin>
+        </Editor>
+        <InfoLabel text="%shell.resp.vector">
+            <VBox.margin>
+                <Insets left="30" top="10"/>
+            </VBox.margin>
+        </InfoLabel>
+        <FXHBox flexHeight="100% - 250">
+            <Editor fx:id="vectorValue" flexHeight="100%" tipText="%shell.resp.vectorInvalid" flexWidth="100% - 140">
+                <HBox.margin>
+                    <Insets left="30" top="5"/>
+                </HBox.margin>
+            </Editor>
+            <FXVBox>
+                <PasteSVGGlyph tipText="%base.paste" onMousePrimaryClicked="#pasteData">
+                    <VBox.margin>
+                        <Insets left="5" top="10"/>
+                    </VBox.margin>
+                </PasteSVGGlyph>
+                <ClearSVGGlyph tipText="%base.clear" onMousePrimaryClicked="#clearData">
+                    <VBox.margin>
+                        <Insets left="5" top="10"/>
+                    </VBox.margin>
+                </ClearSVGGlyph>
+            </FXVBox>
+        </FXHBox>
+        <InfoLabel text="%shell.resp.attributes">
+            <VBox.margin>
+                <Insets left="30" top="10"/>
+            </VBox.margin>
+        </InfoLabel>
+        <Editor fx:id="vectorAttributes" realHeight="80" tipText="%base.contentTip1" flexWidth="100% - 140">
+            <VBox.margin>
+                <Insets left="30" top="5"/>
+            </VBox.margin>
+        </Editor>
+    </FXVBox>
     <FXVBox fx:id="stringBox" flexWidth="100%" flexHeight="100% - 330" managedBindVisible="true">
         <InfoLabel text="%base.content">
             <VBox.margin>

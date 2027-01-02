@@ -112,7 +112,7 @@ public class ShellGarnetFxmlTest {
                         });
             }
         }
-        assertEquals("应发现 47 个 Garnet FXML", 47, resources.size());
+        assertEquals("应发现 50 个 Garnet FXML", 50, resources.size());
         for (String resource : resources) {
             FXMLResult result = loadFxml(resource);
             assertNotNull("FXML 应成功加载: " + resource, result.getNode());
@@ -209,10 +209,11 @@ public class ShellGarnetFxmlTest {
         verify("/tabs/resp/key/shellRespKeyDataTab.fxml", ShellRespKeyDataController.class,
                 "dataRoot", "jsonKeyController", "stringKeyController", "hylogKeyController", "listKeyController",
                 "hashKeyController", "setKeyController", "zsetKeyController", "streamKeyController",
-                "coordinateKeyController", "keyExtraController");
+                "coordinateKeyController", "vectorKeyController", "keyExtraController");
         verify("/tabs/resp/key/shellRespStringKey.fxml", "format", "saveNodeData", "dataUndo", "dataRedo",
                 "binary", "filter", "nodeData");
         verify("/tabs/resp/key/shellRespHashKey.fxml", "filter", "listTable", "hashField", "nodeData", "fieldAction", "dataAction", "saveNodeData", "saveNodeValue");
+        verify("/tabs/resp/key/shellRespVectorKey.fxml", "filter", "listTable", "memberField", "nodeData", "attributeData", "saveNodeData", "saveNodeValue");
         verify("/tabs/resp/key/shellRespListKey.fxml", "filter", "listTable", "nodeData");
         verify("/tabs/resp/key/shellRespSetKey.fxml", "filter", "listTable", "nodeData");
         verify("/tabs/resp/key/shellRespZSetKey.fxml", "reverseView", "filter", "listTable", "scoreVal", "nodeData");
@@ -253,7 +254,9 @@ public class ShellGarnetFxmlTest {
     public void dialogFormsLoad() throws Throwable {
         verify("/fxml/resp/key/shellRespKeyTTL.fxml", "ttl", "expirePreview");
         verify("/fxml/resp/key/shellRespKeyAdd.fxml", "root", "type", "key", "ttlValue", "hashBox", "setBox",
-                "listBox", "zSetBox");
+                "listBox", "zSetBox", "vectorBox", "vectorMember", "vectorValue", "vectorAttributes");
+        verify("/fxml/resp/row/shellRespVectorMemberAdd.fxml", "member", "vector", "attributes");
+        verify("/fxml/resp/row/shellRespVectorSearch.fxml", "member", "vector", "count", "resultTable");
         verify("/fxml/resp/key/shellRespKeyMove.fxml", "key", "targetDB", "retainTTL", "submit");
         verify("/fxml/resp/key/shellRespKeyCopy.fxml", "key", "targetDB", "replace", "submit");
         verify("/popups/resp/shellRespKeyFilterPopup.fxml", "keyFilter");

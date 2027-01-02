@@ -3,6 +3,7 @@ import java.util.Locale;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.i18n.I18nHelper;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 
 /**
  * redis键类型
@@ -38,7 +39,11 @@ public enum ShellRespKeyType {
     /**
      * json
      */
-    JSON();
+    JSON(),
+    /**
+     * 向量集合
+     */
+    VECTOR();
 
     /**
      * 获取描述
@@ -55,6 +60,7 @@ public enum ShellRespKeyType {
             case HASH -> I18nHelper.hash();
             case STREAM -> I18nHelper.stream();
             case JSON -> I18nHelper.json();
+            case VECTOR -> ShellI18nHelper.vector();
         };
         // } else if (I18nManager.currentLocale() == Locale.TRADITIONAL_CHINESE) {
         //     return switch (this) {
@@ -99,6 +105,7 @@ public enum ShellRespKeyType {
                 case "hash" -> HASH;
                 case "stream" -> STREAM;
                 case "rejson-rl", "json" -> JSON;
+                case "vectorset", "vector" -> VECTOR;
                 default -> null;
             };
         }

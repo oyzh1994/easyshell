@@ -2,6 +2,8 @@ package cn.oyzh.easyshell.resp;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.dto.resp.ShellRespInfoProp;
+import cn.oyzh.easyshell.exception.resp.ShellRespUnsupportedCommandException;
+import cn.oyzh.easyshell.resp.key.ShellRespVectorSearchResult;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellConnState;
 import cn.oyzh.easyshell.query.resp.ShellRespQueryParam;
@@ -129,6 +131,159 @@ public interface ShellRespClient extends ShellBaseClient {
     long pfcount(Integer dbIndex, String... keys);
     long geoadd(Integer dbIndex, String key, double longitude, double latitude, String member);
     List<ShellRespGeoCoordinate> geopos(Integer dbIndex, String key, String... members);
+
+    /**
+     * 是否支持向量集合命令（Redis 8+ / 开启向量预览的 Garnet）
+     *
+     * @return 结果
+     */
+    default boolean supportsVectorSet() {
+        return false;
+    }
+
+    /**
+     * 是否支持 VISMEMBER 命令
+     *
+     * @return 结果
+     */
+    default boolean supportsVismember() {
+        return false;
+    }
+
+    /**
+     * 添加或更新向量成员
+     *
+     * @param dbIndex    db索引
+     * @param key        键
+     * @param vector     向量
+     * @param member     成员
+     * @param attributes 属性
+     * @return 结果
+     */
+    default boolean vadd(Integer dbIndex, String key, float[] vector, String member, String attributes) {
+        throw new ShellRespUnsupportedCommandException(this.getServerVersion(), "8.0.0", "vadd");
+    }
+
+    /**
+     * 获取向量集合成员数
+     *
+     * @param dbIndex db索引
+     * @param key     键
+     * @return 成员数
+     */
+    default long vcard(Integer dbIndex, String key) {
+        throw new ShellRespUnsupportedCommandException(this.getServerVersion(), "8.0.0", "vcard");
+    }
+
+    /**
+     * 获取向量集合维度
+     *
+     * @param dbIndex db索引
+     * @param key     键
+     * @return 维度
+     */
+    default long vdim(Integer dbIndex, String key) {
+        throw new ShellRespUnsupportedCommandException(this.getServerVersion(), "8.0.0", "vdim");
+    }
+
+    /**
+     * 随机获取向量集合成员
+     *
+     * @param dbIndex db索引
+     * @param key     键
+     * @param count   数量
+     * @return 成员列表
+     */
+    default List<String> vrandmember(Integer dbIndex, String key, int count) {
+        throw new ShellRespUnsupportedCommandException(this.getServerVersion(), "8.0.0", "vrandmember");
+    }
+
+    /**
+     * 获取成员向量
+     *
+     * @param dbIndex db索引
+     * @param key     键
+     * @param member  成员
+     * @return 向量
+     */
+    default List<Double> vemb(Integer dbIndex, String key, String member) {
+        throw new ShellRespUnsupportedCommandException(this.getServerVersion(), "8.0.0", "vemb");
+    }
+
+    /**
+     * 获取成员属性
+     *
+     * @param dbIndex db索引
+     * @param key     键
+     * @param member  成员
+     * @return 属性
+     */
+    default String vgetattr(Integer dbIndex, String key, String member) {
+        throw new ShellRespUnsupportedCommandException(this.getServerVersion(), "8.0.0", "vgetattr");
+    }
+
+    /**
+     * 设置成员属性
+     *
+     * @param dbIndex    db索引
+     * @param key        键
+     * @param member     成员
+     * @param attributes 属性
+     * @return 结果
+     */
+    default boolean vsetattr(Integer dbIndex, String key, String member, String attributes) {
+        throw new ShellRespUnsupportedCommandException(this.getServerVersion(), "8.0.0", "vsetattr");
+    }
+
+    /**
+     * 删除向量成员
+     *
+     * @param dbIndex db索引
+     * @param key     键
+     * @param member  成员
+     * @return 结果
+     */
+    default boolean vrem(Integer dbIndex, String key, String member) {
+        throw new ShellRespUnsupportedCommandException(this.getServerVersion(), "8.0.0", "vrem");
+    }
+
+    /**
+     * 判断成员是否存在
+     *
+     * @param dbIndex db索引
+     * @param key     键
+     * @param member  成员
+     * @return 结果
+     */
+    default boolean vismember(Integer dbIndex, String key, String member) {
+        throw new ShellRespUnsupportedCommandException(this.getServerVersion(), "8.2.0", "vismember");
+    }
+
+    /**
+     * 按成员搜索相似向量
+     *
+     * @param dbIndex db索引
+     * @param key     键
+     * @param element 成员
+     * @param count   返回数量
+     * @return 搜索结果
+     */
+    default List<ShellRespVectorSearchResult> vsimByElement(Integer dbIndex, String key, String element, int count) {
+        throw new ShellRespUnsupportedCommandException(this.getServerVersion(), "8.0.0", "vsim");
+    }
+
+    /**
+     * 按向量搜索相似向量
+     *
+     * @param dbIndex db索引
+     * @param key     键
+     * @param vector  向量
+     * @param count   返回数量
+     * @return 搜索结果
+     */
+    default List<ShellRespVectorSearchResult> vsimByVector(Integer dbIndex, String key, float[] vector, int count) {
+        throw new ShellRespUnsupportedCommandException(this.getServerVersion(), "8.0.0", "vsim");
+    }
     ShellRespStreamEntryId xadd(Integer dbIndex, String key, Map<String, String> hash, ShellRespXAddParams params);
     ShellRespStreamEntryId xadd(Integer dbIndex, String key, ShellRespStreamEntryId id, Map<String, String> hash);
     long xdel(Integer dbIndex, String key, ShellRespStreamEntryId... ids);

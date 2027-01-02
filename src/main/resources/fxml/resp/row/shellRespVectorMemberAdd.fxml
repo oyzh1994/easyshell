@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import cn.oyzh.fx.editor.incubator.Editor?>
+<?import cn.oyzh.fx.plus.gui.button.CancelButton?>
+<?import cn.oyzh.fx.plus.gui.button.SubmitButton?>
+<?import cn.oyzh.fx.plus.gui.label.InfoLabel?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.ClearSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.PasteSVGGlyph?>
+<?import cn.oyzh.fx.plus.controls.box.FXHBox?>
+<?import cn.oyzh.fx.plus.controls.box.FXVBox?>
+<?import cn.oyzh.fx.plus.controls.FXHeaderBar?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<FXVBox xmlns:fx="http://javafx.com/fxml/1"
+        fx:controller="cn.oyzh.easyshell.controller.resp.row.ShellRespVectorMemberAddController" realWidth="750"
+        realHeight="650">
+    <FXHeaderBar/>
+    <InfoLabel text="%base.member">
+        <VBox.margin>
+            <Insets left="30" top="10"/>
+        </VBox.margin>
+    </InfoLabel>
+    <Editor fx:id="member" realHeight="60" tipText="%base.contentTip1" flexWidth="100% - 140">
+        <VBox.margin>
+            <Insets left="30" top="5"/>
+        </VBox.margin>
+    </Editor>
+    <InfoLabel text="%shell.resp.vector">
+        <VBox.margin>
+            <Insets left="30" top="10"/>
+        </VBox.margin>
+    </InfoLabel>
+    <FXHBox flexHeight="100% - 360">
+        <Editor fx:id="vector" flexHeight="100%" tipText="%shell.resp.vectorInvalid" flexWidth="100% - 180">
+            <HBox.margin>
+                <Insets left="30" top="5"/>
+            </HBox.margin>
+        </Editor>
+        <FXVBox>
+            <PasteSVGGlyph tipText="%base.paste" onMousePrimaryClicked="#pasteVector">
+                <VBox.margin>
+                    <Insets left="5" top="10"/>
+                </VBox.margin>
+            </PasteSVGGlyph>
+            <ClearSVGGlyph tipText="%base.clear" onMousePrimaryClicked="#clearVector">
+                <VBox.margin>
+                    <Insets left="5" top="10"/>
+                </VBox.margin>
+            </ClearSVGGlyph>
+        </FXVBox>
+    </FXHBox>
+    <InfoLabel text="%shell.resp.attributes">
+        <VBox.margin>
+            <Insets left="30" top="10"/>
+        </VBox.margin>
+    </InfoLabel>
+    <FXHBox flexHeight="100% - 420">
+        <Editor fx:id="attributes" flexHeight="100%" tipText="%base.contentTip1" flexWidth="100% - 180">
+            <HBox.margin>
+                <Insets left="30" top="5"/>
+            </HBox.margin>
+        </Editor>
+        <FXVBox>
+            <PasteSVGGlyph tipText="%base.paste" onMousePrimaryClicked="#pasteAttributes">
+                <VBox.margin>
+                    <Insets left="5" top="10"/>
+                </VBox.margin>
+            </PasteSVGGlyph>
+            <ClearSVGGlyph tipText="%base.clear" onMousePrimaryClicked="#clearAttributes">
+                <VBox.margin>
+                    <Insets left="5" top="10"/>
+                </VBox.margin>
+            </ClearSVGGlyph>
+        </FXVBox>
+    </FXHBox>
+    <FXHBox flexWidth="100%" realHeight="50">
+        <SubmitButton onAction="#addRow">
+            <HBox.margin>
+                <Insets left="30" top="15"/>
+            </HBox.margin>
+        </SubmitButton>
+        <CancelButton>
+            <HBox.margin>
+                <Insets left="15" top="15"/>
+            </HBox.margin>
+        </CancelButton>
+    </FXHBox>
+</FXVBox>

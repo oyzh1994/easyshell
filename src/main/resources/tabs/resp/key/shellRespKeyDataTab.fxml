@@ -10,6 +10,7 @@
     </graphic>
     <FXVBox flexHeight="100%" flexWidth="100%">
         <fx:include groupId="key-data" visible="false" fx:id="jsonKey" source="shellRespJsonKey.fxml"/>
+        <fx:include groupId="key-data" visible="false" fx:id="vectorKey" source="shellRespVectorKey.fxml"/>
         <fx:include groupId="key-data" visible="false" fx:id="stringKey" source="shellRespStringKey.fxml"/>
         <fx:include groupId="key-data" visible="false" fx:id="hylogKey" source="shellRespHyLogKey.fxml"/>
         <fx:include groupId="key-data" visible="false" fx:id="listKey" source="shellRespListKey.fxml"/>

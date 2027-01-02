@@ -16,6 +16,8 @@ import cn.oyzh.easyshell.controller.resp.row.ShellRespSetMemberAddController;
 import cn.oyzh.easyshell.controller.resp.row.ShellRespStreamMessageAddController;
 import cn.oyzh.easyshell.controller.resp.row.ShellRespZSetCoordinateAddController;
 import cn.oyzh.easyshell.controller.resp.row.ShellRespZSetMemberAddController;
+import cn.oyzh.easyshell.controller.resp.row.ShellRespVectorMemberAddController;
+import cn.oyzh.easyshell.controller.resp.row.ShellRespVectorSearchController;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.resp.ShellRespClient;
 import cn.oyzh.easyshell.resp.ShellRespKeyType;
@@ -26,6 +28,7 @@ import cn.oyzh.easyshell.trees.resp.key.ShellRespSetKeyTreeItem;
 import cn.oyzh.easyshell.trees.resp.key.ShellRespStreamKeyTreeItem;
 import cn.oyzh.easyshell.trees.resp.key.ShellRespStringKeyTreeItem;
 import cn.oyzh.easyshell.trees.resp.key.ShellRespZSetKeyTreeItem;
+import cn.oyzh.easyshell.trees.resp.key.ShellRespVectorKeyTreeItem;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.window.StageAdapter;
 import cn.oyzh.fx.plus.window.StageManager;
@@ -130,6 +133,44 @@ public class ShellRespViewFactory {
             JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
+    }
+
+    /**
+     * 添加向量成员
+     *
+     * @param treeItem 键节点
+     * @return 页面
+     */
+    public static StageAdapter vectorMemberAdd(ShellRespVectorKeyTreeItem treeItem) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellRespVectorMemberAddController.class, StageManager.getPrimaryStage());
+            adapter.setProp("treeItem", treeItem);
+            adapter.showAndWait();
+            return adapter;
+        } catch (Exception ex) {
+            JulLog.error("Exception caught", ex);
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+        return null;
+    }
+
+    /**
+     * 向量相似搜索
+     *
+     * @param treeItem 键节点
+     * @return 页面
+     */
+    public static StageAdapter vectorSearch(ShellRespVectorKeyTreeItem treeItem) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellRespVectorSearchController.class, StageManager.getPrimaryStage());
+            adapter.setProp("treeItem", treeItem);
+            adapter.showAndWait();
+            return adapter;
+        } catch (Exception ex) {
+            JulLog.error("Exception caught", ex);
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+        return null;
     }
 
     /**

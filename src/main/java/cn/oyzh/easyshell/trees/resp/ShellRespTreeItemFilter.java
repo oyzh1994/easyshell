@@ -8,6 +8,7 @@ import cn.oyzh.easyshell.trees.resp.key.ShellRespSetKeyTreeItem;
 import cn.oyzh.easyshell.trees.resp.key.ShellRespStreamKeyTreeItem;
 import cn.oyzh.easyshell.trees.resp.key.ShellRespStringKeyTreeItem;
 import cn.oyzh.easyshell.trees.resp.key.ShellRespZSetKeyTreeItem;
+import cn.oyzh.easyshell.trees.resp.key.ShellRespVectorKeyTreeItem;
 import cn.oyzh.easyshell.trees.resp.query.ShellRespQueryTreeItem;
 import cn.oyzh.easyshell.trees.resp.root.ShellRespRootTreeItem;
 import cn.oyzh.fx.plus.gui.tree.view.RichTreeItem;
@@ -85,6 +86,10 @@ public class ShellRespTreeItemFilter extends RichTreeItemFilter {
             }
             // stream
             if (7 == this.type && !(treeItem instanceof ShellRespStreamKeyTreeItem)) {
+                return false;
+            }
+            // vector
+            if (8 == this.type && !(treeItem instanceof ShellRespVectorKeyTreeItem)) {
                 return false;
             }
             String key = treeItem.key();

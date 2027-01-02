@@ -635,6 +635,15 @@ public abstract class ShellRespKeyTreeItem extends ShellRespTreeItem<ShellRespKe
     }
 
     /**
+     * 是否为向量集合类型键
+     *
+     * @return 结果
+     */
+    public boolean isVectorKey() {
+        return this.value.isVectorKey();
+    }
+
+    /**
      * 是否为string类型键
      *
      * @return 结果

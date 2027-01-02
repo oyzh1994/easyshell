@@ -194,6 +194,12 @@ public class ShellRespDataExportController extends StageController {
     private FXCheckBox jsonType;
 
     /**
+     * vector类型
+     */
+    @FXML
+    private FXCheckBox vectorType;
+
+    /**
      * 结束导出按钮
      */
     @FXML
@@ -310,6 +316,9 @@ public class ShellRespDataExportController extends StageController {
         }
         if (this.jsonType.isSelected()) {
             keyTypes.add("json");
+        }
+        if (this.vectorType.isSelected()) {
+            keyTypes.add("vector");
         }
         if (this.streamType.isSelected()) {
             keyTypes.add("stream");

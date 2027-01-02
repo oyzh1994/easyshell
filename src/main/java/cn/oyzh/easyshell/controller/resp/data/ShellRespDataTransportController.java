@@ -235,6 +235,12 @@ public class ShellRespDataTransportController extends StageController {
     private FXCheckBox hashType;
 
     /**
+     * vector类型
+     */
+    @FXML
+    private FXCheckBox vectorType;
+
+    /**
      * 传输操作任务
      */
     private Thread execTask;
@@ -315,6 +321,9 @@ public class ShellRespDataTransportController extends StageController {
         }
         if (this.stringType.isSelected()) {
             keyTypes.add("string");
+        }
+        if (this.vectorType.isSelected()) {
+            keyTypes.add("vector");
         }
         this.transportHandler.setKeyTypes(keyTypes);
         // 查询模式
