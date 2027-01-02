@@ -14,7 +14,7 @@ public class FTPSVGGlyph extends SVGGlyph {
      * 构造 FTP 协议图标
      */
     public FTPSVGGlyph() {
-        super("/font/protocol/ftp.svg");
+        super("/fx-svg/protocol/ftp.svg");
     }
 
     /**

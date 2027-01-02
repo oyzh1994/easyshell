@@ -14,7 +14,7 @@ public class SSHSVGGlyph extends SVGGlyph {
      * 构造SSH协议SVG图标
      */
     public SSHSVGGlyph() {
-        super("/font/ssh.svg");
+        super("/fx-svg/protocol/ssh.svg");
     }
 
     /**

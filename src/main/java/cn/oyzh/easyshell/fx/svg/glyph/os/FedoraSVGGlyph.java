@@ -14,7 +14,7 @@ public class FedoraSVGGlyph extends SVGGlyph {
      * 构造 Fedora 操作系统图标
      */
     public FedoraSVGGlyph() {
-        super("/font/os/fedora.svg");
+        super("/fx-svg/os/fedora.svg");
     }
 
     /**

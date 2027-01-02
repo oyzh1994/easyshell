@@ -14,7 +14,7 @@ public class DebianSVGGlyph extends SVGGlyph {
      * 构造 Debian 操作系统图标
      */
     public DebianSVGGlyph() {
-        super("/font/os/debian.svg");
+        super("/fx-svg/os/debian.svg");
     }
 
     /**

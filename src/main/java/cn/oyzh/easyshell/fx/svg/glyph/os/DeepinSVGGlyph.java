@@ -14,7 +14,7 @@ public class DeepinSVGGlyph extends SVGGlyph {
      * 构造 Deepin 操作系统图标
      */
     public DeepinSVGGlyph() {
-        super("/font/os/deepin.svg");
+        super("/fx-svg/os/deepin.svg");
     }
 
     /**

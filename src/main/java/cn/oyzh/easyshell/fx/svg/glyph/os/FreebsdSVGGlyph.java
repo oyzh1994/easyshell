@@ -14,7 +14,7 @@ public class FreebsdSVGGlyph extends SVGGlyph {
      * 构造 FreeBSD 操作系统图标
      */
     public FreebsdSVGGlyph() {
-        super("/font/os/freebsd.svg");
+        super("/fx-svg/os/freebsd.svg");
     }
 
     /**

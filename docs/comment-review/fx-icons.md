@@ -31,45 +31,45 @@
 
 | 类 | 职责（一句话） | 资源 |
 |---|---|---|
-| AppleSVGGlyph | Apple（macOS）操作系统图标 | `/font/os/apple.svg` |
-| ArchSVGGlyph | Arch Linux 操作系统图标 | `/font/os/arch.svg` |
-| CentosSVGGlyph | CentOS 操作系统图标 | `/font/os/centos.svg` |
-| DebianSVGGlyph | Debian 操作系统图标 | `/font/os/debian.svg` |
-| DeepinSVGGlyph | Deepin 操作系统图标 | `/font/os/deepin.svg` |
-| FedoraSVGGlyph | Fedora 操作系统图标 | `/font/os/fedora.svg` |
-| FreebsdSVGGlyph | FreeBSD 操作系统图标 | `/font/os/freebsd.svg` |
-| LinuxSVGGlyph | Linux 操作系统图标 | `/font/linux.svg` |
-| MintSVGGlyph | Linux Mint 操作系统图标 | `/font/os/mint.svg` |
-| RaspberrypiSVGGlyph | 树莓派图标 | `/font/os/raspberry-pi.svg` |
-| RedhatSVGGlyph | 红帽图标 | `/font/os/redhat.svg` |
-| UbuntuSVGGlyph | Ubuntu 图标 | `/font/os/ubuntu.svg` |
-| WindowsSVGGlyph | Windows 图标 | `/font/os/windows.svg` |
+| AppleSVGGlyph | Apple（macOS）操作系统图标 | `/fx-svg/os/apple.svg` |
+| ArchSVGGlyph | Arch Linux 操作系统图标 | `/fx-svg/os/arch.svg` |
+| CentosSVGGlyph | CentOS 操作系统图标 | `/fx-svg/os/centos.svg` |
+| DebianSVGGlyph | Debian 操作系统图标 | `/fx-svg/os/debian.svg` |
+| DeepinSVGGlyph | Deepin 操作系统图标 | `/fx-svg/os/deepin.svg` |
+| FedoraSVGGlyph | Fedora 操作系统图标 | `/fx-svg/os/fedora.svg` |
+| FreebsdSVGGlyph | FreeBSD 操作系统图标 | `/fx-svg/os/freebsd.svg` |
+| LinuxSVGGlyph | Linux 操作系统图标 | `/fx-svg/os/linux.svg` |
+| MintSVGGlyph | Linux Mint 操作系统图标 | `/fx-svg/os/mint.svg` |
+| RaspberrypiSVGGlyph | 树莓派图标 | `/fx-svg/os/raspberry-pi.svg` |
+| RedhatSVGGlyph | 红帽图标 | `/fx-svg/os/redhat.svg` |
+| UbuntuSVGGlyph | Ubuntu 图标 | `/fx-svg/os/ubuntu.svg` |
+| WindowsSVGGlyph | Windows 图标 | `/fx-svg/os/windows.svg` |
 
 ### 包 `fx.svg.glyph.other`
 
 | 类 | 职责（一句话） | 资源 |
 |---|---|---|
-| AlibabaCloudSVGGlyph | 阿里云图标 | `/font/other/alibaba_cloud.svg` |
-| HuaweiCloudSVGGlyph | 华为云图标 | `/font/other/huawei_cloud.svg` |
-| MinioSVGGlyph | MinIO 对象存储图标 | `/font/other/minio.svg` |
-| TencentCloudSVGGlyph | 腾讯云图标 | `/font/other/tencent_cloud.svg` |
+| AlibabaCloudSVGGlyph | 阿里云图标 | `/fx-svg/other/alibaba_cloud.svg` |
+| HuaweiCloudSVGGlyph | 华为云图标 | `/fx-svg/other/huawei_cloud.svg` |
+| MinioSVGGlyph | MinIO 对象存储图标 | `/fx-svg/protocol/minio.svg` |
+| TencentCloudSVGGlyph | 腾讯云图标 | `/fx-svg/other/tencent_cloud.svg` |
 
 ### 包 `fx.svg.glyph.protocol`
 
 | 类 | 职责（一句话） | 资源 |
 |---|---|---|
-| FTPSVGGlyph | FTP 协议图标 | `/font/protocol/ftp.svg` |
-| MoshSVGGlyph | Mosh 协议图标 | `/font/protocol/mosh.svg` |
-| RDPSVGGlyph | RDP 协议图标 | `/font/protocol/rdp.svg` |
-| RLoginSVGGlyph | RLogin 协议图标 | `/font/protocol/rlogin.svg` |
-| S3SVGGlyph | S3 协议图标 | `/font/protocol/s3.svg` |
-| SFTPSVGGlyph | SFTP 协议图标 | `/font/protocol/sftp.svg` |
-| SMBSVGGlyph | SMB 协议图标 | `/font/protocol/smb.svg` |
-| SSHSVGGlyph | SSH 协议图标 | `/font/ssh.svg` |
-| SerialPortSVGGlyph | 串口协议图标 | `/font/protocol/serial_port.svg` |
-| TelnetSVGGlyph | Telnet 协议图标 | `/font/protocol/telnet.svg` |
-| VNCSVGGlyph | VNC 协议图标 | `/font/protocol/vnc.svg` |
-| WebdavSVGGlyph | WebDAV 协议图标 | `/font/protocol/webdav.svg` |
+| FTPSVGGlyph | FTP 协议图标 | `/fx-svg/protocol/ftp.svg` |
+| MoshSVGGlyph | Mosh 协议图标 | `/fx-svg/protocol/mosh.svg` |
+| RDPSVGGlyph | RDP 协议图标 | `/fx-svg/protocol/rdp.svg` |
+| RLoginSVGGlyph | RLogin 协议图标 | `/fx-svg/protocol/rlogin.svg` |
+| S3SVGGlyph | S3 协议图标 | `/fx-svg/protocol/s3.svg` |
+| SFTPSVGGlyph | SFTP 协议图标 | `/fx-svg/protocol/sftp.svg` |
+| SMBSVGGlyph | SMB 协议图标 | `/fx-svg/protocol/smb.svg` |
+| SSHSVGGlyph | SSH 协议图标 | `/fx-svg/protocol/ssh.svg` |
+| SerialPortSVGGlyph | 串口协议图标 | `/fx-svg/protocol/serial_port.svg` |
+| TelnetSVGGlyph | Telnet 协议图标 | `/fx-svg/protocol/telnet.svg` |
+| VNCSVGGlyph | VNC 协议图标 | `/fx-svg/protocol/vnc.svg` |
+| WebdavSVGGlyph | WebDAV 协议图标 | `/fx-svg/protocol/webdav.svg` |
 
 ### 包 `fx.svg.glyph.redis`
 

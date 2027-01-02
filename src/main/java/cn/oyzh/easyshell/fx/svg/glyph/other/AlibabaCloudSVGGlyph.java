@@ -14,7 +14,7 @@ public class AlibabaCloudSVGGlyph extends SVGGlyph {
      * 构造阿里云图标
      */
     public AlibabaCloudSVGGlyph() {
-        super("/font/other/alibaba_cloud.svg");
+        super("/fx-svg/other/alibaba_cloud.svg");
     }
 
     /**

@@ -14,7 +14,7 @@ public class MintSVGGlyph extends SVGGlyph {
      * 构造 Linux Mint 操作系统图标
      */
     public MintSVGGlyph() {
-        super("/font/os/mint.svg");
+        super("/fx-svg/os/mint.svg");
     }
 
     /**

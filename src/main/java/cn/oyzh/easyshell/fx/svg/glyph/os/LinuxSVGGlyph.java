@@ -14,7 +14,7 @@ public class LinuxSVGGlyph extends SVGGlyph {
      * 构造 Linux 操作系统图标
      */
     public LinuxSVGGlyph() {
-        super("/font/linux.svg");
+        super("/fx-svg/os/linux.svg");
     }
 
     /**

@@ -14,7 +14,7 @@ public class SerialPortSVGGlyph extends SVGGlyph {
      * 构造串口协议图标
      */
     public SerialPortSVGGlyph() {
-        super("/font/protocol/serial_port.svg");
+        super("/fx-svg/protocol/serial_port.svg");
     }
 
     /**

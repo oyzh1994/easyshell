@@ -14,7 +14,7 @@ public class MinioSVGGlyph extends SVGGlyph {
      * 构造 MinIO 对象存储图标
      */
     public MinioSVGGlyph() {
-        super("/font/other/minio.svg");
+        super("/fx-svg/protocol/minio.svg");
     }
 
     /**

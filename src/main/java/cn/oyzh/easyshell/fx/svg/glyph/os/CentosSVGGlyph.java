@@ -14,7 +14,7 @@ public class CentosSVGGlyph extends SVGGlyph {
      * 构造 CentOS 操作系统图标
      */
     public CentosSVGGlyph() {
-        super("/font/os/centos.svg");
+        super("/fx-svg/os/centos.svg");
     }
 
     /**

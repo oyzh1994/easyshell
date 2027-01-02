@@ -14,7 +14,7 @@ public class ArchSVGGlyph extends SVGGlyph {
      * 构造 Arch Linux 操作系统图标
      */
     public ArchSVGGlyph() {
-        super("/font/os/arch.svg");
+        super("/fx-svg/os/arch.svg");
     }
 
     /**

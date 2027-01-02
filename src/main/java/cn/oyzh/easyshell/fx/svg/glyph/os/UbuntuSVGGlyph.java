@@ -14,7 +14,7 @@ public class UbuntuSVGGlyph extends SVGGlyph {
      * 构造UbuntuSVG图标
      */
     public UbuntuSVGGlyph() {
-        super("/font/os/ubuntu.svg");
+        super("/fx-svg/os/ubuntu.svg");
     }
 
     /**

@@ -14,7 +14,7 @@ public class SFTPSVGGlyph extends SVGGlyph {
      * 构造SFTP协议SVG图标
      */
     public SFTPSVGGlyph() {
-        super("/font/protocol/sftp.svg");
+        super("/fx-svg/protocol/sftp.svg");
     }
 
     /**

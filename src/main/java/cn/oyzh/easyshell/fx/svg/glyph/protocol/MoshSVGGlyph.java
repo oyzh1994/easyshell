@@ -14,7 +14,7 @@ public class MoshSVGGlyph extends SVGGlyph {
      * 构造 Mosh 协议图标
      */
     public MoshSVGGlyph() {
-        super("/font/protocol/mosh.svg");
+        super("/fx-svg/protocol/mosh.svg");
     }
 
     /**

@@ -14,7 +14,7 @@ public class VNCSVGGlyph extends SVGGlyph {
      * 构造 VNC 协议图标
      */
     public VNCSVGGlyph() {
-        super("/font/protocol/vnc.svg");
+        super("/fx-svg/protocol/vnc.svg");
     }
 
     /**

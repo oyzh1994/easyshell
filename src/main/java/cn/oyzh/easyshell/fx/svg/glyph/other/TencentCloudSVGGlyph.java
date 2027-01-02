@@ -14,7 +14,7 @@ public class TencentCloudSVGGlyph extends SVGGlyph {
      * 构造腾讯云SVG图标
      */
     public TencentCloudSVGGlyph() {
-        super("/font/other/tencent_cloud.svg");
+        super("/fx-svg/other/tencent_cloud.svg");
     }
 
     /**

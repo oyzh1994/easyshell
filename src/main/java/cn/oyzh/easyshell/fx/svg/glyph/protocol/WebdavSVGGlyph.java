@@ -14,7 +14,7 @@ public class WebdavSVGGlyph extends SVGGlyph {
      * 构造 WebDAV 协议图标
      */
     public WebdavSVGGlyph() {
-        super("/font/protocol/webdav.svg");
+        super("/fx-svg/protocol/webdav.svg");
     }
 
     /**

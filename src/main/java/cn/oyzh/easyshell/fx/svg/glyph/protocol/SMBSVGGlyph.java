@@ -14,7 +14,7 @@ public class SMBSVGGlyph extends SVGGlyph {
      * 构造SMB协议SVG图标
      */
     public SMBSVGGlyph() {
-        super("/font/protocol/smb.svg");
+        super("/fx-svg/protocol/smb.svg");
     }
 
     /**

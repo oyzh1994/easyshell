@@ -14,7 +14,7 @@ public class HuaweiCloudSVGGlyph extends SVGGlyph {
      * 构造华为云图标
      */
     public HuaweiCloudSVGGlyph() {
-        super("/font/other/huawei_cloud.svg");
+        super("/fx-svg/other/huawei_cloud.svg");
     }
 
     /**

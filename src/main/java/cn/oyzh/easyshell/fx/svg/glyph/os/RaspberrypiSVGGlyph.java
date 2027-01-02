@@ -14,7 +14,7 @@ public class RaspberrypiSVGGlyph extends SVGGlyph {
      * 构造树莓派SVG图标
      */
     public RaspberrypiSVGGlyph() {
-        super("/font/os/raspberry-pi.svg");
+        super("/fx-svg/os/raspberry-pi.svg");
     }
 
     /**

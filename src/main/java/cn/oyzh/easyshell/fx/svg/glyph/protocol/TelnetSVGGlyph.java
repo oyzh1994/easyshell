@@ -14,7 +14,7 @@ public class TelnetSVGGlyph extends SVGGlyph {
      * 构造 Telnet 协议图标
      */
     public TelnetSVGGlyph() {
-        super("/font/protocol/telnet.svg");
+        super("/fx-svg/protocol/telnet.svg");
     }
 
     /**

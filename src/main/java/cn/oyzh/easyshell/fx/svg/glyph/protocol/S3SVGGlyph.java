@@ -14,7 +14,7 @@ public class S3SVGGlyph extends SVGGlyph {
      * 构造S3协议SVG图标
      */
     public S3SVGGlyph() {
-        super("/font/protocol/s3.svg");
+        super("/fx-svg/protocol/s3.svg");
     }
 
     /**

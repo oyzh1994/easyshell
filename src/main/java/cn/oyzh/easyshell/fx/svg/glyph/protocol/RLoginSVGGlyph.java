@@ -14,7 +14,7 @@ public class RLoginSVGGlyph extends SVGGlyph {
      * 构造RLogin协议SVG图标
      */
     public RLoginSVGGlyph() {
-        super("/font/protocol/rlogin.svg");
+        super("/fx-svg/protocol/rlogin.svg");
     }
 
     /**

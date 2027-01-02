@@ -14,7 +14,7 @@ public class RedhatSVGGlyph extends SVGGlyph {
      * 构造红帽SVG图标
      */
     public RedhatSVGGlyph() {
-        super("/font/os/redhat.svg");
+        super("/fx-svg/os/redhat.svg");
     }
 
     /**

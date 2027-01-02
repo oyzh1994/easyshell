@@ -14,7 +14,7 @@ public class WindowsSVGGlyph extends SVGGlyph {
      * 构造WindowsSVG图标
      */
     public WindowsSVGGlyph() {
-        super("/font/os/windows.svg");
+        super("/fx-svg/os/windows.svg");
     }
 
     /**

@@ -14,7 +14,7 @@ public class AppleSVGGlyph extends SVGGlyph {
      * 构造 Apple（macOS）操作系统图标
      */
     public AppleSVGGlyph() {
-        super("/font/os/apple.svg");
+        super("/fx-svg/os/apple.svg");
     }
 
     /**

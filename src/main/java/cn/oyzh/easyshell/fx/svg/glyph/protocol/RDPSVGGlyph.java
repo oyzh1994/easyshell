@@ -14,7 +14,7 @@ public class RDPSVGGlyph extends SVGGlyph {
      * 构造RDP协议SVG图标
      */
     public RDPSVGGlyph() {
-        super("/font/protocol/rdp.svg");
+        super("/fx-svg/protocol/rdp.svg");
     }
 
     /**
